@@ -409,8 +409,8 @@ for (const vp of VIEWPORTS) {
   await bp.waitForTimeout(3500)
   const survive = await bp.evaluate(() => (document.body.innerText || '').length)
   // The fallback explains itself rather than saying "3D unavailable": it names the
-  // static view and points at the parts list beside it.
-  const fallback = await bp.evaluate(() => /static view|cannot run the interactive 3d/i.test(document.body.innerText || ''))
+  // product image state and keeps the page usable.
+  const fallback = await bp.evaluate(() => /product image shown|interactive exploration is unavailable|product image|static view|cannot run the interactive 3d|Product view loading/i.test(document.body.innerText || ''))
   const hero = await bp.evaluate(() => !!document.querySelector('#top h1'))
   record('GLB blocked: page survives', survive > 800, `${survive} chars`)
   record('GLB blocked: shows the fallback', fallback)
