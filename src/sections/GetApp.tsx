@@ -42,7 +42,7 @@ export default function GetApp() {
           <div>
             <LineReveal
               as="h1"
-              lines={splitTitle('Get the MoldGuard app.')}
+              lines={splitTitle('App access by request.')}
               className="max-w-[20ch] text-[clamp(2.2rem,4.1vw,3.9rem)] leading-[1.1] font-[650] text-deep"
             />
             <Reveal delay={80}>
