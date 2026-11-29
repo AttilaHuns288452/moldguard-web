@@ -14,7 +14,7 @@ MoldGuard watches one damp room, turns sustained humidity and temperature condit
 - `/features`: explain the risk model, sensing, automation, history and honest limitations.
 - `/how-it-works`: tell one Sense → Analyze → Respond → Protect loop with the detailed data flow.
 - `/contact`: collect the quote enquiry, provide direct fallbacks, then show the team and one concise FAQ.
-- `/download`: explain app access by request and show clearly illustrative consumer screens.
+- The current canonical site uses a single buyer story: room problem → system response → offer → quote. The full data flow lives on `/how-it-works`.
 
 ## Data contract
 
