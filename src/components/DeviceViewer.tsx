@@ -217,7 +217,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
 
         {failed && (
           <p className="absolute inset-x-0 bottom-2 px-4 text-center text-[12px] leading-snug text-ink-3">
-            Static view: this device cannot run the interactive 3D model. Every component is listed beside it.
+            Product image shown. Interactive exploration is unavailable in this browser.
           </p>
         )}
       </div>
@@ -226,10 +226,10 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           carries that instruction, and in the hero (chrome={false}) the stage is
           deliberately bare. Two copies of the same hint read as a mistake. */}
 
-      {!failed && chrome && (
+      {chrome && (
         <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-2 pb-1">
           <span className="text-[12px] text-ink-3">
-            {armed ? 'Drag to orbit · scroll to zoom · Esc to release' : loaded ? 'Select to explore · drag to orbit' : 'Preparing the 3D view'}
+            {failed ? 'Product image' : loaded ? 'Select to explore · drag to orbit' : 'Product view loading'}
           </span>
           <div className="flex items-center gap-0.5">
             <button type="button" onClick={() => setZoom((z) => Math.min(2.4, z + 0.18))}
