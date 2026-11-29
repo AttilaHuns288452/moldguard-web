@@ -7,7 +7,7 @@ import '../styles/features-page.css'
 /**
  * /features opening: fact-led capability pair. The condensation photo stays as
  * the editorial anchor, but the two cards below now balance: one compact
- * instrument (score + band scale) against one process diagram (forecast → room
+ * instrument (score + qualitative band scale) against one process diagram (forecast → room
  * → decision) at the same optical weight. Both carry sample registers.
  */
 const FLOW = [
@@ -16,17 +16,12 @@ const FLOW = [
   { icon: SlidersHorizontal, label: 'Decision', note: 'Pre-empt the rise, not react to it' },
 ]
 
-const BANDS = [
-  { label: 'Safe', range: '0–39' },
-  { label: 'Watch', range: '40–69' },
-  { label: 'Act', range: '70–100' },
-]
+const BANDS = ['Safe', 'Watch', 'Act']
 
 export default function Capabilities() {
   const [engine, second] = CAPABILITIES.blocks
-  // Same 40/70 thresholds RiskShowcase draws on its scale.
   const index = engine.index ?? 0
-  const band = index >= 70 ? 'Act' : index >= 40 ? 'Watch' : 'Safe'
+  const band = engine.band ?? 'Safe'
 
   return (
     <section id="capabilities" className="section band-white">
@@ -60,7 +55,7 @@ export default function Capabilities() {
                 width={1100}
                 height={733}
               />
-              <figcaption className="bg-deep px-5 py-3.5 text-[11px] font-[650] tracking-[0.1em] text-on-dark uppercase">
+              <figcaption className="bg-deep px-5 py-3.5 text-[12px] font-[650] tracking-[0.1em] text-on-dark uppercase">
                 <span>Warm air meets cold stone, and condensation wants to form.</span>
               </figcaption>
             </figure>
@@ -72,7 +67,7 @@ export default function Capabilities() {
           <Reveal>
             <article className="fx-cap-card card-lift">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="measure text-[11px] tracking-[0.14em] text-accent">{engine.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-accent">{engine.n}</span>
                 <span className="fx-tag">Sample reading</span>
               </div>
               <h2 className="mt-2">{engine.eyebrow}</h2>
@@ -88,16 +83,15 @@ export default function Capabilities() {
                 </div>
 
                 <div>
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Where this reading sits</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Where this reading sits</p>
                   <p className="mt-1 text-[1.05rem] font-[650] text-deep">
                     {band} <span className="text-[12px] font-normal text-ink-2">· illustrated room</span>
                   </p>
                   <ul className="fx-bands mt-2">
-                    {BANDS.map((b) => (
-                      <li key={b.label} className="fx-band" data-active={b.label === band}>
+                    {BANDS.map((label) => (
+                      <li key={label} className="fx-band" data-active={label === band}>
                         <span className="fx-band-dot" aria-hidden="true" />
-                        <span>{b.label}</span>
-                        <span className="measure">{b.range}</span>
+                        <span>{label}</span>
                       </li>
                     ))}
                   </ul>
@@ -114,7 +108,7 @@ export default function Capabilities() {
           <Reveal delay={80}>
             <article className="fx-cap-card card-lift">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="measure text-[11px] tracking-[0.14em] text-accent">{second.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-accent">{second.n}</span>
                 <span className="fx-tag">Forecast pipeline</span>
               </div>
               <h2 className="mt-2">{second.eyebrow}</h2>
@@ -131,10 +125,10 @@ export default function Capabilities() {
                   ))}
                 </ol>
                 <div>
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">What changes</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">What changes</p>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
                     Outdoor trend plus indoor history lets the loop act on the rise <em>before</em> the room
-                    crosses its threshold, instead of chasing a spike that already happened.
+                    stays in a high-risk pattern, instead of chasing a spike that already happened.
                   </p>
                 </div>
               </div>

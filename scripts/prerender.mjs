@@ -18,7 +18,7 @@ const ROUTES = {
   '': {
     title: 'MoldGuard - less guessing, more control over damp rooms',
     description:
-      'One device for one small damp room: room monitoring, a Mold Risk Index and automatic dehumidification, with status and control in the companion app. One-time price PHP 9,994, no subscription. Ask about MoldGuard.',
+      'One device for one small damp room: room monitoring, a Mold Risk Index and automatic dehumidification, with status and control in the companion app. One-time price PHP 9,994, no subscription. Request a quote.',
   },
   features: {
     title: 'Features - MoldGuard',
@@ -31,7 +31,7 @@ const ROUTES = {
       'The closed loop: sense the room, score the real mold risk, dehumidify on its own, and report status to the companion app. Plus setup and straight answers.',
   },
   contact: {
-    title: 'Ask about MoldGuard - MoldGuard',
+    title: 'Request a quote - MoldGuard',
     description:
       'Tell us what you want to know about MoldGuard, including the device, app, price, setup, availability, or concerns. No payment, no commitment.',
   },

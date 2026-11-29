@@ -48,7 +48,7 @@ function Badge({ store, glyph }: { store: string; glyph: ReactNode }) {
     >
         <span className="text-white">{glyph}</span>
       <span className="flex flex-col leading-none">
-        <span className="text-[9.5px] tracking-[0.14em] text-white/70 uppercase">App access by request</span>
+        <span className="text-[12px] tracking-[0.08em] text-white/70 uppercase">App access by request</span>
         <span className="mt-1 text-[15px] leading-none font-semibold">{store}</span>
       </span>
     </span>

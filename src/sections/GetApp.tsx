@@ -65,7 +65,7 @@ export default function GetApp() {
           href="mailto:moldguard.dev.team@gmail.com?subject=MoldGuard%20app%20access"
           className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent-ink px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
         >
-          Email the team for app access
+          App access by request
         </a>
                 <a
                   href="/how-it-works"
@@ -76,7 +76,7 @@ export default function GetApp() {
                 </a>
               </div>
               <p className="mt-4 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">
-                New to MoldGuard? The app comes with the device. Ask about the device, app access, price, setup or next steps.
+                New to MoldGuard? The app comes with the device. Questions about the device, app access, price, setup or next steps belong in the quote request.
               </p>
             </Reveal>
           </div>
@@ -87,7 +87,7 @@ export default function GetApp() {
                   caption must not promise an app. It is a "open this page on your
                   phone" convenience; the access path is the request button and the
                   mailto below. */}
-              <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Open this page on your phone</p>
+              <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Open this page on your phone</p>
               <div className="mt-4">
                 <img
                   src="/download-qr.svg"
@@ -126,14 +126,14 @@ export default function GetApp() {
             it the screens read as part of the QR card's block. */}
         <div className="mt-14 border-t border-line pt-10">
         <Reveal delay={60}>
-          <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Illustrative app screens</p>
+          <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Illustrative app screens</p>
           <h2 className="mt-2 text-[clamp(1.4rem,2.4vw,1.9rem)] font-[650] text-deep">
             Inside the app
           </h2>
         </Reveal>
         <div className="relative mt-4">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-[11px] text-ink-3">Four screens from the companion app, scrolling.</p>
+          <p className="text-[12px] text-ink-3">Four screens from the companion app, scrolling.</p>
           <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-10 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
         </div>
         {/* Continuous ticker, not a slide-stepper: the track is rendered twice and

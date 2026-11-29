@@ -14,10 +14,7 @@ import { Seq } from './ui'
  * Sense because monitoring never stops, not because risk is high.
  */
 
-// Safe 0–39 / Watch 40–69 / Act 70–100, acting at 70: the exact thresholds
-// RiskShowcase prints, not a new number invented for this diagram.
-const THRESHOLD = 70
-const BAND = APP_MOCK.risk >= THRESHOLD ? 'Act' : APP_MOCK.risk >= 40 ? 'Watch' : 'Safe'
+const BAND = 'Safe'
 
 function Region({
   n, name, title, icon, focus = false, next = false, children,
@@ -99,7 +96,7 @@ export default function DataFlow() {
               <span className="measure text-[26px] leading-none font-semibold text-deep">
                 {APP_MOCK.risk}<span className="ml-0.5 text-[12px] font-normal text-ink-3">/100</span>
               </span>
-              <span className="rounded-full border border-[#c6d8ee] bg-paper px-2 py-0.5 text-[11.5px] font-[650] text-deep">
+              <span className="rounded-full border border-[#c6d8ee] bg-paper px-2 py-0.5 text-[12px] font-[650] text-deep">
                 {BAND}
               </span>
             </div>
@@ -118,7 +115,7 @@ export default function DataFlow() {
               </span>
             </div>
             <p className="mt-2.5">
-              When risk crosses {THRESHOLD}, the thermoelectric stack runs; below it, the unit waits.
+              When the risk pattern stays high, the thermoelectric stack runs; while conditions are steady, the unit waits.
             </p>
             <p className="mt-2 text-[13px] text-ink-3">
               At {APP_MOCK.risk} the room is {BAND}, so nothing runs yet. Alerts and history still reach

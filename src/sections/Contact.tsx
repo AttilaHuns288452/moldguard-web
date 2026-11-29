@@ -168,7 +168,7 @@ export default function Contact() {
                 </Field>
                 <Field id="c-about" label="Message" error={touched.about ? errs.about : ''}>
                   <textarea id="c-about" required rows={4} value={about} onChange={(e) => setAbout(e.target.value)}
-                    placeholder="Ask about the device, app, price, setup, availability or concerns"
+                    placeholder="Questions about the device, app, price, setup, availability or concerns"
                     className="input resize-y"
                     aria-invalid={touched.about && !!errs.about}
                     aria-describedby={touched.about && errs.about ? 'c-about-err' : undefined} />
@@ -193,7 +193,7 @@ export default function Contact() {
                 disabled={state === 'sending'}
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-btn bg-accent-ink px-6 py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-deep active:scale-[.99] disabled:cursor-not-allowed disabled:bg-[#d7e3f2] disabled:text-[#3f5670] disabled:opacity-100"
               >
-                {state === 'sending' ? 'Sending...' : 'Send my question'}
+                {state === 'sending' ? 'Sending...' : 'Request a quote'}
                 <ArrowRight className="size-4" strokeWidth={2} />
               </button>
               </>
@@ -220,7 +220,7 @@ export default function Contact() {
               <h2 className="text-[1.15rem] font-[650] text-deep">{CONTACT_PAGE.directTitle}</h2>
               <ul className="mt-5 divide-y divide-line lg:flex lg:flex-1 lg:flex-col">
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Email</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Email</p>
                   <a href={`mailto:${CONTACT.email}`}
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.email}
@@ -228,7 +228,7 @@ export default function Contact() {
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[0]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Phone</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Phone</p>
                   <a href={`tel:${CONTACT.phoneHref}`}
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.phone}
@@ -236,11 +236,11 @@ export default function Contact() {
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[1]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Quote</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Quote</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[2]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
                     {CONTACT_PAGE.app.kicker} {CONTACT_PAGE.app.body}{' '}
                     <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline">
@@ -297,9 +297,9 @@ export default function Contact() {
               <p className="mt-1.5 text-[1rem] text-ink-2">One message starts the conversation.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href="#contact-form" className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-deep">
+              <span aria-current="page" className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white">
                 {CONTACT_PAGE.closing.primary}
-              </a>
+              </span>
               <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
                 {CONTACT_PAGE.closing.secondary}
               </a>

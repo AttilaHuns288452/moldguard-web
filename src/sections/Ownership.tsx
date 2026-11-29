@@ -50,7 +50,7 @@ export default function Ownership() {
           <div>
             {/* What the buyer actually receives: the system, not assumed extras. */}
             <Reveal delay={60}>
-              <p className="text-[11px] font-[650] tracking-[0.12em] text-on-dark-2 uppercase">{OWN.includesTitle}</p>
+              <p className="text-[12px] font-[650] tracking-[0.12em] text-on-dark-2 uppercase">{OWN.includesTitle}</p>
               <ul className="mt-3 divide-y divide-[#eaf2fc26] border-y border-[#eaf2fc26]">
                 {OWN.includes.map((p, i) => (
                   <Reveal as="li" key={p.title} delay={i * 50}>
@@ -68,7 +68,7 @@ export default function Ownership() {
 
             {/* Fit checklist: keeps the sales claim honest about scope. */}
             <Reveal delay={120}>
-              <p className="mt-6 text-[11px] font-[650] tracking-[0.12em] text-on-dark-2 uppercase">{OWN.fitTitle}</p>
+              <p className="mt-6 text-[12px] font-[650] tracking-[0.12em] text-on-dark-2 uppercase">{OWN.fitTitle}</p>
               <ul className="mt-3 grid gap-2">
                 {OWN.fitYes.map((t) => (
                   <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-on-dark">

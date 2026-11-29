@@ -27,8 +27,8 @@ const VIEWPORTS = [
 const ROUTE_SECTIONS = {
   '/': ['top', 'problem', 'meet', 'features', 'ownership', 'placement', 'faq', 'closing-cta'],
   '/features': ['capabilities', 'features', 'what', 'risk', 'compare', 'parts', 'closing-cta'],
-  '/how-it-works': ['how', 'faq', 'closing-cta'],
-  '/contact': ['contact', 'faq'],
+  '/how-it-works': ['how', 'closing-cta'],
+  '/contact': ['contact'],
   '/download': ['app', 'closing-cta'],
 }
 
@@ -373,7 +373,7 @@ for (const vp of VIEWPORTS) {
   record('a11y: first tab stop is skip link', /skip/i.test(focused), focused)
 
   // focus ring must be visible on the primary CTA
-  await page.locator('header a[href="/contact"]').first().focus()
+  await page.locator('header a[href="/contact"], header [aria-current="page"]').first().focus()
   const ring = await page.evaluate(() => {
     const s = getComputedStyle(document.activeElement)
     return s.outlineStyle + ' ' + s.outlineWidth

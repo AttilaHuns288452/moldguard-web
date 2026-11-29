@@ -45,7 +45,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
               </div>
               <div className="fx-visual">
                 <div className="fx-visual-head">
-                  <p>Threshold → action → stable</p>
+                  <p>High-risk pattern → action → stable</p>
                   <span className="fx-tag">Illustrative readings</span>
                 </div>
                 <ol className="fx-loop">
@@ -149,9 +149,9 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                     <line x1="26" y1="12" x2="26" y2="108" stroke="#d7e3f2" strokeWidth="1" />
                     {[
                       [24, '80'],
-                      [48, '70'],
-                      [72, '60'],
-                      [96, '50'],
+                      [48, '65'],
+                      [72, '50'],
+                      [96, '35'],
                     ].map(([y, l]) => (
                       <text key={l} x="20" y={(y as number) + 3} textAnchor="end" fontSize="8" fill="#516a84" fontFamily="Spline Sans Mono, monospace">
                         {l}

@@ -20,6 +20,8 @@
 | C13 | One-time hardware sale at PHP 9,994 with no subscription. | `src/content.ts` `OFFER` / `OWN` / `FAQ`; feasibility study Section 3.4; `moldguard-defense/cba/MoldGuard_Cost_Benefit_Analysis.md` product summary and selling-price input | Single price tested, no conversion data. Quote-only: stock, delivery, warranty and service terms are confirmed in the quotation. |
 | C14 | Internal component/BOM cost is not a customer price. | Feasibility study vs proposal; superseded premium/development-fee copy removed | Do not surface component cost or development fees on customer pages. |
 | C15 | The device is intended for one small enclosed room; numeric coverage is omitted. | Source documents conflict (9.7 m³ vs 30 m³) | No numeric room-coverage claim; suitability confirmed in the inquiry. |
+| C16 | Customer-facing enclosure dimensions are approximately 318 × 255 × 159 mm. | Measured `public/moldguard.glb` / `src/components/parts.ts` | Measured GLB dimensions; qualify as approximate because final production dimensions are not confirmed. |
+| C17 | The exact numeric automation threshold is not approved for customer-facing use. | Risk logic is unresolved in current source material | Keep the threshold unresolved; do not publish a numeric threshold and use qualitative Safe / Watch / Act language. |
 
 ## Publishing rule
 

@@ -160,14 +160,12 @@ export default function App() {
         {page === 'how-it-works' && (
           <>
             <Loop />
-            <Faq />
             <ClosingCta />
           </>
         )}
         {page === 'contact' && (
           <>
             <Contact />
-            <Faq />
           </>
         )}
         {page === 'download' && (

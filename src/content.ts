@@ -33,10 +33,10 @@ export const OFFER = {
   price: '\u20b19,994',
   priceLabel: 'One-time price',
   // The buyer's first qualifying question, answered beside the price.
-  specs: ['One small enclosed room', 'About 28 × 28 × 40 cm', '1-litre removable tank'],
+  specs: ['One small enclosed room', 'Approx. 318 × 255 × 159 mm', '1-litre removable tank'],
   priceNote: 'One payment. The device and its companion app are yours; nothing renews.',
   source: 'Priced from the feasibility study, Section 3.4',
-  cta: { label: 'Ask about MoldGuard', href: '/contact' },
+  cta: { label: 'Request a quote', href: '/contact' },
   terms:
     'One-time purchase, no subscription. Availability, delivery and warranty terms are confirmed in your quotation before any commitment; no payment is taken on this site.',
   // Reassurance at the decision point: what happens after the click.
@@ -56,10 +56,10 @@ export const HERO = {
   // Under the CTAs, beside the price: what the buyer gets, in their terms.
   bullets: [
     { title: 'One number for the room', body: 'A risk score from humidity, temperature and how long damp conditions last.' },
-    { title: 'It runs the dehumidifier', body: 'Starts when the score crosses its threshold, stops once conditions settle.' },
+    { title: 'It runs the dehumidifier', body: 'Starts when the risk pattern stays high, stops once conditions settle.' },
     { title: 'Status from your phone', body: 'Alerts and manual control in the companion app while the device is online.' },
   ],
-  primary: { label: 'Ask about MoldGuard', href: '/contact' },
+  primary: OFFER.cta,
   secondary: { label: 'See how it works', href: '/how-it-works' },
   // One comparison a buyer makes immediately, answered before the FAQ.
   compare: 'A cheap dehumidifier dries when you switch it on. This one decides when to dry.',
@@ -72,10 +72,8 @@ export const HERO = {
 export const APP_MOCK = {
   risk: 38,
   cap: 'Conditions steady',
-  rooms: [
-    { name: 'Closet', state: 'Safe' },
-    { name: 'Dehumidifier', state: 'Standby' },
-  ],
+  room: { name: 'Bedroom', state: 'Safe' },
+  device: { name: 'Dehumidifier', state: 'Standby' },
 }
 
 export const PROBLEM = {
@@ -123,7 +121,7 @@ export const FEATURES = {
   items: [
     { n: '1', title: 'Know where the room stands', body: 'One Mold Risk Index turns humidity, temperature and how long conditions persist into a status you can act on, instead of a raw percentage.' },
     { n: '2', title: 'See when conditions need attention', body: 'Track humidity, temperature and how long those conditions persist, so you can respond to a changing room without waiting for visible signs.' },
-    { n: '3', title: 'Let the device handle the response', body: 'When risk crosses the threshold the built-in thermoelectric dehumidifier starts, then stops once conditions return to range. No schedule to set.' },
+    { n: '3', title: 'Let the device handle the response', body: 'When the risk pattern stays high, the built-in thermoelectric dehumidifier starts, then stops once conditions return to range. No schedule to set.' },
     { n: '4', title: 'Look back instead of guessing', body: 'Humidity, temperature and dew-point history for the room, so you can see patterns and changes instead of relying on memory.' },
     { n: '5', title: 'Check in while you are away', body: 'Check live status, alerts and manual override in the companion app while the device is online, wherever you are.' },
     { n: '6', title: 'Buy it once', body: 'You pay for the hardware once. The device and its companion app keep working for the room you own.' },
@@ -169,7 +167,7 @@ export const PLACEMENT = {
 
 export const CTA = {
   title: 'Take the guesswork out of one damp room.',
-  lede: 'Ask about the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
+  lede: 'The quote request can cover the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
   primary: OFFER.cta,
   // Never a second contact link: this route already ends on /contact.
   secondary: { label: 'View the app', href: '/download' },
@@ -185,8 +183,7 @@ export const CAPABILITIES = {
       eyebrow: 'Mold Risk Index engine',
       body: 'Risk scoring uses humidity, temperature, how long those conditions last, and a surface dew-point estimate. It does not rely on one humidity threshold, so a brief spike does not set it off.',
       index: 38,
-      band: 'Low',
-      bandHigh: 'High',
+      band: 'Safe',
     },
     {
       n: '02',
@@ -205,7 +202,7 @@ export const WHAT_IT_DOES = {
     body: 'When risk climbs, the dehumidifier starts. It stops once conditions return to a safe range, so you do not have to schedule it or remember to switch it off.',
     diagram: [
       { a: '76% RH held', b: 'Watch' },
-      { a: 'Threshold crossed', b: 'Decision made' },
+      { a: 'Risk pattern stays high', b: 'Decision made' },
       { a: 'Moisture pulled down', b: 'Running on auto' },
     ],
   },
@@ -251,7 +248,7 @@ export const LOOP = {
     },
     {
       n: '03', kicker: 'RESPOND · AUTO', head: 'Act: dehumidify, no hands.',
-      body: "When the index crosses the risk threshold, the thermoelectric stack starts and pulls moisture back down, closing the loop without you touching anything. Extracted water collects in a removable 1-litre reservoir, monitored so you're told before it's full.",
+      body: "When the risk pattern stays high, the thermoelectric stack starts and pulls moisture back down, closing the loop without you touching anything. Extracted water collects in a removable 1-litre reservoir, monitored so you're told before it's full.",
       meta: 'Dry air out · Dehumidifier running on auto',
     },
     {
@@ -273,30 +270,22 @@ export const SETUP = {
 }
 
 export const FAQ = {
-  title: 'Before you ask or request a quote.',
+  title: 'Before you request a quote.',
   items: [
     { q: 'What is MoldGuard?', a: 'A one-time-purchase device for one small enclosed room. It monitors humidity and temperature, scores a room-level Mold Risk Index, and runs a built-in thermoelectric dehumidifier automatically. The companion app shows status, alerts and control.' },
-    { q: 'How does it detect mold risk?', a: 'It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature and how long those conditions persist, instead of a single humidity threshold, plus a dew-point estimate for condensation on cold surfaces.' },
-    { q: 'Is it a dehumidifier?', a: 'Yes. MoldGuard contains its own thermoelectric dehumidifier: when the index crosses its threshold it starts pulling moisture from the air, and stops once conditions return to range.' },
+    { q: 'How does the risk score work?', a: 'It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It is not a single humidity threshold.' },
+    { q: 'Does it include a dehumidifier?', a: 'Yes. MoldGuard contains its own thermoelectric dehumidifier. When the risk pattern stays high it pulls moisture from the air, then stops once conditions settle.' },
     { q: 'Why not just buy a cheap dehumidifier?', a: 'A dehumidifier dries when you switch it on. MoldGuard also decides when that should happen, using humidity, temperature and how long the room has stayed damp rather than one humidity reading. You are paying for the sensing and the automatic response in the same unit. If you only need a fan and a compressor on a manual switch, a cheaper unit covers that.' },
-    { q: 'What about warranty and returns?', a: 'Warranty, returns and service coverage are set out in your written quotation before you commit, because they depend on the final build and where you are. Nothing is charged on this site, so you can review those terms first.' },
-    { q: 'What does it cost to run?', a: 'Electricity to run the unit and the effort of emptying the 1-litre tank. There is no monitoring fee. Exact power draw depends on how often the dehumidifier runs, which depends on the room.' },
-    { q: 'How long until I get it?', a: 'MoldGuard is built to order rather than shipped from stock. Your quotation confirms build time, delivery and any service coverage before you commit. No payment is taken on this site.' },
     { q: 'What does the app show?', a: 'Live status for the room: the readings behind the score, humidity and temperature history, alerts, and manual override when the device is online. The app is a companion to the device; monitoring and dehumidification run on the unit itself.' },
-    { q: 'Can I monitor more than one room?', a: 'One MoldGuard is scoped to one small enclosed room. Multi-room and multi-unit views are not part of this offer; ask about multiple units in your quotation.' },
-    { q: 'How do I set it up?', a: 'Place it tabletop or wall-mounted and pair it with the companion app on Wi-Fi. Local Bluetooth control is also part of the design. Ask the team to confirm placement, setup requirements and support for your room in the quotation.' },
-    { q: 'What happens if the internet goes down?', a: 'The device keeps monitoring and dehumidifying on its own, and local Bluetooth control keeps working. Remote status, alerts and app control need the device online.' },
-    { q: 'What maintenance does it need?', a: 'Emptying the removable 1-litre reservoir, whose fill level is monitored so you are told before it is full. The device uses electricity and needs regular tank emptying.' },
-    { q: 'Does it work without the internet?', a: 'Local monitoring, the risk logic and dehumidification run on the device. Live status and history in the app, alerts, and remote override are the parts that need a connection.' },
-    { q: 'How much does it cost?', a: 'It is \u20b19,994 once: one payment for the hardware, with no subscription and no monthly monitoring fee. Electricity and routine maintenance sit outside that one payment.' },
-    { q: 'What room size does it handle?', a: 'It is intended for one small enclosed room such as a cupboard, bathroom, basement or small bedroom, and it is sized around that. Confirm suitability for your room in the inquiry; larger or open-plan spaces are outside scope.' },
-    { q: 'Who is it for?', a: 'Renters and small property owners with one humidity-prone room, and anyone who would rather buy a device once than pay a monitoring subscription. It is not a mold clean-up service: existing growth needs professional remediation.' },
+    { q: 'What room does one device cover?', a: 'One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; confirm suitability for your room in the inquiry.' },
+    { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted, then pair it with the companion app on Wi-Fi. The device keeps monitoring and dehumidifying on its own if the internet goes down; local Bluetooth control remains available, while remote status, alerts and app control need the device online.' },
+    { q: 'How much is it, and what happens after I request a quote?', a: 'The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Your written quotation confirms availability, delivery, warranty and service terms before you commit. No payment is taken on this site.' },
   ],
 }
 
 export const CONTACT_PAGE = {
   title: 'What would you like to know about MoldGuard?',
-  lede: 'Ask about the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
+  lede: 'The quote request can cover the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
   formTitle: 'Tell us what you want to know.',
   directTitle: 'Prefer direct?',
   directNotes: [
@@ -320,7 +309,7 @@ export const CONTACT_PAGE = {
   },
   teamTitle: 'One team. One loop.',
   teamLede: 'MoldGuard is built in house, across hardware, firmware, backend, frontend, design and QA.',
-  closing: { title: 'Ready when you are.', primary: 'Ask about MoldGuard', secondary: 'Email us directly' },
+  closing: { title: 'Ready when you are.', primary: 'Request a quote', secondary: 'Email us directly' },
 }
 
 export type TeamMember = {
@@ -400,7 +389,7 @@ export const AUTOMATIONS = {
   eyebrow: 'Automations',
   title: 'The rule is on the screen.',
   body: "The loop's decisions are visible, not hidden in a black box: the rule the system runs is written right on the screen.",
-  rule: 'When Mold Risk Index crosses its threshold → Run the dehumidifier',
+  rule: 'When the risk pattern stays high → Run the dehumidifier',
   note: 'Runs automatically. You can override when the device is online.',
 }
 
@@ -410,7 +399,7 @@ export const RISK_SCENARIOS = [
   { label: 'Closet', room: 'Closet', index: 87, band: 'Act', rh: 79, temp: 29, hours: 26, dew: -0.4,
     note: 'The PDF sample: closet 82% RH, 26h sustained, dew point margin −0.4°C. The loop has already switched the dehumidifier on.' },
   { label: 'Bathroom', room: 'Bathroom', index: 58, band: 'Watch', rh: 71, temp: 29, hours: 9, dew: 1.6,
-    note: 'A shower spikes humidity for minutes. Time-weighted scoring keeps this at Watch instead of tripping a threshold.' },
+    note: 'A shower spikes humidity for minutes. Time-weighted scoring keeps this at Watch instead of escalating.' },
   { label: 'Basement', room: 'Basement', index: 93, band: 'Act', rh: 86, temp: 23, hours: 41, dew: -0.2,
     note: 'Warm air meets cold stone, and condensation waits. A negative dew-point margin means surfaces are already wet.' },
   { label: 'Living room', room: 'Living room', index: 31, band: 'Safe', rh: 52, temp: 27, hours: 2, dew: 4.1,
@@ -479,7 +468,7 @@ export const PARTS_TRUST = {
     {
       n: '05',
       title: 'Enclosure & placement',
-      body: 'ABS enclosure, approximately 28 × 28 × 40 cm, standing on a tabletop or mounted to a wall. The lower bay holds the removable 1-litre reservoir; the upper bay holds the electronics and the LCD.',
+      body: 'ABS enclosure, approximately 318 × 255 × 159 mm from the supplied GLB, standing on a tabletop or mounted to a wall. Final production dimensions may vary; the lower bay holds the removable 1-litre reservoir and the upper bay holds the electronics and LCD.',
     },
     {
       n: '06',

@@ -110,8 +110,8 @@ export default function Meet() {
           <Reveal>
             <div ref={stageRef} className="relative flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card">
               <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-                <span className="text-[11px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
-                <span className="measure text-[11px] tracking-[0.08em] text-ink-3 uppercase">{mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
+                <span className="text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
+                <span className="measure text-[11px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
               {/* flex-1, not a viewport clamp. The card is stretched to match the
                 components list beside it (692px), but a clamp(400px,58vh,560px)
@@ -202,7 +202,7 @@ export default function Meet() {
                       onClick={(e) => { e.preventDefault(); navigate('contact') }}
                       className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-[650] text-accent-ink underline-offset-2 hover:underline"
                     >
-                      Ask about MoldGuard
+                      {OFFER.cta.label}
                       <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
                     </a>
                   </>
@@ -289,7 +289,7 @@ export default function Meet() {
               onClick={(e) => { e.preventDefault(); navigate('contact') }}
               className="inline-flex min-h-11 shrink-0 items-center rounded-btn bg-accent-ink px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-deep"
             >
-              Ask about MoldGuard
+              {OFFER.cta.label}
             </a>
           </div>
         </Reveal>
