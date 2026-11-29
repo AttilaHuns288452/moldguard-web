@@ -153,7 +153,7 @@ export default function Meet() {
                     type="button"
                     onClick={() => setAutoSpin((v) => !v)}
                     aria-pressed={autoSpin}
-                    aria-label={autoSpin ? 'Stop auto-rotating the model' : 'Auto-rotate the model'}
+                    aria-label={autoSpin ? 'Stop rotation' : 'Auto-rotate'}
                     title={autoSpin ? 'Stop auto-rotation' : 'Auto-rotate'}
                     className={`inline-flex min-h-11 min-w-[120px] items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition-colors ${
                       autoSpin ? 'border-accent-ink bg-[#2563eb0f] text-deep' : 'border-line text-ink-3 hover:border-line-hi'
