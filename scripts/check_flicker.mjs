@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url)
 const { findChromium } = require('./find-chromium.cjs')
 
 const url = process.argv[2] || 'http://127.0.0.1:4173/'
-const b = await chromium.launch({ executablePath: findChromium() })
+const b = await chromium.launch({ executablePath: findChromium(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'no-preference' })
 await p.goto(url, { waitUntil: 'load' })
 await p.waitForTimeout(2500)
