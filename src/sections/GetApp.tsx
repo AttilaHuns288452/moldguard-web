@@ -42,12 +42,12 @@ export default function GetApp() {
           <div>
             <LineReveal
               as="h1"
-              lines={splitTitle('App access by request.')}
+              lines={splitTitle('MoldGuard app.')}
               className="max-w-[20ch] text-[clamp(2.2rem,4.1vw,3.9rem)] leading-[1.1] font-[650] text-deep"
             />
             <Reveal delay={80}>
               <p className="lede mt-3 max-w-[40ch]">
-                The companion app pairs with the MoldGuard device: live status, alerts and control for the room it watches. It is not a stand-alone service.
+                The companion app pairs with the MoldGuard device: live status, alerts and control for the room it watches. It is included with the hardware.
               </p>
             </Reveal>
 
@@ -77,7 +77,7 @@ export default function GetApp() {
                 </a>
               </div>
               <p className="mt-4 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">
-                New to MoldGuard? The app comes with the device. Questions about the device, app access, price, setup or next steps belong in the quote request.
+                The companion app comes with the device. Preview its room status, alerts and controls below.
               </p>
             </Reveal>
           </div>
@@ -113,7 +113,7 @@ export default function GetApp() {
                     moldguard-web.vercel.app/download
                   </a>
                   <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
-                    Email the team and they send the build for your phone.
+                    The app is included with the device.
                   </p>
                 </div>
               </div>

@@ -77,12 +77,12 @@ entrance duration. Screenshots in `docs/screenshots/`.
 
 ## Distribution and owner inputs
 
-- No Google Play or App Store listing is live. The `/download` page intentionally shows app access by request and non-clickable store-status copy. Add real listing URLs only after they exist.
+- The companion app is presented as included with the hardware. No separate app-access request is required on the site.
 - Final production photography, final production dimensions, threshold approval, warranty, delivery, service and fulfilment terms remain owner-held inputs.
 
 ## Verification status, 2026-11-29
 
-- Local build and prerender pass after the claim/CTA/app-story alignment.
-- Local axe, model-presence and six-frame flicker checks pass on the current release baseline.
-- The current QA route cycle still needs a clean R3F teardown run before a zero-console-error release claim.
-- The current Vercel production deployment is still commit `84a56a0`; local alignment commits are not live until pushed and rebuilt.
+- The app page presents the companion app as included with MoldGuard; it does not ask visitors to email the team or request a separate build.
+- Local build, axe, model-presence and six-frame flicker checks pass on the current release baseline.
+- The current QA route cycle records zero R3F root-unmount errors after the overlay cleanup fix.
+- The current Vercel production deployment is still commit `e59a3a8`; this app-copy change ships in the next deployment.

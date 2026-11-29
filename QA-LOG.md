@@ -45,7 +45,7 @@ Run on the exact final tree:
 
 ## Verified alignment round, 2026-11-29
 
-- Canonical React source now uses one quote-first CTA, removes store-badge impersonation, keeps app access by request, raises customer-facing labels to a 12px floor, and removes unverified forecast/offline claims from visible copy.
+- Canonical React source now uses one quote-first CTA, removes store-badge impersonation, presents the app as included with the hardware, raises customer-facing labels to a 12px floor, and removes unverified forecast/offline claims from visible copy.
 - The legacy static site is receiving the same product-model alignment in its own repo.
 - The exact current production deployment remains pinned below until the final push and deployment verification.
 

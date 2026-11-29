@@ -21,6 +21,7 @@ MoldGuard watches one damp room, turns sustained humidity and temperature condit
 - Price: PHP 9,994, one-time, no subscription.
 - Scope: one small enclosed room per device.
 - Device: built-in thermoelectric dehumidifier with removable tank.
+- Companion app: included with the hardware.
 - Illustrative score: 38/100, using Safe / Watch / Act language.
 - Numeric risk threshold: not public until owner approval.
 - Measured GLB reference: approximately 318 × 255 × 159 mm. This is a source-model measurement, not a final production promise.

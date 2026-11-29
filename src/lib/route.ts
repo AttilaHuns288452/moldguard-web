@@ -71,9 +71,9 @@ const HEAD: Record<Location_, { title: string; description: string }> = {
       'Tell us what you want to know about MoldGuard, including the device, app, price, setup, availability, or concerns. No payment, no commitment.',
   },
   download: {
-    title: 'App access by request - MoldGuard',
+    title: 'MoldGuard app - MoldGuard',
     description:
-      'The companion app pairs with the MoldGuard device. App access is by request; store listings are not live yet.',
+      'The companion app for MoldGuard: live room status, Mold Risk Index history, alerts and device control. Included with the hardware.',
   },
   'not-found': {
     title: 'Page not found - MoldGuard',

@@ -5,9 +5,7 @@ const LINKS = [
   { href: '/features', label: 'Features' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/contact', label: 'Contact' },
-  // The footer keeps app access discoverable without presenting it as a live
-  // store destination. No store listing exists yet.
-  { href: '/download', label: 'App access (by request)' },
+  { href: '/download', label: 'App included with MoldGuard' },
 ]
 
 export default function Footer() {
