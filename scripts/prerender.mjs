@@ -23,12 +23,12 @@ const ROUTES = {
   features: {
     title: 'Features - MoldGuard',
     description:
-      'Mold Risk Index engine, predictive weather integration, automatic dehumidification, analytics, alerts and automations. How MoldGuard compares with passive absorbers and commercial dehumidifiers.',
+      'Mold Risk Index engine, sustained-condition tracking, automatic dehumidification, room history, alerts and control. See how MoldGuard compares with passive absorbers and commercial dehumidifiers.',
   },
   'how-it-works': {
     title: 'How it works - MoldGuard',
     description:
-      'The closed loop: sense the room, score the real mold risk, dehumidify on its own, and report status to the companion app. Plus setup and straight answers.',
+      'The closed loop: sense the room, score sustained conditions, run built-in dehumidification when needed, and report status to the companion app.',
   },
   contact: {
     title: 'Request a quote - MoldGuard',
@@ -36,9 +36,9 @@ const ROUTES = {
       'Tell us what you want to know about MoldGuard, including the device, app, price, setup, availability, or concerns. No payment, no commitment.',
   },
   download: {
-    title: 'Get the MoldGuard app - MoldGuard',
+    title: 'App access by request - MoldGuard',
     description:
-      'The companion app for the MoldGuard device: live risk score, alerts and control. Pairs with the hardware; request the build from the team.',
+      'The companion app pairs with the MoldGuard device. App access is by request; store listings are not live yet.',
   },
   '__404__': {
     title: 'Page not found - MoldGuard',

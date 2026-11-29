@@ -36,10 +36,10 @@ export default function RiskGaugeCard() {
             same word twice, 8px apart. The score's band is legible from the axis
             plus the needle; the aria-label carries it for screen readers. */}
       </div>
-      <div className="mt-2 flex justify-between px-4 text-[10px] tracking-[0.08em] text-ink-3 uppercase">
+      <div className="mt-2 flex justify-between px-4 text-[12px] tracking-[0.08em] text-ink-3 uppercase">
         <span>Safe</span><span>Watch</span><span>Act</span>
       </div>
-      <figcaption className="mt-3 border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-ink-3">
+      <figcaption className="mt-3 border-t border-line px-4 py-2.5 text-[12px] leading-relaxed text-ink-3">
         Closet · 82% RH · 26h · dew −0.4°C
       </figcaption>
     </figure>

@@ -88,7 +88,7 @@ export default function Meet() {
             {MEET.stages.map((s, i) => (
               <Reveal key={s.n} delay={90 + i * 40} as="li">
                 <div className="flex items-baseline gap-3 border-t border-line py-3">
-                  <span className="measure shrink-0 text-[10.5px] tracking-[0.16em] text-accent-ink">{s.n}</span>
+                  <span className="measure shrink-0 text-[12px] tracking-[0.16em] text-accent-ink">{s.n}</span>
                   <div>
                     <p className="text-[0.9375rem] font-[650] text-deep">{s.title}</p>
                     <p className="mt-0.5 text-[13.5px] leading-snug text-ink-2">{s.body}</p>
@@ -111,7 +111,7 @@ export default function Meet() {
             <div ref={stageRef} className="relative flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card">
               <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
                 <span className="text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
-                <span className="measure text-[11px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
+                <span className="measure text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
               {/* flex-1, not a viewport clamp. The card is stretched to match the
                 components list beside it (692px), but a clamp(400px,58vh,560px)
@@ -127,16 +127,13 @@ export default function Meet() {
               </div>
               {/* The view toggle belongs to the model it changes, so it sits in the
                   card footer beside the view name it controls. */}
-              <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-                <span className="text-[11px] text-ink-3">
-                  {mode === 'explode' ? 'Parts offset along their own axis' : 'Select a part to inspect it'}
-                </span>
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => { setMode('tour'); setActive(null) }}
                     aria-pressed={mode === 'tour'}
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[11.5px] transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition-colors ${
                       mode === 'tour' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
                     }`}
                   >
@@ -146,7 +143,7 @@ export default function Meet() {
                     type="button"
                     onClick={() => { setMode('explode'); setAutoSpin(false); setActive(null) }}
                     aria-pressed={mode === 'explode'}
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[11.5px] transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition-colors ${
                       mode === 'explode' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
                     }`}
                   >
@@ -158,11 +155,12 @@ export default function Meet() {
                     aria-pressed={autoSpin}
                     aria-label={autoSpin ? 'Stop auto-rotating the model' : 'Auto-rotate the model'}
                     title={autoSpin ? 'Stop auto-rotation' : 'Auto-rotate'}
-                    className={`grid size-9 place-items-center rounded-tight border transition-colors ${
+                    className={`inline-flex min-h-11 min-w-[120px] items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition-colors ${
                       autoSpin ? 'border-accent-ink bg-[#2563eb0f] text-deep' : 'border-line text-ink-3 hover:border-line-hi'
                     }`}
                   >
                     <RefreshCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    {autoSpin ? 'Stop rotation' : 'Auto-rotate'}
                   </button>
                 </div>
               </div>
@@ -178,14 +176,14 @@ export default function Meet() {
               <div className="min-h-[clamp(150px,22vh,240px)] border-b border-line p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-[650] tracking-[0.12em] text-accent uppercase">
+                    <p className="text-[12px] font-[650] tracking-[0.12em] text-accent uppercase">
                       {selected ? 'Selected component' : 'Components'}
                     </p>
                     <h3 className="mt-1.5 text-[1.25rem] font-[650] leading-tight text-deep">
                       {selected ? selected.name : 'Pick a component'}
                     </h3>
                   </div>
-                  {selected && <span className="measure mt-1 shrink-0 text-[11px] text-ink-3">
+                  {selected && <span className="measure mt-1 shrink-0 text-[12px] text-ink-3">
                     {Math.round(selected.size[0]*1000)} × {Math.round(selected.size[2]*1000)} × {Math.round(selected.size[1]*1000)} mm
                   </span>}
                 </div>
@@ -214,13 +212,13 @@ export default function Meet() {
                   the same word twice in one card. */}
               <div className="flex items-center justify-end gap-2 border-b border-line bg-paper-deep/50 px-4 py-2.5">
                 <div className="flex items-center gap-1">
-                  <span className="measure mr-1.5 text-[11px] text-ink-3">{active ? `Step ${tourStep + 1} of ${TOUR.length}` : 'Guided tour'}</span>
+                  <span className="measure mr-1.5 text-[12px] text-ink-3">{active ? `Step ${tourStep + 1} of ${TOUR.length}` : 'Guided tour'}</span>
                   <button type="button" onClick={() => step(-1)} aria-label="Previous component"
-                    className="grid size-10 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-line-hi hover:text-ink">
+                    className="grid size-11 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-line-hi hover:text-ink">
                     <ArrowLeft className="size-3.5" strokeWidth={2} />
                   </button>
                   <button type="button" onClick={() => step(1)} aria-label="Next component"
-                    className="grid size-10 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-line-hi hover:text-ink">
+                    className="grid size-11 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-line-hi hover:text-ink">
                     <ArrowRight className="size-3.5" strokeWidth={2} />
                   </button>
                 </div>
@@ -240,14 +238,14 @@ export default function Meet() {
                         type="button"
                         onClick={() => pick(p.id)}
                         aria-pressed={on}
-                        className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                        className={`flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                           on ? 'bg-[#2563eb0a]' : 'hover:bg-paper-deep/60'
                         }`}
                       >
                         {/* the list number is the part's own index in the documented
                             order, not its tour position: the tour only covers 8 of
                             the 12 parts, so the rest read as em dashes */}
-                        <span className={`measure w-4 shrink-0 text-[11px] ${on ? 'text-accent' : 'text-ink-3'}`}>
+                        <span className={`measure w-4 shrink-0 text-[12px] ${on ? 'text-accent' : 'text-ink-3'}`}>
                           {String(PARTS.indexOf(p) + 1).padStart(2, '0')}
                         </span>
                         <span className={`flex-1 text-[13px] ${on ? 'font-[650] text-deep' : 'text-ink-2'}`}>
@@ -261,7 +259,7 @@ export default function Meet() {
               </ul>
 
               <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-                <span className="text-[11px] text-ink-3">
+                <span className="text-[12px] text-ink-3">
                   {PARTS.length} documented components
                 </span>
               </div>

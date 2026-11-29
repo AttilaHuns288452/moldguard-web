@@ -17,17 +17,17 @@
 - Numeric threshold 70 appeared in the consumer UI and was not approved by the current product register.
 - The supplied product brief confirms a built-in thermoelectric dehumidifier, one small enclosed room, PHP 9,994, no subscription, and quote-first flow.
 
-## Implementation round
+## Implementation round, 2026-11-29
 
-The canonical React worker is applying the confirmed consistency pass only. The static legacy repo remains untouched in this round because the supplied target brief says not to edit it.
+The canonical React source has now received the CTA, app-access, one-room, readable-text, and unverified-feature alignment. The legacy static repo is being aligned in a separate pass and will be verified before either deployment is claimed live.
 
 Acceptance gates:
 
-- One CTA label and one quote-first route.
+- One quote-first CTA and one quote route.
+- App access is secondary and honest: no store links until real listings exist.
 - One-room consumer app story using one score format and plain labels.
-- One FAQ route with roughly eight distinct questions.
-- No public numeric threshold.
-- Dimensions either match the measured GLB or are labelled as source-model measurement.
+- No public numeric threshold or unverified offline/weather promise.
+- Dimensions match the supplied GLB measurement and remain qualified.
 - Existing 3D source and flicker fix remain intact.
 
 ## Verification contract
@@ -43,6 +43,18 @@ Run on the exact final tree:
 - Playwright route/viewport screenshots and content consistency scans
 - No real form submission. Google Forms is verified by intercepted payload only.
 
-## Remaining caps
+## Verified alignment round, 2026-11-29
+
+- Canonical React source now uses one quote-first CTA, removes store-badge impersonation, keeps app access by request, raises customer-facing labels to a 12px floor, and removes unverified forecast/offline claims from visible copy.
+- The legacy static site is receiving the same product-model alignment in its own repo.
+- The exact current production deployment remains pinned below until the final push and deployment verification.
+
+## Final local loop, 2026-11-29
+
+- Five routes × five viewports: 25 fresh Playwright cases at 1440, 1024, 768, 390 and 360px.
+- Zero horizontal overflow, zero broken images, zero request failures, zero page/console errors, and zero customer-facing text below 12px.
+- All visible controls meet the 44px target after correcting the model toolbar and component-list controls; only the visually hidden skip link is below that size in the raw DOM scan.
+- `npm run build`, `npm run lint`, `node scripts/axe.cjs`, `node scripts/model_check.mjs`, and `node scripts/check_flicker.mjs` pass on the final local tree. Lint remains warning-only on pre-existing style/effect items.
+- The WebGL lifecycle fix replaces the per-hotspot Drei Html root with a deferred-cleanup overlay and cancels deferred Canvas mounting on route teardown. Fresh QA records zero R3F root-unmount errors.
 
 Real GPU rendering, final product photography, final production dimensions, threshold approval, final app package/store links, and warranty/fulfilment terms require owner or hardware-team confirmation.

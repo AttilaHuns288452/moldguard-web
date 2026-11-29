@@ -71,7 +71,7 @@ export default function Loop() {
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-end lg:gap-14">
           <div>
             <Reveal>
-              <p className="flex items-center gap-2.5 text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">
+              <p className="flex items-center gap-2.5 text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">
                 <span aria-hidden="true" className="h-px w-6 bg-accent" />
                 {LOOP.label}
               </p>
@@ -121,7 +121,7 @@ export default function Loop() {
                     {on && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
                     <span className="flex items-center justify-between gap-2">
                       <span
-                        className={`measure grid size-7 place-items-center rounded-[4px] text-[11px] ${
+                        className={`measure grid size-7 place-items-center rounded-[4px] text-[12px] ${
                           on ? 'bg-deep font-semibold text-white' : 'text-ink-3'
                         }`}
                       >
@@ -156,7 +156,7 @@ export default function Loop() {
                 <path d="M985 2v5M985 7H92" stroke="#9fb8d4" strokeWidth="1.4" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
                 <path d="m99 3-7 4 7 4" stroke="#2563eb" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
               </svg>
-              <p className="relative flex items-center gap-1.5 bg-card px-2.5 text-[10.5px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
+              <p className="relative flex items-center gap-1.5 bg-card px-2.5 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
                 <RotateCcw aria-hidden="true" strokeWidth={2} className="size-3" />
                 Continuous monitoring returns to sense
               </p>
@@ -205,7 +205,7 @@ export default function Loop() {
           <ol className="mt-8 grid gap-x-10 gap-y-7 md:grid-cols-3">
             {SETUP.steps.map((s, n) => (
               <Reveal as="li" key={s.n} delay={n * 60} className="border-t-2 border-deep pt-4">
-                <span className="measure text-[11px] tracking-[0.14em] text-accent">0{s.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-accent">0{s.n}</span>
                 <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s.title}</h3>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
               </Reveal>

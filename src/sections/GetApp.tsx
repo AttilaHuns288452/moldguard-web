@@ -62,10 +62,11 @@ export default function GetApp() {
             <Reveal delay={160}>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a
-          href="mailto:moldguard.dev.team@gmail.com?subject=MoldGuard%20app%20access"
+          href="/contact"
+          onClick={(e) => { e.preventDefault(); navigate('contact') }}
           className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent-ink px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
         >
-          App access by request
+          Request a quote
         </a>
                 <a
                   href="/how-it-works"
@@ -111,7 +112,7 @@ export default function GetApp() {
                   >
                     moldguard-web.vercel.app/download
                   </a>
-                  <p className="mt-2 border-t border-line pt-2 text-[11.5px] leading-relaxed text-ink-3">
+                  <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
                     Email the team and they send the build for your phone.
                   </p>
                 </div>
@@ -134,7 +135,7 @@ export default function GetApp() {
         <div className="relative mt-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-[12px] text-ink-3">Four screens from the companion app, scrolling.</p>
-          <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-10 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
+          <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-11 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
         </div>
         {/* Continuous ticker, not a slide-stepper: the track is rendered twice and
             translated by exactly one copy, so it loops with no visible seam. */}

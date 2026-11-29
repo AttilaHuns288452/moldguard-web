@@ -59,7 +59,7 @@ export default function Features() {
                       <span className="fx-icon" aria-hidden="true">
                         <Icon className="size-[18px]" strokeWidth={1.75} />
                       </span>
-                      <span className="measure text-[10.5px] tracking-[0.14em] text-ink-3">{f.n.padStart(2, '0')}</span>
+                      <span className="measure text-[12px] tracking-[0.14em] text-ink-3">{f.n.padStart(2, '0')}</span>
                     </div>
                     <h3 className="mt-4 text-[1.02rem] leading-snug">{f.title}</h3>
                     <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{f.body}</p>

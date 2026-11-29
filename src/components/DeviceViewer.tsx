@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { RotateCcw, RefreshCw, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { PartId } from './parts'
 
@@ -42,37 +42,69 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
   const [zoom, setZoom] = useState(1)
   const [hovering, setHovering] = useState(false)
   const [armed, setArmed] = useState(false)
+  const alive = useRef(true)
+  const idleMount = useRef<number | null>(null)
+  const timedMount = useRef<number | null>(null)
   // DeviceScene's setup effect depends on these, so an inline arrow re-ran the
   // whole GLB import + material build on every zoom step and hover. Stable
   // identities keep setup to once per model.
-  const handleLoaded = useCallback(() => setLoaded(true), [])
-  const handleHover = useCallback(() => setHovering(true), [])
+  const handleLoaded = useCallback(() => { if (alive.current) setLoaded(true) }, [])
+  const handleError = useCallback(() => { if (alive.current) setFailed(true) }, [])
+  const handleHover = useCallback(() => { if (alive.current) setHovering(true) }, [])
 
   // Mount lazily (first time it comes near the viewport) but keep tracking
   // visibility afterwards: this stage and the hero stage are both real WebGL
   // contexts, and leaving both rendering off-screen halved the frame rate for
-  // whichever one the user was actually looking at.
+  // whichever one the user was actually looking at. Cancel the deferred mount
+  // on route teardown so a stale callback cannot create a Canvas after its host
+  // has gone away.
   useEffect(() => {
     const el = hostRef.current
     if (!el) return
-    let armed = false
+    let disposed = false
+    let scheduled = false
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    const mount = () => {
+      idleMount.current = null
+      timedMount.current = null
+      if (!disposed) setMounted(true)
+    }
+    const scheduleMount = () => {
+      if (disposed || scheduled) return
+      scheduled = true
+      if (win.requestIdleCallback) {
+        idleMount.current = win.requestIdleCallback(mount, { timeout: 1200 })
+      } else {
+        timedMount.current = window.setTimeout(mount, 300)
+      }
+    }
     const io = new IntersectionObserver(
       (entries) => {
+        if (disposed) return
         const shown = entries.some((e) => e.isIntersecting)
         setVisible(shown)
-        if (!shown) return
-        if (armed) return
-        armed = true
-        if ('requestIdleCallback' in window) {
-          (window as unknown as { requestIdleCallback: (cb: () => void, o?: { timeout: number }) => void })
-            .requestIdleCallback(() => setMounted(true), { timeout: 1200 })
-        } else setTimeout(() => setMounted(true), 300)
+        if (shown) scheduleMount()
       },
       // a little slack so the model is ready before it is centred on screen
       { rootMargin: '200px' },
     )
     io.observe(el)
-    return () => io.disconnect()
+    return () => {
+      disposed = true
+      alive.current = false
+      io.disconnect()
+      if (idleMount.current !== null) {
+        win.cancelIdleCallback?.(idleMount.current)
+        idleMount.current = null
+      }
+      if (timedMount.current !== null) {
+        window.clearTimeout(timedMount.current)
+        timedMount.current = null
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -156,7 +188,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
         aria-label="Interactive 3D model of the MoldGuard assembly. Drag to orbit, scroll to zoom, and select a component to read about it."
       >
         {mounted && !failed ? (
-          <SceneBoundary onError={() => setFailed(true)}>
+          <SceneBoundary onError={handleError}>
           <Suspense fallback={null}>
             <Scene
               active={active}
@@ -169,6 +201,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
               onHoverHotspot={handleHover}
               hotspots={hotspots}
               nudgeX={nudgeX}
+              portal={hostRef as RefObject<HTMLElement>}
               visible={visible}
             />
           </Suspense>
@@ -183,7 +216,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
         )}
 
         {failed && (
-          <p className="absolute inset-x-0 bottom-2 px-4 text-center text-[11px] leading-snug text-ink-3">
+          <p className="absolute inset-x-0 bottom-2 px-4 text-center text-[12px] leading-snug text-ink-3">
             Static view: this device cannot run the interactive 3D model. Every component is listed beside it.
           </p>
         )}
@@ -195,33 +228,33 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
 
       {!failed && chrome && (
         <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-2 pb-1">
-          <span className="text-[11px] text-ink-3">
+          <span className="text-[12px] text-ink-3">
             {armed ? 'Drag to orbit · scroll to zoom · Esc to release' : loaded ? 'Select to explore · drag to orbit' : 'Preparing the 3D view'}
           </span>
           <div className="flex items-center gap-0.5">
             <button type="button" onClick={() => setZoom((z) => Math.min(2.4, z + 0.18))}
-              className="grid size-10 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
+              className="grid size-11 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
               aria-label="Zoom in">
               <ZoomIn className="size-4" strokeWidth={1.9} />
             </button>
             <button type="button" onClick={() => setZoom((z) => Math.max(0.55, z - 0.18))}
-              className="grid size-10 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
+              className="grid size-11 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
               aria-label="Zoom out">
               <ZoomOut className="size-4" strokeWidth={1.9} />
             </button>
             <button type="button" onClick={() => { onSelect(null); setZoom(1); setResetKey((k) => k + 1) }}
-              className="grid size-10 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
+              className="grid size-11 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink"
               aria-label="Reset the view">
               <RotateCcw className="size-3.5" strokeWidth={1.9} />
             </button>
             <button type="button" onClick={() => setResetKey((k) => k + 1)}
-              className="grid size-10 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:hidden"
+              className="grid size-11 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:hidden"
               aria-label="Recentre">
               <RefreshCw className="size-3.5" strokeWidth={1.9} />
             </button>
             <button type="button"
               onClick={() => hostRef.current?.parentElement?.requestFullscreen?.().catch(() => {})}
-              className="hidden size-10 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:grid"
+              className="hidden size-11 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:grid"
               aria-label="View the model fullscreen">
               <Maximize2 className="size-3.5" strokeWidth={1.9} />
             </button>

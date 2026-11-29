@@ -116,7 +116,7 @@ export default function Hero() {
               />
               {/* The unit is shown open on purpose: the panels are modelled apart
                   in the SketchUp file, and the interior IS the product argument. */}
-              <p className="mt-2 px-1 text-center text-[11px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-[12px] sm:text-ink sm:backdrop-blur-sm">
+              <p className="mt-2 px-1 text-center text-[12px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-[12px] sm:text-ink sm:backdrop-blur-sm">
                 Open cutaway &middot; {HERO.stageNote}
               </p>
             </div>
@@ -126,11 +126,11 @@ export default function Hero() {
               the photo's right edge into the white frame, as the PDF does. */}
           <div className="mt-3 rounded-soft border border-[#2b5c8f]/70 bg-deep/95 p-3 shadow-e3 backdrop-blur-sm sm:absolute sm:-right-4 sm:bottom-3 sm:mt-0 sm:w-[164px] sm:rounded-shell sm:p-3">
             <p className="fx-tag w-fit border-[#eaf2fc44] bg-[#eaf2fc12] text-on-dark-2">Sample data</p>
-            <p className="mt-2.5 text-[10px] tracking-[0.08em] text-on-dark-2 uppercase">Mold Risk Index</p>
+            <p className="mt-2.5 text-[12px] tracking-[0.08em] text-on-dark-2 uppercase">Mold Risk Index</p>
             <p className="measure mt-0.5 text-[30px] leading-none font-semibold text-white">
               38<span className="text-[13px] text-on-dark-2">/100</span>
             </p>
-            <p className="mt-1 flex items-center justify-between gap-2 whitespace-nowrap text-[11px] text-on-dark-2">
+            <p className="mt-1 flex items-center justify-between gap-2 whitespace-nowrap text-[12px] text-on-dark-2">
               <span>Conditions steady</span>
             </p>
             {/* ONE room: one device is scoped to one small room. The band names are

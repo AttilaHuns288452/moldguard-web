@@ -28,7 +28,7 @@ export default function Problem() {
           {PROBLEM.items.map((it, i) => (
             <Reveal key={it.n} delay={i * 60}>
               <div className="card-lift flex h-full flex-col justify-start border-b border-line py-6">
-                <span className="measure text-[11px] tracking-[0.16em] text-accent-ink">{it.n}</span>
+                <span className="measure text-[12px] tracking-[0.16em] text-accent-ink">{it.n}</span>
                 <h3 className="mt-2 text-[1.13rem] font-[650] text-deep">{it.title}</h3>
                 <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{it.body}</p>
               </div>

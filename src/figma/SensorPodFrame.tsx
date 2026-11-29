@@ -32,7 +32,7 @@ export default function SensorPodFrame({ label = 'Sensor pod' }: { label?: strin
         <circle cx="60" cy="92" r="9" fill="#c3d4e6" />
         <circle cx="60" cy="132" r="9" fill="#c3d4e6" />
       </svg>
-      <figcaption className="mt-2 text-[11.5px] text-ink-3">{label}</figcaption>
+      <figcaption className="mt-2 text-[12px] text-ink-3">{label}</figcaption>
     </figure>
   )
 }

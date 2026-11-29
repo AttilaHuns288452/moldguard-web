@@ -75,12 +75,14 @@ See [`docs/OVERNIGHT_REPORT.md`](docs/OVERNIGHT_REPORT.md) for the full pass:
 per-page band maps sampled from the PDF, one lede size, one button radius, one
 entrance duration. Screenshots in `docs/screenshots/`.
 
-## Known limitations
+## Distribution and owner inputs
 
-- **Lighthouse performance reads 58 in this container** because the 3D mesh
-  renders through SwiftShader software GL. Blocking the GLB gives 76 with 480 ms
-  TBT, which is the real-user shape. Re-measure on GPU hardware before quoting.
-- `og.png` is the designed share card (`public/og-card.png` was a duplicate, now removed); regenerate if the headline or product shot changes.
-- Vercel SSO protection is enabled at team level, so only the production alias
-  `moldguard-web.vercel.app` is public; raw `*-projects.vercel.app` URLs redirect
-  to a Vercel login. That is a team setting, deliberately not changed here.
+- No Google Play or App Store listing is live. The `/download` page intentionally shows app access by request and non-clickable store-status copy. Add real listing URLs only after they exist.
+- Final production photography, final production dimensions, threshold approval, warranty, delivery, service and fulfilment terms remain owner-held inputs.
+
+## Verification status, 2026-11-29
+
+- Local build and prerender pass after the claim/CTA/app-story alignment.
+- Local axe, model-presence and six-frame flicker checks pass on the current release baseline.
+- The current QA route cycle still needs a clean R3F teardown run before a zero-console-error release claim.
+- The current Vercel production deployment is still commit `84a56a0`; local alignment commits are not live until pushed and rebuilt.

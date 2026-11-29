@@ -21,8 +21,7 @@
 | C14 | Internal component/BOM cost is not a customer price. | Feasibility study vs proposal; superseded premium/development-fee copy removed | Do not surface component cost or development fees on customer pages. |
 | C15 | The device is intended for one small enclosed room; numeric coverage is omitted. | Source documents conflict (9.7 m³ vs 30 m³) | No numeric room-coverage claim; suitability confirmed in the inquiry. |
 | C16 | Customer-facing enclosure dimensions are approximately 318 × 255 × 159 mm. | Measured `public/moldguard.glb` / `src/components/parts.ts` | Measured GLB dimensions; qualify as approximate because final production dimensions are not confirmed. |
-| C17 | The exact numeric automation threshold is not approved for customer-facing use. | Risk logic is unresolved in current source material | Keep the threshold unresolved; do not publish a numeric threshold and use qualitative Safe / Watch / Act language. |
-
-## Publishing rule
+| C18 | Forecast integration, offline Bluetooth control, and final connectivity behavior are production features. | Proposal describes them as objectives/under evaluation; current implementation does not expose a verified live path. | Keep out of unqualified customer copy until verified. |
+| C19 | Store badges imply live distribution. | No Play/App Store URL exists. | Use plain app-access-by-request copy with non-clickable status treatment. |
 
 Before changing visible product copy, update this register and verify the claim against the PDF, proposal, current hardware source, or an explicitly labelled illustrative-data decision. Never convert demo values, planned features, or unresolved BOM details into unqualified production claims.

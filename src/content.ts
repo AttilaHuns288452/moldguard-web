@@ -13,7 +13,7 @@
  * it is not a mold diagnostic and does not guarantee prevention.
  *
  * p1 — hero, problem, meet, sense/score/act, features, ownership, placement, closing
- * p2 — capabilities: risk engine, predictive weather, dehumidification, sensors, analytics
+ * p2 — capabilities: risk engine, room trends, dehumidification, sensors, analytics
  * p3 — closed loop, four stages, setup, FAQ, closing
  * p4 — contact, quote steps, team
  * p5 — app download
@@ -171,12 +171,14 @@ export const CTA = {
   primary: OFFER.cta,
   // Never a second contact link: this route already ends on /contact.
   secondary: { label: 'View the app', href: '/download' },
-  downloadSecondary: { label: 'Request the app build', href: `mailto:${CONTACT.email}?subject=MoldGuard%20app%20build` },
+  downloadSecondary: { label: 'See how it works', href: '/how-it-works' },
 }
 
 export const CAPABILITIES = {
   title: 'Mold-specific intelligence, end to end.',
-  lede: "Warm, humid rooms are mold's ideal habitat. A humidity reading alone does not show how long damp conditions have persisted. MoldGuard reads the full picture, humidity, temperature, exposure duration, and virtual dew point margin, adds weather foresight, and responds on its own.",
+  // The supplied sources describe forecast integration as planned/under
+  // evaluation, so keep it out of the base offer until it is verified live.
+  lede: "Warm, humid rooms are mold's ideal habitat. A humidity reading alone does not show how long damp conditions have persisted. MoldGuard reads humidity, temperature, exposure duration and a dew-point estimate, then responds on its own.",
   blocks: [
     {
       n: '01',
@@ -187,8 +189,8 @@ export const CAPABILITIES = {
     },
     {
       n: '02',
-      eyebrow: 'Predictive weather integration',
-      body: 'The backend pulls external forecasts and combines them with current and historical indoor readings, so the system anticipates a humidity surge instead of only reacting to one.',
+      eyebrow: 'Room trend context',
+      body: 'Indoor readings and their duration are kept together so you can see when a room needs attention instead of reacting to one short spike.',
     },
   ],
 }
@@ -243,8 +245,8 @@ export const LOOP = {
     },
     {
       n: '02', kicker: 'ANALYZE', head: 'Turn readings into a risk score.',
-      body: "The Mold Risk Index combines humidity, temperature, and how long those conditions persist, instead of reacting to a single humidity threshold. That's what makes the prediction early: it catches the window where mold can start, before it does. Outdoor forecast data sharpens that window further.",
-      meta: 'Closet 82% RH · 26h sustained · Dew point margin −0.4°C',
+      body: "The Mold Risk Index combines humidity, temperature, and how long those conditions persist, instead of reacting to a single humidity threshold. It catches a sustained pattern before it becomes visible.",
+      meta: 'Illustrative room reading · 26h sustained',
     },
     {
       n: '03', kicker: 'RESPOND · AUTO', head: 'Act: dehumidify, no hands.',
@@ -253,7 +255,7 @@ export const LOOP = {
     },
     {
       n: '04', kicker: 'PROTECT', head: 'Report: see the room while you are away.',
-      body: 'Live status and history live in the companion app. The moment risk rises you get an alert, and the dehumidifier has already responded. When the device is online you can step in with manual override from wherever you are; locally, Bluetooth control keeps working without the internet.',
+      body: 'Live status and history live in the companion app. The moment risk rises you get an alert, and the dehumidifier has already responded. When the device is online you can step in with manual override from wherever you are.',
       meta: 'History, alerts, control · device online',
     },
   ],
@@ -278,7 +280,7 @@ export const FAQ = {
     { q: 'Why not just buy a cheap dehumidifier?', a: 'A dehumidifier dries when you switch it on. MoldGuard also decides when that should happen, using humidity, temperature and how long the room has stayed damp rather than one humidity reading. You are paying for the sensing and the automatic response in the same unit. If you only need a fan and a compressor on a manual switch, a cheaper unit covers that.' },
     { q: 'What does the app show?', a: 'Live status for the room: the readings behind the score, humidity and temperature history, alerts, and manual override when the device is online. The app is a companion to the device; monitoring and dehumidification run on the unit itself.' },
     { q: 'What room does one device cover?', a: 'One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; confirm suitability for your room in the inquiry.' },
-    { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted, then pair it with the companion app on Wi-Fi. The device keeps monitoring and dehumidifying on its own if the internet goes down; local Bluetooth control remains available, while remote status, alerts and app control need the device online.' },
+    { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted, then pair it with the companion app while the device is online. The quotation confirms the final setup and connectivity details for your device.' },
     { q: 'How much is it, and what happens after I request a quote?', a: 'The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Your written quotation confirms availability, delivery, warranty and service terms before you commit. No payment is taken on this site.' },
   ],
 }
@@ -426,7 +428,7 @@ export const COMPARISON = {
     },
     {
       option: 'MoldGuard (ours)',
-      does: 'Mold Risk Index (humidity + temperature + duration), predictive weather integration, closed-loop auto-dehumidification, water-tank monitoring, web + mobile dashboard.',
+      does: 'Mold Risk Index (humidity + temperature + duration), closed-loop auto-dehumidification, water-tank monitoring and an illustrative web + mobile dashboard.',
       cost: 'One-time hardware price.',
       drawbacks: 'One small room per device; needs a power source; periodic tank emptying.',
       ours: true,
@@ -448,32 +450,32 @@ export const PARTS_TRUST = {
     {
       n: '01',
       title: 'Humidity & temperature sensing',
-      body: 'SHT41 relative-humidity and temperature sensor, read continuously rather than polled once per minute. Humidity and temperature are the two core inputs to the Mold Risk Index.',
+      body: 'The sensing module measures room humidity and temperature for the Mold Risk Index. Final component selection is confirmed in the product documentation.',
     },
     {
       n: '02',
       title: 'Condensate reservoir sensing',
-      body: 'VL53L0X time-of-flight ranging measures the distance to the water surface to estimate fill level, and a normally-closed magnetic reed switch confirms the removable reservoir is properly seated.',
+      body: 'The removable reservoir is monitored for fill level and seating so the device can report when it needs attention. The exact sensor implementation remains a hardware-source detail.',
     },
     {
       n: '03',
       title: 'Dehumidification unit',
-      body: 'Thermoelectric TEC-12706 Peltier cooling stack between heat exchangers, with an 80 mm fan moving room air across the heatsink. Condensate is collected in a removable reservoir, with capacity tracked by a time-of-flight sensor.',
+      body: 'A thermoelectric cooling stack and fan pull moisture from the air into the removable reservoir. Final component and capacity details are confirmed in the quotation.',
     },
     {
       n: '04',
       title: 'Brain & connectivity',
-      body: 'ESP32-S3 N16R8 running the risk engine and the automation rule, publishing over Wi-Fi to the app. Standard MQTT broker and open backend - no vendor-locked ecosystem.',
+      body: 'The device runs the risk engine and automation rule, then shares status with the companion app while it is online. Final connectivity details are confirmed in the quotation.',
     },
     {
       n: '05',
       title: 'Enclosure & placement',
-      body: 'ABS enclosure, approximately 318 × 255 × 159 mm from the supplied GLB, standing on a tabletop or mounted to a wall. Final production dimensions may vary; the lower bay holds the removable 1-litre reservoir and the upper bay holds the electronics and LCD.',
+      body: 'The supplied GLB measures approximately 318 × 255 × 159 mm and is shown as a technical assembly. Final production dimensions and enclosure materials may vary.',
     },
     {
       n: '06',
       title: 'Software stack',
-      body: 'Web dashboard and companion app on a standard stack, with a weather API for forecast-based anticipation. The rule the system runs is printed on screen, not hidden in a black box.',
+      body: 'The companion app and device experience are illustrative in this site. The rule is explained in plain language rather than presenting an unverified implementation stack.',
     },
   ],
 }

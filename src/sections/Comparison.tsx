@@ -65,7 +65,7 @@ export default function Comparison() {
                   <dl className="mt-2 grid gap-1.5">
                     {[['What it does', r.does], ['Cost model', r.cost], ['Drawbacks', r.drawbacks]].map(([k, v]) => (
                       <div key={k} className="grid grid-cols-[86px_1fr] gap-2">
-                        <dt className="text-[11.5px] font-[650] tracking-[0.08em] text-ink-3 uppercase">{k}</dt>
+                        <dt className="text-[12px] font-[650] tracking-[0.08em] text-ink-3 uppercase">{k}</dt>
                         <dd className="text-[13.5px] leading-relaxed text-ink-2">{v}</dd>
                       </div>
                     ))}

@@ -30,9 +30,9 @@ export type Part = {
 
 export const PARTS: Part[] = [
   {
-    id: 'sensor', name: 'SHT41 sensor',
-    what: 'SHT41 relative-humidity and temperature sensor, with the VL53L0X time-of-flight sensor beside it.',
-    role: 'Two of the four Mold Risk Index inputs. Humidity and temperature are the core of the score, not a side reading.',
+    id: 'sensor', name: 'Room sensors',
+    what: 'The humidity and temperature sensors that read the room conditions.',
+    role: 'Core inputs to the Mold Risk Index. They show whether the room is becoming damp and how long it stays that way.',
     at: [-0.0752, 0.154, -0.204], size: [0.0315, 0.0477, 0.1151],
     face: 'front',
   },

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
+import HtmlOverlay from './HtmlOverlay'
 import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { PARTS, PART_NO, type PartId } from './parts'
@@ -70,12 +71,14 @@ type Props = {
   nudgeX?: number
   /** false when the stage is off-screen: stops the render loop entirely */
   visible?: boolean
+  /** Stable DOM target for Drei Html labels; prevents an imperative root target swap. */
+  portal?: RefObject<HTMLElement>
 }
 
 const PART_NODE_MATCHERS: Partial<Record<PartId, RegExp>> = {
-  // These names are the export's actual semantic groups. Matching them avoids
-  // selecting a wall just because its bounding box happens to cross a hotspot.
-  sensor: /dht11|vl53l0x/i,
+  // The export's semantic groups are used for picking, but customer copy stays
+  // on plain-language names in parts.ts.
+  sensor: /dht11|vl53l0x|sht41|sensor/i,
   controller: /esp32/i,
   relay: /relay_module/i,
   peltier: /peltier_thermoelectric_cooler/i,
@@ -570,12 +573,13 @@ function Rig({ active, mode, autoSpin, resetKey, onLoaded, zoom, nudgeX = 0, onS
   return null
 }
 
-function Hotspot({ part, open, onSelect, onHover }: {
+function Hotspot({ part, open, onSelect, onHover, portal }: {
   part: (typeof PARTS)[number]; open: boolean; onSelect: () => void; onHover: (v: boolean) => void
+  portal?: RefObject<HTMLElement>
 }) {
   return (
     <group position={part.at as unknown as THREE.Vector3Tuple}>
-      <Html center zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }}>
+      <HtmlOverlay center portal={portal} zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }} position={[0, 0, 0]}>
         <button
           type="button"
           onClick={onSelect}
@@ -590,7 +594,7 @@ function Hotspot({ part, open, onSelect, onHover }: {
               rather than an explanation. The number matches the legend beside
               the stage. */}
           <span
-            className={`grid size-6 place-items-center rounded-full border-2 text-[10px] font-bold tabular-nums transition-all duration-300 ${
+            className={`grid size-6 place-items-center rounded-full border-2 text-[12px] font-bold tabular-nums transition-all duration-300 ${
               open
                 ? 'border-accent bg-accent text-white shadow-[0_0_18px_3px_#2563ebaa]'
                 : 'border-white bg-deep/85 text-white hover:border-accent hover:bg-accent'
@@ -600,7 +604,7 @@ function Hotspot({ part, open, onSelect, onHover }: {
           </span>
           {open && <span className="absolute size-9 animate-pulse rounded-full border border-accent/50" />}
         </button>
-      </Html>
+      </HtmlOverlay>
     </group>
   )
 }
@@ -656,6 +660,7 @@ export default function DeviceScene(props: Props) {
           key={p.id} part={p} open={props.active === p.id}
           onSelect={() => props.onSelect(p.id)}
           onHover={(v) => { if (v) props.onHoverHotspot() }}
+          portal={props.portal}
         />
       ))}
     </Canvas>

@@ -31,7 +31,7 @@ export default function PartsTrust() {
               <details key={r.n} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-paper-deep/60 md:px-6 [&::-webkit-details-marker]:hidden">
                   <span className="flex items-baseline gap-4">
-                    <span className="measure text-[11px] tracking-[0.14em] text-accent-ink">{r.n}</span>
+                    <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">{r.n}</span>
                     <span className="text-[15px] font-[650] text-deep">{r.title}</span>
                   </span>
                   {/* the PDF's circular plus, rotated to a minus when open */}

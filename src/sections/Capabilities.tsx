@@ -1,4 +1,4 @@
-import { ArrowRight, CloudSun, House, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, House, SlidersHorizontal } from 'lucide-react'
 import { Reveal, LineReveal, Gauge } from '../components/ui'
 import { splitTitle } from '../lib/motion'
 import { CAPABILITIES } from '../content'
@@ -7,13 +7,13 @@ import '../styles/features-page.css'
 /**
  * /features opening: fact-led capability pair. The condensation photo stays as
  * the editorial anchor, but the two cards below now balance: one compact
- * instrument (score + qualitative band scale) against one process diagram (forecast → room
- * → decision) at the same optical weight. Both carry sample registers.
+ * instrument (score + qualitative band scale) against one process diagram (room → pattern
+ * → response) at the same optical weight. Both carry sample registers.
  */
 const FLOW = [
-  { icon: CloudSun, label: 'Forecast', note: 'Humidity trend for the next hours' },
   { icon: House, label: 'Room', note: 'Current + historical readings' },
-  { icon: SlidersHorizontal, label: 'Decision', note: 'Pre-empt the rise, not react to it' },
+  { icon: SlidersHorizontal, label: 'Pattern', note: 'Sustained conditions, not one spike' },
+  { icon: SlidersHorizontal, label: 'Response', note: 'Built-in drying when needed' },
 ]
 
 const BANDS = ['Safe', 'Watch', 'Act']
@@ -78,7 +78,7 @@ export default function Capabilities() {
                   <Gauge value={index} className="block w-full" />
                   <div className="fx-gauge-value">
                     <p className="measure text-[2.1rem] leading-none font-semibold text-deep">{index}</p>
-                    <p className="measure mt-1 text-[10.5px] tracking-[0.1em] text-ink-3 uppercase">of 100</p>
+                    <p className="measure mt-1 text-[12px] tracking-[0.1em] text-ink-3 uppercase">of 100</p>
                   </div>
                 </div>
 
@@ -104,12 +104,12 @@ export default function Capabilities() {
             </article>
           </Reveal>
 
-          {/* 02 — predictive weather: the same visual weight, as a chain not prose */}
+          {/* 02 — room pattern to built-in response: the same visual weight, as a chain not prose */}
           <Reveal delay={80}>
             <article className="fx-cap-card card-lift">
               <div className="flex items-baseline justify-between gap-4">
                 <span className="measure text-[12px] tracking-[0.14em] text-accent">{second.n}</span>
-                <span className="fx-tag">Forecast pipeline</span>
+                <span className="fx-tag">Room response</span>
               </div>
               <h2 className="mt-2">{second.eyebrow}</h2>
               <p className="fx-cap-body">{second.body}</p>
@@ -127,8 +127,7 @@ export default function Capabilities() {
                 <div>
                   <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">What changes</p>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
-                    Outdoor trend plus indoor history lets the loop act on the rise <em>before</em> the room
-                    stays in a high-risk pattern, instead of chasing a spike that already happened.
+                    Indoor history and sustained-condition tracking let the loop respond to a pattern instead of chasing one short spike.
                   </p>
                 </div>
               </div>

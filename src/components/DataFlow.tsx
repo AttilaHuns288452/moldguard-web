@@ -35,12 +35,12 @@ function Region({
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className={`grid size-9 shrink-0 place-items-center rounded-tight text-white ${focus ? 'bg-accent-ink' : 'bg-deep'}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-tight text-white ${focus ? 'bg-accent-ink' : 'bg-deep'}`}
         >
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="measure text-[10.5px] tracking-[0.16em] text-ink-3">{n} · {name}</p>
+          <p className="measure text-[12px] tracking-[0.16em] text-ink-3">{n} · {name}</p>
           <h3 className="mt-0.5 text-[15px] leading-tight font-[650] text-deep">{title}</h3>
         </div>
       </div>
@@ -61,8 +61,8 @@ export default function DataFlow() {
   return (
     <figure data-data-flow className="mt-8 overflow-hidden rounded-shell border border-line bg-card">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 md:px-7">
-        <span className="text-[11px] font-[650] tracking-[0.12em] text-ink-3 uppercase">{MEET.flowLabel}</span>
-        <span className="measure text-[11px] text-ink-3">{MEET.flowNote}</span>
+        <span className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">{MEET.flowLabel}</span>
+        <span className="measure text-[12px] text-ink-3">{MEET.flowNote}</span>
       </figcaption>
 
       {/* one shared dark rule across all three regions */}
@@ -78,11 +78,11 @@ export default function DataFlow() {
               <dl className="grid gap-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-[12.5px] text-ink-2">Temperature</dt>
-                  <dd className="text-[11.5px] text-ink-3">continuous</dd>
+                  <dd className="text-[12px] text-ink-3">continuous</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 border-t border-line pt-1">
                   <dt className="text-[12.5px] text-ink-2">Relative humidity</dt>
-                  <dd className="text-[11.5px] text-ink-3">continuous</dd>
+                  <dd className="text-[12px] text-ink-3">continuous</dd>
                 </div>
               </dl>
             </div>
@@ -136,7 +136,7 @@ export default function DataFlow() {
             <path d="M995 2v5M995 7H90" stroke="#9fb8d4" strokeWidth="1.4" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
             <path d="m97 3-7 4 7 4" stroke="#2563eb" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
           </svg>
-          <p className="relative flex items-center gap-1.5 bg-card px-3 text-[10.5px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
+          <p className="relative flex items-center gap-1.5 bg-card px-3 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
             <RotateCcw aria-hidden="true" strokeWidth={2} className="size-3 text-accent-ink" />
             Continuous monitoring returns to sense
           </p>

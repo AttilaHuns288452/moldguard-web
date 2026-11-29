@@ -37,7 +37,7 @@ export default function Placement() {
               chrome={false}
               hotspots={false}
             />
-            <p className="pointer-events-none absolute inset-x-4 bottom-3 text-center text-[11.5px] leading-snug text-ink-2">
+            <p className="pointer-events-none absolute inset-x-4 bottom-3 text-center text-[12px] leading-snug text-ink-2">
               {PLACEMENT.photoAlt}
             </p>
           </div>

@@ -45,7 +45,7 @@ export function Dial({
         </text>
       </svg>
       <div>
-        <p className="text-[0.6562rem] font-semibold tracking-[0.12em] text-ink-3 uppercase">{label}</p>
+        <p className="text-[0.75rem] font-semibold tracking-[0.12em] text-ink-3 uppercase">{label}</p>
         {sub && <p className="mt-1.5 text-[0.8125rem] leading-snug text-ink-2">{sub}</p>}
       </div>
     </div>

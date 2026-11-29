@@ -93,7 +93,7 @@ export default function RiskShowcase() {
                   <text x={84} y={78} textAnchor="middle" fontSize={36} fontWeight={700} fill={accent}
                     fontFamily="Spline Sans Mono, monospace">{Math.round(shown)}</text>
                   <text x={84} y={92} textAnchor="middle" fontSize={12} fill="#5b7591">of 100</text>
-                  <text x={84} y={102} textAnchor="middle" fontSize={10} fill="#5b7591"
+                  <text x={84} y={102} textAnchor="middle" fontSize={12} fill="#5b7591"
                     letterSpacing="1.6">{sc.band.toUpperCase()}</text>
 
                 </svg>

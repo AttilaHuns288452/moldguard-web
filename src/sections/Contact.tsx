@@ -269,7 +269,7 @@ export default function Contact() {
             {CONTACT_PAGE.steps.items.map((s2, i) => (
               <Reveal as="li" key={s2.n} delay={i * 60}>
                 <div className="h-full bg-card px-5 py-5">
-                  <span className="measure text-[11px] tracking-[0.14em] text-accent">{s2.n}</span>
+                  <span className="measure text-[12px] tracking-[0.14em] text-accent">{s2.n}</span>
                   <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s2.title}</h3>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{s2.body}</p>
                 </div>
@@ -300,8 +300,8 @@ export default function Contact() {
               <span aria-current="page" className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white">
                 {CONTACT_PAGE.closing.primary}
               </span>
-              <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
-                {CONTACT_PAGE.closing.secondary}
+              <a href="/download" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/download'); window.dispatchEvent(new Event('routechange')) }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
+                View the app
               </a>
             </div>
           </div>
@@ -317,7 +317,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
       <label htmlFor={id} className="text-[12.5px] font-[650] text-ink">{label}</label>
       <div className="mt-1.5">{children}</div>
       {error ? (
-        <p id={`${id}-err`} className="mt-1.5 text-[11.5px] text-[#c0392b]">{error}</p>
+        <p id={`${id}-err`} className="mt-1.5 text-[12px] text-[#c0392b]">{error}</p>
       ) : null}
     </div>
   )

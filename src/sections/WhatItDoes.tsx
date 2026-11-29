@@ -57,7 +57,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                           <span className="fx-icon fx-icon--sm" aria-hidden="true">
                             <Icon className="size-3.5" strokeWidth={1.75} />
                           </span>
-                          <span className="measure text-[10.5px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+                          <span className="measure text-[12px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
                         </div>
                         <p className="fx-loop-state">{d.b}</p>
                         <p className="fx-loop-reading">{d.a}</p>
@@ -107,7 +107,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                     </div>
                   ))}
                 </dl>
-                <p className="mt-3 max-w-[72ch] border-t border-line pt-2.5 text-[11.5px] leading-snug text-ink-3">
+                <p className="mt-3 max-w-[72ch] border-t border-line pt-2.5 text-[12px] leading-snug text-ink-3">
                   A dew-point estimate for cold surfaces comes from these two readings; there is no separate sensor.
                 </p>
               </div>
@@ -132,7 +132,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                     {analytics.ranges.map((r, i) => (
                       <span
                         key={r}
-                        className={`rounded-tight px-2 py-0.5 text-[11px] ${
+                        className={`rounded-tight px-2 py-0.5 text-[12px] ${
                           i === 2 ? 'bg-[#2563eb0f] font-[650] text-deep' : 'text-ink-3'
                         }`}
                       >
@@ -153,7 +153,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                       [72, '50'],
                       [96, '35'],
                     ].map(([y, l]) => (
-                      <text key={l} x="20" y={(y as number) + 3} textAnchor="end" fontSize="8" fill="#516a84" fontFamily="Spline Sans Mono, monospace">
+                      <text key={l} x="20" y={(y as number) + 3} textAnchor="end" fontSize="12" fill="#516a84" fontFamily="Spline Sans Mono, monospace">
                         {l}
                       </text>
                     ))}
@@ -173,7 +173,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                     <line x1="178" y1="12" x2="178" y2="108" stroke="#1d4ed8" strokeWidth="1" strokeDasharray="2 3" />
                     <circle cx="178" cy="66" r="3" fill="#15385e" />
                     {['0', '7', '14', '21', '28'].map((d, i) => (
-                      <text key={d} x={26 + i * 77} y="118" textAnchor="middle" fontSize="8" fill="#516a84" fontFamily="Spline Sans Mono, monospace">
+                      <text key={d} x={26 + i * 77} y="118" textAnchor="middle" fontSize="12" fill="#516a84" fontFamily="Spline Sans Mono, monospace">
                         {d}d
                       </text>
                     ))}
@@ -214,7 +214,7 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
                 </div>
                 <p className="text-[13.5px] leading-relaxed text-ink-2">{AUTOMATIONS.body}</p>
                 <p className="fx-rule mt-3">{AUTOMATIONS.rule}</p>
-                <p className="mt-2 text-[11.5px] text-ink-3">{AUTOMATIONS.note}</p>
+                <p className="mt-2 text-[12px] text-ink-3">{AUTOMATIONS.note}</p>
               </div>
             </div>
           </Reveal>

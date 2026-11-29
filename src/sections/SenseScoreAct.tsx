@@ -60,7 +60,7 @@ export default function SenseScoreAct() {
             <Reveal key={s.n} delay={i * 70}>
               <div className="h-full bg-white pb-3">
                 <div className="flex items-baseline gap-3 px-6 pt-7">
-                  <span className="measure text-[11px] tracking-[0.16em] text-accent-ink">{s.n}</span>
+                  <span className="measure text-[12px] tracking-[0.16em] text-accent-ink">{s.n}</span>
                   <h3 className="text-[1.13rem] font-[650] text-deep">{s.title}</h3>
                 </div>
                 <ul className="mt-3">

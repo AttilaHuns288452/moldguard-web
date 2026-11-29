@@ -9,7 +9,6 @@ import { usePresence } from '../lib/motion'
 const NAV: { id: Page; label: string }[] = [
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How it works' },
-  { id: 'download', label: 'Get the app' },
 ]
 
 export default function Header({ page }: { page: Location_ }) {
@@ -64,16 +63,15 @@ export default function Header({ page }: { page: Location_ }) {
                 href={pathFor(n.id)}
                 onClick={(e) => { e.preventDefault(); navigate(n.id) }}
                 aria-current={page === n.id ? 'page' : undefined}
-                className="nav-grow flex min-h-11 flex-1 items-center justify-center py-2.5 text-center text-[11.5px] text-ink-2 transition-colors hover:text-ink lg:min-h-10 lg:flex-none lg:justify-start lg:py-1 lg:text-[14px] lg:text-left"
+                className="nav-grow flex min-h-11 flex-1 items-center justify-center py-2.5 text-center text-[12px] text-ink-2 transition-colors hover:text-ink min-h-11 lg:flex-none lg:justify-start lg:py-1 lg:text-[14px] lg:text-left"
               >
                 {n.label}
               </a>
             ))}
           </div>
 
-          {/* Mobile menu toggle sits before "Get the app" in the DOM to match its
-              visual position above it (order-1 vs order-2). CSS reordering alone
-              left the tab order running below-to-above on small screens. */}
+          {/* Mobile menu toggle stays in the header. App access is a secondary
+              footer/closing action because no store listing exists yet. */}
           <button
             ref={menuBtn}
             type="button"
