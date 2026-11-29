@@ -412,7 +412,7 @@ export const RISK_SCENARIOS = [
 /** PDF page 2, "How it compares." Verbatim rows: option / what it does / cost model / drawbacks. */
 export const COMPARISON = {
   title: 'How it compares.',
-  lede: 'Existing options were built for general comfort or simple humidity control, not mold-specific risk modeling.',
+  lede: 'The key difference is simple: a basic dehumidifier removes moisture when you switch it on. MoldGuard watches one room, scores the pattern and handles the response.',
   columns: ['Option', 'What it does', 'Cost model', 'Drawbacks'],
   rows: [
     {
@@ -423,9 +423,9 @@ export const COMPARISON = {
     },
     {
       option: 'Commercial dehumidifiers',
-      does: 'Removes moisture; monitoring and controls vary by model.',
+      does: 'Removes moisture when you switch it on.',
       cost: 'Mid-to-high retail hardware cost.',
-      drawbacks: 'Check each model for risk scoring, alerts, remote access and capacity.',
+      drawbacks: 'You still choose when to run it, and monitoring features vary by model.',
     },
     {
       option: 'MoldGuard (ours)',
