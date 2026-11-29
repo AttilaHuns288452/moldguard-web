@@ -115,8 +115,8 @@ export default function Contact() {
           {/* ── Start the conversation ── */}
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-              <p className="max-w-[68ch] text-[12.5px] leading-relaxed text-ink-2">
-                Tell us what you want to know. Mention the room if it matters to your question, but you can also ask about the device, app, price, setup, availability or concerns. No payment is taken here, and a message is not an order.
+              <p className="mt-3 max-w-[68ch] text-[12.5px] leading-relaxed text-ink-2">
+                Tell us the room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.
               </p>
             </div>
             {state === 'sent' ? (
@@ -140,7 +140,7 @@ export default function Contact() {
               className="rounded-soft border border-line bg-card p-7 md:p-8"
               onSubmit={submit}
             >
-              <h2 className="text-[1.15rem] font-[650] text-deep">Tell us what you want to know.</h2>
+              <h2 className="text-[1.15rem] font-[650] text-deep">Your room</h2>
 
               <div className="mt-5 space-y-4">
                 <Field id="c-name" label="Name" error={touched.name ? errs.name : ''}>
@@ -278,7 +278,7 @@ export default function Contact() {
           </ol>
         </div>
 
-        {/* ── One team. One loop. ── */}
+        {/* ── Meet the team (secondary credibility) ── */}
         <div className="mt-14 border-t border-line pt-10">
           <Reveal>
             <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
@@ -289,7 +289,7 @@ export default function Contact() {
           <TeamProfiles />
         </div>
 
-        {/* ── Ready when you are. ── */}
+        {/* ── Want to see if it fits? ── */}
         <Reveal>
           <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-shell border border-line bg-paper-deep px-7 py-8 md:px-10">
             <div>

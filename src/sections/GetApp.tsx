@@ -88,7 +88,7 @@ export default function GetApp() {
                   caption must not promise an app. It is a "open this page on your
                   phone" convenience; the access path is the request button and the
                   mailto below. */}
-              <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Open this page on your phone</p>
+              <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App included with MoldGuard</p>
               <div className="mt-4">
                 <img
                   src="/download-qr.svg"
@@ -100,7 +100,7 @@ export default function GetApp() {
                 {/* Keep the code square even on the narrowest supported screens. */}
                 <div className="min-w-0">
                   <p className="text-[12.5px] leading-relaxed text-ink-2">
-                    Scan to open this page on the phone you want it on.
+                    Scan to preview the app page on your phone.
                   </p>
                   <a
                     href="https://moldguard-web.vercel.app/download"
@@ -110,7 +110,7 @@ export default function GetApp() {
                     // when the line genuinely cannot hold the token.
                     style={{ overflowWrap: 'anywhere' }}
                   >
-                    moldguard-web.vercel.app/download
+                    Companion app page
                   </a>
                   <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
                     The app is included with the device.

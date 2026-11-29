@@ -66,20 +66,10 @@ export default function Hero() {
             ))}
           </ul>
 
+          {/* One buyer proof line. Specs and fit questions continue below the product stage. */}
           <p className="mt-5 max-w-[52ch] border-l-2 border-accent pl-3 text-[13px] leading-relaxed text-ink-2">
             {HERO.compare}
           </p>
-
-          <ul className="mt-6 grid max-w-[52ch] gap-y-2 border-t border-line pt-4">
-            {HERO.bullets.map((b) => (
-              <li key={b.title} className="flex gap-3">
-                <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                <p className="text-[13px] leading-relaxed text-ink-2">
-                  <span className="font-[650] text-deep">{b.title}.</span> {b.body}
-                </p>
-              </li>
-            ))}
-          </ul>
 
           {/* the hero is tall enough that the fold can read as the end of the page;
               one quiet cue down to the next section fixes that */}

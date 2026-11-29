@@ -171,7 +171,6 @@ export default function App() {
         {page === 'download' && (
           <>
             <GetApp />
-            <ClosingCta onDownloadPage />
           </>
         )}
         {page === 'not-found' && <NotFound />}
