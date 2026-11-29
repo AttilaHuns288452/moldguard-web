@@ -43,6 +43,9 @@ MoldGuard watches one damp room, turns sustained humidity and temperature condit
 - No gradients, glass, glow, fake telemetry, developer dashboard labels, or generic equal-card grids.
 - Use flat surfaces, editorial rows, explicit limitations, and real dimensions only where sourced.
 
-## Voice
+## Voice and buyer message, 2026-11-29
 
-Short, concrete, plain English. Say what the device does, what it does not do, what the buyer receives, and what the quotation confirms. Never turn demo data or unresolved design decisions into production claims.
+- The buyer promise is concrete: **Keep one damp room under control.**
+- Use problem → outcome → proof/limit → price → quote. Avoid abstract “intelligence”, “loop”, “seamless”, “end-to-end”, and “ready when you are” language when a plain buyer sentence works.
+- The site must sell one specific purchase: one device, one small enclosed room, one-time PHP 9,994, companion app included, no subscription.
+- The app is shown as a finished companion experience. No separate access request or email step is part of the funnel.
