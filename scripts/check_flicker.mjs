@@ -14,10 +14,7 @@ const b = await chromium.launch({ executablePath: findChromium() })
 const p = await b.newPage({ viewport: { width: 1200, height: 900 }, reducedMotion: 'no-preference' })
 await p.goto(url, { waitUntil: 'load' })
 await p.waitForTimeout(2500)
-await p.evaluate(() => {
-  const s = document.querySelector('#meet')
-  window.scrollTo(0, s.getBoundingClientRect().top + scrollY + 150)
-})
+await p.locator('#meet').evaluate((el) => el.scrollIntoView({ block: 'center' }))
 await p.waitForTimeout(3500)
 
 const frames = []

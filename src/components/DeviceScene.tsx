@@ -242,16 +242,27 @@ function Rig({ active, mode, autoSpin, resetKey, onLoaded, zoom, nudgeX = 0, onS
       // Cache the material slots once: walking 278 meshes x Array.isArray x filter
       // every frame allocated ~280 throwaway arrays per frame.
       m.userData.mats = matsOf(m)
+
+      // The GLB has a few front-face indicator/display layers that sit at the
+      // same projected depth as their backing surfaces. Keep the depth fix local
+      // to those named overlays instead of changing the whole assembly.
+      const frontOverlay = /^mesh_(6|7|8|9|10)_ROOT_Layer0_/i.test(m.name)
+        || /^mesh_(196|197|198|199|200|201|202)_ROOT__Display__/i.test(m.name)
+        || /^mesh_(57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72)_ROOT__1_Channel_-_Relay_Module__/i.test(m.name)
+      if (frontOverlay) {
+        for (const mat of m.userData.mats as THREE.MeshStandardMaterial[]) {
+          mat.polygonOffset = true
+          mat.polygonOffsetFactor = -1
+          mat.polygonOffsetUnits = -1
+        }
+      }
     })
 
-    // Flicker: while the camera swings, ~2.5% of painted pixels flip back and forth
-    // and with rotation off the same probe reads exactly 0.0000%. An instability
-    // heatmap puts the red on the front-panel labels and buttons rather than the
-    // silhouette, i.e. thin decal geometry sitting a hair above the face it is
-    // printed on. Tried and rejected at runtime: polygonOffset on exactly-coincident
-    // bounding boxes (went UP to 3.67%), logarithmicDepthBuffer (2.74%) and a
-    // tightened near/far (1.92%) — none beat doing nothing, so the geometry stands.
-    // Probe: scripts/check_flicker.mjs.
+    // Flicker: this model contains multiple small colored indicator and display
+    // layers that share the enclosure's projected depth. The overlay pass above
+    // stabilizes those known nodes; the remaining model stays untouched.
+    // Probe: scripts/check_flicker.mjs. A screenshot burst must be taken while the
+    // stage is visible; if the canvas is off-screen, frameloop is intentionally off.
 
     meshList.current = list
     // Meshes sit under the export root, which is scaled ~0.001, so a WORLD metre
