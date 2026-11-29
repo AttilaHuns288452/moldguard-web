@@ -40,16 +40,16 @@ export const OFFER = {
   terms:
     'One-time purchase, no subscription. Availability, delivery and warranty terms are confirmed in your quotation before any commitment; no payment is taken on this site.',
   // Reassurance at the decision point: what happens after the click.
-  reassurance: 'No payment now. We reply with fit and a firm quote, usually within one to two business days.',
+  reassurance: 'No payment now. We will confirm fit, availability and the written quote before you commit.',
 }
 
 export const HERO = {
   cat: '',
-  titleLines: ['Less guessing.', 'More control over damp rooms.'],
+  titleLines: ['Keep one damp room', 'under control.'],
   // The problem only. The mechanism is stated once below, by the comparison line
   // and the three bullets; repeating it here made the hero say the same thing
   // three times in one viewport.
-  lede: 'Nothing is watching the room between the times you check it. MoldGuard does that part for you.',
+  lede: 'Nothing is watching the room between the times you check it. MoldGuard keeps watching, then dries the room when its risk pattern stays high.',
   // the hero shows the unit open; one line so the visitor knows what they are
   // looking at rather than reading it as a broken front door
   stageNote: 'Sensors, stack, fan, tank',
@@ -62,7 +62,7 @@ export const HERO = {
   primary: OFFER.cta,
   secondary: { label: 'See how it works', href: '/how-it-works' },
   // One comparison a buyer makes immediately, answered before the FAQ.
-  compare: 'A cheap dehumidifier dries when you switch it on. This one decides when to dry.',
+  compare: 'A basic dehumidifier dries when you switch it on. MoldGuard watches the room and decides when to dry.',
 }
 
 // The demo readout used by DataFlow. It is NOT the hero card (that is explicit
@@ -77,9 +77,9 @@ export const APP_MOCK = {
 }
 
 export const PROBLEM = {
-  title: 'Damp rooms are easy to miss until they are hard to ignore.',
-  lede: 'Condensation on the windows after wet weather. A cupboard that smells musty. A dehumidifier switched on by hand and forgotten. MoldGuard watches those conditions for you, so a small room stops depending on you remembering to check it.',
-  bridge: 'MoldGuard does that work for you. It watches the room, scores the risk, and dries the air when needed, so you get an answer instead of a guess.',
+  title: 'Damp rooms do not announce the problem early.',
+  lede: 'Condensation on the windows. A cupboard that smells musty. A dehumidifier switched on by hand and forgotten. By the time you see mold, the room has already been damp for a while.',
+  bridge: 'MoldGuard keeps watching between checks, then runs its built-in dehumidifier when the room stays damp. You get a clearer answer than a meter can give you.',
   items: [
     { n: '01', title: 'The cupboard you do not open', body: 'Damp collects behind closed doors, where you notice it only once the smell or the stains arrive.' },
     { n: '02', title: 'Wet windows after wet weather', body: 'Condensation can linger on cold surfaces. Checking one humidity reading does not tell you how long damp conditions have lasted.' },
@@ -116,8 +116,8 @@ export const SENSE_SCORE_ACT = {
 }
 
 export const FEATURES = {
-  title: 'What the room gets from it.',
-  cta: { label: 'Explore the features', href: '/features' },
+  title: 'See the difference in the room.',
+  cta: { label: 'Compare the options', href: '/features#compare' },
   items: [
     { n: '1', title: 'Know where the room stands', body: 'One Mold Risk Index turns humidity, temperature and how long conditions persist into a status you can act on, instead of a raw percentage.' },
     { n: '2', title: 'See when conditions need attention', body: 'Track humidity, temperature and how long those conditions persist, so you can respond to a changing room without waiting for visible signs.' },
@@ -130,7 +130,7 @@ export const FEATURES = {
 
 export const OWN = {
   title: 'One device. One price. Yours to keep.',
-  lede: 'One unit handles the monitoring and the drying. You buy the hardware once and keep using it.',
+  lede: 'Keep one small enclosed room from relying on a manual check. MoldGuard watches the pattern, runs its built-in dehumidifier when needed, and shows the result in the app.',
   price: {
     label: OFFER.priceLabel,
     figure: OFFER.price,
@@ -166,16 +166,17 @@ export const PLACEMENT = {
 }
 
 export const CTA = {
-  title: 'Take the guesswork out of one damp room.',
-  lede: 'The quote request can cover the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
+  title: 'What you get with MoldGuard.',
+  lede: 'MoldGuard keeps watching one small enclosed room, scores the pattern behind the readings, and runs its built-in dehumidifier when the room needs it. The app shows you what happened.',
   primary: OFFER.cta,
   // Never a second contact link: this route already ends on /contact.
   secondary: { label: 'View the app', href: '/download' },
-  downloadSecondary: { label: 'See how it works', href: '/how-it-works' },
+  // The companion app is included with the device; the app page shows its finished experience.
+  downloadSecondary: { label: 'See the app', href: '/download' },
 }
 
 export const CAPABILITIES = {
-  title: 'Mold-specific intelligence, end to end.',
+  title: 'One reading is not the whole room.',
   // The supplied sources describe forecast integration as planned/under
   // evaluation, so keep it out of the base offer until it is verified live.
   lede: "Warm, humid rooms are mold's ideal habitat. A humidity reading alone does not show how long damp conditions have persisted. MoldGuard reads humidity, temperature, exposure duration and a dew-point estimate, then responds on its own.",
@@ -196,7 +197,7 @@ export const CAPABILITIES = {
 }
 
 export const WHAT_IT_DOES = {
-  title: 'What MoldGuard does for you.',
+  title: 'The useful part is what happens next.',
   lede: 'Each one exists so a damp room stops depending on you checking it.',
   auto: {
     eyebrow: 'Automatic Dehumidification',
@@ -228,7 +229,7 @@ export const WHAT_IT_DOES = {
 }
 
 export const LOOP = {
-  title: 'From invisible risk to handled, automatically.',
+  title: 'A simple answer for one damp room.',
   lede: 'MoldGuard runs one continuous loop: monitor the room, analyze the real mold risk, respond on its own, and keep conditions in range while you get on with your week.',
   label: 'The closed loop: sense → analyze → respond → protect',
   rail: [
@@ -265,14 +266,14 @@ export const SETUP = {
   title: 'Place it, connect it, let it run.',
   steps: [
     { n: '1', title: 'Place the unit', body: 'Tabletop or wall-mounted, near the humidity-prone area: a cupboard, bathroom, basement or small bedroom.' },
-    { n: '2', title: 'Connect to WiFi', body: 'The device joins your home network and syncs to the companion app in real time.' },
-    { n: '3', title: 'Let the loop run', body: "From here it's automatic. Check trends in the app, get alerts, empty the tank when it's full." },
+    { n: '2', title: 'Open the companion app', body: 'The app comes with the device and shows room status, alerts, history and control while the device is online.' },
+    { n: '3', title: 'Let the loop run', body: "From here it's automatic. Check trends in the app and empty the tank when it's full." },
   ],
   caption: 'Placed in the room, tabletop or wall-mount',
 }
 
 export const FAQ = {
-  title: 'Before you request a quote.',
+  title: 'Questions before you buy.',
   items: [
     { q: 'What is MoldGuard?', a: 'A one-time-purchase device for one small enclosed room. It monitors humidity and temperature, scores a room-level Mold Risk Index, and runs a built-in thermoelectric dehumidifier automatically. The companion app shows status, alerts and control.' },
     { q: 'How does the risk score work?', a: 'It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It is not a single humidity threshold.' },
@@ -286,9 +287,9 @@ export const FAQ = {
 }
 
 export const CONTACT_PAGE = {
-  title: 'What would you like to know about MoldGuard?',
-  lede: 'The quote request can cover the device, the app, the price, setup, availability or anything else before you decide. We will reply with the relevant details and next steps.',
-  formTitle: 'Tell us what you want to know.',
+  title: 'Tell us about the room you want to protect.',
+  lede: 'Ask about fit, price, setup or the app. We will confirm whether MoldGuard suits the room before you commit.',
+  formTitle: 'Tell us about the room.',
   directTitle: 'Prefer direct?',
   directNotes: [
     'Quotations and product questions, replies from the team.',
@@ -296,9 +297,9 @@ export const CONTACT_PAGE = {
     'A quotation request is not an order.',
   ],
   app: {
-    kicker: 'Just want the app?',
-    body: 'The MoldGuard companion pairs with the device and shows live risk scores and alerts.',
-    cta: 'Download →',
+    kicker: 'Included with the device',
+    body: 'The MoldGuard companion shows live risk scores, alerts and controls for the room.',
+    cta: 'See the app →',
   },
   steps: {
     title: 'What happens after you reach out.',
@@ -309,9 +310,9 @@ export const CONTACT_PAGE = {
       { n: '03', title: 'Agree the next steps', body: 'If it fits, availability and terms are confirmed in writing and we agree what happens next. Nothing is charged through this site.' },
     ],
   },
-  teamTitle: 'One team. One loop.',
+  teamTitle: 'The people behind the loop.',
   teamLede: 'MoldGuard is built in house, across hardware, firmware, backend, frontend, design and QA.',
-  closing: { title: 'Ready when you are.', primary: 'Request a quote', secondary: 'Email us directly' },
+  closing: { title: 'Want to see if it fits?', primary: 'Request a quote', secondary: 'Email us directly' },
 }
 
 export type TeamMember = {
@@ -444,7 +445,7 @@ export const COMPARISON = {
  * panel-defense-general-notes.md), so every line is verifiable, not invented.
  */
 export const PARTS_TRUST = {
-  title: 'Built from parts you can trust.',
+  title: 'The system, in plain English.',
   lede: 'Open, off-the-shelf components, expand a row for the plain-language spec.',
   rows: [
     {

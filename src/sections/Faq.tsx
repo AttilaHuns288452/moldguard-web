@@ -22,12 +22,8 @@ export default function Faq() {
               className="max-w-[24ch] text-[clamp(1.55rem,3.2vw,2.9rem)] leading-[1.1] font-[650] text-deep"
             />
             <Reveal delay={80}>
-              <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-ink-2">
-                The questions buyers actually ask before committing. Something not covered?{' '}
-                <a href="/contact" className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline">
-                  Request a quote
-                </a>
-                .
+              <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
+                The buying questions first: what changes in the room, what comes with the device, and what happens after you ask.
               </p>
             </Reveal>
           </div>

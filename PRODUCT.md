@@ -2,7 +2,7 @@
 
 ## Purpose
 
-MoldGuard is a real IoT product being built and sold as one-time hardware: room sensing, a Mold Risk Index, a thermoelectric dehumidification response, and a companion app. The site is a sales funnel: every path ends at a conversation or quotation request (`/contact`), never a checkout.
+MoldGuard is a one-time hardware product for keeping one small enclosed room under control: it watches humidity and temperature, scores sustained damp conditions, and runs a built-in thermoelectric dehumidifier. The companion app is included with the device. The site is a sales funnel: every path ends at a conversation or quotation request, never checkout.
 
 ## Offer
 
@@ -13,7 +13,7 @@ MoldGuard is a real IoT product being built and sold as one-time hardware: room 
 - Customer-facing enclosure copy uses **Approx. 318 × 255 × 159 mm**, measured from `public/moldguard.glb`; final production dimensions may vary.
 - The exact numeric automation threshold remains unresolved and is not customer-facing; use qualitative **Safe / Watch / Act** language instead.
 - Not a mold diagnostic, no guaranteed prevention. Existing mold requires professional remediation.
-- App/dashboard values remain illustrative and labelled. No app-store listing exists; the build is sent on request.
+- App/dashboard values remain illustrative and labelled. The companion app is included with the device; the site does not ask visitors to request separate access.
 
 ## Copy and claims
 
@@ -38,7 +38,7 @@ MoldGuard is presented as a system that reasons about humidity, temperature, and
 | `/features` | Mold-specific intelligence, risk engine, comparison, parts, and product capabilities |
 | `/how-it-works` | Sense → analyze → respond → protect loop, setup, and closing CTA |
 | `/contact` | Quotation request (form first on mobile), direct contact, three steps from room to quote, and team |
-| `/download` | QR/direct app link, illustrative app screens, and prototype disclosure |
+- `/download` | Companion app included with MoldGuard; illustrative app screens and the finished app experience |
 
 ## Technical status
 
