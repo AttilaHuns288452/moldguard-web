@@ -89,16 +89,14 @@ export const PROBLEM = {
 }
 
 export const MEET = {
-  // Explicit break: the auto-splitter cut mid-phrase into "See what takes / care
-  // of the room.", which separated the verb from its object.
-  title: 'See what takes care|of the room.',
-  lede: 'One device senses the room, scores the risk and dehumidifies on its own. You own the hardware.',
-  caption: 'MoldGuard Pod · tabletop or wall-mounted',
+  title: 'See what happens between checks.',
+  lede: 'MoldGuard keeps watching one room, scores the conditions over time, and runs the built-in dehumidifier when the room needs it. You own the hardware.',
+  caption: 'MoldGuard device · tabletop or wall-mounted',
   stages: [
-    { n: '01', title: 'The pod senses', body: 'Temperature and humidity, read continuously.' },
-    { n: '02', title: 'The system understands', body: 'Readings become an environmental picture of the room.' },
-    { n: '03', title: 'The system flags risk', body: 'A single Mold Risk Index, updated in real time.' },
-    { n: '04', title: 'The system responds', body: 'The stack switches itself on and back off.' },
+    { n: '01', title: 'The device senses', body: 'Temperature and humidity, read continuously.' },
+    { n: '02', title: 'The room gets a score', body: 'Readings become a picture of the room over time.' },
+    { n: '03', title: 'You see when risk rises', body: 'A single Mold Risk Index makes the pattern easier to act on.' },
+    { n: '04', title: 'The device responds', body: 'The built-in dehumidifier switches itself on and off.' },
   ],
   flowLabel: 'See the full data flow',
   flowLede: 'MoldGuard monitors indoor conditions, identifies increasing mold or condensation risk, and dehumidifies automatically.',
