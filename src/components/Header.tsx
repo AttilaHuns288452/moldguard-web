@@ -89,7 +89,15 @@ export default function Header({ page }: { page: Location_ }) {
               the hardware, not the product being sold. */}
               <a
                 href="/contact"
-                onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
+                onClick={(e) => {
+                  e.preventDefault()
+                  if (page === 'contact') {
+                    document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                    document.getElementById('c-name')?.focus({ preventScroll: true })
+                  } else {
+                    navigate('contact')
+                  }
+                }}
                 className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink transition-colors hover:bg-deep active:scale-[.99] sm:px-4 sm:text-[14px] lg:ml-0 lg:-ml-2 lg:py-[10px]"
               >
                 {OFFER.cta.label}
