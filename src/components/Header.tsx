@@ -86,22 +86,13 @@ export default function Header({ page }: { page: Location_ }) {
 
           {/* Primary sale action. The app link stays secondary: it is a companion to
               the hardware, not the product being sold. */}
-          {page === 'contact' ? (
-            <span
-              aria-current="page"
-              className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink sm:px-4 sm:text-[14px] lg:ml-0 lg:-ml-2 lg:py-[10px]"
-            >
-              {OFFER.cta.label}
-            </span>
-          ) : (
-            <a
-              href={pathFor('contact')}
-              onClick={(e) => { e.preventDefault(); navigate('contact') }}
-              className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink transition-colors hover:bg-deep active:scale-[.99] sm:px-4 sm:text-[14px] lg:ml-0 lg:-ml-2 lg:py-[10px]"
-            >
-              {OFFER.cta.label}
-            </a>
-          )}
+              <a
+                href="/contact"
+                onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
+                className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink transition-colors hover:bg-deep active:scale-[.99] sm:px-4 sm:text-[14px] lg:ml-0 lg:-ml-2 lg:py-[10px]"
+              >
+                {OFFER.cta.label}
+              </a>
         </nav>
 
         {menu.mounted && (

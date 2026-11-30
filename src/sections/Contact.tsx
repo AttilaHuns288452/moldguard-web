@@ -285,7 +285,6 @@ export default function Contact() {
               Meet the team
             </h2>
             <p className="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-ink-2">{CONTACT_PAGE.teamLede}</p>
-            <p className="mt-2 text-[13px] text-ink-3">Secondary context after the quote path.</p>
           </Reveal>
           <TeamProfiles />
         </div>
@@ -298,9 +297,13 @@ export default function Contact() {
               <p className="mt-1.5 text-[1rem] text-ink-2">One message starts the conversation.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <span aria-current="page" className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white">
+              <a
+                href="/contact"
+                onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
+                className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
+              >
                 {CONTACT_PAGE.closing.primary}
-              </span>
+              </a>
               <a href="/download" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/download'); window.dispatchEvent(new Event('routechange')) }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
                 View the app
               </a>
