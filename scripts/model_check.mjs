@@ -15,7 +15,10 @@ const b = await chromium.launch({
 })
 
 async function ink(page, sel) {
-  const shot = await page.locator(sel).first().screenshot({ animations: 'disabled' })
+  const loc = page.locator(sel).first()
+  const box = await loc.boundingBox().catch(() => null)
+  if (!box || box.width < 2 || box.height < 2) return -1
+  const shot = await loc.screenshot({ animations: 'disabled' }).catch(() => null)
   return page.evaluate(async (b64) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64
