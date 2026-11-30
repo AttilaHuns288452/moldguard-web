@@ -61,7 +61,7 @@ export default function GetApp() {
 
             <Reveal delay={160}>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="button" onClick={() => { document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }} aria-label="Send feedback" className="flex min-h-11 min-w-0 flex-1 items-center justify-between border-b border-line-hi py-2 text-left text-[15px] text-ink-2 sm:flex-none sm:border-0 sm:py-0">
+          <button type="button" onClick={() => { document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }} className="flex min-h-11 min-w-0 flex-1 items-center justify-between border-b border-line-hi py-2 text-left text-[15px] text-ink-2 sm:flex-none sm:border-0 sm:py-0">
             <span>Tell us what you think</span><ArrowRight className="size-4 text-accent-ink" />
           </button>
                 <a
