@@ -29,7 +29,7 @@ const ROUTE_SECTIONS = {
   '/features': ['capabilities', 'features', 'what', 'risk', 'compare', 'parts', 'closing-cta'],
   '/how-it-works': ['how', 'closing-cta'],
   '/contact': ['contact'],
-  '/download': ['app', 'closing-cta'],
+  '/download': ['app'],
 }
 
 
