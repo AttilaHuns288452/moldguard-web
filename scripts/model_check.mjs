@@ -46,9 +46,7 @@ async function ink(page, sel) {
 
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 await p.goto(URL_, { waitUntil: 'load' })
-await p.waitForTimeout(4000)
-let hero = -1
-if (await p.locator('#top [data-device-canvas]').count()) hero = await ink(p, '#top [data-device-canvas]')
+await p.waitForTimeout(1200)
 
 await p.evaluate(() => document.getElementById('meet')?.scrollIntoView())
 for (let i = 0; i < 24 && !(await p.locator('#meet [data-device-canvas] canvas').count()); i++) await p.waitForTimeout(250)
@@ -56,13 +54,8 @@ await p.waitForTimeout(2500)
 let meet = -1
 if (await p.locator('#meet [data-device-canvas]').count()) meet = await ink(p, '#meet [data-device-canvas]')
 
-// hero must still have its model after Meet mounts (the per-viewer clone guard)
-await p.evaluate(() => window.scrollTo(0, 0))
-await p.waitForTimeout(1500)
-const heroAfter = await ink(p, '#top [data-device-canvas]')
-
-console.log(`hero ink ${hero}%   meet ink ${meet}%   hero after meet ${heroAfter}%`)
-const ok = hero >= 3 && meet >= 3 && heroAfter >= 3 && heroAfter >= hero * 0.6
+console.log(`meet ink ${meet}%`)
+const ok = meet >= 3
 console.log(ok ? 'MODEL: PASS' : 'MODEL: FAIL')
 await b.close()
 process.exit(ok ? 0 : 1)

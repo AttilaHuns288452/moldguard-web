@@ -162,7 +162,8 @@ for (const vp of VIEWPORTS) {
     await page.screenshot({ path: `${OUT}/${vp.name}-full.png`, fullPage: true })
   }
 
-  // 3D canvas must produce actual pixels
+  // Hero is now a static product image. The interactive model is intentionally
+  // validated only in Meet, where the explorer is rendered.
   if (vp.w >= 768) {
     // the 3D viewer now lives in the Meet section, not the hero
     await page.evaluate(() => document.getElementById('meet')?.scrollIntoView())
