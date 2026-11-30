@@ -98,7 +98,7 @@ export default function Header({ page }: { page: Location_ }) {
                     navigate('contact')
                   }
                 }}
-                className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink transition-colors hover:bg-deep active:scale-[.99] sm:px-4 sm:text-[14px] lg:ml-0 lg:-ml-2 lg:py-[10px]"
+              className="order-2 ml-auto hidden min-h-11 shrink-0 items-center gap-1.5 rounded-btn px-3 py-2.5 text-[13px] font-[650] text-white bg-accent-ink border border-accent-ink transition-colors hover:bg-deep active:scale-[.99] sm:px-4 sm:text-[14px] lg:inline-flex lg:ml-0 lg:-ml-2 lg:py-[10px]"
               >
                 {OFFER.cta.label}
               </a>

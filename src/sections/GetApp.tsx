@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play, ArrowRight } from 'lucide-react'
 import { Reveal, LineReveal } from '../components/ui'
 import { splitTitle, useReducedMotion } from '../lib/motion'
 import { navigate } from '../lib/route'
@@ -61,13 +61,9 @@ export default function GetApp() {
 
             <Reveal delay={160}>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a
-          href="/contact"
-          onClick={(e) => { e.preventDefault(); navigate('contact') }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent-ink px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
-        >
-          Request a quote
-        </a>
+          <button type="button" onClick={() => { document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }} aria-label="Send feedback" className="flex min-h-11 min-w-0 flex-1 items-center justify-between border-b border-line-hi py-2 text-left text-[15px] text-ink-2 sm:flex-none sm:border-0 sm:py-0">
+            <span>Tell us what you think</span><ArrowRight className="size-4 text-accent-ink" />
+          </button>
                 <a
                   href="/how-it-works"
                   onClick={(e) => { e.preventDefault(); navigate('how-it-works') }}
