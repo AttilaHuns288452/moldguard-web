@@ -227,7 +227,7 @@ export const WHAT_IT_DOES = {
 }
 
 export const LOOP = {
-  title: 'How MoldGuard handles the room',
+  title: 'From room conditions to a clear next step.',
   lede: 'MoldGuard runs one continuous loop: monitor the room, analyze the real mold risk, respond on its own, and keep conditions in range while you get on with your week.',
   label: 'The closed loop: sense → analyze → respond → protect',
   rail: [

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Boxes, Eye, Layers, RefreshCw } from 'lucide-react'
 import DeviceViewer from '../components/DeviceViewer'
-import DataFlow from '../components/DataFlow'
 import { PARTS, PART_BY_ID, TOUR, MODEL_SIZE, type PartId } from '../components/parts'
 import { MEET, OFFER } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
@@ -293,21 +292,16 @@ export default function Meet() {
         </Reveal>
 
         <Reveal delay={60}>
-          <p className="mt-12 text-[14px] text-ink-2">
-            The loop in full, stage by stage:{' '}
+          <p className="mt-8 text-[15px] text-ink-2">
+            The full automated sequence lives on{' '}
             <a
               href="/how-it-works"
               className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline"
             >
-              how it works
+              How it works
             </a>
+            .
           </p>
-        </Reveal>
-
-        {/* PDF page 1: "See the full data flow" — the band that makes this the
-            largest section of the artboard. */}
-        <Reveal delay={80}>
-          <DataFlow />
         </Reveal>
         </div>
       </div>
