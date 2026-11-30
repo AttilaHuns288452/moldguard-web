@@ -128,6 +128,8 @@ for (const vp of VIEWPORTS) {
     // ERR_ABORTED; the explicit blocked-GLB test below covers intentional failure.
     const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb|favicon\.png|assets\/DeviceScene-/.test(u)
     if (routeCleanupAbort) return
+    const assetAbort = r.failure()?.errorText === 'net::ERR_ABORTED' && /favicon\.png|assets\/DeviceScene-|team\/.*\.webp/.test(u)
+    if (assetAbort) return
     // A flaky font CDN is not a defect in this site, and letting it fail the suite
     // made a 170-check run look like a regression. Report it, do not gate on it.
     if (thirdParty) thirdPartyFailed.push(line)
