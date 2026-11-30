@@ -54,7 +54,7 @@ if (!src.includes(faqSlot)) throw new Error('prerender: FAQ schema slot missing 
 for (const [route, meta] of Object.entries(ROUTES)) {
   const notFound = route === '__404__'
   const url = `${HOST}/${route}`
-  let html = src.replace(faqSlot, `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>`)
+  let html = src.replace(faqSlot, route === 'contact' ? '' : `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>`)
   if (notFound) {
     html = html
       .replace(/<link rel="canonical" href="[^"]*"\s*\/>\n?/, '')
