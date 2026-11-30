@@ -115,14 +115,14 @@ export default function Contact() {
           {/* ── Start the conversation ── */}
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-              <p className="mt-3 max-w-[68ch] text-[12.5px] leading-relaxed text-ink-2">
-                Tell us the room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.
-              </p>
+      <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
+        Tell us the room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.
+      </p>
             </div>
             {state === 'sent' ? (
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
                 <p className="text-[1.15rem] font-[650] text-[#177069]">Your message has been submitted.</p>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
                   The form sends the request; this page cannot confirm that the team inbox received it. We reply to {email}. If you do not hear back within two business days, email us directly at{' '}
                   <a href={`mailto:${CONTACT.email}`} className="font-[650] text-accent-ink underline-offset-2 hover:underline">{CONTACT.email}</a>.
                 </p>
@@ -202,7 +202,7 @@ export default function Contact() {
                   past tense "Sent straight to..." — a false confirmation of a send,
                   directly under a disabled button. It now only states what will
                   happen when you press it. */}
-              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[12.5px] leading-relaxed text-ink-3">
+              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-3">
                 <Lock className="mt-0.5 size-3 shrink-0 text-ink-3" strokeWidth={2} />
                 {useForm
                   ? 'Your request is submitted through Google Forms. Use the email option if you need to follow up.'
@@ -271,7 +271,7 @@ export default function Contact() {
                 <div className="h-full bg-card px-5 py-5">
                   <span className="measure text-[12px] tracking-[0.14em] text-accent">{s2.n}</span>
                   <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s2.title}</h3>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{s2.body}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{s2.body}</p>
                 </div>
               </Reveal>
             ))}
@@ -284,7 +284,7 @@ export default function Contact() {
             <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
               Meet the team
             </h2>
-            <p className="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-ink-2">{CONTACT_PAGE.teamLede}</p>
+            <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{CONTACT_PAGE.teamLede}</p>
           </Reveal>
           <TeamProfiles />
         </div>
@@ -318,7 +318,7 @@ export default function Contact() {
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="text-[12.5px] font-[650] text-ink">{label}</label>
+      <label htmlFor={id} className="text-[13px] font-[650] text-ink">{label}</label>
       <div className="mt-1.5">{children}</div>
       {error ? (
         <p id={`${id}-err`} className="mt-1.5 text-[12px] text-[#c0392b]">{error}</p>
