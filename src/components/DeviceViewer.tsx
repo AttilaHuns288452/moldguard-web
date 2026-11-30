@@ -172,8 +172,8 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           into a printed page, so both stages printed as empty gradient blocks. This
           still shows the product in its place; on screen it is `hidden`. */}
       <img
-        src={chrome ? '/pod-meet.webp' : '/pod-hero.webp'}
-        alt="MoldGuard assembly, open cutaway view"
+        src="/pod-meet.webp"
+        alt="Open MoldGuard technical assembly used for component exploration"
         data-print-still
         // Also the real fallback on devices without WebGL: a product photo beats
         // an empty stage, and the parts list beside it still explains the unit.

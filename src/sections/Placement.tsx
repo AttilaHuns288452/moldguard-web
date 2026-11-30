@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react'
 import { PLACEMENT } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
 import { splitTitle } from '../lib/motion'
-import DeviceViewer from '../components/DeviceViewer'
 
 export default function Placement() {
   return (
@@ -21,21 +20,16 @@ export default function Placement() {
             </a>
           </div>
         </Reveal>
-        {/* The photo that used to sit here was a render of a DIFFERENT object: a
-            cream box with a perforated speaker-style grille and no display, while
-            every other section shows the real SketchUp assembly (LCD, fan,
-            thermoelectric stack, tank). A buyer saw two products on one page.
-            This render is the same model the other sections use, so the page now
-            shows ONE device - and it is the one that actually exists. */}
+        {/* The closed product image shows the physical device in a room; the open
+            technical assembly remains in the explorer below. */}
         <Reveal delay={90}>
           <div className="relative aspect-[4/3] overflow-hidden rounded-soft border border-line bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)]">
-            <DeviceViewer
-              active={null}
-              onSelect={() => {}}
-              autoSpin={false}
-              mode="tour"
-              chrome={false}
-              hotspots={false}
+            <img
+              src="/pod-hero.webp"
+              alt="Closed MoldGuard device shown on a tabletop in a warm home interior"
+              className="h-full w-full object-cover"
+              width={1024}
+              height={1024}
             />
             <p className="pointer-events-none absolute inset-x-4 bottom-3 text-center text-[12px] leading-snug text-ink-2">
               {PLACEMENT.photoAlt}
