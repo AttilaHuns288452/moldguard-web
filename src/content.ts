@@ -89,7 +89,7 @@ export const PROBLEM = {
 }
 
 export const MEET = {
-  title: 'See what happens between checks.',
+  title: 'The product story',
   lede: 'MoldGuard keeps watching one room, scores the conditions over time, and runs the built-in dehumidifier when the room needs it. You own the hardware.',
   caption: 'Open MoldGuard assembly · component view',
   stages: [
@@ -160,7 +160,7 @@ export const PLACEMENT = {
   title: 'Made for the rooms where mold actually starts.',
   lede: 'Place MoldGuard in a bathroom, closet, basement or small bedroom, near the humidity that feeds damp. It works on a tabletop or mounted on the wall. Suitability for your room is confirmed in the inquiry.',
   cta: { label: 'Placement & setup', href: '/how-it-works' },
-  photoAlt: 'Closed MoldGuard device on a tabletop in a warm home interior',
+  photoAlt: 'Closed MoldGuard device · studio product view',
 }
 
 export const CTA = {
@@ -227,7 +227,7 @@ export const WHAT_IT_DOES = {
 }
 
 export const LOOP = {
-  title: 'A simple answer for one damp room.',
+  title: 'How MoldGuard handles the room',
   lede: 'MoldGuard runs one continuous loop: monitor the room, analyze the real mold risk, respond on its own, and keep conditions in range while you get on with your week.',
   label: 'The closed loop: sense → analyze → respond → protect',
   rail: [

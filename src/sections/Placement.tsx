@@ -26,7 +26,7 @@ export default function Placement() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-soft border border-line bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)]">
             <img
               src="/pod-hero.webp"
-              alt="Closed MoldGuard device shown on a tabletop in a warm home interior"
+              alt="Closed MoldGuard device shown as a studio product view"
               className="h-full w-full object-cover"
               width={1024}
               height={1024}
