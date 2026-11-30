@@ -27,7 +27,7 @@ export function Reveal({
 export function LineReveal({
   lines, className = '', delay = 0, as: Tag = 'h2',
 }: { lines: string[]; className?: string; delay?: number; as?: 'h1' | 'h2' }) {
-  const [ref, inView] = useInView<HTMLHeadingElement>()
+  const [ref] = useInView<HTMLHeadingElement>()
   // The visual lines live in spans that are visibility:hidden until they animate
   // in. That is fine for sighted users and fatal for screen readers: an
   // un-scrolled heading is reported as EMPTY (axe: "empty-heading"), because
@@ -38,7 +38,7 @@ export function LineReveal({
     <Tag
       ref={ref}
       aria-label={label}
-      className={`lines ${inView ? 'is-in' : ''} ${className}`}
+      className={`lines is-in ${className}`}
       style={{ '--d': `${delay}ms` } as React.CSSProperties}
     >
       {lines.map((l, i) => (
