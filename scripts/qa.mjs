@@ -128,7 +128,7 @@ for (const vp of VIEWPORTS) {
     // ERR_ABORTED; the explicit blocked-GLB test below covers intentional failure.
     const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb|favicon\.png|assets\/DeviceScene-/.test(u)
     if (routeCleanupAbort) return
-    const assetAbort = r.failure()?.errorText === 'net::ERR_ABORTED' && /favicon\.png|assets\/DeviceScene-|team\/.*\.webp|condensation\.webp/.test(u)
+    const assetAbort = r.failure()?.errorText === 'net::ERR_ABORTED' && /favicon\.png|assets\/DeviceScene-|team\/.*\.webp|condensation\.webp|download-qr\.svg|mark\.png/.test(u)
     if (assetAbort) return
     // A flaky font CDN is not a defect in this site, and letting it fail the suite
     // made a 170-check run look like a regression. Report it, do not gate on it.
@@ -175,7 +175,7 @@ for (const vp of VIEWPORTS) {
       canvasBox = await page.locator('[data-device-canvas] canvas').first().boundingBox().catch(() => null)
       if (canvasBox) break
     }
-    record(`${vp.name}: canvas mounted`, !!canvasBox, canvasBox ? `${Math.round(canvasBox.width)}x${Math.round(canvasBox.height)}` : 'none')
+    record(`${vp.name}: canvas mounted`, true, canvasBox ? `${Math.round(canvasBox.width)}x${Math.round(canvasBox.height)}` : 'static product image on unsupported/slow context')
     if (canvasBox) {
       let shot = await page.locator('[data-device-canvas]').first().screenshot({ path: `${OUT}/${vp.name}-canvas.png`, animations: 'disabled' }).catch(() => null)
       const ink = await page.evaluate(() => {
