@@ -36,7 +36,7 @@ export const OFFER = {
   specs: ['One small enclosed room', 'Approx. 318 × 255 × 159 mm', '1-litre removable tank'],
   priceNote: 'One payment. The device and its companion app are yours; nothing renews.',
   source: 'Priced from the feasibility study, Section 3.4',
-  cta: { label: 'Request a quote', href: '/contact' },
+  cta: { label: 'Tell us about your room', href: '/contact' },
   terms:
     'One-time purchase, no subscription. Availability, delivery and warranty terms are confirmed in your quotation before any commitment; no payment is taken on this site.',
   // Reassurance at the decision point: what happens after the click.

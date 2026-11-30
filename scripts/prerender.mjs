@@ -31,9 +31,9 @@ const ROUTES = {
       'The closed loop: sense the room, score sustained conditions, run built-in dehumidification when needed, and report status to the companion app.',
   },
   contact: {
-    title: 'Request a quote - MoldGuard',
+    title: 'Tell us about your room - MoldGuard',
     description:
-      'Request a quote for MoldGuard: one small enclosed room, built-in thermoelectric dehumidifier, companion app, setup, price and fit.',
+      'Tell us about your room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.',
   },
   download: {
     title: 'MoldGuard app - MoldGuard',
