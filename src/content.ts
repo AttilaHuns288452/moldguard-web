@@ -261,7 +261,7 @@ export const LOOP = {
 }
 
 export const SETUP = {
-  title: 'Place it, connect it, let it run.',
+  title: 'Setup that stays simple.',
   steps: [
     { n: '1', title: 'Place the unit', body: 'Tabletop or wall-mounted, near the humidity-prone area: a cupboard, bathroom, basement or small bedroom.' },
     { n: '2', title: 'Open the companion app', body: 'The app comes with the device and shows room status, alerts, history and control while the device is online.' },

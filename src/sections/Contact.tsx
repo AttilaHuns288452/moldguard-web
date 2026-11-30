@@ -282,9 +282,10 @@ export default function Contact() {
         <div className="mt-14 border-t border-line pt-10">
           <Reveal>
             <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
-              {CONTACT_PAGE.teamTitle}
+              Meet the team
             </h2>
             <p className="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-ink-2">{CONTACT_PAGE.teamLede}</p>
+            <p className="mt-2 text-[13px] text-ink-3">Secondary context after the quote path.</p>
           </Reveal>
           <TeamProfiles />
         </div>

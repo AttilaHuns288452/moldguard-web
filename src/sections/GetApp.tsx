@@ -85,7 +85,7 @@ export default function GetApp() {
           <Reveal delay={140}>
             <div className="rounded-shell border border-line bg-card p-7 shadow-e1">
               {/* QR preview: it opens this product page on the visitor's phone. */}
-              <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App included with MoldGuard</p>
+              <span className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Companion app included</span>
               <div className="mt-4">
                 <img
                   src="/download-qr.svg"
