@@ -48,13 +48,14 @@ const ROUTES = {
 
 const src = readFileSync(resolve(DIST, 'index.html'), 'utf8')
 const faqSchema = readFileSync(resolve(DIST, 'faq.json'), 'utf8').trim().replace(/</g, '\\u003c')
-const faqSlot = '<script type="application/ld+json" id="faq-schema"></script>'
-if (!src.includes(faqSlot)) throw new Error('prerender: FAQ schema slot missing in index.html')
+const FAQ_SCHEMA_SLOT = '<script type="application/ld+json" id="faq-schema"></script>'
+
 
 for (const [route, meta] of Object.entries(ROUTES)) {
   const notFound = route === '__404__'
   const url = `${HOST}/${route}`
-  let html = src.replace(faqSlot, route === 'contact' ? '' : `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>`)
+  let html = src.replace(FAQ_SCHEMA_SLOT, route === 'contact' ? '' : `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>`)
+  if (route === 'contact' && !src.includes(FAQ_SCHEMA_SLOT)) throw new Error('prerender: FAQ schema slot missing in index.html')
   if (notFound) {
     html = html
       .replace(/<link rel="canonical" href="[^"]*"\s*\/>\n?/, '')
