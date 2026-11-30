@@ -131,7 +131,7 @@ export default function GetApp() {
         </Reveal>
         <div className="relative mt-4">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-[12px] text-ink-3">Four screens from the companion app, scrolling.</p>
+          <p className="text-[15px] text-ink-2">Companion app screens. Scroll through the preview.</p>
           <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-11 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
         </div>
         {/* Continuous ticker, not a slide-stepper: the track is rendered twice and
@@ -157,7 +157,7 @@ export default function GetApp() {
                     </div>
                   </div>
                 </figure>
-                <figcaption className="mt-2.5 text-[12px] font-[650] tracking-[0.06em] text-ink-3 uppercase">
+                <figcaption className="mt-2.5 text-[13px] font-[650] tracking-[0.06em] text-ink-3 uppercase">
                   {label} <span className="font-normal tracking-normal normal-case">· {note}</span>
                 </figcaption>
               </Reveal>
