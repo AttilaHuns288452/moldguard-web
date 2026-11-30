@@ -70,7 +70,7 @@ export default function DataFlow() {
 
       <Seq className="px-5 pt-5 pb-8 md:px-7 md:pt-6 md:pb-10">
         <ol className="grid divide-y divide-line lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-          <Region n="01" name="SENSE" title="The pod senses" icon={<Thermometer className="size-4" strokeWidth={1.9} />} next>
+          <Region n="01" name="SENSE" title="The device senses" icon={<Thermometer className="size-4" strokeWidth={1.9} />} next>
             <p>Temperature and relative humidity, read continuously in the room.</p>
             {/* Boxed like the data panels in the other two columns, so all three
                 stages carry the same shape: title, data panel, description. */}

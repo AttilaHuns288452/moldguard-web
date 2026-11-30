@@ -89,7 +89,7 @@ export const PROBLEM = {
 }
 
 export const MEET = {
-  title: 'The product story',
+  title: 'See what happens between checks.',
   lede: 'MoldGuard keeps watching one room, scores the conditions over time, and runs the built-in dehumidifier when the room needs it. You own the hardware.',
   caption: 'Open MoldGuard assembly · component view',
   stages: [
