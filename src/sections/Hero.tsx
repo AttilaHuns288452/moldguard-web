@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { HERO, OFFER } from '../content'
 import { LineReveal, MagButton } from '../components/ui'
-import DeviceViewer from '../components/DeviceViewer'
-import { useReducedMotion } from '../lib/motion'
 
 /**
  * Hero: THE PRODUCT ITSELF, IN 3D. The owner's direction (2026-11-19) is
@@ -19,10 +16,6 @@ import { useReducedMotion } from '../lib/motion'
  * NOT a gradient: an authored gradient is a different design direction.
  */
 export default function Hero() {
-  // the hero stage is a live model: no part selected, assembled, slowly turning
-  const [active, setActive] = useState<Parameters<typeof DeviceViewer>[0]['active']>(null)
-  const reduced = useReducedMotion()
-
   return (
     <section id="top" className="relative overflow-hidden bg-[#f7fbff]">
       {/* Balanced columns: 0.95fr / 1fr with a 6% gutter. The old 19% gutter at
@@ -94,22 +87,16 @@ export default function Hero() {
                 sits on a WARM, LIGHT surface (beige/cream studio), not a cool blue
                 field. That contrast direction is what makes a white product read as
                 a product: warm light ground, cool white object. */}
-            <div className="relative h-full w-full overflow-hidden rounded-soft bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)]">
-              <DeviceViewer
-                active={active}
-                onSelect={setActive}
-                autoSpin={!reduced}
-                mode="tour"
-                chrome={false}
-                hotspots={false}
-                nudgeX={-0.014}
-              />
-              {/* The unit is shown open on purpose: the panels are modelled apart
-                  in the SketchUp file, and the interior IS the product argument. */}
-              <p className="mt-2 px-1 text-center text-[12px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-[12px] sm:text-ink sm:backdrop-blur-sm">
-                Open cutaway &middot; {HERO.stageNote}
-              </p>
-            </div>
+            <img
+              src="/pod-hero.webp"
+              alt="Closed MoldGuard device shown as a studio product view"
+              className="h-full w-full object-cover"
+              width={1024}
+              height={1024}
+            />
+            <p className="mt-2 px-1 text-center text-[12px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-ink sm:backdrop-blur-sm">
+              Closed device · built for one small room
+            </p>
           </div>
 
           {/* app card: navy panel, exactly the artboard's readout. It overlaps
