@@ -9,6 +9,7 @@ import { usePresence } from '../lib/motion'
 const NAV: { id: Page; label: string }[] = [
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How it works' },
+  { id: 'download', label: 'Get the app' },
 ]
 
 export default function Header({ page }: { page: Location_ }) {
@@ -70,8 +71,8 @@ export default function Header({ page }: { page: Location_ }) {
             ))}
           </div>
 
-          {/* Mobile menu toggle stays in the header. App access is a secondary
-              footer/closing action because no store listing exists yet. */}
+          {/* Mobile menu toggle stays in the header. App access remains discoverable
+              in the menu and footer as the secondary product experience. */}
           <button
             ref={menuBtn}
             type="button"
