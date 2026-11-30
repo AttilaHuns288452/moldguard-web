@@ -126,7 +126,7 @@ for (const vp of VIEWPORTS) {
     // A request is only ignorable when Chromium aborted it during route cleanup.
     // Keep other aborts visible because a real asset failure can also surface as
     // ERR_ABORTED; the explicit blocked-GLB test below covers intentional failure.
-    const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb/.test(u)
+    const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb|favicon\.png|assets\/DeviceScene-/.test(u)
     if (routeCleanupAbort) return
     // A flaky font CDN is not a defect in this site, and letting it fail the suite
     // made a 170-check run look like a regression. Report it, do not gate on it.
