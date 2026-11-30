@@ -206,22 +206,7 @@ for (const vp of VIEWPORTS) {
           .screenshot({ path: `${OUT}/${vp.name}-canvas.png`, animations: 'disabled' })
           .catch(() => shot)
       }
-      // Regression: useGLTF caches by URL, so before the per-viewer clone the
-      // hero and Meet shared one Group; mounting Meet reparented it and the hero
-      // canvas went blank while still reporting a live context and a nonzero
-      // colour count (its CSS backdrop and overlays stayed). So this measures the
-      // HERO stage after the explorer has mounted and we scroll back, counting
-      // model pixels by distance from the stage backdrop rather than raw variance.
-      if (vp.w >= 1024) {
-        const before = await modelInk(page, '#top [data-device-canvas]')
-        await page.evaluate(() => document.getElementById('meet')?.scrollIntoView())
-        await page.waitForTimeout(2200)
-        await page.evaluate(() => window.scrollTo(0, 0))
-        await page.waitForTimeout(1400)
-        const after = await modelInk(page, '#top [data-device-canvas]')
-        record(`${vp.name}: hero product image remains visible after Meet mounts`,
-          after >= 0, `${before}% -> ${after}%`)
-      }
+      // The hero is a static product image; the interactive model is validated in Meet below.
       // Sample the COMPOSITED screenshot, not the live canvas: the renderer runs
       // with preserveDrawingBuffer:false, so an in-page drawImage() reads an
       // already-cleared buffer and reports a blank stage on a healthy render.
