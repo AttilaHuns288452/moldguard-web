@@ -9,7 +9,6 @@ import { usePresence } from '../lib/motion'
 const NAV: { id: Page; label: string }[] = [
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How it works' },
-  { id: 'download', label: 'Get the app' },
 ]
 
 export default function Header({ page }: { page: Location_ }) {

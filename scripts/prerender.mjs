@@ -31,9 +31,9 @@ const ROUTES = {
       'The closed loop: sense the room, score sustained conditions, run built-in dehumidification when needed, and report status to the companion app.',
   },
   contact: {
-    title: 'Tell us about your room - MoldGuard',
+    title: 'Tell us what you think - MoldGuard',
     description:
-      'Tell us about your room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.',
+      'Tell us what you think about MoldGuard, the device, companion app, setup or fit for your room. The price is PHP 9,994 and fixed.',
   },
   download: {
     title: 'MoldGuard app - MoldGuard',

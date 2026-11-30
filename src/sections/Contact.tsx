@@ -115,10 +115,9 @@ export default function Contact() {
           {/* ── Start the conversation ── */}
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-      <div className="rounded-shell border border-line bg-card px-5 py-6 shadow-e1">
-        <p className="text-[13px] font-[650] text-deep">What happens after you reach out</p>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">We confirm fit, price and the written quote before you commit.</p>
-      </div>
+              <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
+                Tell us what you think about MoldGuard or what you would improve. The price is fixed at PHP 9,994.
+              </p>
             </div>
             {state === 'sent' ? (
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
@@ -141,7 +140,7 @@ export default function Contact() {
               className="rounded-soft border border-line bg-card p-7 md:p-8"
               onSubmit={submit}
             >
-              <h2 className="text-[1.15rem] font-[650] text-deep">Your room</h2>
+              <h2 className="text-[1.15rem] font-[650] text-deep">Share your feedback</h2>
 
               <div className="mt-5 space-y-4">
                 <Field id="c-name" label="Name" error={touched.name ? errs.name : ''}>
@@ -169,7 +168,7 @@ export default function Contact() {
                 </Field>
                 <Field id="c-about" label="Message" error={touched.about ? errs.about : ''}>
                   <textarea id="c-about" required rows={4} value={about} onChange={(e) => setAbout(e.target.value)}
-                    placeholder="Questions about the device, app, price, setup, availability or concerns"
+                    placeholder="Share feedback, questions, or what you would improve"
                     className="input resize-y"
                     aria-invalid={touched.about && !!errs.about}
                     aria-describedby={touched.about && errs.about ? 'c-about-err' : undefined} />
@@ -194,7 +193,7 @@ export default function Contact() {
                 disabled={state === 'sending'}
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-btn bg-accent-ink px-6 py-3.5 text-[15px] font-semibold text-white transition-all hover:bg-deep active:scale-[.99] disabled:cursor-not-allowed disabled:bg-[#d7e3f2] disabled:text-[#3f5670] disabled:opacity-100"
               >
-                {state === 'sending' ? 'Sending...' : 'Request a quote'}
+                {state === 'sending' ? 'Sending feedback...' : 'Submit feedback'}
                 <ArrowRight className="size-4" strokeWidth={2} />
               </button>
               </>
@@ -299,7 +298,7 @@ export default function Contact() {
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href="/contact"
+                href="#contact-form"
                 onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
                 className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
               >
