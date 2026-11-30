@@ -33,7 +33,7 @@ const ROUTES = {
   contact: {
     title: 'Request a quote - MoldGuard',
     description:
-      'Tell us what you want to know about MoldGuard, including the device, app, price, setup, availability, or concerns. No payment, no commitment.',
+      'Request a quote for MoldGuard: one small enclosed room, built-in thermoelectric dehumidifier, companion app, setup, price and fit.',
   },
   download: {
     title: 'MoldGuard app - MoldGuard',
