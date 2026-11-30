@@ -7,7 +7,7 @@ const path = require('path')
  * The CLI wrapper needs a chromedriver; injecting the script directly avoids
  * that and works with the already-installed playwright chromium.
  */
-const BASE = process.argv[2] || 'https://moldguard-web.vercel.app'
+const BASE = (process.argv[2] || 'https://moldguard-web.vercel.app').replace(/\/$/, '')
 const ROUTES = ['/', '/features', '/how-it-works', '/contact', '/download']
 // axe-core is a dev dependency; the CLI wrapper needs a chromedriver, so the
 // script is injected straight into the page instead.
