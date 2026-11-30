@@ -84,10 +84,7 @@ export default function GetApp() {
 
           <Reveal delay={140}>
             <div className="rounded-shell border border-line bg-card p-7 shadow-e1">
-              {/* The QR encodes THIS page's URL, not a separate artifact, so the
-                  caption must not promise an app. It is a "open this page on your
-                  phone" convenience; the access path is the request button and the
-                  mailto below. */}
+              {/* QR preview: it opens this product page on the visitor's phone. */}
               <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App included with MoldGuard</p>
               <div className="mt-4">
                 <img
