@@ -12,8 +12,8 @@
  * (hero, Meet, data-flow figure). MoldGuard monitors environmental conditions;
  * it is not a mold diagnostic and does not guarantee prevention.
  *
- * p1 — hero, problem, meet, sense/score/act, features, ownership, placement, closing
- * p2 — capabilities: risk engine, room trends, dehumidification, sensors, analytics
+ * p1 — hero, problem, product story, features, ownership, placement, FAQ, closing
+ * p2 — capabilities, comparison, parts, and product outcomes
  * p3 — closed loop, four stages, setup, FAQ, closing
  * p4 — contact, quote steps, team
  * p5 — app download
