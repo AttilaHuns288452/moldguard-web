@@ -52,10 +52,26 @@
     },
     {
       "@type": "Question",
+      "name": "What happens if Wi-Fi drops?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Confirm the final connectivity behavior for your setup in the quotation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I empty and maintain the tank?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the removable tank needs attention, empty it and return it to the device. The quotation confirms the final water-handling and maintenance instructions for your unit."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "How do setup and connectivity work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Place it tabletop or wall-mounted, then pair it with the companion app while the device is online. The quotation confirms the final setup and connectivity details for your device."
+        "text": "Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. The quotation confirms the final connection and installation details for your device."
       }
     },
     {
