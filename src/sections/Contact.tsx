@@ -115,9 +115,10 @@ export default function Contact() {
           {/* ── Start the conversation ── */}
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-      <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
-        Tell us the room and what you are trying to solve. We will confirm fit, price and the written quote before you commit.
-      </p>
+      <div className="rounded-shell border border-line bg-card px-5 py-6 shadow-e1">
+        <p className="text-[13px] font-[650] text-deep">What happens after you reach out</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">We confirm fit, price and the written quote before you commit.</p>
+      </div>
             </div>
             {state === 'sent' ? (
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
