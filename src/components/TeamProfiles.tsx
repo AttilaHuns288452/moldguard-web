@@ -90,7 +90,7 @@ export default function TeamProfiles() {
               className="team-card"
               data-team-member={member.id}
               aria-haspopup="dialog"
-              aria-label={member.name}
+              aria-label={`${member.name}, ${member.role}, View profile`}
               onClick={(event) => open(event, member)}
             >
               <img

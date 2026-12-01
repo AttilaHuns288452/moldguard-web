@@ -175,7 +175,7 @@ export default function Meet() {
               <div className="min-h-[clamp(150px,22vh,240px)] border-b border-line p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[12px] font-[650] tracking-[0.12em] text-accent uppercase">
+                    <p className="text-[12px] font-[650] tracking-[0.12em] text-accent-ink uppercase">
                       {selected ? 'Selected component' : 'Components'}
                     </p>
                     <h3 className="mt-1.5 text-[1.25rem] font-[650] leading-tight text-deep">
