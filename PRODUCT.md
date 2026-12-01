@@ -2,14 +2,14 @@
 
 ## Purpose
 
-MoldGuard is a one-time hardware product for keeping one small enclosed room under control: it watches humidity and temperature, scores sustained damp conditions, and runs a built-in thermoelectric dehumidifier. The companion app is included with the device. The site is a sales funnel: every path ends at a conversation or quotation request, never checkout.
+MoldGuard is a one-time hardware product for keeping one small enclosed room under control: it watches humidity and temperature, scores sustained damp conditions, and runs a built-in thermoelectric dehumidifier. The companion app is included with the device. The site is a feedback-first sales funnel: every path ends at a conversation, never checkout.
 
 ## Offer
 
 - One business model: a one-time hardware sale. No subscriptions, no premium tiers, no development fees on customer surfaces.
 - Selling price: **PHP 9,994**, one payment, no subscription. Source: feasibility study Section 3.4 and `moldguard-defense/cba/MoldGuard_Cost_Benefit_Analysis.md` (product summary and selling-price input).
-- The price is stated as the price. Retail availability, certification, delivery, warranty and service terms are not confirmed; the quotation confirms them. No stock, shipping, warranty or payment claims are made on the site.
-- The device is scoped to **one small enclosed room**. Numeric room coverage is deliberately omitted (source documents conflict: 9.7 m³ vs 30 m³); suitability is confirmed in the inquiry.
+- The price is stated as the price. Retail availability, certification, delivery, warranty and service terms are not confirmed; the team confirms them before purchase. No stock, shipping, warranty or payment claims are made on the site.
+- The device is scoped to **one small enclosed room**. Numeric room coverage is deliberately omitted (source documents conflict: 9.7 m³ vs 30 m³); suitability is confirmed through the feedback form.
 - Customer-facing enclosure copy uses **Approx. 318 × 255 × 159 mm**, measured from `public/moldguard.glb`; final production dimensions may vary.
 - The exact numeric automation threshold remains unresolved and is not customer-facing; use qualitative **Safe / Watch / Act** language instead.
 - Not a mold diagnostic, no guaranteed prevention. Existing mold requires professional remediation.
@@ -37,7 +37,7 @@ MoldGuard is presented as a system that reasons about humidity, temperature, and
 | `/` | Outcome-led hero with the price, problem, real hardware explorer, outcomes, purchase offer, placement, buyer FAQ, closing CTA |
 | `/features` | Mold-specific intelligence, risk engine, comparison, parts, and product capabilities |
 | `/how-it-works` | Sense → analyze → respond → protect loop, setup, and closing CTA |
-| `/contact` | Quotation request (form first on mobile), direct contact, three steps from room to quote, and team |
+| `/contact` | Feedback form (form first on mobile), direct contact, three steps from message to follow-up, and team |
 - `/download` | Companion app included with MoldGuard; illustrative app screens and the finished app experience |
 
 ## Technical status

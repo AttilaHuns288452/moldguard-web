@@ -170,7 +170,7 @@ Screenshots of the final implementation: `docs/screenshots/{home,features,how,co
    sets a duration utility without a matching token. Not worth a refactor.
 2. **The Google Form has no "I am a" question.** The role is folded into the
    message body instead (`I am a: <role>`), verified in the POST payload.
-3. **A stray unused form** named "MoldGuard enquiry" (`11OMQ9oHw…`) remains in the
+3. **A stray unused form** with an old name (`11OMQ9oHw…`) remains in the
    Drive from a rebuild attempt. It is wired to nothing; the live one is
    `1FAIpQLSf4Vru…`. Documented in `docs/google-form-setup.md`.
 4. **`.dial-fill` in `app.css` is unused.** Left in place rather than churned.

@@ -6,15 +6,15 @@ MoldGuard watches one damp room, turns sustained humidity and temperature condit
 
 ## Primary action
 
-`Request a quote` is the only primary conversion action. It leads to `/contact`. The app is secondary and access is by request because no store listing is live.
+`Tell us what you think` is the only primary conversion action. It leads to `/contact`. The app is secondary and access is by request because no store listing is live.
 
 ## Page jobs
 
-- `/`: explain the one-room problem, price, built-in response, ownership, fit and quote action.
+- `/`: explain the one-room problem, price, built-in response, ownership, fit and feedback action.
 - `/features`: explain the risk model, sensing, automation, history and honest limitations.
 - `/how-it-works`: tell one Sense → Analyze → Respond → Protect loop with the detailed data flow.
-- `/contact`: collect the quote enquiry, provide direct fallbacks, then show the team and one concise FAQ.
-- The current canonical site uses a single buyer story: room problem → system response → offer → quote. The full data flow lives on `/how-it-works`.
+- `/contact`: collect feedback, provide direct fallbacks, then show the team and one concise FAQ.
+- The current canonical site uses a single buyer story: room problem → system response → offer → conversation. The full data flow lives on `/how-it-works`.
 
 ## Data contract
 
@@ -46,6 +46,6 @@ MoldGuard watches one damp room, turns sustained humidity and temperature condit
 ## Voice and buyer message, 2026-11-29
 
 - The buyer promise is concrete: **Keep one damp room under control.**
-- Use problem → outcome → proof/limit → price → quote. Avoid abstract “intelligence”, “loop”, “seamless”, “end-to-end”, and “ready when you are” language when a plain buyer sentence works.
+- Use problem → outcome → proof/limit → price → feedback action. Avoid abstract “intelligence”, “loop”, “seamless”, “end-to-end”, and “ready when you are” language when a plain buyer sentence works.
 - The site must sell one specific purchase: one device, one small enclosed room, one-time PHP 9,994, companion app included, no subscription.
 - The app is shown as a finished companion experience. No separate access request or email step is part of the funnel.

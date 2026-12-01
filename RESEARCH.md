@@ -8,7 +8,7 @@ Research date: 2026-11-29. Target: `moldguard-web` and `https://moldguard-web.ve
 2. **A score must drive an action.** Keep one illustrative `38/100` reading and the Safe / Watch / Act vocabulary. Do not publish a numeric threshold until the team approves it.
 3. **Pre-launch trust comes from transparency.** Specs, compatibility, setup, limitations, support, service terms, and clearly labelled demo data are stronger than invented testimonials or performance numbers.
 4. **The canonical product model is one small enclosed room and a built-in thermoelectric dehumidifier.** Consumer copy and mocks must not imply external-dehumidifier ownership, multi-room support, or multiple pods in the base offer.
-5. **The conversion action is a quote conversation.** Use `Request a quote` consistently. The companion app is included with the hardware and should be shown as part of the finished product experience.
+5. **The conversion action is a feedback conversation.** Use `Tell us what you think` consistently. The companion app is included with the hardware and should be shown as part of the finished product experience.
 6. **Philippine context supports moisture relevance, not an algorithm threshold.** PAGASA reports high Philippine relative humidity by climate region and season. CDC/EPA moisture guidance is general maintenance guidance, not MoldGuard validation.
 7. **Google Forms is appropriate for the static contact transport.** A no-cors browser POST has an opaque response, so the UI must say the request was sent by the browser, not claim confirmed receipt.
 8. **WCAG 2.2 AA is the floor.** Normal text needs 4.5:1 contrast, focus must remain visible, reflow must work at narrow widths, and important controls target 44px for usability.

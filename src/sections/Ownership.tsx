@@ -9,8 +9,8 @@ import { ArrowRight, Check, Minus } from 'lucide-react'
  * It used to show a component build cost, which is an internal figure and not a
  * customer price. It now states the one offer — a one-time price, no
  * subscription — and what the system consists of, with an honest fit checklist.
- * Every term beyond price (stock, delivery, warranty, service) is confirmed in
- * the quotation, so nothing here promises what is not confirmed.
+ * Every term beyond price (stock, delivery, warranty, service) is confirmed
+ * before purchase, so nothing here promises what is not confirmed.
  */
 export default function Ownership() {
   const { price } = OWN

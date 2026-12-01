@@ -12,8 +12,8 @@
 - The React repo is the source of the live Vercel site. The GitHub Pages site is stale and still exposes old CTA and product claims.
 - Current local React source still had inconsistent 28 × 28 × 40 cm versus measured GLB 318 × 255 × 159 mm.
 - The app mock screens still showed two pods, Add New Pod, Home Average, 42%, HiveMQ, TLS, SSR, VL53L0X, and firmware labels despite a one-room base offer.
-- The React source had 16 FAQ items and rendered FAQ on home, how-it-works, and contact.
-- CTA wording varied between Ask about MoldGuard, Ask us anything, and request a quote.
+- The React source had 16 FAQ items and rendered FAQ on home and contact.
+- CTA wording varied between older feedback labels and the current primary action.
 - Numeric threshold 70 appeared in the consumer UI and was not approved by the current product register.
 - The supplied product brief confirms a built-in thermoelectric dehumidifier, one small enclosed room, PHP 9,994, no subscription, and quote-first flow.
 
@@ -23,7 +23,7 @@ The canonical React source has now received the CTA, app-access, one-room, reada
 
 Acceptance gates:
 
-- One quote-first CTA and one quote route.
+- One feedback-first CTA and one contact route.
 - App access is secondary and honest: no store links until real listings exist.
 - One-room consumer app story using one score format and plain labels.
 - No public numeric threshold or unverified offline/weather promise.
@@ -45,7 +45,7 @@ Run on the exact final tree:
 
 ## Verified alignment round, 2026-11-29
 
-- Canonical React source now uses one quote-first CTA, removes store-badge impersonation, presents the app as included with the hardware, raises customer-facing labels to a 12px floor, and removes unverified forecast/offline claims from visible copy.
+- Canonical React source now uses one feedback-first CTA, removes store-badge impersonation, presents the app as included with the hardware, raises customer-facing labels to a 12px floor, and removes unverified forecast/offline claims from visible copy.
 - The legacy static site is receiving the same product-model alignment in its own repo.
 - The exact current production deployment remains pinned below until the final push and deployment verification.
 

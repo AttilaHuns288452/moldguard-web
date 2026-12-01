@@ -1,7 +1,7 @@
 # Figma reconstruction log
 
 Cycle 3: Figma-to-website fidelity. Branch `refine/figma-fidelity`, based on
-`ac5226e`. Reviewer: xkcode over rendered screenshots (round 1 findings quoted where
+`ac5226e`. Reviewer: xkcode over rendered screenshots (round 1 findings referenced where
 acted on; it was stopped before a final summary after ~40 min, so its intermediate
 findings were verified and acted on individually).
 

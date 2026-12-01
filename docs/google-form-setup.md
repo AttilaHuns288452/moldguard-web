@@ -25,8 +25,7 @@ VITE_GOOGLE_FORM_ENTRY_ROLE=
 VITE_GOOGLE_FORM_ENTRY_MESSAGE=entry.1184808363
 ```
 
-> **There is a second, unused form** in the Drive called
-> "MoldGuard enquiry" (`11OMQ9oHw…`). It is a rebuild I abandoned mid-way and is
+> **There is a second, unused form** in the Drive with an old name (`11OMQ9oHw…`). It is a rebuild I abandoned mid-way and is
 > NOT wired to anything - ignore or delete it. The live one is the `1FAIpQLSf4Vru…`
 > id above.
 
