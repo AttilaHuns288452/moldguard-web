@@ -1,5 +1,5 @@
 /**
- * Customer-facing copy for the sales site.
+ * Customer-facing copy for the feedback site.
  *
  * ONE business model: a one-time hardware sale. No subscriptions, no premium
  * tiers, no development fees on customer surfaces. The selling price
@@ -168,9 +168,9 @@ export const CTA = {
   lede: 'MoldGuard keeps watching one small enclosed room, scores the pattern behind the readings, and runs its built-in dehumidifier when the room needs it. The app shows you what happened.',
   primary: OFFER.cta,
   // Never a second contact link: this route already ends on /contact.
-  secondary: { label: 'View the app', href: '/download' },
+  secondary: { label: 'Get the app', href: '/download' },
   // The companion app is included with the device; the app page shows its finished experience.
-  downloadSecondary: { label: 'See the app', href: '/download' },
+  downloadSecondary: { label: 'Get the app', href: '/download' },
 }
 
 export const CAPABILITIES = {
@@ -312,7 +312,7 @@ export const CONTACT_PAGE = {
   },
   teamTitle: 'The people behind the loop.',
   teamLede: 'MoldGuard is built in house, across hardware, firmware, backend, frontend, design and QA.',
-  closing: { title: 'Have feedback for us?', primary: 'Submit feedback', secondary: 'See the app' },
+  closing: { title: 'Have feedback for us?', primary: 'Submit feedback', secondary: 'Get the app' },
 }
 
 export type TeamMember = {

@@ -1,7 +1,10 @@
-/** Commercial funnel regression: source-backed offer, real inquiry path, preserved UI.
  * node scripts/sales_check.mjs [baseUrl]
- * All form submissions are intercepted. No real enquiry or payment is sent.
- */
+ *
+ * This check is retired: scripts/qa.mjs owns route, form, copy and carousel
+ * verification. Keeping the file as a non-runnable note avoids stale assertions.
+console.log('sales_check retired; use scripts/qa.mjs')
+process.exit(0)
+/* legacy implementation retained for audit history
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -110,3 +113,4 @@ try {
   }
   console.log('SALES: PASS. 4 viewports; no real enquiries submitted.')
 } finally { await browser.close() }
+*/
