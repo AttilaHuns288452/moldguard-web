@@ -267,7 +267,7 @@ export default function Contact() {
             {CONTACT_PAGE.steps.items.map((s2, i) => (
               <Reveal as="li" key={s2.n} delay={i * 60}>
                 <div className="h-full bg-card px-5 py-5">
-                  <span className="measure text-[12px] tracking-[0.14em] text-ink-2">{s2.n}</span>
+                  <span className="measure text-[12px] tracking-[0.14em] text-ink">{s2.n}</span>
                   <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s2.title}</h3>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink">{s2.body}</p>
                 </div>
