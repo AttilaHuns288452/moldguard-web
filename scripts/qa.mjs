@@ -69,8 +69,15 @@ let navigationInFlight = false
 async function open(page, url, settle = 700) {
   navigationInFlight = true
   try {
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
-    await page.locator('main h1').first().waitFor({ state: 'attached', timeout: 20000 })
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 })
+        await page.locator('main h1').first().waitFor({ state: 'attached', timeout: 20000 })
+        break
+      } catch (error) {
+        if (attempt === 1) throw error
+      }
+    }
   } finally {
     navigationInFlight = false
   }

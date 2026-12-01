@@ -33,7 +33,7 @@ const { findChromium } = require('./find-chromium.cjs')
 
   for (const r of ROUTES) {
     for (const vp of [{ w: 390, h: 844, name: 'mobile' }, { w: 1440, h: 900, name: 'desktop' }]) {
-      const p = await b.newPage({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 500, hasTouch: vp.w < 500 })
+      const p = await b.newPage({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 500, hasTouch: vp.w < 500, reducedMotion: 'reduce' })
       await p.goto(BASE + r, { waitUntil: 'load', timeout: 60000 })
       await p.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += 500) {
