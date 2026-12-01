@@ -205,7 +205,7 @@ export default function Loop() {
           <ol className="mt-8 grid gap-x-10 gap-y-7 md:grid-cols-3">
             {SETUP.steps.map((s, n) => (
               <Reveal as="li" key={s.n} delay={n * 60} className="border-t-2 border-deep pt-4">
-                <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">0{s.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-ink-2">0{s.n}</span>
                 <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s.title}</h3>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
               </Reveal>
