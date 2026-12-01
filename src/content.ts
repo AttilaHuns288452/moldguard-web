@@ -15,7 +15,7 @@
  * p1 — hero, problem, product story, features, ownership, placement, FAQ, closing
  * p2 — capabilities, comparison, parts, and product outcomes
  * p3 — closed loop, four stages, setup, FAQ, closing
- * p4 — contact, quote steps, team
+ * p4 — contact, feedback steps, team
  * p5 — app download
  */
 
@@ -158,7 +158,7 @@ export const OWN = {
 
 export const PLACEMENT = {
   title: 'Made for the rooms where mold actually starts.',
-  lede: 'Place MoldGuard in a bathroom, closet, basement or small bedroom, near the humidity that feeds damp. It works on a tabletop or mounted on the wall. Suitability for your room is confirmed in the inquiry.',
+  lede: 'Place MoldGuard in a bathroom, closet, basement or small bedroom, near the humidity that feeds damp. It works on a tabletop or mounted on the wall. Share feedback if you have questions about room fit.',
   cta: { label: 'Placement & setup', href: '/how-it-works' },
   photoAlt: 'Closed MoldGuard device, studio product view for placement scale',
 }
@@ -278,10 +278,10 @@ export const FAQ = {
     { q: 'Does it include a dehumidifier?', a: 'Yes. MoldGuard contains its own thermoelectric dehumidifier. When the risk pattern stays high it pulls moisture from the air, then stops once conditions settle.' },
     { q: 'Why not just buy a cheap dehumidifier?', a: 'A dehumidifier dries when you switch it on. MoldGuard also decides when that should happen, using humidity, temperature and how long the room has stayed damp rather than one humidity reading. You are paying for the sensing and the automatic response in the same unit. If you only need a fan and a compressor on a manual switch, a cheaper unit covers that.' },
     { q: 'What does the app show?', a: 'Live status for the room: the readings behind the score, humidity and temperature history, alerts, and manual override when the device is online. The app is a companion to the device; monitoring and dehumidification run on the unit itself.' },
-    { q: 'What room does one device cover?', a: 'One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; confirm suitability for your room in the inquiry.' },
-    { q: 'What happens if Wi-Fi drops?', a: 'The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Confirm the final connectivity behavior for your setup in the quotation.' },
-    { q: 'How do I empty and maintain the tank?', a: 'When the removable tank needs attention, empty it and return it to the device. The quotation confirms the final water-handling and maintenance instructions for your unit.' },
-    { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. The quotation confirms the final connection and installation details for your device.' },
+    { q: 'What room does one device cover?', a: 'One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; share feedback if you have questions about room fit.' },
+    { q: 'What happens if Wi-Fi drops?', a: 'The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Share feedback if you have questions about connectivity.' },
+    { q: 'How do I empty and maintain the tank?', a: 'When the removable tank needs attention, empty it and return it to the device. Share feedback if you have questions about water handling or maintenance.' },
+    { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. Share feedback if you have questions about connection or installation.' },
     { q: 'How much is it, and what happens after I share feedback?', a: 'The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Use the form to share feedback, questions or concerns about the device and companion app. No payment is taken on this site.' },
   ],
 }

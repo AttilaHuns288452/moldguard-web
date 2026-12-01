@@ -9,8 +9,8 @@ import { ArrowRight, Lock } from 'lucide-react'
  * PDF page 4, section for section:
  *   "Let's keep your space ahead of mold."   hero
  *   "Start the conversation."                the form (Name / Email / Phone / I am a… / Message)
- *   "Prefer direct?"                         EMAIL / PHONE / QUOTE / APP
- *   "From message to quote in three steps."  01 / 02 / 03
+ *   "Prefer direct?"                         EMAIL / PHONE / FEEDBACK / APP
+ *   "From message to feedback in three steps."  01 / 02 / 03
  *   "One team. One loop."                    the team
  *   "Ready when you are."                    closing CTA
  *
@@ -58,7 +58,7 @@ export default function Contact() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
   const mailto =
-    `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard enquiry — ${name || 'website'}`)}` +
+    `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard feedback — ${name || 'website'}`)}` +
     `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || '—'}\nI am a: ${role}\n\n${about}`)}`
 
   const submit = async (e: React.FormEvent) => {
@@ -213,8 +213,7 @@ export default function Contact() {
 
           {/* ── Prefer direct? ── */}
           <Reveal delay={80}>
-            {/* The form comes first on mobile: a visitor is here to ask a question,
-                share a concern, or request pricing, not only request a quote. */}
+            {/* The form comes first on mobile: a visitor is here to ask a question or share feedback. */}
             <div className="rounded-soft border border-line bg-card p-7 md:p-8 lg:flex lg:h-full lg:flex-col">
               <h2 className="text-[1.15rem] font-[650] text-deep">{CONTACT_PAGE.directTitle}</h2>
               <ul className="mt-5 divide-y divide-line lg:flex lg:flex-1 lg:flex-col">
@@ -252,7 +251,7 @@ export default function Contact() {
           </Reveal>
         </div>
 
-        {/* ── From message to quote in three steps ── */}
+        {/* ── From message to feedback in three steps ── */}
         <div className="mt-14 border-t border-line pt-10">
           <Reveal>
             {/* 22ch = 478px at 33.6px, but this heading needs ~517px: "reach out."

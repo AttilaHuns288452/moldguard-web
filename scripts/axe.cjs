@@ -56,7 +56,7 @@ const { findChromium } = require('./find-chromium.cjs')
       })
       await p.waitForTimeout(1200)
       await p.addScriptTag({ content: fs.readFileSync(AXE, 'utf8') })
-      const res = await p.evaluate(async () => {
+      const violations = await p.evaluate(async () => {
         const out = await window.axe.run(document, {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
         })
@@ -70,8 +70,8 @@ const { findChromium } = require('./find-chromium.cjs')
         }))
       })
       const key = r + ' ' + vp.name
-      report[key] = res
-      total += res.length
+      report[key] = violations
+      total += violations.length
       await p.close()
     }
   }
@@ -84,4 +84,5 @@ const { findChromium } = require('./find-chromium.cjs')
   }
   console.log('\n' + total + ' violation types across 10 route/viewport combinations')
   fs.writeFileSync('.qa/axe-report.json', JSON.stringify(report, null, 1))
-})()
+  process.exitCode = total ? 1 : 0
+})().catch((err) => { console.error(err); process.exitCode = 1 })

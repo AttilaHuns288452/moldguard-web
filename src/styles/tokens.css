@@ -22,9 +22,9 @@
 
   --color-ink:         #15385e;
   --color-ink-2:       #465e7a;
-  --color-ink-3:       #516a84;  /* 4.97:1 on #eaf2fc (was #5b7591 at 4.23) */
+  --color-ink-3:       #3f5670;  /* readable small-label text on paper surfaces */
 
-  --color-accent:      #2563eb;  /* cobalt — primary CTA, key data */
+  --color-accent:      #1d4ed8;  /* darker accent for readable labels */
   --color-accent-ink:  #1d4ed8;  /* CTA fill, white text */
 
   --font-display: "Bricolage Grotesque", "Archivo", sans-serif;

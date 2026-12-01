@@ -284,6 +284,9 @@ for (const vp of VIEWPORTS) {
     (await page.getByRole('button', { name: 'Exploded' }).first().getAttribute('aria-pressed')) === 'true')
   await page.getByRole('button', { name: 'Assembled' }).first().click()
   record('features: six items', (await page.locator('#features h3').count()) === 6)
+  // Rendered copy contract: outdated quote funnel language must never ship.
+  const copy = await page.locator('body').innerText()
+  record(`${vp.name}: feedback copy`, !/request a quote|quotation request|\binquiry\b|\benquiry\b/i.test(copy))
 
   // /features — page 2 of the PDF: capabilities, comparison, closing
   await open(page, base + '/features', 700)

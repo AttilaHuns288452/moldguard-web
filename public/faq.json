@@ -47,7 +47,7 @@
       "name": "What room does one device cover?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; confirm suitability for your room in the inquiry."
+        "text": "One MoldGuard is scoped to one small enclosed room, such as a cupboard, bathroom, basement or small bedroom. Larger or open-plan spaces are outside scope; share feedback if you have questions about room fit."
       }
     },
     {
@@ -55,7 +55,7 @@
       "name": "What happens if Wi-Fi drops?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Confirm the final connectivity behavior for your setup in the quotation."
+        "text": "The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Share feedback if you have questions about connectivity."
       }
     },
     {
@@ -63,7 +63,7 @@
       "name": "How do I empty and maintain the tank?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "When the removable tank needs attention, empty it and return it to the device. The quotation confirms the final water-handling and maintenance instructions for your unit."
+        "text": "When the removable tank needs attention, empty it and return it to the device. Share feedback if you have questions about water handling or maintenance."
       }
     },
     {
@@ -71,15 +71,15 @@
       "name": "How do setup and connectivity work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. The quotation confirms the final connection and installation details for your device."
+        "text": "Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. Share feedback if you have questions about connection or installation."
       }
     },
     {
       "@type": "Question",
-      "name": "How much is it, and what happens after I request a quote?",
+      "name": "How much is it, and what happens after I share feedback?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Your written quotation confirms availability, delivery, warranty and service terms before you commit. No payment is taken on this site."
+        "text": "The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Use the form to share feedback, questions or concerns about the device and companion app. No payment is taken on this site."
       }
     }
   ]

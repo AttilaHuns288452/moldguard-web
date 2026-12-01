@@ -48,7 +48,7 @@ export default function Footer() {
             no backend, so there is no stored personal data to write a policy
             about. This states what actually happens, which is the trust signal a
             legal-link row would otherwise stand in for. */}
-        <span>We use only what you send us, to reply to you.</span>
+        <span className="normal-case tracking-normal text-[12px]">We use only what you send us, to reply to you.</span>
       </div>
     </footer>
   )
