@@ -269,7 +269,7 @@ export default function Contact() {
                 <div className="h-full bg-card px-5 py-5">
                   <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">{s2.n}</span>
                   <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s2.title}</h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{s2.body}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-ink">{s2.body}</p>
                 </div>
               </Reveal>
             ))}
