@@ -47,7 +47,7 @@ export default function Features() {
         <Reveal delay={60}>
           <article className="fx-feature-panel card-lift mt-8" data-feature-overview>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
-              <h3 className="text-[13px] font-[650] text-deep">What changes in the room</h3>
+              <h2 className="text-[13px] font-[650] text-deep">What changes in the room</h2>
             </div>
             <div className="fx-feature-grid">
               {FEATURES.items.map((f) => {
