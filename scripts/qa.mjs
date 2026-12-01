@@ -284,7 +284,7 @@ for (const vp of VIEWPORTS) {
     (await page.getByRole('button', { name: 'Exploded' }).first().getAttribute('aria-pressed')) === 'true')
   await page.getByRole('button', { name: 'Assembled' }).first().click()
   const featuresGrid = await page.locator('[data-feature-overview]').count() ? page.locator('[data-feature-overview]') : page.locator('#features')
-  record('features: six items', (await featuresGrid.locator('h3').count()) === 6)
+  record('features: six items', (await featuresGrid.locator('.fx-feature-cell h3').count()) === 6)
   // Rendered copy contract: outdated quote funnel language must never ship.
   const copy = await page.locator('body').innerText()
   record('feedback copy', !/request a quote|quotation request|\binquiry\b|\benquiry\b/i.test(copy))
@@ -301,7 +301,7 @@ for (const vp of VIEWPORTS) {
   // presence and its 6 headings instead of its absence.
   await page.evaluate(() => document.getElementById('features')?.scrollIntoView())
   record('features: grid present on /features', (await page.locator('#features').count()) === 1)
-  record('features: six headings', (await page.locator('#features h3').count()) === 6)
+  record('features: six headings', (await page.locator('#features .fx-feature-cell h3').count()) === 6)
   record('features: one dominant card', (await page.locator('#features article').count()) === 1)
   record('features: parts accordion has six rows', (await page.locator('#parts details').count()) === 6)
   record('features: hero caption banner present', await page.locator('#capabilities figcaption').first().textContent().then((t) => /cold stone/i.test(t)))
