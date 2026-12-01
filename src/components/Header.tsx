@@ -50,7 +50,7 @@ export default function Header({ page }: { page: Location_ }) {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-card">
-        <nav aria-label="Main" className="shell flex flex-wrap items-center gap-x-2 gap-y-1 py-3 min-[380px]:gap-x-4 lg:flex-nowrap lg:gap-x-6 lg:gap-y-2 lg:py-[18px]">
+        <nav aria-label="Main" className="shell flex h-[64px] items-center gap-x-2 py-2.5 min-[380px]:gap-x-4 lg:h-auto lg:flex-nowrap lg:gap-x-6 lg:gap-y-2 lg:py-[18px]">
           <a href={pathFor('home')} onClick={(e) => { e.preventDefault(); navigate('home') }} className="flex min-h-11 shrink-0 items-center gap-2 min-[380px]:gap-[11px]" aria-label="MoldGuard home">
             <Logo className="size-[30px] text-accent min-[380px]:size-[34px]" />
             <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-ink min-[380px]:text-[1.08rem] sm:text-[1.22rem]">MoldGuard</span>

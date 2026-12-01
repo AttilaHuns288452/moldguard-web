@@ -108,9 +108,9 @@ export default function Meet() {
           {/* ── the model ── */}
           <Reveal>
             <div ref={stageRef} className="relative flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card">
-              <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-                <span className="text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
-                <span className="measure text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
+                <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
+                <span className="measure min-w-0 text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
               {/* flex-1, not a viewport clamp. The card is stretched to match the
                 components list beside it (692px), but a clamp(400px,58vh,560px)
@@ -228,8 +228,9 @@ export default function Meet() {
                   scrolls this list instead of stretching the row. Without it the
                   cards resized by 170px on every selection and the 3D stage
                   changed aspect with them. */}
-              <ul className="max-h-[clamp(240px,32vh,340px)] flex-1 divide-y divide-line overflow-y-auto">
-                {PARTS.map((p) => {
+              <div className="relative mt-1 max-h-[clamp(240px,32vh,340px)] flex-1 overflow-hidden">
+                <ul className="h-full overflow-y-auto divide-y divide-line pb-8">
+                  {PARTS.map((p) => {
                   const on = active === p.id
                   return (
                     <li key={p.id}>
@@ -255,7 +256,9 @@ export default function Meet() {
                     </li>
                   )
                 })}
-              </ul>
+                </ul>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-card to-transparent" />
+              </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
                 <span className="text-[12px] text-ink-3">
