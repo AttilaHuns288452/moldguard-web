@@ -18,7 +18,7 @@ const ROUTES = {
   '': {
     title: 'MoldGuard - less guessing, more control over damp rooms',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price PHP 9,994, no subscription. Request a quote.',
+      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price PHP 9,994, no subscription. Tell us what you think.',
   },
   features: {
     title: 'Features - MoldGuard',

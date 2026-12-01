@@ -14,8 +14,8 @@ export function useInView<T extends Element>(margin = '0px 0px 18% 0px') {
     const el = ref.current
     if (!el) return
     if (prefersReducedMotion()) { setInView(true); return }
-    // One reveal, then nothing: the observer, the timer and the scroll listener
-    // all detach. Cleanup is idempotent, so the unmount path still works.
+    // Reveal after one missed frame too, so a blocked or delayed observer can never leave content hidden.
+    const fallback = window.setTimeout(() => setInView(true), 1800)
     let done = false
     let timer = 0
     let io: IntersectionObserver | null = null
@@ -23,6 +23,7 @@ export function useInView<T extends Element>(margin = '0px 0px 18% 0px') {
     const onPreference = () => { if (mq.matches) reveal() }
     const stop = () => {
       if (timer) window.clearInterval(timer)
+      window.clearTimeout(fallback)
       window.removeEventListener('scroll', onScroll)
       mq.removeEventListener('change', onPreference)
       io?.disconnect()

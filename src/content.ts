@@ -38,9 +38,9 @@ export const OFFER = {
   source: 'Priced from the feasibility study, Section 3.4',
   cta: { label: 'Tell us what you think', href: '/contact' },
   terms:
-    'One-time purchase, no subscription. Availability, delivery and warranty terms are confirmed in your quotation before any commitment; no payment is taken on this site.',
+    'One-time purchase, no subscription. The price is fixed at PHP 9,994; no payment is taken on this site.',
   // Reassurance at the decision point: what happens after the click.
-  reassurance: 'No payment now. We will confirm fit, availability and the written quote before you commit.',
+  reassurance: 'The price is fixed at PHP 9,994. Share feedback, questions or concerns through the form.',
 }
 
 export const HERO = {
@@ -282,19 +282,19 @@ export const FAQ = {
     { q: 'What happens if Wi-Fi drops?', a: 'The device continues its local monitoring and automatic response; remote status, alerts and app control require it to be online. Confirm the final connectivity behavior for your setup in the quotation.' },
     { q: 'How do I empty and maintain the tank?', a: 'When the removable tank needs attention, empty it and return it to the device. The quotation confirms the final water-handling and maintenance instructions for your unit.' },
     { q: 'How do setup and connectivity work?', a: 'Place it tabletop or wall-mounted in one small enclosed room, then open the companion app while the device is online. The quotation confirms the final connection and installation details for your device.' },
-    { q: 'How much is it, and what happens after I request a quote?', a: 'The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Your written quotation confirms availability, delivery, warranty and service terms before you commit. No payment is taken on this site.' },
+    { q: 'How much is it, and what happens after I share feedback?', a: 'The current one-time price is ₱9,994 with no subscription or monthly monitoring fee. Use the form to share feedback, questions or concerns about the device and companion app. No payment is taken on this site.' },
   ],
 }
 
 export const CONTACT_PAGE = {
-  title: 'Tell us about the room you want to protect.',
-  lede: 'Ask about fit, price, setup or the app. We will confirm whether MoldGuard suits the room before you commit.',
-  formTitle: 'Tell us about the room.',
+  title: 'Tell us what you think about MoldGuard.',
+  lede: 'Share feedback, questions or concerns about the device, companion app or setup. The price is fixed at ₱9,994.',
+  formTitle: 'Share your feedback.',
   directTitle: 'Prefer direct?',
   directNotes: [
-    'Quotations and product questions, replies from the team.',
-    'Call to talk through the room, the quote, or anything else.',
-    'A quotation request is not an order.',
+    'Feedback and product questions, replies from the team.',
+    'Call to talk through the device or anything else.',
+    'Sharing feedback does not place an order.',
   ],
   app: {
     kicker: 'Included with the device',
@@ -302,12 +302,12 @@ export const CONTACT_PAGE = {
     cta: 'See the app →',
   },
   steps: {
-    title: 'What happens after you reach out.',
-    note: 'Price, availability and warranty are confirmed in writing before you commit. This site takes no payment.',
+    title: 'What happens after you share feedback.',
+    note: 'Your message goes through Google Forms. This site takes no payment.',
     items: [
-      { n: '01', title: 'Tell us about the room', body: 'Which room, roughly how big, and where damp or condensation shows up. The form or a short call covers it.' },
-      { n: '02', title: 'Your questions answered', body: 'We reply to the details you care about — what the ₱9,994 includes, setup, availability, warranty and whether the device suits your use.' },
-      { n: '03', title: 'Agree the next steps', body: 'If it fits, availability and terms are confirmed in writing and we agree what happens next. Nothing is charged through this site.' },
+      { n: '01', title: 'Share your thoughts', body: 'Tell us what you think about the device, companion app, setup or room fit.' },
+      { n: '02', title: 'We read your message', body: 'Your feedback helps us understand questions, concerns and improvements that matter.' },
+      { n: '03', title: 'Follow up if needed', body: 'If you ask a question, we reply using the contact details you provide. Nothing is charged through this site.' },
     ],
   },
   teamTitle: 'The people behind the loop.',

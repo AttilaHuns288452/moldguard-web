@@ -123,8 +123,7 @@ export default function Contact() {
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
                 <p className="text-[1.15rem] font-[650] text-[#177069]">Your message has been submitted.</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-                  The form sends the request; this page cannot confirm that the team inbox received it. We reply to {email}. If you do not hear back within two business days, email us directly at{' '}
-                  <a href={`mailto:${CONTACT.email}`} className="font-[650] text-accent-ink underline-offset-2 hover:underline">{CONTACT.email}</a>.
+                  The form sends your feedback through Google Forms. This page cannot confirm inbox receipt. Email us directly if you need a follow-up.
                 </p>
                 <button
                   type="button"
@@ -205,7 +204,7 @@ export default function Contact() {
               <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-3">
                 <Lock className="mt-0.5 size-3 shrink-0 text-ink-3" strokeWidth={2} />
                 {useForm
-                  ? 'Your request is submitted through Google Forms. Use the email option if you need to follow up.'
+                  ? 'Your feedback is submitted through Google Forms. Use the email option if you need to follow up.'
                   : `Opens your own mail app with the message ready, addressed to ${CONTACT.email}.`}
               </p>
             </form>
