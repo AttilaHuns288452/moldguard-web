@@ -241,7 +241,7 @@ export default function Contact() {
                   <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">App</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink">
                     {CONTACT_PAGE.app.kicker} {CONTACT_PAGE.app.body}{' '}
-                    <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline">
+                    <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-ink underline-offset-2 hover:underline">
                       {CONTACT_PAGE.app.cta}
                     </a>
                   </p>

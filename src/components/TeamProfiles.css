@@ -115,7 +115,7 @@
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-card);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   transition: border-color var(--dur-micro) var(--ease-state), color var(--dur-micro) var(--ease-state);
 }
 .team-dialog__close:hover { border-color: var(--color-ink-3); color: var(--color-ink); }
@@ -164,7 +164,7 @@
   margin-top: 0.875rem;
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
 }
 
 @media (min-width: 40rem) {
