@@ -67,7 +67,7 @@ export default function Capabilities() {
           <Reveal>
             <article className="fx-cap-card card-lift">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="measure text-[12px] tracking-[0.14em] text-accent">{engine.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">{engine.n}</span>
                 <span className="fx-tag">Sample reading</span>
               </div>
               <h2 className="mt-2">{engine.eyebrow}</h2>
@@ -108,7 +108,7 @@ export default function Capabilities() {
           <Reveal delay={80}>
             <article className="fx-cap-card card-lift">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="measure text-[12px] tracking-[0.14em] text-accent">{second.n}</span>
+                <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">{second.n}</span>
                 <span className="fx-tag">Room response</span>
               </div>
               <h2 className="mt-2">{second.eyebrow}</h2>

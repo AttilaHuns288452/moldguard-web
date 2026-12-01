@@ -201,7 +201,7 @@ export default function Contact() {
                   past tense "Sent straight to..." — a false confirmation of a send,
                   directly under a disabled button. It now only states what will
                   happen when you press it. */}
-              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-3">
+              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-2">
                 <Lock className="mt-0.5 size-3 shrink-0 text-ink-3" strokeWidth={2} />
                 {useForm
                   ? 'Your feedback is submitted through Google Forms. Use the email option if you need to follow up.'
@@ -234,7 +234,7 @@ export default function Contact() {
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[1]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Quote</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-2 uppercase">Feedback</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[2]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
@@ -259,7 +259,7 @@ export default function Contact() {
             <h2 className="max-w-[26ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
               {CONTACT_PAGE.steps.title}
             </h2>
-            <p className="mt-3 max-w-[66ch] text-[13px] leading-relaxed text-ink-3">
+            <p className="mt-3 max-w-[66ch] text-[13px] leading-relaxed text-ink-2">
               {CONTACT_PAGE.steps.note}
             </p>
           </Reveal>
@@ -267,7 +267,7 @@ export default function Contact() {
             {CONTACT_PAGE.steps.items.map((s2, i) => (
               <Reveal as="li" key={s2.n} delay={i * 60}>
                 <div className="h-full bg-card px-5 py-5">
-                  <span className="measure text-[12px] tracking-[0.14em] text-accent">{s2.n}</span>
+                  <span className="measure text-[12px] tracking-[0.14em] text-accent-ink">{s2.n}</span>
                   <h3 className="mt-1.5 text-[15px] font-[650] text-deep">{s2.title}</h3>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{s2.body}</p>
                 </div>
