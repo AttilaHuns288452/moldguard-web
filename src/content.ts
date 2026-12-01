@@ -299,7 +299,7 @@ export const CONTACT_PAGE = {
   app: {
     kicker: 'Included with the device',
     body: 'The MoldGuard companion shows live risk scores, alerts and controls for the room.',
-    cta: 'See the app →',
+    cta: 'Get the app →',
   },
   steps: {
     title: 'What happens after you share feedback.',

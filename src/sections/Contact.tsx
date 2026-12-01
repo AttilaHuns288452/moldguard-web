@@ -114,11 +114,6 @@ export default function Contact() {
         <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-stretch lg:gap-10">
           {/* ── Start the conversation ── */}
           <Reveal>
-            <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-              <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink">
-                Tell us what you think about MoldGuard or what you would improve. The price is fixed at ₱9,994.
-              </p>
-            </div>
             {state === 'sent' ? (
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
                 <p className="text-[1.15rem] font-[650] text-[#177069]">Your message has been submitted.</p>
