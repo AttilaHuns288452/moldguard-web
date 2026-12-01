@@ -573,30 +573,45 @@ function Rig({ active, mode, autoSpin, resetKey, onLoaded, zoom, nudgeX = 0, onS
   return null
 }
 
+const HOTSPOT_OFFSETS: Partial<Record<PartId, THREE.Vector3Tuple>> = {
+  // These are screen-space fallbacks for the two compact structural clusters;
+  // the leader keeps the pin readable without moving the selection geometry.
+  misc: [0.035, -0.018, 0.008],
+  enclosure: [0.06, -0.026, 0.014],
+}
+
 function Hotspot({ part, open, onSelect, onHover, portal }: {
   part: (typeof PARTS)[number]; open: boolean; onSelect: () => void; onHover: (v: boolean) => void
   portal?: RefObject<HTMLElement>
 }) {
+  const pin = part.pin ?? part.at
+  const offset = HOTSPOT_OFFSETS[part.id]
   return (
-    <group position={(part.pin ?? part.at) as unknown as THREE.Vector3Tuple}>
-      <HtmlOverlay center portal={portal} zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }} position={[0, 0, 0]}>
-        <button
-          type="button"
-          onClick={onSelect}
-          onPointerEnter={() => onHover(true)}
-          onPointerLeave={() => onHover(false)}
-          aria-label={`Part ${PART_NO[part.id]}: ${part.name}`}
-          aria-pressed={open}
-          className="hotspot relative grid size-11 place-items-center"
-        >
-          {/* A quiet dot that shows its number on hover, focus or selection.
-              Twelve numbers drawn at once pile up on a 318 mm model (measured:
-              pins 04/05 landed 5 px apart, 02/10 at 21 px). The 44 px button
-              keeps the hit area; the dot is the marker. */}
-          <span className="hotspot-pin">{PART_NO[part.id]}</span>
-          {open && <span className="absolute size-9 animate-pulse rounded-full border border-accent/50" />}
-        </button>
-      </HtmlOverlay>
+    <group position={pin as unknown as THREE.Vector3Tuple}>
+      {offset && <line>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[new Float32Array([0, 0, 0, ...offset]), 3]} count={2} array={new Float32Array([0, 0, 0, ...offset])} itemSize={3} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#15385e" transparent opacity={0.38} />
+      </line>}
+      <group position={offset ?? [0, 0, 0]}>
+        <HtmlOverlay center portal={portal} zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }} position={[0, 0, 0]}>
+          <button
+            type="button"
+            onClick={onSelect}
+            onPointerEnter={() => onHover(true)}
+            onPointerLeave={() => onHover(false)}
+            aria-label={`Part ${PART_NO[part.id]}: ${part.name}`}
+            aria-pressed={open}
+            className="hotspot relative grid size-11 place-items-center"
+          >
+            {/* Keep the 44 px control while placing the marker clear of its
+                neighbouring structural pins. */}
+            <span className="hotspot-pin">{PART_NO[part.id]}</span>
+            {open && <span className="absolute size-9 animate-pulse rounded-full border border-accent/50" />}
+          </button>
+        </HtmlOverlay>
+      </group>
     </group>
   )
 }

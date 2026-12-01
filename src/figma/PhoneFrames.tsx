@@ -260,7 +260,7 @@ export function FrameAnalytics() {
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="hstack between">
             <span className="small-t">Humidity &amp; temperature</span>
-            <div className="legend-row">
+            <div className="legend-row compact-legend">
               <span className="lg"><span className="swatch" style={{ background: '#2f4156' }} />Humidity</span>
               <span className="lg"><span className="swatch" style={{ borderTop: '2px dashed #3d6bdf', height: 0 }} />Temperature</span>
             </div>

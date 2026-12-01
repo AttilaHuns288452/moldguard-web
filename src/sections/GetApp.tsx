@@ -29,6 +29,10 @@ export default function GetApp() {
   // 2.2.2) and the whole thing is off for reduced-motion users.
   const reduced = useReducedMotion()
   const [autoplay, setAutoplay] = useState(true)
+  const openFeedback = () => {
+    navigate('contact')
+    window.setTimeout(() => document.getElementById('c-name')?.focus({ preventScroll: true }), 0)
+  }
   return (
     <section id="app" className="section band-white">
       <div className="shell">
@@ -61,7 +65,7 @@ export default function GetApp() {
 
             <Reveal delay={160}>
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="button" onClick={() => { document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }} className="flex min-h-11 min-w-0 flex-1 items-center justify-between border-b border-line-hi py-2 text-left text-[15px] text-ink-2 sm:flex-none sm:border-0 sm:py-0">
+          <button type="button" onClick={openFeedback} className="flex min-h-11 min-w-0 flex-1 items-center justify-between border-b border-line-hi py-2 text-left text-[15px] text-ink-2 sm:flex-none sm:border-0 sm:py-0">
             <span>Tell us what you think</span><ArrowRight className="size-4 text-accent-ink" />
           </button>
                 <a
@@ -132,9 +136,7 @@ export default function GetApp() {
         </div>
         {/* Continuous ticker, not a slide-stepper: the track is rendered twice and
             translated by exactly one copy, so it loops with no visible seam. */}
-        <div
-          className="group/ticker relative overflow-hidden pt-2 pb-4"
-        >
+        <div className="group/ticker relative -mx-[22px] overflow-hidden px-[22px] pt-2 pb-4 min-[901px]:mx-0 min-[901px]:px-0">
         <ul aria-label="MoldGuard app screens ticker" style={{ animationPlayState: autoplay ? 'running' : 'paused' }}
           className="flex w-max gap-5 will-change-transform [animation:app-marquee_38s_linear_infinite] group-hover/ticker:[animation-play-state:paused] motion-reduce:!animate-none">
           {[...FRAMES, ...FRAMES].map(({ el: Frame, label, note }, idx) => (

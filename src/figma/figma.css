@@ -107,6 +107,7 @@
 .mg .risk-tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
 .mg .dot9{width:9px;height:9px;border-radius:50%}
 .mg .legend-row{display:flex;gap:14px;align-items:center}
+.mg .compact-legend{gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .mg .lg{font-size:12px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:6px}
 .mg .swatch{width:16px;height:3px;border-radius:2px}
 .mg .sep{color:var(--line)}

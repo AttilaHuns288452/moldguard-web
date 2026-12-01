@@ -151,7 +151,7 @@ export default function Loop() {
                 viewBox="0 0 1000 16"
                 preserveAspectRatio="none"
                 fill="none"
-                className="absolute inset-x-8 top-4 h-3"
+                className="absolute inset-x-4 top-4 h-3 md:inset-x-8"
               >
                 <path d="M985 2v5M985 7H92" stroke="#9fb8d4" strokeWidth="1.4" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
                 <path d="m99 3-7 4 7 4" stroke="#2563eb" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />

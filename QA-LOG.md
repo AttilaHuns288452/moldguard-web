@@ -15,7 +15,7 @@
 - The React source had 16 FAQ items and rendered FAQ on home and contact.
 - CTA wording varied between older feedback labels and the current primary action.
 - Numeric threshold 70 appeared in the consumer UI and was not approved by the current product register.
-- The supplied product brief confirms a built-in thermoelectric dehumidifier, one small enclosed room, PHP 9,994, no subscription, and quote-first flow.
+- The supplied product brief confirms a built-in thermoelectric dehumidifier, one small enclosed room, PHP 9,994, no subscription, and feedback-first flow.
 
 ## Implementation round, 2026-11-29
 

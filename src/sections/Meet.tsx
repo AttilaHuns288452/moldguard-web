@@ -106,8 +106,8 @@ export default function Meet() {
             the row changed the 3D stage aspect on every selection. */}
         <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
           {/* ── the model ── */}
-          <Reveal>
-            <div ref={stageRef} className="relative flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card">
+          <Reveal className="min-w-0">
+            <div ref={stageRef} className="relative w-full max-w-full flex min-w-0 min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card min-[901px]:rounded-soft">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
                 <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
                 <span className="measure min-w-0 text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>

@@ -122,8 +122,8 @@ export default function RiskShowcase() {
                             clipped (scrollWidth 65 vs clientWidth 52, measured).
                             min-w-0 lets the flex item shrink, and the label wraps
                             rather than overflowing. */}
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="min-w-0 text-[12px] text-ink-2">{label}</span>
+                        <div className="flex min-w-0 items-baseline justify-between gap-2">
+                          <span className="min-w-0 shrink text-[12px] text-ink-2 [overflow-wrap:anywhere]">{label}</span>
                           <span className={`measure shrink-0 text-[12px] font-[650] ${belowDew ? 'text-[#bf2d2a]' : 'text-deep'}`}>
                             {v}<span className="ml-0.5 text-[12px] text-ink-2">{unit}</span>
                           </span>
