@@ -18,7 +18,7 @@ const ROUTES = {
   '': {
     title: 'MoldGuard - less guessing, more control over damp rooms',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price PHP 9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
   },
   features: {
     title: 'Features - MoldGuard',
@@ -33,7 +33,7 @@ const ROUTES = {
   contact: {
     title: 'Tell us what you think - MoldGuard',
     description:
-      'Tell us what you think about MoldGuard, the device, companion app, setup or fit for your room. The price is PHP 9,994 and fixed.',
+      'Tell us what you think about MoldGuard, the device, companion app, setup or fit for your room. The one-time price is ₱9,994; there is no subscription.',
   },
   download: {
     title: 'MoldGuard app - MoldGuard',
@@ -49,13 +49,14 @@ const ROUTES = {
 const src = readFileSync(resolve(DIST, 'index.html'), 'utf8')
 const faqSchema = readFileSync(resolve(DIST, 'faq.json'), 'utf8').trim().replace(/</g, '\\u003c')
 const FAQ_SCHEMA_SLOT = '<script type="application/ld+json" id="faq-schema"></script>'
+const FAQ_ROUTES = new Set([''])
 
-
+if (!src.includes(FAQ_SCHEMA_SLOT)) throw new Error('prerender: FAQ schema slot missing in index.html')
 for (const [route, meta] of Object.entries(ROUTES)) {
   const notFound = route === '__404__'
   const url = `${HOST}/${route}`
-  let html = src.replace(FAQ_SCHEMA_SLOT, route === 'contact' ? '' : `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>`)
-  if (route === 'contact' && !src.includes(FAQ_SCHEMA_SLOT)) throw new Error('prerender: FAQ schema slot missing in index.html')
+  const faqMarkup = FAQ_ROUTES.has(route) ? `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>` : ''
+  let html = src.replace(FAQ_SCHEMA_SLOT, faqMarkup)
   if (notFound) {
     html = html
       .replace(/<link rel="canonical" href="[^"]*"\s*\/>\n?/, '')

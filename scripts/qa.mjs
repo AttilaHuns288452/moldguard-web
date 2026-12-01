@@ -292,9 +292,10 @@ for (const vp of VIEWPORTS) {
   await page.getByRole('button', { name: 'Assembled' }).first().click()
   const featuresGrid = await page.locator('[data-feature-overview]').count() ? page.locator('[data-feature-overview]') : page.locator('#features')
   record('features: six items', (await featuresGrid.locator('.fx-feature-cell h3').count()) === 6)
-  // Rendered copy contract: outdated quote funnel language must never ship.
+  // Rendered copy contract: retired sales language must never ship.
   const copy = await page.locator('body').innerText()
-  record('feedback copy', !/request a quote|quotation request|\binquiry\b|\benquiry\b/i.test(copy))
+  const retiredCtaLabels = ['Ask about MoldGuard', 'Ask us anything', 'Submit an order']
+  record('feedback copy', !retiredCtaLabels.some((label) => copy.includes(label)))
 
   // /features — page 2 of the PDF: capabilities, comparison, closing
   await open(page, base + '/features', 700)

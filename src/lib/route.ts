@@ -53,7 +53,7 @@ const HEAD: Record<Location_, { title: string; description: string }> = {
   home: {
     title: 'MoldGuard - less guessing, more control over damp rooms',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price PHP 9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
   },
   features: {
     title: 'Features - MoldGuard',
@@ -68,7 +68,7 @@ const HEAD: Record<Location_, { title: string; description: string }> = {
   contact: {
     title: 'Tell us what you think - MoldGuard',
     description:
-      'Tell us what you think about MoldGuard, the device, companion app, setup or fit for your room. The price is PHP 9,994 and fixed.',
+      'Tell us what you think about MoldGuard, the device, companion app, setup or fit for your room. The one-time price is ₱9,994; there is no subscription.',
   },
   download: {
     title: 'MoldGuard app - MoldGuard',

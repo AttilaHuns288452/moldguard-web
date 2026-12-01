@@ -3,9 +3,9 @@
  *
  * ONE business model: a one-time hardware sale. No subscriptions, no premium
  * tiers, no development fees on customer surfaces. The selling price
- * (PHP 9,994) comes from the feasibility study (Section 3.4) and the
+ * (₱9,994) comes from the feasibility study (Section 3.4) and the
  * cost-benefit analysis. Availability, delivery, warranty and service terms
- * are confirmed in a written quotation, never on this site. Nothing here is a
+ * are confirmed in writing before purchase, never on this site. Nothing here is a
  * checkout: every funnel path ends at /contact.
  *
  * Dashboard/app numbers are sample data and are labelled as such on screen
@@ -30,7 +30,7 @@ export const CONTACT = {
 
 /** The one offer, stated the same way everywhere on the site. */
 export const OFFER = {
-  price: '\u20b19,994',
+  price: '₱9,994',
   priceLabel: 'One-time price',
   // The buyer's first qualifying question, answered beside the price.
   specs: ['One small enclosed room', 'Approx. 318 × 255 × 159 mm', '1-litre removable tank'],
@@ -302,7 +302,7 @@ export const CONTACT_PAGE = {
   app: {
     kicker: 'Included with the device',
     body: 'The MoldGuard companion shows live risk scores, alerts and controls for the room.',
-    cta: 'Get the app →',
+    cta: 'Get the app',
   },
   steps: {
     title: 'What happens after you share feedback.',
@@ -315,7 +315,7 @@ export const CONTACT_PAGE = {
   },
   teamTitle: 'The people behind the loop.',
   teamLede: 'MoldGuard is built in house, across hardware, firmware, backend, frontend, design and QA.',
-  closing: { title: 'Have feedback for us?', primary: 'Submit feedback', secondary: 'Get the app' },
+  closing: { title: 'Have feedback for us?', primary: 'Tell us what you think', secondary: 'Get the app' },
 }
 
 export type TeamMember = {
@@ -464,12 +464,12 @@ export const PARTS_TRUST = {
     {
       n: '03',
       title: 'Dehumidification unit',
-      body: 'A thermoelectric cooling stack and fan pull moisture from the air into the removable reservoir. Final component and capacity details are confirmed in the quotation.',
+      body: 'A thermoelectric cooling stack and fan pull moisture from the air into the removable reservoir. Final component and capacity details are confirmed before purchase.',
     },
     {
       n: '04',
       title: 'Brain & connectivity',
-      body: 'The device runs the risk engine and automation rule, then shares status with the companion app while it is online. Final connectivity details are confirmed in the quotation.',
+      body: 'The device runs the risk engine and automation rule, then shares status with the companion app while it is online. Final connectivity details are confirmed before purchase.',
     },
     {
       n: '05',
