@@ -31,7 +31,7 @@ export default function NotFound() {
           onClick={() => navigate('download')}
           className="inline-flex min-h-11 items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3"
         >
-          App included with MoldGuard
+          Get the app
         </button>
       </div>
     </section>

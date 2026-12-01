@@ -103,7 +103,7 @@ export default function GetApp() {
                     // when the line genuinely cannot hold the token.
                     style={{ overflowWrap: 'anywhere' }}
                   >
-                    Companion app page
+                    Get the app
                   </a>
                   <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
                     The app is included with the device.

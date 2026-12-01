@@ -116,7 +116,7 @@ export default function Contact() {
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
               <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
-                Tell us what you think about MoldGuard or what you would improve. The price is fixed at PHP 9,994.
+                Tell us what you think about MoldGuard or what you would improve. The price is fixed at ₱9,994.
               </p>
             </div>
             {state === 'sent' ? (
@@ -204,7 +204,7 @@ export default function Contact() {
               <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-2">
                 <Lock className="mt-0.5 size-3 shrink-0 text-ink-3" strokeWidth={2} />
                 {useForm
-                  ? 'Your feedback is submitted through Google Forms. Use the email option if you need to follow up.'
+                  ? 'Your name, email and optional phone are stored through Google Forms and used only to reply to you. No marketing messages.'
                   : `Opens your own mail app with the message ready, addressed to ${CONTACT.email}.`}
               </p>
             </form>
@@ -218,7 +218,7 @@ export default function Contact() {
               <h2 className="text-[1.15rem] font-[650] text-deep">{CONTACT_PAGE.directTitle}</h2>
               <ul className="mt-5 divide-y divide-line lg:flex lg:flex-1 lg:flex-col">
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Email</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">Email</p>
                   <a href={`mailto:${CONTACT.email}`}
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.email}
@@ -226,7 +226,7 @@ export default function Contact() {
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[0]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Phone</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">Phone</p>
                   <a href={`tel:${CONTACT.phoneHref}`}
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.phone}
@@ -238,7 +238,7 @@ export default function Contact() {
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[2]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">App</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">App</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
                     {CONTACT_PAGE.app.kicker} {CONTACT_PAGE.app.body}{' '}
                     <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline">
@@ -303,7 +303,7 @@ export default function Contact() {
                 {CONTACT_PAGE.closing.primary}
               </a>
               <a href="/download" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/download'); window.dispatchEvent(new Event('routechange')) }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
-                View the app
+                Get the app
               </a>
             </div>
           </div>

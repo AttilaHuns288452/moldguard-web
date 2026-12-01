@@ -5,7 +5,7 @@ const LINKS = [
   { href: '/features', label: 'Features' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/contact', label: 'Contact' },
-  { href: '/download', label: 'App included with MoldGuard' },
+  { href: '/download', label: 'Get the app' },
 ]
 
 export default function Footer() {

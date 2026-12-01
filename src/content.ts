@@ -38,9 +38,9 @@ export const OFFER = {
   source: 'Priced from the feasibility study, Section 3.4',
   cta: { label: 'Tell us what you think', href: '/contact' },
   terms:
-    'One-time purchase, no subscription. The price is fixed at PHP 9,994; no payment is taken on this site.',
+    'One-time purchase, no subscription. The price is fixed at ₱9,994; no payment is taken on this site.',
   // Reassurance at the decision point: what happens after the click.
-  reassurance: 'The price is fixed at PHP 9,994. Share feedback, questions or concerns through the form.',
+  reassurance: 'The price is fixed at ₱9,994. Share feedback, questions or concerns through the form.',
 }
 
 export const HERO = {
