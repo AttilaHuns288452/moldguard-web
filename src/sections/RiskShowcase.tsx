@@ -67,14 +67,14 @@ export default function RiskShowcase() {
               </div>
             </Reveal>
             <Reveal delay={190}>
-              <p className="mt-5 max-w-[46ch] text-[13px] leading-relaxed text-ink-3">{sc.note}</p>
+              <p className="mt-5 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">{sc.note}</p>
             </Reveal>
           </div>
 
           <Reveal delay={100}>
             <div className="rounded-shell border border-line bg-card p-6 shadow-e2">
               <div className="flex items-center justify-between border-b border-line pb-3">
-                <span className="text-[12px] font-[650] tracking-[0.12em] text-ink-3 uppercase">Mold Risk Index</span>
+                <span className="text-[12px] font-[650] tracking-[0.12em] text-ink-2 uppercase">Mold Risk Index</span>
               </div>
 
               <div className="mt-4 grid items-center gap-6 min-[380px]:grid-cols-[auto_minmax(0,1fr)]">
@@ -125,7 +125,7 @@ export default function RiskShowcase() {
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="min-w-0 text-[12px] text-ink-2">{label}</span>
                           <span className={`measure shrink-0 text-[12px] font-[650] ${belowDew ? 'text-[#bf2d2a]' : 'text-deep'}`}>
-                            {v}<span className="ml-0.5 text-[12px] text-ink-3">{unit}</span>
+                            {v}<span className="ml-0.5 text-[12px] text-ink-2">{unit}</span>
                           </span>
                         </div>
                         <div className="mt-1 h-[3px] w-full rounded-full bg-line">
@@ -142,10 +142,10 @@ export default function RiskShowcase() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-                <span className="text-[12px] text-ink-3">{sc.room}</span>
-                <span className="measure text-[12px] text-ink-3">{sc.hours}h sustained</span>
+                <span className="text-[12px] text-ink-2">{sc.room}</span>
+                <span className="measure text-[12px] text-ink-2">{sc.hours}h sustained</span>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-3">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
                 {['Safe', 'Watch', 'Act'].map((label) => (
                   <span key={label} className="flex items-center gap-1.5 whitespace-nowrap">
                     <span className="h-[3px] w-4 rounded-full" style={{ background: label === 'Act' ? '#1d4ed8' : label === 'Watch' ? '#5b7591' : '#465e7a' }} />
