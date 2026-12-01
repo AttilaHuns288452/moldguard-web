@@ -62,7 +62,7 @@
   margin-top: 0.25rem;
   font-size: 0.75rem;
   font-weight: 650;
-  color: var(--color-accent-ink);
+  color: var(--color-ink);
 }
 .team-card__arrow { transition: transform var(--dur-micro) var(--ease-state); }
 .team-card:hover .team-card__arrow { transform: translate(2px, -2px); }
