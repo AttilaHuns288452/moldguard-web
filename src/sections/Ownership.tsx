@@ -32,7 +32,7 @@ export default function Ownership() {
                   <p className="text-[13px] font-semibold text-on-dark">{price.label}</p>
                   <p className="text-[12px] text-on-dark-2">One-time payment. No subscription.</p>
                 </div>
-                <p className="measure mt-2 text-[2.4rem] leading-none font-semibold text-white">{price.figure}</p>
+                <p className="mt-2 text-[2.4rem] leading-none font-semibold tabular-nums text-white">{price.figure}</p>
 
                 <p className="mt-4 max-w-[72ch] border-t border-[#eaf2fc26] pt-3 text-[12.5px] leading-relaxed text-on-dark">
                   {price.terms}

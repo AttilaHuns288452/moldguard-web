@@ -19,7 +19,7 @@ export default function Comparison() {
           className="max-w-[24ch] text-[clamp(1.55rem,3.2vw,2.9rem)] leading-[1.1] font-[650] text-deep"
         />
         <Reveal delay={70}>
-          <p className="lede mt-2 max-w-[62ch]">{COMPARISON.lede}</p>
+          <p className="lede mt-4 max-w-[62ch]">{COMPARISON.lede}</p>
         </Reveal>
 
         {/* desktop: a real table. Mobile: the same rows stacked, because four

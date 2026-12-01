@@ -10,7 +10,7 @@ export default function Placement() {
         <Reveal>
           <div>
             <LineReveal lines={splitTitle(PLACEMENT.title)} className="max-w-[24ch] text-[clamp(1.55rem,3.2vw,2.9rem)] leading-[1.1] font-[650] text-deep" />
-            <p className="lede mt-2">{PLACEMENT.lede}</p>
+            <p className="lede mt-4">{PLACEMENT.lede}</p>
             <a
               href={PLACEMENT.cta.href}
               className="mt-5 inline-flex items-center gap-2.5 rounded-btn border border-line-hi bg-card px-5 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3"
@@ -23,18 +23,22 @@ export default function Placement() {
         {/* The closed product image shows the physical device in a room; the open
             technical assembly remains in the explorer below. */}
         <Reveal delay={90}>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-soft border border-line bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)]">
-            <img
-              src="/pod-hero.webp"
-              alt="Closed MoldGuard device, studio product view for placement scale"
-              className="h-full w-full object-cover"
-              width={1024}
-              height={1024}
-            />
-            <p className="pointer-events-none absolute inset-x-4 bottom-3 text-center text-[12px] leading-snug text-ink-2">
-              {PLACEMENT.photoAlt}
-            </p>
-          </div>
+          <figure>
+            <div className="aspect-[4/3] overflow-hidden rounded-soft border border-line bg-paper-deep">
+              <img
+                src={PLACEMENT.photo}
+                alt={PLACEMENT.photoAlt}
+                className="h-full w-full object-cover"
+                width={1600}
+                height={1200}
+              />
+            </div>
+            {/* Caption below the photo: over the image it sat on wood and vents
+                at 12px, unreadable at every viewport. */}
+            <figcaption className="mt-3 text-[13px] leading-relaxed text-ink-2">
+              {PLACEMENT.photoCaption}
+            </figcaption>
+          </figure>
         </Reveal>
       </div>
     </section>

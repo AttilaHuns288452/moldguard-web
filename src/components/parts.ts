@@ -26,6 +26,10 @@ export type Part = {
   size: [number, number, number]
   /** which face of the model this part sits on, for hotspot placement */
   face: 'front' | 'side'
+  /** Hotspot anchor override, metres. Parts that share a mesh centre (a Peltier
+   *  stack sits inside its heatsink) would otherwise project onto the same pixel
+   *  and one of them could never be tapped. Omit to anchor at `at`. */
+  pin?: [number, number, number]
 }
 
 export const PARTS: Part[] = [
@@ -42,6 +46,7 @@ export const PARTS: Part[] = [
     role: 'Turns raw readings into a Mold Risk Index and decides when the dehumidifier should run.',
     at: [-0.0498, 0.19, -0.2285], size: [0.0048, 0.0224, 0.011],
     face: 'side',
+    pin: [-0.045, 0.218, -0.2],
   },
   {
     id: 'relay', name: '4-channel relay module',
@@ -49,6 +54,7 @@ export const PARTS: Part[] = [
     role: 'The part that makes the response physical: it closes the circuit so the stack actually runs.',
     at: [-0.0559, 0.1589, -0.2288], size: [0.0096, 0.0119, 0.0229],
     face: 'side',
+    pin: [-0.088, 0.128, -0.2],
   },
   {
     id: 'peltier', name: 'Thermoelectric stack',
@@ -56,6 +62,7 @@ export const PARTS: Part[] = [
     role: 'The part that pulls moisture out of the air. It is why MoldGuard is a prevention system, not just a sensor.',
     at: [-0.19, 0.1453, -0.2233], size: [0.002, 0.0184, 0.106],
     face: 'side',
+    pin: [-0.2, 0.2, -0.26],
   },
   {
     id: 'heatsink', name: 'Heatsink',
@@ -63,6 +70,7 @@ export const PARTS: Part[] = [
     role: 'Dissipates the heat the Peltier modules move. Without it the stack cannot condense efficiently.',
     at: [-0.1898, 0.1431, -0.2241], size: [0.0236, 0.0414, 0.1207],
     face: 'side',
+    pin: [-0.2, 0.095, -0.18],
   },
   {
     id: 'fan', name: 'Circulation fan',
@@ -70,6 +78,7 @@ export const PARTS: Part[] = [
     role: 'Keeps air moving over the stack so humidity is measured and treated in the room, not just at the sensor.',
     at: [-0.209, 0.1446, -0.2266], size: [0.0124, 0.0368, 0.1159],
     face: 'side',
+    pin: [-0.25, 0.15, -0.23],
   },
   {
     id: 'display', name: '16x2 LCD display',

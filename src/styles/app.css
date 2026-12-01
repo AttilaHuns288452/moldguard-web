@@ -175,6 +175,9 @@ button, summary, a[href] {
 }
 .lines > .line > span {
   display: block;
+  /* An explicit line can still wrap (mobile hero: "Keep one damp / room"). Balance
+     the wrapped remainder so it never leaves one word on its own. */
+  text-wrap: balance;
   transform: translateY(105%) rotate(1.2deg);
   opacity: 0;
   transition: transform var(--dur-media) var(--ease-out), opacity var(--dur-media) var(--ease-out);
@@ -280,6 +283,28 @@ button, summary, a[href] {
   width: 100%; transform-origin: left;
   transform: scaleX(var(--p, 0));
   pointer-events: none;
+}
+
+/* ── hotspot pins: a dot that becomes its number on hover / focus / select ── */
+.hotspot-pin {
+  display: grid; place-items: center;
+  width: 0.75rem; height: 0.75rem;
+  border-radius: 9999px; border: 2px solid #ffffff;
+  background: rgb(21 56 94 / 0.85);
+  color: #ffffff;
+  font-size: 0; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: width .3s, height .3s, font-size .3s, background-color .3s,
+    border-color .3s, box-shadow .3s;
+}
+.hotspot:hover .hotspot-pin,
+.hotspot:focus-visible .hotspot-pin {
+  width: 1.5rem; height: 1.5rem; font-size: 12px;
+}
+.hotspot[aria-pressed='true'] .hotspot-pin {
+  width: 1.5rem; height: 1.5rem; font-size: 12px;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 18px 3px #2563ebaa;
 }
 
 /* ── instrument: arc gauge fills from zero on viewport entry ──────────────── */

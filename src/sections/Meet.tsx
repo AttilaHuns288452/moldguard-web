@@ -186,6 +186,14 @@ export default function Meet() {
                     {Math.round(selected.size[0]*1000)} × {Math.round(selected.size[2]*1000)} × {Math.round(selected.size[1]*1000)} mm
                   </span>}
                 </div>
+                {/* The panel reserves the description's height so picking cannot
+                    stretch the row, which left a blank block before any pick.
+                    The reserved space now carries the instruction. */}
+                {!selected && (
+                  <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-ink-3">
+                    Tap a point on the model, or pick from the list below, to see what each part does.
+                  </p>
+                )}
                 {selected && (
                   <>
                     <p className="mt-3 max-w-[62ch] text-[13.5px] leading-relaxed text-ink-2">{selected.what}</p>

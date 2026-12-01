@@ -578,7 +578,7 @@ function Hotspot({ part, open, onSelect, onHover, portal }: {
   portal?: RefObject<HTMLElement>
 }) {
   return (
-    <group position={part.at as unknown as THREE.Vector3Tuple}>
+    <group position={(part.pin ?? part.at) as unknown as THREE.Vector3Tuple}>
       <HtmlOverlay center portal={portal} zIndexRange={[20, 0]} style={{ pointerEvents: 'auto' }} position={[0, 0, 0]}>
         <button
           type="button"
@@ -587,21 +587,13 @@ function Hotspot({ part, open, onSelect, onHover, portal }: {
           onPointerLeave={() => onHover(false)}
           aria-label={`Part ${PART_NO[part.id]}: ${part.name}`}
           aria-pressed={open}
-          className="relative grid size-11 place-items-center"
+          className="hotspot relative grid size-11 place-items-center"
         >
-          {/* A numbered pin, not a bare dot. A dot gives no way to tell the parts
-              apart, which is exactly what makes a cutaway look like an accident
-              rather than an explanation. The number matches the legend beside
-              the stage. */}
-          <span
-            className={`grid size-6 place-items-center rounded-full border-2 text-[12px] font-bold tabular-nums transition-all duration-300 ${
-              open
-                ? 'border-accent bg-accent text-white shadow-[0_0_18px_3px_#2563ebaa]'
-                : 'border-white bg-deep/85 text-white hover:border-accent hover:bg-accent'
-            }`}
-          >
-            {PART_NO[part.id]}
-          </span>
+          {/* A quiet dot that shows its number on hover, focus or selection.
+              Twelve numbers drawn at once pile up on a 318 mm model (measured:
+              pins 04/05 landed 5 px apart, 02/10 at 21 px). The 44 px button
+              keeps the hit area; the dot is the marker. */}
+          <span className="hotspot-pin">{PART_NO[part.id]}</span>
           {open && <span className="absolute size-9 animate-pulse rounded-full border border-accent/50" />}
         </button>
       </HtmlOverlay>

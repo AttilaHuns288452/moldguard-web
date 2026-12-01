@@ -15,7 +15,7 @@ export default function Problem() {
             />
           </Reveal>
           <Reveal delay={80}>
-            <p className="lede mt-2">{PROBLEM.lede}</p>
+            <p className="lede mt-4">{PROBLEM.lede}</p>
           </Reveal>
           <Reveal delay={120}>
             <p className="mt-4 max-w-[62ch] border-l-2 border-accent pl-4 text-[14.5px] leading-relaxed text-ink">

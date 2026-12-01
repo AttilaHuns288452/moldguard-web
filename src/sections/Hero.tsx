@@ -35,7 +35,7 @@ export default function Hero() {
           {/* price + CTA together: the number a buyer asks for, beside the action */}
           <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 sm:mt-7">
             <div>
-              <p className="measure text-[1.9rem] leading-none font-semibold text-deep">{OFFER.price}</p>
+              <p className="text-[1.9rem] leading-none font-semibold tabular-nums text-deep">{OFFER.price}</p>
               <p className="mt-1 text-[12.5px] text-ink-2">one-time, nothing renews</p>
             </div>
             <div className="flex flex-wrap gap-3">

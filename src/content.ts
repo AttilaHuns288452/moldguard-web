@@ -160,7 +160,10 @@ export const PLACEMENT = {
   title: 'Made for the rooms where mold actually starts.',
   lede: 'Place MoldGuard in a bathroom, closet, basement or small bedroom, near the humidity that feeds damp. It works on a tabletop or mounted on the wall. Share feedback if you have questions about room fit.',
   cta: { label: 'Placement & setup', href: '/how-it-works' },
-  photoAlt: 'Closed MoldGuard device, studio product view for placement scale',
+  // A bathroom, not the hero product shot again: the section is about WHERE it goes.
+  photo: '/condensation.webp',
+  photoAlt: 'A damp-prone bathroom with a freestanding bath, the kind of room MoldGuard is built for',
+  photoCaption: 'Bathrooms, closets and basements: the rooms where damp air lingers.',
 }
 
 export const CTA = {

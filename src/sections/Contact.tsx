@@ -235,7 +235,7 @@ export default function Contact() {
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
                   <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">App</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink">
-                    {CONTACT_PAGE.app.kicker} {CONTACT_PAGE.app.body}{' '}
+                    {CONTACT_PAGE.app.kicker}. {CONTACT_PAGE.app.body}{' '}
                     <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-ink underline-offset-2 hover:underline">
                       {CONTACT_PAGE.app.cta}
                     </a>
@@ -251,7 +251,7 @@ export default function Contact() {
           <Reveal>
             {/* 22ch = 478px at 33.6px, but this heading needs ~517px: "reach out."
                 orphaned onto a 58px final line. 26ch sets it on one line. */}
-            <h2 className="max-w-[26ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
+            <h2 className="max-w-[26ch] text-[clamp(1.5rem,2.8vw,2.1rem)] leading-[1.15] font-[650] text-deep">
               {CONTACT_PAGE.steps.title}
             </h2>
             <p className="mt-3 max-w-[66ch] text-[13px] leading-relaxed text-ink">
