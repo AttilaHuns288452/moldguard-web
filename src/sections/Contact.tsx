@@ -115,14 +115,14 @@ export default function Contact() {
           {/* ── Start the conversation ── */}
           <Reveal>
             <div className="mb-4 rounded-soft border border-line-hi bg-paper-deep px-4 py-3">
-              <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink-2">
+              <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-ink">
                 Tell us what you think about MoldGuard or what you would improve. The price is fixed at ₱9,994.
               </p>
             </div>
             {state === 'sent' ? (
               <div role="status" aria-live="polite" className="rounded-soft border border-[#177069]/30 bg-[#1770690d] p-7 text-center md:p-8">
                 <p className="text-[1.15rem] font-[650] text-[#177069]">Your message has been submitted.</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+                <p className="mt-2 text-[15px] leading-relaxed text-ink">
                   The form sends your feedback through Google Forms. This page cannot confirm inbox receipt. Email us directly if you need a follow-up.
                 </p>
                 <button
@@ -201,7 +201,7 @@ export default function Contact() {
                   past tense "Sent straight to..." — a false confirmation of a send,
                   directly under a disabled button. It now only states what will
                   happen when you press it. */}
-              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink-2">
+              <p className="mt-3 flex max-w-[72ch] items-start gap-1.5 text-[13px] leading-relaxed text-ink">
                 <Lock className="mt-0.5 size-3 shrink-0 text-ink-3" strokeWidth={2} />
                 {useForm
                   ? 'Your name, email and optional phone are stored through Google Forms and used only to reply to you. No marketing messages.'
@@ -223,7 +223,7 @@ export default function Contact() {
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.email}
                   </a>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[0]}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink">{CONTACT_PAGE.directNotes[0]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
                   <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">Phone</p>
@@ -231,15 +231,15 @@ export default function Contact() {
                     className="mt-1 inline-flex min-h-11 items-center text-[15px] font-[650] text-deep underline-offset-2 hover:underline">
                     {CONTACT.phone}
                   </a>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[1]}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink">{CONTACT_PAGE.directNotes[1]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
-                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink-2 uppercase">Feedback</p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{CONTACT_PAGE.directNotes[2]}</p>
+                  <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">Feedback</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink">{CONTACT_PAGE.directNotes[2]}</p>
                 </li>
                 <li className="py-4 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
                   <p className="text-[12px] font-[650] tracking-[0.12em] text-ink uppercase">App</p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink">
                     {CONTACT_PAGE.app.kicker} {CONTACT_PAGE.app.body}{' '}
                     <a href="/download" className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline">
                       {CONTACT_PAGE.app.cta}
@@ -259,7 +259,7 @@ export default function Contact() {
             <h2 className="max-w-[26ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
               {CONTACT_PAGE.steps.title}
             </h2>
-            <p className="mt-3 max-w-[66ch] text-[13px] leading-relaxed text-ink-2">
+            <p className="mt-3 max-w-[66ch] text-[13px] leading-relaxed text-ink">
               {CONTACT_PAGE.steps.note}
             </p>
           </Reveal>
@@ -282,7 +282,7 @@ export default function Contact() {
             <h2 className="max-w-[24ch] text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">
               Meet the team
             </h2>
-            <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">{CONTACT_PAGE.teamLede}</p>
+            <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink">{CONTACT_PAGE.teamLede}</p>
           </Reveal>
           <TeamProfiles />
         </div>
@@ -292,7 +292,7 @@ export default function Contact() {
           <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-shell border border-line bg-paper-deep px-7 py-8 md:px-10">
             <div>
               <h2 className="text-[clamp(1.5rem,2.8vw,2.1rem)] font-[650] text-deep">{CONTACT_PAGE.closing.title}</h2>
-              <p className="mt-1.5 text-[1rem] text-ink-2">One message starts the conversation.</p>
+              <p className="mt-1.5 text-[1rem] text-ink">One message starts the conversation.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <a
