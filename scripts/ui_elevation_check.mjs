@@ -353,14 +353,21 @@ await block('meet', async () => {
     const txt = sec?.innerText || ''
     const stage = sec?.querySelector('.aspect-square')
     const sb = stage?.getBoundingClientRect()
-    const img = sec?.querySelector('img[alt*="still"]')
+    const img = sec?.querySelector('img[data-print-still]')
     const visBtns = [...(sec?.querySelectorAll('button') || [])].filter((b) => {
       const r = b.getBoundingClientRect()
       return r.width > 0 && /Assembled|Exploded|Auto-rotate|Stop rotation/.test(b.textContent)
     }).length
     return {
-      caption: /moldguard product image · component list/i.test(txt),
-      instruction: /Interactive 3D is unavailable here/.test(txt),
+      caption: /moldguard product photo · component list/i.test(txt),
+      instruction: /Pick one from the list below to see what each part does/.test(txt),
+      errorTone: /unavailable|failed|not supported/i.test(txt),
+      still: (() => {
+        const i = sec?.querySelector('img[data-print-still]')
+        if (!i) return null
+        const cs = getComputedStyle(i), r = i.getBoundingClientRect()
+        return { src: i.getAttribute('src'), complete: i.complete, nw: i.naturalWidth, opacity: cs.opacity, vis: cs.visibility, w: Math.round(r.width), h: Math.round(r.height) }
+      })(),
       aspect: sb ? Math.round((sb.width / sb.height) * 100) / 100 : null,
       imgPE: img ? getComputedStyle(img).pointerEvents : null,
       visBtns,
@@ -371,6 +378,8 @@ await block('meet', async () => {
   const selected = await p2.evaluate(() => [...document.querySelectorAll('#meet h3')].map((h) => h.textContent).find((t) => t !== 'Pick a component' && t.length > 2))
   log('FALLBACK', JSON.stringify({ fb, selected }))
   if (!fb.caption || !fb.instruction) issues.push('fallback copy wrong ' + JSON.stringify(fb))
+  if (fb.errorTone) issues.push('fallback copy still reads like an error: ' + JSON.stringify(fb))
+  if (!fb.still || !fb.still.complete || !(fb.still.nw > 0) || fb.still.w < 40 || fb.still.vis === 'hidden' || fb.still.opacity === '0') issues.push('fallback still image not painted: ' + JSON.stringify(fb.still))
   if (fb.visBtns) issues.push('WebGL-only mode buttons visible in fallback')
   if (fb.aspect !== 1) issues.push('fallback stage not square: ' + fb.aspect)
   if (fb.imgPE !== 'none') issues.push('fallback image pointer-events ' + fb.imgPE)
@@ -650,6 +659,46 @@ await block('fonts', async () => {
   const notOk = reqs.filter((r) => r.s !== 200 || !/woff2|octet-stream/.test(r.ct || ''))
   if (notOk.length) issues.push('font responses odd ' + JSON.stringify(notOk.slice(0, 3)))
   await ctx.close()
+})
+
+await block('media', async () => {
+  // The "blank image" class of report: assert real decoded pixels for the
+  // above-the-fold hero, /features photo, /download QR and a lazy team photo
+  // at desktop and mobile widths (computed opacity/visibility included).
+  const CASES = [
+    ['/', '.hero-frame img', '/pod-hero.webp'],
+    ['/features', '.fx-photo img', '/condensation.webp'],
+    ['/download', 'img[alt*="QR code"]', '/download-qr.svg'],
+    ['/contact', '.team-card__photo', null],
+  ]
+  for (const [w, h] of [[1440, 900], [375, 812]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+    const p = await ctx.newPage()
+    for (const [r, sel, src] of CASES) {
+      await p.goto(BASE + r, { waitUntil: 'load' })
+      await p.evaluate(() => document.fonts.ready)
+      const loc = p.locator(sel).first()
+      if (!(await loc.count())) { issues.push(`media selector missing ${w}${r} ${sel}`); continue }
+      await loc.scrollIntoViewIfNeeded()
+      await loc.evaluate((img) => new Promise((res) => {
+        if (img.complete && img.naturalWidth > 0) return res(true)
+        const done = () => res(true)
+        img.addEventListener('load', done, { once: true })
+        img.addEventListener('error', done, { once: true })
+        setTimeout(done, 2500)
+      }))
+      const m = await loc.evaluate(async (img) => {
+        if (!img.complete) await new Promise((res) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); setTimeout(res, 1500) })
+        try { await img.decode() } catch {}
+        const cs = getComputedStyle(img), b = img.getBoundingClientRect()
+        return { src: img.currentSrc ? new URL(img.currentSrc).pathname : img.getAttribute('src'), complete: img.complete, nw: img.naturalWidth, nh: img.naturalHeight, w: Math.round(b.width), h: Math.round(b.height), opacity: cs.opacity, vis: cs.visibility, display: cs.display }
+      })
+      log('MEDIA', w, r, JSON.stringify(m))
+      if (!(m.complete && m.nw > 0 && m.nh > 0) || m.w < 20 || m.h < 20 || m.opacity === '0' || m.vis === 'hidden' || m.display === 'none') issues.push(`media not painted ${w}${r}: ` + JSON.stringify(m))
+      if (src && m.src !== src) issues.push(`media wrong asset ${w}${r}: expected ${src} got ${m.src}`)
+    }
+    await ctx.close()
+  }
 })
 
 console.log('\nISSUES:', issues.length ? '\n - ' + issues.join('\n - ') : 'none')

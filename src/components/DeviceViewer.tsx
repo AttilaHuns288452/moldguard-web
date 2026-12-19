@@ -189,7 +189,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           still shows the product in its place; on screen it is `hidden`. */}
       <img
         src="/pod-meet.webp"
-        alt="MoldGuard shown as a still image (interactive 3D view unavailable)"
+        alt="MoldGuard shown as a still product photo"
         data-print-still
         // Also the real fallback on devices without WebGL: a product photo beats
         // an empty stage, and the parts list beside it still explains the unit.

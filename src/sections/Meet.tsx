@@ -112,7 +112,7 @@ export default function Meet() {
             <div ref={stageRef} className="relative w-full max-w-full flex min-w-0 min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card min-[901px]:rounded-soft">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
                 <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
-                  {fallback ? 'MoldGuard product image · component list' : MEET.caption}
+                  {fallback ? 'MoldGuard product photo · component list' : MEET.caption}
                 </span>
                 <span className="measure min-w-0 text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
@@ -213,7 +213,7 @@ export default function Meet() {
                 {!selected && (
                   <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-ink-3">
                     {fallback
-                      ? 'Interactive 3D is unavailable here. Pick a component from the list below to see what each part does.'
+                      ? 'Pick one from the list below to see what each part does.'
                       : 'Tap a point on the model, or pick from the list below, to see what each part does.'}
                   </p>
                 )}

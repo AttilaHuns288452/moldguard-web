@@ -408,9 +408,18 @@ for (const vp of VIEWPORTS) {
   await bp.evaluate(() => document.getElementById('meet')?.scrollIntoView())
   await bp.waitForTimeout(3500)
   const survive = await bp.evaluate(() => (document.body.innerText || '').length)
-  // The fallback explains itself rather than saying "3D unavailable": it names the
-  // product image state and keeps the page usable.
-  const fallback = await bp.evaluate(() => /product image shown|interactive exploration is unavailable|product image|static view|cannot run the interactive 3d|Product view loading/i.test(document.body.innerText || ''))
+  // The fallback explains itself in neutral terms (round 4: "product photo",
+  // "Pick one from the list") and keeps the page usable: assert that copy AND
+  // that the still product photo is actually painted with pointer-events none.
+  const fallback = await bp.evaluate(() => {
+    const txt = document.body.innerText || ''
+    const says = /moldguard product photo · component list|pick one from the list below to see what each part does/i.test(txt)
+    const quiet = !/unavailable here|interactive exploration is unavailable|not supported/i.test(txt)
+    const still = document.querySelector('#meet img[data-print-still]')
+    const r = still?.getBoundingClientRect()
+    const painted = !!still && still.complete && still.naturalWidth > 0 && !!r && r.width > 40 && r.height > 40 && getComputedStyle(still).pointerEvents === 'none'
+    return says && quiet && painted
+  })
   const hero = await bp.evaluate(() => !!document.querySelector('#top h1'))
   record('GLB blocked: page survives', survive > 800, `${survive} chars`)
   record('GLB blocked: shows the fallback', fallback)
