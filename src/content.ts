@@ -431,7 +431,9 @@ export const RISK_SCENARIOS = [
     note: 'Warm air meets cold stone, and condensation waits. A negative dew-point margin means surfaces are already wet.' },
 ]
 
-/** PDF page 2, "How it compares." Verbatim rows: option / what it does / cost model / drawbacks. */
+/** PDF page 2, "How it compares." Rows follow the PDF's four columns (option /
+ *  what it does / cost model / drawbacks); the MoldGuard row uses confirmed
+ *  offer wording instead of the PDF draft, so not every cell is verbatim. */
 export const COMPARISON = {
   title: 'How it compares.',
   lede: 'The key difference is simple: a basic dehumidifier removes moisture when you switch it on. MoldGuard watches one room, scores the pattern and handles the response.',
@@ -468,7 +470,7 @@ export const COMPARISON = {
  */
 export const PARTS_TRUST = {
   title: 'The system, in plain English.',
-  lede: 'Open, off-the-shelf components, expand a row for the plain-language spec.',
+  lede: 'Open, off-the-shelf components. Expand a row for the plain-language spec of each part.',
   rows: [
     {
       n: '01',
@@ -478,7 +480,7 @@ export const PARTS_TRUST = {
     {
       n: '02',
       title: 'Condensate reservoir sensing',
-      body: 'The removable reservoir is monitored for fill level and seating so the device can report when it needs attention. The exact sensor implementation remains a hardware-source detail.',
+      body: 'The removable reservoir is monitored for fill level and seating so the device can report when it needs attention. The exact sensor type is a hardware-source detail.',
     },
     {
       n: '03',
