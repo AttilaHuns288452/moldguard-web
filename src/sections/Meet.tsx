@@ -146,7 +146,7 @@ export default function Meet() {
                     type="button"
                     onClick={() => { setMode('tour'); setActive(null) }}
                     aria-pressed={mode === 'tour'}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition active:scale-[.98] ${
                       mode === 'tour' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
                     }`}
                   >
@@ -156,7 +156,7 @@ export default function Meet() {
                     type="button"
                     onClick={() => { setMode('explode'); setAutoSpin(false); setActive(null) }}
                     aria-pressed={mode === 'explode'}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-tight border px-2.5 py-1.5 text-[12px] transition active:scale-[.98] ${
                       mode === 'explode' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
                     }`}
                   >
@@ -168,7 +168,7 @@ export default function Meet() {
                     aria-pressed={autoSpin}
                     aria-label={autoSpin ? 'Stop rotation' : 'Auto-rotate'}
                     title={autoSpin ? 'Stop auto-rotation' : 'Auto-rotate'}
-                    className={`inline-flex min-h-11 min-w-[120px] items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition-colors ${
+                    className={`inline-flex min-h-11 min-w-[120px] items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition active:scale-[.98] ${
                       autoSpin ? 'border-accent-ink bg-[#2563eb0f] text-deep' : 'border-line text-ink-3 hover:border-line-hi'
                     }`}
                   >
@@ -255,10 +255,10 @@ export default function Meet() {
                   </button>
                 </div>
               </div>
-              <div aria-hidden="true" className="h-[2px] w-full bg-line">
+              <div aria-hidden="true" className="h-[2px] w-full overflow-hidden bg-line">
                 <div
-                  className="h-full bg-accent-ink transition-[width] duration-300"
-                  style={{ width: `${(active ? (tourStep + 1) / TOUR.length : 0) * 100}%` }}
+                  className="h-full w-full origin-left bg-accent-ink transition-transform duration-300"
+                  style={{ transform: `scaleX(${active ? (tourStep + 1) / TOUR.length : 0})` }}
                 />
               </div>
 

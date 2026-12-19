@@ -1,5 +1,49 @@
 @import "tailwindcss";
 
+/* Metric-matched fallback faces (measured in Chromium at 100px, 2026-12-19).
+   Only visible while a brand face is still loading: size-adjust aligns string
+   width (Bricolage 650 2405.47 vs Liberation Sans 2468.16; 700 2422.48;
+   Figtree 400 2465.88), ascent/descent keep the line box (Bricolage 93/27,
+   Figtree 95/25). Widths were matched on sample copy, so the `ch` unit (zero
+   advance) still differs slightly and caps sized in ch are unchanged during
+   a swap; preloads normally land the brand face before first paint. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Liberation Sans"), local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  font-weight: 400 675;
+  size-adjust: 97.46%;
+  ascent-override: 95.42%;
+  descent-override: 27.70%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Liberation Sans"), local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  font-weight: 676 800;
+  size-adjust: 98.15%;
+  ascent-override: 94.75%;
+  descent-override: 27.51%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Liberation Sans"), local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  font-weight: 300 900;
+  size-adjust: 99.91%;
+  ascent-override: 95.09%;
+  descent-override: 25.02%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Spline Fallback";
+  src: local("Liberation Mono"), local("DejaVu Sans Mono"), local("Courier New");
+  font-weight: 400 700;
+  size-adjust: 99.84%;
+  ascent-override: 96.15%;
+  descent-override: 24.04%;
+  line-gap-override: 0%;
+}
+
 /* ── MoldGuard design tokens ──────────────────────────────────────────────
    Ported verbatim from the approved promo-site design system
    (moldguard-promo-site/site.css :root). Warm off-white ground, deep blue,
@@ -27,9 +71,9 @@
   --color-accent:      #1d4ed8;  /* darker accent for readable labels */
   --color-accent-ink:  #1d4ed8;  /* CTA fill, white text */
 
-  --font-display: "Bricolage Grotesque", "Archivo", sans-serif;
-  --font-sans: "Figtree", "Schibsted Grotesk", system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", "Archivo", sans-serif;
+  --font-sans: "Figtree", "Figtree Fallback", "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", "Spline Fallback", ui-monospace, monospace;
 
   --radius-tight: 9px;
   /* Buttons are a slightly softer square than cards: 10px against 9px, which is

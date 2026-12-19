@@ -21,11 +21,44 @@
 
 /* The wrapper owns the capped width AND the positioning context: the readout's
    -right-4 overlap is measured from the photo edge at every viewport. */
-.hero-visual { position: relative; width: 100%; max-width: min(100%, 680px); margin-inline: auto; }
+.hero-visual { position: relative; isolation: isolate; width: 100%; max-width: min(100%, 680px); margin-inline: auto; }
 @media (min-width: 1024px) {
   .hero-visual { max-width: min(100%, 680px, max(340px, calc(100svh - 280px))); }
 }
 .hero-frame { width: 100%; }
+
+/* Header: frosted tint + hairline shadow once the page moves. Height/padding are
+   deliberately unchanged so --header-h and anchor offsets never shift. */
+.site-header {
+  transition: background-color var(--dur-micro) var(--ease-state),
+              box-shadow var(--dur-micro) var(--ease-state);
+}
+.site-header[data-scrolled='true'] {
+  background-color: rgb(255 255 255 / .86);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+  box-shadow: 0 1px 2px rgba(21, 56, 94, .05), 0 12px 28px -24px rgba(21, 56, 94, .55);
+}
+
+/* Hero ambient wash: a single static radial tint on the compositor layer behind
+   the frame; no animation, so check_flicker/model_check never see it change. */
+.hero-ambient {
+  position: absolute;
+  inset: -14% -8% -16% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(58% 52% at 55% 45%, rgba(37, 99, 235, .13), rgba(37, 99, 235, .05) 46%, transparent 72%);
+}
+/* One calm breath on the Sample data chip's dot (opacity only; global reduce
+   kill leaves it static). Never on a sensor value: the chip stays Sample data. */
+.hero-readout .fx-tag::before {
+  background: #8fc4e8;
+  animation: tag-breathe 4.8s ease-in-out infinite;
+}
+@keyframes tag-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
 
 /* Elements already at the fold on mount snap visible with no entrance
    transition (removed again after two frames by useInView). */
@@ -121,7 +154,9 @@ select.input { padding-right: 2.5rem; }
   padding: 0.6875rem 0.8125rem;
   font-size: 0.9375rem;
   color: var(--color-ink);
-  transition: border-color 0.18s, background 0.18s;
+  transition: border-color var(--dur-micro) var(--ease-state),
+              background-color var(--dur-micro) var(--ease-state),
+              box-shadow var(--dur-micro) var(--ease-state);
 }
 .input::placeholder { color: var(--color-ink-3); }
 .input:hover { border-color: #cbd9eb; }
@@ -129,6 +164,7 @@ select.input { padding-right: 2.5rem; }
   outline: none;
   border-color: var(--color-accent);
   background: var(--color-card);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, .14);
 }
 .input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
@@ -236,7 +272,7 @@ button, summary, a[href] {
   will-change: transform;
 }
 .btn-mag:hover { transform: translateY(-1px); }
-.btn-mag:active { transform: scale(.985); }
+.btn-mag:active { transform: translateY(1px) scale(.98); }
 .btn-mag .ico {
   display: grid; place-items: center; flex: none;
   width: 26px; height: 26px; border-radius: 50%;

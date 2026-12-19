@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import './styles/tokens.css'
 import './styles/app.css'
+import './styles/fonts.css'
 import App from './App'
 
 // React Three Fiber owns a separate render root inside Canvas. StrictMode's

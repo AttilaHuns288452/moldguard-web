@@ -27,7 +27,7 @@ export default function Ownership() {
               <p className="lede mt-3 max-w-[560px] text-on-dark-2">{OWN.lede}</p>
 
               {/* The offer: one figure, one payment, source named, terms scoped. */}
-              <div className="mt-7 rounded-soft border border-[#eaf2fc26] bg-[#eaf2fc08] p-5">
+              <div className="mt-7 rounded-soft border border-[#eaf2fc26] bg-[#eaf2fc08] p-5 shadow-[inset_0_1px_0_rgb(234_242_252_/_0.14)]">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="text-[13px] font-semibold text-on-dark">{price.label}</p>
                   <p className="text-[12px] text-on-dark-2">One-time payment. No subscription.</p>

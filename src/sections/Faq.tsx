@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { FAQ } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
 import { splitTitle } from '../lib/motion'
@@ -51,13 +51,11 @@ export default function Faq() {
                         aria-hidden="true"
                         className={`state mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border ${
                           isOpen
-                            ? 'border-accent-ink bg-accent-ink text-white'
+                            ? 'rotate-45 border-accent-ink bg-accent-ink text-white'
                             : 'border-[#b9cde4] text-ink-2 group-hover:border-ink-3 group-hover:text-ink'
                         }`}
                       >
-                        {isOpen
-                          ? <X className="size-4" strokeWidth={2} />
-                          : <Plus className="size-4" strokeWidth={2} />}
+                        <Plus className="size-4" strokeWidth={2} />
                       </span>
                     </button>
                     <div

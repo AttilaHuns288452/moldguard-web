@@ -169,7 +169,7 @@ export const OWN = {
   ],
   fitNo: [
     'You need whole-house or open-plan coverage. One device covers one small room.',
-    'You have existing mold growth; that needs professional remediation, not a monitoring device',
+    'You have existing mold growth; that needs professional remediation, not a monitoring device.',
   ],
   cta: OFFER.cta,
 }

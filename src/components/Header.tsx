@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu, X, ArrowRight } from 'lucide-react'
 import { Logo } from './Marks'
 import { OFFER } from '../content'
@@ -14,6 +14,31 @@ const NAV: { id: Page; label: string }[] = [
 
 export default function Header({ page }: { page: Location_ }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Header gains a frosted backing + hairline shadow once the page moves.
+  // Boolean only: padding and height stay fixed, so --header-h (ResizeObserver
+  // above) and anchor scroll-margin never shift mid-scroll.
+  // Layout effect so a reload restored mid-page paints the frost on frame 0.
+  // routechange/popstate are DEFERRED to the next frame, like ScrollProgress:
+  // the new route scrolls to top after the event fires, so reading scrollY
+  // synchronously would see the outgoing page's offset and stay frosted.
+  const [scrolled, setScrolled] = useState(false)
+  useLayoutEffect(() => {
+    let frame = 0
+    const update = () => { frame = 0; setScrolled(window.scrollY > 8) }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('routechange', schedule)
+    window.addEventListener('popstate', schedule)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('routechange', schedule)
+      window.removeEventListener('popstate', schedule)
+    }
+  }, [])
   // Keep the panel mounted through a short exit; `inert` on the closing panel
   // takes its links out of the tab order and the a11y tree at once, so a
   // keyboard user can never land on a link that is halfway off screen.
@@ -49,7 +74,7 @@ export default function Header({ page }: { page: Location_ }) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-card">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-card" data-scrolled={scrolled ? 'true' : undefined}>
         <nav aria-label="Main" className="shell flex h-[64px] items-center gap-x-2 py-2.5 min-[380px]:gap-x-4 lg:h-auto lg:flex-nowrap lg:gap-x-6 lg:gap-y-2 lg:py-[18px]">
           <a href={pathFor('home')} onClick={(e) => { e.preventDefault(); navigate('home') }} className="flex min-h-11 shrink-0 items-center gap-2 min-[380px]:gap-[11px]" aria-label="MoldGuard home">
             <Logo className="size-[30px] text-accent min-[380px]:size-[34px]" />
@@ -80,7 +105,7 @@ export default function Header({ page }: { page: Location_ }) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="order-1 grid size-11 shrink-0 place-items-center rounded-tight border border-line-hi text-deep lg:hidden"
+            className="order-1 ml-auto grid size-11 shrink-0 place-items-center rounded-tight border border-line-hi text-deep lg:hidden"
           >
             {mobileOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
           </button>

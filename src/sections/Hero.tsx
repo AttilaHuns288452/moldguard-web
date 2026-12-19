@@ -12,8 +12,9 @@ import { LineReveal, MagButton } from '../components/ui'
  * are the customer's outcome, not a spec list. Everything routes to /contact —
  * there is no checkout on this site.
  *
- * Background is the PDF's flat #f7fbff hero band (sampled 105..750pt of page 1),
- * NOT a gradient: an authored gradient is a different design direction.
+ * Background is the PDF's flat #f7fbff hero band (sampled 105..750pt of page 1).
+ * The single static .hero-ambient radial wash behind the frame is a deliberate
+ * motion-brief override of DIRECTION's no-gradient guardrail (see QA-LOG).
  */
 export default function Hero() {
   return (
@@ -79,6 +80,8 @@ export default function Hero() {
             The wrapper carries the frame's capped width so the overlay's -right-4
             overlap is measured from the photo edge, not the wider grid column. */}
         <div className="hero-visual">
+          {/* Static low-alpha radial wash behind the frame (GPU layer, no motion). */}
+          <div aria-hidden="true" className="hero-ambient" />
           <div
             className="hero-frame relative overflow-hidden rounded-shell border border-line bg-white p-2 shadow-e2"
             // Square, per the PDF frame, capped by width on wide viewports and by
@@ -104,7 +107,7 @@ export default function Hero() {
           {/* app card: navy panel, exactly the artboard's readout. Right edge
               sits flush with the frame's outer edge (sm:right-0), covering the
               frame padding the way the PDF overlay does, never past the frame. */}
-          <div className="mt-3 rounded-soft border border-[#2b5c8f]/70 bg-deep/95 p-3 shadow-e3 backdrop-blur-sm sm:absolute sm:right-0 sm:bottom-3 sm:mt-0 sm:w-[156px] sm:rounded-shell sm:p-3 min-[1352px]:w-[164px]">
+          <div className="hero-readout mt-3 rounded-soft border border-[#2b5c8f]/70 bg-deep/95 p-3 shadow-e3 backdrop-blur-sm sm:absolute sm:right-0 sm:bottom-3 sm:mt-0 sm:w-[156px] sm:rounded-shell sm:p-3 min-[1352px]:w-[164px]">
             <p className="fx-tag w-fit border-[#eaf2fc44] bg-[#eaf2fc12] text-on-dark-2">Sample data</p>
             <p className="mt-2.5 text-[12px] tracking-[0.08em] text-on-dark-2 uppercase">Mold Risk Index</p>
             <p className="measure mt-0.5 text-[30px] leading-none font-semibold text-white">

@@ -89,10 +89,10 @@ export default function RiskShowcase() {
                   <g transform="rotate(145 84 84)">
                     <circle cx={84} cy={84} r={R} fill="none" stroke="#d7e3f2" strokeWidth={9}
                       strokeDasharray={`${(SWEEP / 360) * C} ${C}`} />
-                    <circle cx={84} cy={84} r={R} fill="none" stroke={accent} strokeWidth={9} strokeLinecap="round"
+                    <circle className="risk-ring" cx={84} cy={84} r={R} fill="none" stroke={accent} strokeWidth={9} strokeLinecap="round"
                       strokeDasharray={`${(SWEEP / 360) * C * (shown / 100)} ${C}`} />
                   </g>
-                  <text x={84} y={78} textAnchor="middle" fontSize={36} fontWeight={700} fill={accent}
+                  <text className="risk-score" x={84} y={78} textAnchor="middle" fontSize={36} fontWeight={700} fill={accent}
                     fontFamily="Spline Sans Mono, monospace">{Math.round(shown)}</text>
                   <text x={84} y={92} textAnchor="middle" fontSize={12} fill="#5b7591">of 100</text>
                   <text x={84} y={102} textAnchor="middle" fontSize={12} fill="#5b7591"
@@ -130,9 +130,9 @@ export default function RiskShowcase() {
                             {typeof v === 'number' ? String(v).replace('-', '−') : v}<span className="text-[12px] text-ink-2">{unit}</span>
                           </span>
                         </div>
-                        <div className="mt-1 h-[3px] w-full rounded-full bg-line">
-                          <div className={`h-[3px] rounded-full transition-[width] duration-700 ${belowDew ? 'bg-[#bf2d2a]' : 'bg-accent-ink'}`}
-                            style={{ width: `${pct}%` }} />
+                        <div className="mt-1 h-[3px] w-full overflow-hidden rounded-full bg-line">
+                          <div className={`risk-bar h-full w-full origin-left rounded-full ${belowDew ? 'bg-[#bf2d2a]' : 'bg-accent-ink'}`}
+                            style={{ transform: `scaleX(${pct / 100})` }} />
                         </div>
                         {belowDew && (
                           <p className="mt-1 text-[12px] leading-snug text-[#bf2d2a]">Below dew point, so it condenses</p>

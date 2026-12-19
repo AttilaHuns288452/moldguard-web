@@ -62,7 +62,7 @@ await block('hero-fold', async () => {
     const m = await p.evaluate(() => {
       const frame = document.querySelector('.hero-frame')?.getBoundingClientRect()
       const wrapper = document.querySelector('.hero-visual')?.getBoundingClientRect()
-      const readout = document.querySelector('.hero-visual > div:last-child')
+      const readout = document.querySelector('.hero-readout')
       const rb = readout?.getBoundingClientRect()
       const ctas = [...document.querySelectorAll('section#top a')].filter((a) => a.textContent.trim().length && a.classList.contains('btn-mag')).map((a) => ({ t: a.textContent.trim().slice(0, 30), b: Math.round(a.getBoundingClientRect().bottom) }))
       const txt = readout?.innerText || ''
@@ -398,6 +398,257 @@ await block('mobile-menu', async () => {
   log('MENU', JSON.stringify({ openState, closedState }))
   if (openState.expanded !== 'true' || openState.links.length !== 3) issues.push('mobile menu open wrong ' + JSON.stringify(openState))
   if (closedState.expanded !== 'false' || closedState.focus !== 'Open menu') issues.push('mobile menu close/focus wrong ' + JSON.stringify(closedState))
+  await ctx.close()
+})
+
+
+await block('header-motion', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.waitForTimeout(400)
+  const at = () => p.evaluate(() => {
+    const h = document.querySelector('header.site-header')
+    const cs = h && getComputedStyle(h)
+    return { scrolled: h?.getAttribute('data-scrolled'), h: h?.offsetHeight, bg: cs?.backgroundColor, bf: cs?.backdropFilter || '' }
+  })
+  const top = await at()
+  await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(350)
+  const down = await at()
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(350)
+  const back = await at()
+  // routechange while scrolled: the new route scrolls to top AFTER routechange,
+  // so the deferred rAF must clear the frost once the new page is at rest.
+  await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(250)
+  await p.locator('header nav a[href="/features"]').first().click(); await p.waitForTimeout(650)
+  const afterRoute = await p.evaluate(() => ({ path: location.pathname, y: Math.round(scrollY), scrolled: document.querySelector('header.site-header')?.getAttribute('data-scrolled') }))
+  log('HEADER', JSON.stringify({ top, down, back, afterRoute }))
+  if (top.scrolled) issues.push('header data-scrolled present at top')
+  if (down.scrolled !== 'true' || !/blur/.test(down.bf) || down.bg === top.bg) issues.push('header frost not active: ' + JSON.stringify(down))
+  if (down.h !== top.h) issues.push('header height changed on scroll: ' + top.h + ' -> ' + down.h)
+  if (back.scrolled) issues.push('header frost stuck at top: ' + JSON.stringify(back))
+  if (afterRoute.path !== '/features' || afterRoute.y !== 0 || afterRoute.scrolled) issues.push('header frost after routechange wrong: ' + JSON.stringify(afterRoute))
+  await ctx.close()
+
+  // 375: frost + open mobile panel stay within the viewport and readable
+  const ctx2 = await browser.newContext({ viewport: { width: 375, height: 812 } })
+  const p2 = await ctx2.newPage()
+  await p2.goto(BASE + '/', { waitUntil: 'load' })
+  await p2.waitForTimeout(300)
+  await p2.evaluate(() => window.scrollTo(0, 500)); await p2.waitForTimeout(300)
+  const scrolledMob = await p2.evaluate(() => document.querySelector('header.site-header')?.getAttribute('data-scrolled'))
+  await p2.locator('button[aria-controls="mobile-menu"]').click(); await p2.waitForTimeout(300)
+  const menu = await p2.evaluate(() => {
+    const nav = document.getElementById('mobile-menu')
+    const nb = nav?.getBoundingClientRect()
+    const links = [...(nav?.querySelectorAll('a') || [])].map((a) => a.getBoundingClientRect())
+    return { pos: nav && getComputedStyle(nav).position, top: nb && Math.round(nb.top), bottom: nb && Math.round(nb.bottom),
+      ok: !!nav && nb.bottom <= innerHeight && links.every((r) => r.top >= 0 && r.bottom <= innerHeight && r.width > 0) }
+  })
+  await p2.keyboard.press('Escape'); await p2.waitForTimeout(300)
+  const closed = await p2.evaluate(() => !document.getElementById('mobile-menu'))
+  log('MENU-SCROLLED', JSON.stringify({ scrolledMob, menu, closed }))
+  if (scrolledMob !== 'true' || !menu.ok || !closed) issues.push('scrolled mobile menu wrong: ' + JSON.stringify({ scrolledMob, menu, closed }))
+  await ctx2.close()
+})
+
+await block('hero-motion', async () => {
+  for (const [w, h] of [[1440, 900], [375, 812]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.waitForTimeout(700)
+    const m = await p.evaluate(() => {
+      const amb = document.querySelector('.hero-ambient')
+      const cs = amb && getComputedStyle(amb)
+      const chip = document.querySelector('.hero-readout .fx-tag')
+      const dot = chip && getComputedStyle(chip, '::before')
+      const de = document.documentElement
+      const topSec = document.getElementById('top')
+      return {
+        amb: !!amb, bg: cs?.backgroundImage.slice(0, 60), pe: cs?.pointerEvents,
+        dotAnim: dot?.animationName, dotBg: dot?.backgroundColor,
+        over: de.scrollWidth - de.clientWidth, clip: topSec && getComputedStyle(topSec).overflow,
+        readout: !!document.querySelector('.hero-readout'),
+      }
+    })
+    log('HERO-MOTION', w, JSON.stringify(m))
+    if (!m.amb || !/radial-gradient/.test(m.bg || '') || m.pe !== 'none') issues.push(`hero ambient wrong at ${w}: ` + JSON.stringify(m))
+    if (m.dotAnim !== 'tag-breathe') issues.push(`sample chip dot not breathing at ${w}: ` + JSON.stringify(m))
+    if (m.over > 1 || m.clip !== 'hidden') issues.push(`hero ambient overflow at ${w}: over=${m.over} clip=${m.clip}`)
+    await ctx.close()
+  }
+})
+
+await block('faq-rotate', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.locator('#faq').scrollIntoViewIfNeeded(); await p.waitForTimeout(600)
+  await p.locator('#faq li button').nth(1).click(); await p.waitForTimeout(320)
+  const open = await p.evaluate(() => {
+    const btn = document.querySelectorAll('#faq li button')[1]
+    const span = btn?.querySelector(':scope > span:last-child')
+    const ans = document.getElementById('faq-1')
+    return { expanded: btn?.getAttribute('aria-expanded'), rotate: span ? getComputedStyle(span).rotate : null, svgs: span?.querySelectorAll('svg').length, hidden: ans?.hidden }
+  })
+  await p.locator('#faq li button').nth(1).click(); await p.waitForTimeout(320)
+  const shut = await p.evaluate(() => {
+    const btn = document.querySelectorAll('#faq li button')[1]
+    const span = btn?.querySelector(':scope > span:last-child')
+    const ans = document.getElementById('faq-1')
+    return { expanded: btn?.getAttribute('aria-expanded'), rotate: span ? getComputedStyle(span).rotate : null, hidden: ans?.hidden }
+  })
+  log('FAQ-ROTATE', JSON.stringify({ open, shut }))
+  if (open.expanded !== 'true' || open.hidden || open.rotate !== '45deg' || open.svgs !== 1) issues.push('FAQ open rotate wrong: ' + JSON.stringify(open))
+  if (shut.expanded !== 'false' || !shut.hidden || !(shut.rotate === 'none' || shut.rotate === '0deg')) issues.push('FAQ closed rotate wrong: ' + JSON.stringify(shut))
+  await ctx.close()
+})
+
+await block('reduced-motion', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' })
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/download', { waitUntil: 'load' }); await p.waitForTimeout(500)
+  const dl = await p.evaluate(() => {
+    const ticker = document.querySelector('ul[aria-label="MoldGuard app screens ticker"]')
+    const cs = ticker && getComputedStyle(ticker)
+    return { anim: cs?.animationName, dur: cs?.animationDuration }
+  })
+  await p.goto(BASE + '/', { waitUntil: 'load' }); await p.waitForTimeout(500)
+  const home = await p.evaluate(() => {
+    const chip = document.querySelector('.hero-readout .fx-tag')
+    const dot = chip && getComputedStyle(chip, '::before')
+    const btn = document.querySelector('.btn-mag')
+    const h = document.querySelector('header.site-header')
+    return {
+      dotAnim: dot?.animationName,
+      dotContent: dot?.content,
+      btnDur: btn && getComputedStyle(btn).transitionDuration,
+      headerDur: h && getComputedStyle(h).transitionDuration,
+    }
+  })
+  await p.locator('#faq li button').nth(1).click(); await p.waitForTimeout(80)
+  const faq = await p.evaluate(() => {
+    const btn = document.querySelectorAll('#faq li button')[1]
+    const span = btn?.querySelector(':scope > span:last-child')
+    const ans = document.getElementById('faq-1')
+    return { expanded: btn?.getAttribute('aria-expanded'), rotate: span ? getComputedStyle(span).rotate : null, hidden: ans?.hidden, opacity: ans ? getComputedStyle(ans).opacity : null }
+  })
+  await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(150)
+  const hdr = await p.evaluate(() => ({ scrolled: document.querySelector('header.site-header')?.getAttribute('data-scrolled') }))
+  await p.goto(BASE + '/features', { waitUntil: 'load' }); await p.waitForTimeout(400)
+  const r0 = await p.evaluate(() => ({ svg: [...document.querySelectorAll('#risk svg text')].map((t) => t.textContent.trim()).join('|') }))
+  await p.locator('#risk button', { hasText: 'Closet' }).click(); await p.waitForTimeout(120)
+  const risk = await p.evaluate(() => {
+    const svg = [...document.querySelectorAll('#risk svg text')].map((t) => t.textContent.trim()).join('|')
+    const ring = document.querySelector('#risk .risk-ring')
+    const bar = document.querySelector('#risk .risk-bar')
+    return { svg, stroke: ring?.getAttribute('stroke'), ringDur: ring && getComputedStyle(ring).transitionDuration, barDur: bar && getComputedStyle(bar).transitionDuration, barTransform: bar && getComputedStyle(bar).transform }
+  })
+  log('REDUCED', JSON.stringify({ dl, home, faq, hdr, r0, risk }))
+  const zero = (v) => parseFloat(v) <= 0.002
+  if (dl.anim !== 'none') issues.push('ticker not stopped under reduce: ' + JSON.stringify(dl))
+  if (home.dotAnim !== 'none') issues.push('sample dot breath not killed under reduce: ' + JSON.stringify(home))
+  if (faq.expanded !== 'true' || faq.hidden || faq.opacity !== '1' || faq.rotate !== '45deg') issues.push('FAQ reduced state wrong: ' + JSON.stringify(faq))
+  if (!/38/.test(r0.svg) || !/87/.test(risk.svg) || risk.stroke !== '#bf2d2a') issues.push('risk did not jump to final under reduce: ' + JSON.stringify({ r0, risk }))
+  if (!zero(home.btnDur) || !zero(home.headerDur) || !zero(risk.ringDur) || !zero(risk.barDur))
+    issues.push('transitions not zeroed under reduce: ' + JSON.stringify({ home, risk }))
+  if (home.dotContent === 'none' || home.dotContent === 'normal') issues.push('sample chip ::before has no dot: ' + home.dotContent)
+  await p.goto(BASE + '/contact', { waitUntil: 'load' }); await p.waitForTimeout(300)
+  const inputDur = await p.evaluate(() => getComputedStyle(document.querySelector('#c-name')).transitionDuration)
+  log('REDUCED-INPUT', inputDur)
+  if (!zero(inputDur)) issues.push('input transition not zeroed under reduce: ' + inputDur)
+  if (hdr.scrolled !== 'true') issues.push('header frost did not toggle under reduce')
+  await ctx.close()
+})
+
+await block('cls', async () => {
+  // Fresh context per route: a shared page would reuse already-fetched fonts
+  // after the first route and silently excuse later routes.
+  for (const [w, h] of [[1440, 900], [1280, 720], [375, 812]]) {
+    for (const r of ['/', '/features', '/how-it-works', '/download', '/contact']) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+      const p = await ctx.newPage()
+      await p.addInitScript(() => {
+        window.__cls = 0
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value
+        }).observe({ type: 'layout-shift', buffered: true })
+      })
+      await p.goto(BASE + r, { waitUntil: 'load' })
+      await p.waitForTimeout(900)
+      const idle = await p.evaluate(() => +(window.__cls || 0).toFixed(4))
+      await p.evaluate(async () => {
+        const max = document.documentElement.scrollHeight - innerHeight
+        const step = Math.max(300, Math.round(innerHeight * 0.8))
+        for (let y = 0; y <= max; y += step) { window.scrollTo(0, y); await new Promise((res) => setTimeout(res, 140)) }
+      })
+      await p.waitForTimeout(700)
+      const total = await p.evaluate(() => +(window.__cls || 0).toFixed(4))
+      log('CLS', w, r, idle, total)
+      if (total > 0.01) issues.push(`CLS ${w}${r} = ${total} (idle ${idle})`)
+      await ctx.close()
+    }
+  }
+})
+
+await block('header-align', async () => {
+  for (const w of [375, 768, 1024, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 } })
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.waitForTimeout(300)
+    const r = await p.evaluate(() => {
+      const nav = document.querySelector('header.site-header nav')
+      const nb = nav.getBoundingClientRect()
+      const contentRight = nb.right - parseFloat(getComputedStyle(nav).paddingRight)
+      const btn = document.querySelector('header.site-header button[aria-controls="mobile-menu"]')
+      const cta = [...document.querySelectorAll('header.site-header a')].find((a) => /Tell us what you think/.test(a.textContent) && a.getBoundingClientRect().width > 0)
+      const vis = btn && getComputedStyle(btn).display !== 'none' ? btn : (cta && getComputedStyle(cta).display !== 'none' ? cta : null)
+      const vb = vis?.getBoundingClientRect()
+      return { contentRight: Math.round(contentRight), el: vis === btn ? 'menu' : vis === cta ? 'cta' : null, elRight: vb ? Math.round(vb.right) : null, gap: vb ? Math.round(contentRight - vb.right) : null }
+    })
+    log('HEADER-ALIGN', w, JSON.stringify(r))
+    if (!r.el || Math.abs(r.gap) > 1) issues.push('header right element not flush at ' + w + ': ' + JSON.stringify(r))
+    await ctx.close()
+  }
+})
+
+await block('fonts', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const p = await ctx.newPage()
+  const bad = []
+  const reqs = []
+  p.on('request', (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) bad.push(r.url()) })
+  p.on('response', (r) => { if (/\/fonts\/.+\.woff2/.test(r.url())) reqs.push({ u: new URL(r.url()).pathname, s: r.status(), ct: r.headers()['content-type'] }) })
+  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.evaluate(() => document.fonts.ready)
+  await p.waitForTimeout(700)
+  const f = await p.evaluate(() => {
+    const faces = [...document.fonts]
+    const loaded = faces.filter((x) => x.status === 'loaded')
+    const c = document.createElement('canvas'); const g = c.getContext('2d')
+    const w = (font) => { g.font = font; return +g.measureText('₱9,994 Keep one damp room under control.').width.toFixed(1) }
+    return {
+      preloads: [...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => new URL(l.href).pathname),
+      checks: { display: document.fonts.check('700 16px "Bricolage Grotesque"'), sans: document.fonts.check('400 16px "Figtree"'), mono: document.fonts.check('450 16px "Spline Sans Mono"') },
+      families: [...new Set(loaded.map((x) => x.family))],
+      extLoaded: loaded.filter((x) => /Bricolage Grotesque|Figtree/.test(x.family) && /20AD|20A0/.test(x.unicodeRange || '')).map((x) => x.family).filter((v, i, a) => a.indexOf(v) === i),
+      h1: getComputedStyle(document.querySelector('#top h1')).fontFamily,
+      body: getComputedStyle(document.body).fontFamily,
+      pesoFig: w('100px "Figtree"'), pesoLib: w('100px "Liberation Sans"'), pesoBric: w('100px "Bricolage Grotesque"'),
+    }
+  })
+  log('FONTS', JSON.stringify({ ...f, reqs: reqs.map((r) => r.u), bad }))
+  if (bad.length) issues.push('third-party font requests: ' + bad.join(','))
+  if (f.preloads.length !== 5) issues.push('font preload count ' + f.preloads.length + ': ' + f.preloads.join(','))
+  if (!f.checks.display || !f.checks.sans || !f.checks.mono) issues.push('brand fonts not loaded ' + JSON.stringify(f.checks))
+  if (!f.families.some((x) => /Bricolage/.test(x)) || !f.families.some((x) => /Figtree/.test(x))) issues.push('brand faces not in loaded list ' + JSON.stringify(f.families))
+  if (!f.extLoaded.includes('Figtree')) issues.push('Figtree latin-ext face not loaded for the peso price: ' + JSON.stringify(f.extLoaded))
+  if (!/Bricolage Grotesque/.test(f.h1) || !/Figtree/.test(f.body)) issues.push('font stacks wrong h1=' + f.h1 + ' body=' + f.body)
+  if (f.pesoFig === f.pesoLib) issues.push('peso measures as Liberation Sans fallback')
+  const notOk = reqs.filter((r) => r.s !== 200 || !/woff2|octet-stream/.test(r.ct || ''))
+  if (notOk.length) issues.push('font responses odd ' + JSON.stringify(notOk.slice(0, 3)))
   await ctx.close()
 })
 

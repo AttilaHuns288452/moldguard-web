@@ -492,3 +492,11 @@
     transform: none;
   }
 }
+
+/* Risk index: ring stroke + score fill morph when the band changes (attribute
+   values stay authoritative for the QA gate; only the tween is CSS). */
+.risk-ring { transition: stroke var(--dur-reveal) var(--ease-out); }
+.risk-score { transition: fill var(--dur-reveal) var(--ease-out); }
+/* Meter fills jump from scenario to scenario (the count-up only drives the
+   score, ring arc and numbers), so they carry their own GPU tween. */
+.risk-bar { transition: transform var(--dur-media) var(--ease-out); }

@@ -135,7 +135,7 @@ export default function GetApp() {
             translated by exactly one copy, so it loops with no visible seam. */}
         <div className="group/ticker relative -mx-[22px] overflow-hidden px-[22px] pt-2 pb-4 min-[901px]:mx-0 min-[901px]:px-0">
         <ul aria-label="MoldGuard app screens ticker" style={{ animationPlayState: autoplay ? 'running' : 'paused' }}
-          className="flex w-max gap-5 will-change-transform [animation:app-marquee_38s_linear_infinite] group-hover/ticker:[animation-play-state:paused] motion-reduce:!animate-none">
+          className="flex w-max gap-5 will-change-transform [animation:app-marquee_38s_linear_infinite] group-hover/ticker:[animation-play-state:paused] motion-reduce:animate-none">
           {[...FRAMES, ...FRAMES].map(({ el: Frame, label, note }, idx) => (
             <li key={`${label}-${idx}`} aria-hidden={idx >= FRAMES.length ? 'true' : undefined}>
               <Reveal>
