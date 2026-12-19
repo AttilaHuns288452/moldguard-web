@@ -1,5 +1,5 @@
 import { ArrowRight, Gauge, RotateCcw, Thermometer, Wind } from 'lucide-react'
-import { APP_MOCK, MEET } from '../content'
+import { APP_MOCK, MEET, SAMPLE } from '../content'
 import { Seq } from './ui'
 
 /**
@@ -14,7 +14,7 @@ import { Seq } from './ui'
  * Sense because monitoring never stops, not because risk is high.
  */
 
-const BAND = 'Safe'
+const BAND = SAMPLE.band
 
 function Region({
   n, name, title, icon, focus = false, next = false, children,

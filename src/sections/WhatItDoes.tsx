@@ -128,21 +128,10 @@ export default function WhatItDoes({ asHeading = 'h2' }: { asHeading?: 'h1' | 'h
               <div className="fx-visual">
                 <div className="fx-visual-head">
                   <p>{analytics.sample}</p>
-                  <div className="flex gap-1" role="group" aria-label="Time range (display only)">
-                    {analytics.ranges.map((r, i) => (
-                      <span
-                        key={r}
-                        className={`rounded-tight px-2 py-0.5 text-[12px] ${
-                          i === 2 ? 'bg-[#2563eb0f] font-[650] text-deep' : 'text-ink-3'
-                        }`}
-                      >
-                        {r}
-                      </span>
-                    ))}
-                  </div>
+                  <span className="text-[12px] text-ink-3">{analytics.rangeNote}</span>
                 </div>
                 <div className="fx-chart">
-                  <svg viewBox="0 0 340 120" role="img" aria-label="Illustrative 30-day humidity and dew-point trend">
+                  <svg viewBox="0 0 352 120" role="img" aria-label="Illustrative 30-day humidity and dew-point trend">
                     {[24, 48, 72, 96].map((y) => (
                       <line key={y} x1="26" y1={y} x2="334" y2={y} stroke="#d7e3f2" strokeWidth="1" />
                     ))}

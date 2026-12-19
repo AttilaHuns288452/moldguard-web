@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { HERO, OFFER } from '../content'
+import { HERO, OFFER, SAMPLE } from '../content'
 import { LineReveal, MagButton } from '../components/ui'
 
 /**
@@ -21,7 +21,7 @@ export default function Hero() {
       {/* Balanced columns: 0.95fr / 1fr with a 6% gutter. The old 19% gutter at
           1352px+ pushed the copy into a narrow ribbon and split the headline onto
           four lines; the pitch now has room to read as a paragraph. */}
-      <div className="shell relative grid gap-5 pt-6 pb-8 lg:items-center lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-[6%] lg:pt-14 lg:pb-10 min-[1352px]:pt-[104px] min-[1352px]:pb-[52px]">
+      <div className="shell relative grid gap-5 pt-6 pb-8 lg:items-center lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-[6%] lg:pt-10 lg:pb-8 min-[1352px]:pt-[64px] min-[1352px]:pb-8">
         {/* copy */}
         <div className="relative z-10">
           {HERO.cat && <p className="mb-4 text-[13px] text-ink-3">{HERO.cat}</p>}
@@ -30,10 +30,10 @@ export default function Hero() {
             className="max-w-[20ch] text-[clamp(2.4rem,4.2vw,3.85rem)] leading-[1.03] font-bold tracking-[-0.032em] text-deep"
             lines={HERO.titleLines}
           />
-          <p className="lede mt-4 max-w-[36ch] sm:mt-5">{HERO.lede}</p>
+          <p className="lede mt-4 max-w-[36ch]">{HERO.lede}</p>
 
           {/* price + CTA together: the number a buyer asks for, beside the action */}
-          <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4 sm:mt-7">
+          <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-4 sm:mt-6">
             <div>
               <p className="text-[1.9rem] leading-none font-semibold tabular-nums text-deep">{OFFER.price}</p>
               <p className="mt-1 text-[12.5px] text-ink-2">one-time, nothing renews</p>
@@ -60,7 +60,7 @@ export default function Hero() {
           </ul>
 
           {/* One buyer proof line. Specs and fit questions continue below the product stage. */}
-          <p className="mt-5 max-w-[52ch] border-l-2 border-accent pl-3 text-[13px] leading-relaxed text-ink-2">
+          <p className="mt-4 max-w-[52ch] border-l-2 border-accent pl-3 text-[13px] leading-relaxed text-ink-2">
             {HERO.compare}
           </p>
 
@@ -68,20 +68,22 @@ export default function Hero() {
               one quiet cue down to the next section fixes that */}
           <a
             href="#problem"
-            className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[13px] sm:mt-5 text-ink-3 transition-colors hover:text-ink"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-ink-3 transition-colors hover:text-ink"
           >
             See why the room needs more than a meter
             <span aria-hidden="true">&darr;</span>
           </a>
         </div>
 
-        {/* the artboard's hero visual: visitor-facing 3D stage + readout overlay */}
-        <div className="relative">
+        {/* the artboard's hero visual: bento-style product card + readout overlay.
+            The wrapper carries the frame's capped width so the overlay's -right-4
+            overlap is measured from the photo edge, not the wider grid column. */}
+        <div className="hero-visual">
           <div
-            className="relative mx-auto overflow-hidden rounded-shell border border-line bg-white p-2 shadow-e2"
-            // Square, per the PDF frame, but the SIDE is capped on wide viewports.
-            // A cap on width keeps the square from overhanging the copy column.
-            style={{ aspectRatio: '1 / 1.01', maxWidth: 'min(100%, 680px)' }}
+            className="hero-frame relative overflow-hidden rounded-shell border border-line bg-white p-2 shadow-e2"
+            // Square, per the PDF frame, capped by width on wide viewports and by
+            // viewport height on short laptops (see .hero-visual in app.css).
+            style={{ aspectRatio: '1 / 1.01' }}
           >
             {/* Stage tone sampled from the artboard's hero product card: the device
                 sits on a WARM, LIGHT surface (beige/cream studio), not a cool blue
@@ -89,7 +91,7 @@ export default function Hero() {
                 a product: warm light ground, cool white object. */}
             <img
               src="/pod-hero.webp"
-              alt="Closed MoldGuard device shown as a studio product view"
+              alt="MoldGuard unit on a wooden shelf in a softly lit room"
               className="h-full w-full object-cover"
               width={1024}
               height={1024}
@@ -99,13 +101,14 @@ export default function Hero() {
             </p>
           </div>
 
-          {/* app card: navy panel, exactly the artboard's readout. It overlaps
-              the photo's right edge into the white frame, as the PDF does. */}
-          <div className="mt-3 rounded-soft border border-[#2b5c8f]/70 bg-deep/95 p-3 shadow-e3 backdrop-blur-sm sm:absolute sm:-right-4 sm:bottom-3 sm:mt-0 sm:w-[164px] sm:rounded-shell sm:p-3">
+          {/* app card: navy panel, exactly the artboard's readout. Right edge
+              sits flush with the frame's outer edge (sm:right-0), covering the
+              frame padding the way the PDF overlay does, never past the frame. */}
+          <div className="mt-3 rounded-soft border border-[#2b5c8f]/70 bg-deep/95 p-3 shadow-e3 backdrop-blur-sm sm:absolute sm:right-0 sm:bottom-3 sm:mt-0 sm:w-[156px] sm:rounded-shell sm:p-3 min-[1352px]:w-[164px]">
             <p className="fx-tag w-fit border-[#eaf2fc44] bg-[#eaf2fc12] text-on-dark-2">Sample data</p>
             <p className="mt-2.5 text-[12px] tracking-[0.08em] text-on-dark-2 uppercase">Mold Risk Index</p>
             <p className="measure mt-0.5 text-[30px] leading-none font-semibold text-white">
-              38<span className="text-[13px] text-on-dark-2">/100</span>
+              {SAMPLE.index}<span className="text-[13px] text-on-dark-2">/100</span>
             </p>
             <p className="mt-1 flex items-center justify-between gap-2 whitespace-nowrap text-[12px] text-on-dark-2">
               <span>Conditions steady</span>
@@ -113,7 +116,7 @@ export default function Hero() {
             {/* ONE room: one device is scoped to one small room. The band names are
                 the site's one vocabulary (Safe / Watch / Act). */}
             <ul className="mt-3 divide-y divide-[#eaf2fc24] border-t border-[#eaf2fc24]">
-              {[['Closet', 'Safe'], ['Dehumidifier', 'Standby']].map(([n, st]) => (
+              {[[SAMPLE.room, SAMPLE.band], ['Dehumidifier', 'Standby']].map(([n, st]) => (
                 <li key={n} className="flex items-center justify-between gap-2 py-2">
                   <span className="text-[12px] text-on-dark-2">{n}</span>
                   <span className="text-[12px] font-[650] text-on-dark">{st}</span>

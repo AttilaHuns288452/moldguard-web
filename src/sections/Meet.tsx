@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Boxes, Eye, Layers, RefreshCw } from 'lucide-react'
-import DeviceViewer from '../components/DeviceViewer'
+import DeviceViewer, { webglAvailable } from '../components/DeviceViewer'
 import { PARTS, PART_BY_ID, TOUR, MODEL_SIZE, type PartId } from '../components/parts'
 import { MEET, OFFER } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
@@ -10,8 +10,9 @@ import { navigate } from '../lib/route'
 /**
  * "Explore MoldGuard" — the signature section. A real component explorer:
  * select a part, the model highlights it and the panel explains the part's job
- * in the loop. The guided tour walks the documented order (sensor -> controller
- * -> relay -> dehumidifier). Every description is about the actual mesh.
+ * in the loop. The guided tour walks every documented part in the PARTS order
+ * (sensors -> controller -> relay -> thermoelectric stack -> enclosure). Every
+ * description is about the actual mesh.
  */
 // the caption must come from the model, not a hand-typed number: the previous
 // hardcoded "317 x 159 x 254" contradicted the measured 317.7 x 255 x 159
@@ -27,6 +28,7 @@ export default function Meet() {
   // so a 3D stage that spins regardless was the one place it was ignored.
   const [autoSpin, setAutoSpin] = useState(() => !prefersReducedMotion())
   const [tourStep, setTourStep] = useState(0)
+  const [fallback, setFallback] = useState(() => !webglAvailable())
   /** the 3D stage card, so a part pick can scroll it back on screen on phones */
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -109,7 +111,9 @@ export default function Meet() {
           <Reveal className="min-w-0">
             <div ref={stageRef} className="relative w-full max-w-full flex min-w-0 min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card min-[901px]:rounded-soft">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
-                <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">{MEET.caption}</span>
+                <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
+                  {fallback ? 'MoldGuard product image · component list' : MEET.caption}
+                </span>
                 <span className="measure min-w-0 text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
               {/* flex-1, not a viewport clamp. The card is stretched to match the
@@ -121,12 +125,22 @@ export default function Meet() {
               {/* Below lg the cards stack, so h-full has no row to fill and flex-1
                 collapses: keep a viewport floor there, and let flex take over
                 only when the two cards sit side by side. */}
-              <div className="relative h-[clamp(380px,62vh,560px)] w-full bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)] lg:h-[590px]">
-                <DeviceViewer active={active} onSelect={(id) => { if (id) pick(id); else setActive(null) }} autoSpin={autoSpin} mode={mode} />
+              <div className={fallback
+                ? 'relative aspect-square w-full bg-[#f1ece5]'
+                : 'relative h-[clamp(380px,62vh,560px)] w-full bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#e8f1fb_55%,#cadcef_100%)] lg:h-[590px]'}>
+                <DeviceViewer
+                  active={active}
+                  onSelect={(id) => { if (id) pick(id); else setActive(null) }}
+                  autoSpin={autoSpin}
+                  mode={mode}
+                  onFallback={() => setFallback(true)}
+                />
               </div>
               {/* The view toggle belongs to the model it changes, so it sits in the
                   card footer beside the view name it controls. */}
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2.5">
+              {!fallback && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
+                <span className="text-[12px] text-ink-3">Model view</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -163,12 +177,19 @@ export default function Meet() {
                   </button>
                 </div>
               </div>
+              )}
             </div>
           </Reveal>
 
           {/* ── the information panel ── */}
           <Reveal delay={90}>
-            <div className="flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card lg:h-[692px]">
+            <div
+              className={`flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card ${fallback ? '' : 'lg:h-[692px]'}`}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+              }}
+            >
               {/* selected part. min-height reserves the description's space, so
                   picking a part does not grow this panel by ~170px and stretch the
                   whole row (which changed the 3D stage aspect on every click). */}
@@ -191,7 +212,9 @@ export default function Meet() {
                     The reserved space now carries the instruction. */}
                 {!selected && (
                   <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-ink-3">
-                    Tap a point on the model, or pick from the list below, to see what each part does.
+                    {fallback
+                      ? 'Interactive 3D is unavailable here. Pick a component from the list below to see what each part does.'
+                      : 'Tap a point on the model, or pick from the list below, to see what each part does.'}
                   </p>
                 )}
                 {selected && (
@@ -217,9 +240,11 @@ export default function Meet() {
               {/* Header row carries only the tour controls; the eyebrow above
                   already names the list, so a second "Components" label here was
                   the same word twice in one card. */}
-              <div className="flex items-center justify-end gap-2 border-b border-line bg-paper-deep/50 px-4 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-paper-deep/50 px-4 py-2.5">
+                <span className="measure text-[12px] text-ink-3">
+                  {active ? `Step ${tourStep + 1} of ${TOUR.length}` : `Guided tour · ${TOUR.length} stops`}
+                </span>
                 <div className="flex items-center gap-1">
-                  <span className="measure mr-1.5 text-[12px] text-ink-3">{active ? `Step ${tourStep + 1} of ${TOUR.length}` : 'Guided tour'}</span>
                   <button type="button" onClick={() => step(-1)} aria-label="Previous component"
                     className="grid size-11 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-line-hi hover:text-ink">
                     <ArrowLeft className="size-3.5" strokeWidth={2} />
@@ -229,6 +254,12 @@ export default function Meet() {
                     <ArrowRight className="size-3.5" strokeWidth={2} />
                   </button>
                 </div>
+              </div>
+              <div aria-hidden="true" className="h-[2px] w-full bg-line">
+                <div
+                  className="h-full bg-accent-ink transition-[width] duration-300"
+                  style={{ width: `${(active ? (tourStep + 1) / TOUR.length : 0) * 100}%` }}
+                />
               </div>
 
               {/* component index */}
@@ -251,8 +282,8 @@ export default function Meet() {
                         }`}
                       >
                         {/* the list number is the part's own index in the documented
-                            order, not its tour position: the tour only covers 8 of
-                            the 12 parts, so the rest read as em dashes */}
+                            order; TOUR now covers all 12 parts, so list index and
+                            tour position agree. */}
                         <span className={`measure w-4 shrink-0 text-[12px] ${on ? 'text-accent' : 'text-ink-3'}`}>
                           {String(PARTS.indexOf(p) + 1).padStart(2, '0')}
                         </span>

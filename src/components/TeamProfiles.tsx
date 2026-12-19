@@ -87,7 +87,7 @@ export default function TeamProfiles() {
           <Reveal as="li" key={member.id} delay={i * 40}>
             <button
               type="button"
-              className="team-card"
+              className="team-card h-full"
               data-team-member={member.id}
               aria-haspopup="dialog"
               title={`View profile: ${member.name}`}

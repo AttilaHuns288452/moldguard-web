@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Reveal, LineReveal } from '../components/ui'
 import { splitTitle, prefersReducedMotion } from '../lib/motion'
-import { RISK_SCENARIOS } from '../content'
+import { BAND_INK, RISK_SCENARIOS, type Band } from '../content'
 import '../styles/features-page.css'
 
 /**
@@ -10,6 +10,8 @@ import '../styles/features-page.css'
  * visitor can see how the score moves. Every number is labelled sample data.
  */
 export default function RiskShowcase() {
+  // RISK_SCENARIOS leads with the canonical SAMPLE room (38/100 Safe, Bedroom),
+  // matching hero, ANALYZE dial and loop meta; other rooms are the next tabs.
   const [i, setI] = useState(0)
   const sc = RISK_SCENARIOS[i]
   const [shown, setShown] = useState(0)
@@ -30,7 +32,7 @@ export default function RiskShowcase() {
     return () => cancelAnimationFrame(raf.current)
   }, [sc.index])
 
-  const accent = sc.band === 'Act' ? '#1d4ed8' : sc.band === 'Watch' ? '#5b7591' : '#465e7a'
+  const accent = BAND_INK[sc.band as Band]
   const R = 78, SWEEP = 250, C = 2 * Math.PI * R
 
   return (
@@ -67,7 +69,7 @@ export default function RiskShowcase() {
               </div>
             </Reveal>
             <Reveal delay={190}>
-              <p className="mt-5 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">{sc.note}</p>
+              <p data-risk-note className="mt-5 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">{sc.note}</p>
             </Reveal>
           </div>
 
@@ -101,7 +103,7 @@ export default function RiskShowcase() {
                 {/* the four inputs */}
                 <ul className="space-y-2.5">
                   {[
-                    ['Humidity', sc.rh, 100, '%RH'],
+                    ['Humidity', sc.rh, 100, '% RH'],
                     ['Temperature', sc.temp, 40, '°C'],
                     ['Sustained exposure', sc.hours, 48, 'h'],
                     ['Dew-point margin', sc.dew, 6, '°C'],
@@ -125,7 +127,7 @@ export default function RiskShowcase() {
                         <div className="flex min-w-0 items-baseline justify-between gap-2">
                           <span className="min-w-0 shrink text-[12px] text-ink-2 [overflow-wrap:anywhere]">{label}</span>
                           <span className={`measure shrink-0 text-[12px] font-[650] ${belowDew ? 'text-[#bf2d2a]' : 'text-deep'}`}>
-                            {v}<span className="ml-0.5 text-[12px] text-ink-2">{unit}</span>
+                            {typeof v === 'number' ? String(v).replace('-', '−') : v}<span className="text-[12px] text-ink-2">{unit}</span>
                           </span>
                         </div>
                         <div className="mt-1 h-[3px] w-full rounded-full bg-line">
@@ -148,8 +150,8 @@ export default function RiskShowcase() {
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-2">
                 {['Safe', 'Watch', 'Act'].map((label) => (
                   <span key={label} className="flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="h-[3px] w-4 rounded-full" style={{ background: label === 'Act' ? '#1d4ed8' : label === 'Watch' ? '#5b7591' : '#465e7a' }} />
-                    {label}
+                    <span className="h-[3px] w-4 rounded-full" style={{ background: BAND_INK[label as Band] }} />
+                    <span className={sc.band === label ? 'font-[650] text-deep' : undefined}>{label}</span>
                   </span>
                 ))}
               </div>

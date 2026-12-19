@@ -138,13 +138,4 @@ export const PART_NO: Record<PartId, string> = Object.fromEntries(
 export const MODEL_SIZE: [number, number, number] = [0.3177, 0.255, 0.159]
 
 /** The documented journey: what happens in the order the product does it. */
-export const TOUR: PartId[] = [
-  'sensor',      // 01 sense the room
-  'controller',  // 02 score the risk
-  'relay',       // 03 switch the dehumidifier
-  'peltier',     // 04 pull the moisture out
-  'heatsink',    // 05 reject the heat
-  'fan',         // 06 move the air
-  'display',     // 07 show the state
-  'enclosure',   // 08 the body it all lives in
-]
+export const TOUR: PartId[] = PARTS.map((p) => p.id)

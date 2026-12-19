@@ -29,15 +29,34 @@ type Props = {
   mode: 'tour' | 'explode'
   /** shift the framed centre in model units so the hero clears its readout card */
   nudgeX?: number
+  /** tells the owning section that the interactive stage is unavailable */
+  onFallback?: () => void
+}
+
+/** Sync probe shared with the explorer so fallback UI is right on first paint. */
+let webglProbe: boolean | null = null
+export function webglAvailable(): boolean {
+  if (webglProbe !== null) return webglProbe
+  if (typeof document === 'undefined') return true
+  try {
+    const c = document.createElement('canvas')
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null
+    // Release the probe context straight away (browsers cap live contexts).
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    webglProbe = Boolean(gl)
+  } catch { webglProbe = false }
+  return webglProbe
 }
 
 /** 3D stage: lazy WebGL, real zoom, selection, graceful fallback. */
-export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome = true, hotspots = true, nudgeX }: Props) {
+export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome = true, hotspots = true, nudgeX, onFallback }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
   const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState(() => !webglAvailable())
+  const fallbackRef = useRef(onFallback)
+  useEffect(() => { fallbackRef.current = onFallback })
   const [resetKey, setResetKey] = useState(0)
   const [zoom, setZoom] = useState(1)
   const [hovering, setHovering] = useState(false)
@@ -108,11 +127,8 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
   }, [])
 
   useEffect(() => {
-    try {
-      const c = document.createElement('canvas')
-      if (!(c.getContext('webgl2') ?? c.getContext('webgl'))) setFailed(true)
-    } catch { setFailed(true) }
-  }, [])
+    if (failed) fallbackRef.current?.()
+  }, [failed])
 
   useEffect(() => {
     if (!hovering) return
@@ -173,19 +189,19 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           still shows the product in its place; on screen it is `hidden`. */}
       <img
         src="/pod-meet.webp"
-        alt="Open MoldGuard technical assembly used for component exploration"
+        alt="MoldGuard shown as a still image (interactive 3D view unavailable)"
         data-print-still
         // Also the real fallback on devices without WebGL: a product photo beats
         // an empty stage, and the parts list beside it still explains the unit.
-        className={failed ? 'h-full w-full object-contain' : 'hidden h-full w-full object-contain'}
+        className={failed ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain' : 'hidden h-full w-full object-contain'}
       />
       <div
         ref={hostRef}
         data-model-loaded={loaded ? 'true' : 'false'}
         className={`relative h-full w-full ${armed ? 'touch-none' : 'touch-pan-y'}`}
         onClick={() => { if (!armed) setArmed(true) }}
-        role="application"
-        aria-label="Interactive 3D model of the MoldGuard assembly. Drag to orbit, scroll to zoom, and select a component to read about it."
+        role={failed ? undefined : 'application'}
+        aria-label={failed ? undefined : 'Interactive 3D model of the MoldGuard assembly. Drag to orbit, scroll to zoom, and select a component to read about it.'}
       >
         {mounted && !failed ? (
           <SceneBoundary onError={handleError}>
@@ -215,21 +231,16 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           </div>
         )}
 
-        {failed && (
-          <p className="absolute inset-x-0 bottom-2 px-4 text-center text-[12px] leading-snug text-ink-3">
-            Product image shown. Interactive exploration is unavailable in this browser.
-          </p>
-        )}
       </div>
 
       {/* No separate "select to explore" pill: the control bar below already
           carries that instruction, and in the hero (chrome={false}) the stage is
           deliberately bare. Two copies of the same hint read as a mistake. */}
 
-      {chrome && (
+      {chrome && !failed && (
         <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-2 pb-1">
-          <span className="text-[12px] text-ink-3">
-            {failed ? 'Product image' : loaded ? 'Select to explore · drag to orbit' : 'Product view loading'}
+          <span className="pointer-events-none text-[12px] leading-snug text-ink-3">
+            {loaded ? 'Select to explore · drag to orbit' : 'Product view loading'}
           </span>
           <div className="flex items-center gap-0.5">
             <button type="button" onClick={() => setZoom((z) => Math.min(2.4, z + 0.18))}
@@ -248,15 +259,15 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
               <RotateCcw className="size-3.5" strokeWidth={1.9} />
             </button>
             <button type="button" onClick={() => setResetKey((k) => k + 1)}
-              className="grid size-11 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:hidden"
+              className="grid size-11 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink md:hidden"
               aria-label="Recentre">
               <RefreshCw className="size-3.5" strokeWidth={1.9} />
             </button>
             <button type="button"
               onClick={() => hostRef.current?.parentElement?.requestFullscreen?.().catch(() => {})}
-              className="hidden size-11 place-items-center rounded-full text-ink-3 transition-colors hover:bg-line/60 hover:text-ink md:grid"
+              className="hidden size-11 place-items-center rounded-full border border-line bg-card/80 text-ink-2 shadow-sm transition-colors hover:bg-card hover:text-ink md:grid"
               aria-label="View the model fullscreen">
-              <Maximize2 className="size-3.5" strokeWidth={1.9} />
+              <Maximize2 className="size-4" strokeWidth={1.9} />
             </button>
           </div>
         </div>

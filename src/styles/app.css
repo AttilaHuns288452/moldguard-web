@@ -1,5 +1,43 @@
 /* Component-level styles that are awkward as utility strings. */
 
+/* App preview frames: authored at 390x844 and scaled whole. `zoom` scales the
+   layout footprint too, so the card is exactly as large as the visible screen
+   (transform scaling left a blank tail and clipped the right edge). Breakpoints
+   keep the whole screen inside the ticker on phone viewports. */
+.app-frame {
+  display: block;
+  flex: none;
+  width: fit-content;
+  overflow: hidden;
+}
+.app-frame__inner {
+  width: 390px;
+  height: 844px;
+  zoom: 0.94;
+}
+@media (max-width: 430px) { .app-frame__inner { zoom: 0.85; } }
+@media (max-width: 380px) { .app-frame__inner { zoom: 0.79; } }
+@media (max-width: 340px) { .app-frame__inner { zoom: 0.68; } }
+
+/* The wrapper owns the capped width AND the positioning context: the readout's
+   -right-4 overlap is measured from the photo edge at every viewport. */
+.hero-visual { position: relative; width: 100%; max-width: min(100%, 680px); margin-inline: auto; }
+@media (min-width: 1024px) {
+  .hero-visual { max-width: min(100%, 680px, max(340px, calc(100svh - 280px))); }
+}
+.hero-frame { width: 100%; }
+
+/* Elements already at the fold on mount snap visible with no entrance
+   transition (removed again after two frames by useInView). */
+.reveal-instant,
+.reveal-instant > *,
+.reveal-instant .line > span,
+.lines.reveal-instant > .line > span,
+.seq.reveal-instant > * { transition: none !important; }
+
+/* Native select needs room for its chevron inside the .input padding box. */
+select.input { padding-right: 2.5rem; }
+
 /* ── section entrance ────────────────────────────────────────────────────
    Driven by an IntersectionObserver per element, so anything below the fold
    animates when it is actually reached instead of firing off-screen.        */

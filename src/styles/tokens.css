@@ -3,8 +3,8 @@
 /* ── MoldGuard design tokens ──────────────────────────────────────────────
    Ported verbatim from the approved promo-site design system
    (moldguard-promo-site/site.css :root). Warm off-white ground, deep blue,
-   indigo as the ONLY loud accent. Severity is carried by typography and
-   contrast, never by coloured lamps. */
+   indigo as the ONLY loud accent. Severity is carried by labels and
+   typography first; Safe / Watch / Act inks (BAND_INK) only reinforce them. */
 
 @theme {
   --color-paper:       #eaf2fc;  /* ice-blue ground, sampled from the PDF */
@@ -115,6 +115,9 @@
     font-weight: 650;
   }
   p { margin: 0; }
+  /* Balance headings, pretty-wrap prose: no orphan single-word last lines. */
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd, figcaption { text-wrap: pretty; }
   a { color: inherit; text-decoration: none; }
   /* Tailwind v4's Preflight no longer sets `cursor: pointer` on buttons, so every
      <button> and <summary> on the site had the OS arrow — 21 of them read as

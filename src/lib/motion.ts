@@ -1,7 +1,7 @@
 /** Viewport-driven entrances.
  *  Bound to viewport entry, never mount time: anything below the fold would
  *  otherwise animate off-screen and read as an abrupt pop when scrolled to. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -10,10 +10,35 @@ export function prefersReducedMotion(): boolean {
 export function useInView<T extends Element>(margin = '0px 0px 18% 0px') {
   const ref = useRef<T>(null)
   const [inView, setInView] = useState(false)
-  useEffect(() => {
+  const [instant, setInstant] = useState(false)
+  // Layout effect, not effect: an element already at the fold (hero heading,
+  // contact heading, QR card) must carry `is-in` on the FIRST paint. Setting it
+  // in a passive effect left one frame at opacity 0, which read as a faded flash
+  // on every route load.
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     if (prefersReducedMotion()) { setInView(true); return }
+    if (el.getClientRects().length) {
+      const r0 = el.getBoundingClientRect()
+      if (r0.top < window.innerHeight * 0.92 || r0.bottom < 0) {
+        // Snap, don't fade: rendered `instant` class suppresses the entrance
+        // transition for the commit that flips is-in, then clears after two frames.
+        setInstant(true)
+        setInView(true)
+        let alive = true
+        let raf1 = 0
+        let raf2 = 0
+        raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => { if (alive) setInstant(false) })
+        })
+        return () => {
+          alive = false
+          cancelAnimationFrame(raf1)
+          cancelAnimationFrame(raf2)
+        }
+      }
+    }
     // Reveal after one missed frame too, so a blocked or delayed observer can never leave content hidden.
     const fallback = window.setTimeout(() => setInView(true), 1800)
     let done = false
@@ -76,7 +101,7 @@ export function useInView<T extends Element>(margin = '0px 0px 18% 0px') {
     mq.addEventListener('change', onPreference)
     return stop
   }, [margin])
-  return [ref, inView] as const
+  return [ref, inView, instant] as const
 }
 
 /** Height of the fixed header, for scroll-spy offsets. */

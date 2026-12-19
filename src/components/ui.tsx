@@ -6,7 +6,7 @@ import { useInView, useReducedMotion } from '../lib/motion'
 export function Reveal({
   children, delay = 0, className = '', as: Tag = 'div',
 }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'li' | 'section' }) {
-  const [ref, inView] = useInView<HTMLDivElement>()
+  const [ref, inView, instant] = useInView<HTMLDivElement>()
   const [focused, setFocused] = useState(false)
   return (
     <Tag
@@ -15,7 +15,7 @@ export function Reveal({
       // in the tab order by design), so keyboard focus must reveal it — otherwise
       // Tab lands on a control the user cannot see. onFocus bubbles in React.
       onFocus={() => setFocused(true)}
-      className={`reveal ${inView || focused ? 'is-in' : ''} ${className}`}
+      className={`reveal ${inView || focused ? 'is-in' : ''} ${instant ? 'reveal-instant' : ''} ${className}`}
       style={{ '--d': `${delay}ms` } as React.CSSProperties}
     >
       {children}
@@ -27,7 +27,7 @@ export function Reveal({
 export function LineReveal({
   lines, className = '', delay = 0, as: Tag = 'h2',
 }: { lines: string[]; className?: string; delay?: number; as?: 'h1' | 'h2' }) {
-  const [ref] = useInView<HTMLHeadingElement>()
+  const [ref, , instant] = useInView<HTMLHeadingElement>()
   // The visual lines live in spans that are visibility:hidden until they animate
   // in. That is fine for sighted users and fatal for screen readers: an
   // un-scrolled heading is reported as EMPTY (axe: "empty-heading"), because
@@ -38,7 +38,7 @@ export function LineReveal({
     <Tag
       ref={ref}
       aria-label={label}
-      className={`lines is-in ${className}`}
+      className={`lines is-in ${instant ? 'reveal-instant' : ''} ${className}`}
       style={{ '--d': `${delay}ms` } as React.CSSProperties}
     >
       {lines.map((l, i) => (
@@ -85,13 +85,13 @@ export function Gauge({ value, className = 'block w-full' }: { value: number; cl
 export function Seq({
   children, className = '', delay = 0, as: Tag = 'div',
 }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'tbody' | 'ul' }) {
-  const [ref, inView] = useInView<HTMLElement>()
+  const [ref, inView, instant] = useInView<HTMLElement>()
   const [focused, setFocused] = useState(false)
   return (
     <Tag
       ref={ref as never}
       onFocus={() => setFocused(true)}   // same contract as Reveal: focus reveals
-      className={`seq ${inView || focused ? 'is-in' : ''} ${className}`}
+      className={`seq ${inView || focused ? 'is-in' : ''} ${instant ? 'reveal-instant' : ''} ${className}`}
       style={{ '--d': `${delay}ms` } as React.CSSProperties}
     >
       {children}

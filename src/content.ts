@@ -28,6 +28,24 @@ export const CONTACT = {
   disclaimer: 'Monitoring device · not a mold diagnostic or substitute for professional inspection',
 }
 
+/** Severity ink for Risk Index instruments. Same three AA-checked values as
+ *  figma.css (--safe / --warn / --crit), so a Safe/Watch/Act reading is one
+ *  colour everywhere it appears. */
+export type Band = 'Safe' | 'Watch' | 'Act'
+export const BAND_INK: Record<Band, string> = {
+  Safe: '#177069',
+  Watch: '#9c6200',
+  Act: '#bf2d2a',
+}
+
+/** The site's canonical illustrative reading (DIRECTION.md: 38/100, Safe).
+ *  One record feeds the hero readout, the app frames, the ANALYZE dial and its
+ *  caption, so the number, band, room and inputs cannot drift apart. */
+export const SAMPLE = {
+  room: 'Bedroom', index: 38, band: 'Safe' as Band,
+  rh: 55, temp: 28, hours: 2, dew: 4.1,
+}
+
 /** The one offer, stated the same way everywhere on the site. */
 export const OFFER = {
   price: '₱9,994',
@@ -70,9 +88,9 @@ export const HERO = {
 // Safe / Watch / Act. It previously carried three rooms and "Elevated" — the same
 // contradiction that was removed from the hero, still shipping in this component.
 export const APP_MOCK = {
-  risk: 38,
+  risk: SAMPLE.index,
   cap: 'Conditions steady',
-  room: { name: 'Bedroom', state: 'Safe' },
+  room: { name: SAMPLE.room, state: SAMPLE.band },
   device: { name: 'Dehumidifier', state: 'Standby' },
 }
 
@@ -214,7 +232,7 @@ export const WHAT_IT_DOES = {
     eyebrow: 'Environmental Sensors',
     title: 'Every number the risk engine needs.',
     body: 'Temperature and relative humidity measured continuously, alongside a dew-point estimate for cold surfaces, so the risk score is built on the full picture, not one input.',
-    pod: 'Living Room Pod',
+    pod: 'Bedroom sensor',
     readings: [
       { k: 'Temperature', v: '28.0°C' },
       { k: 'Humidity', v: '55% RH' },
@@ -224,8 +242,8 @@ export const WHAT_IT_DOES = {
     eyebrow: 'Analytics & History',
     title: 'See which days caused the problem.',
     body: 'Humidity, temperature and dew-point trends are logged for the room, so you can look back at the week the damp started. One room per device; multi-room views are not part of this offer.',
-    sample: 'Master Bedroom · 30 days',
-    ranges: ['24 hours', '7 days', '30 days'],
+    sample: 'Bedroom · 30 days',
+    rangeNote: 'Sample data',
   },
 }
 
@@ -248,12 +266,12 @@ export const LOOP = {
     {
       n: '02', kicker: 'ANALYZE', head: 'Turn readings into a risk score.',
       body: "The Mold Risk Index combines humidity, temperature, and how long those conditions persist, instead of reacting to a single humidity threshold. It catches a sustained pattern before it becomes visible.",
-      meta: 'Illustrative room reading · 26h sustained',
+      meta: `Illustrative reading · ${SAMPLE.index}/100 ${SAMPLE.band} · ${SAMPLE.room}`,
     },
     {
       n: '03', kicker: 'RESPOND · AUTO', head: 'Act: dehumidify, no hands.',
-      body: "When the risk pattern stays high, the thermoelectric stack starts and pulls moisture back down, closing the loop without you touching anything. Extracted water collects in a removable 1-litre reservoir, monitored so you're told before it's full.",
-      meta: 'Dry air out · Dehumidifier running on auto',
+      body: "When the risk pattern stays high, the thermoelectric stack starts and pulls moisture back down, closing the loop without you touching anything. Extracted water collects in a removable 1-litre reservoir, monitored so you are told before it is full.",
+      meta: 'Dry air out · Automatic response when risk stays high',
     },
     {
       n: '04', kicker: 'PROTECT', head: 'Report: see the room while you are away.',
@@ -268,7 +286,7 @@ export const SETUP = {
   steps: [
     { n: '1', title: 'Place the unit', body: 'Tabletop or wall-mounted, near the humidity-prone area: a cupboard, bathroom, basement or small bedroom.' },
     { n: '2', title: 'Open the companion app', body: 'The app comes with the device and shows room status, alerts, history and control while the device is online.' },
-    { n: '3', title: 'Let the loop run', body: "From here it's automatic. Check trends in the app and empty the tank when it's full." },
+    { n: '3', title: 'Let the loop run', body: 'From here it is automatic. Check trends in the app and empty the tank when it is full.' },
   ],
   caption: 'Placed in the room, tabletop or wall-mount',
 }
@@ -314,7 +332,7 @@ export const CONTACT_PAGE = {
     ],
   },
   teamTitle: 'The people behind the loop.',
-  teamLede: 'MoldGuard is built in house, across hardware, firmware, backend, frontend, design and QA.',
+  teamLede: 'MoldGuard is built in-house, across hardware, firmware, backend, frontend, design and QA.',
   closing: { title: 'Have feedback for us?', primary: 'Tell us what you think', secondary: 'Get the app' },
 }
 
@@ -399,17 +417,18 @@ export const AUTOMATIONS = {
   note: 'Runs automatically. You can override when the device is online.',
 }
 
-/** Sample scenarios. The only invented numbers, labelled as sample data,
- *  anchored to the PDF's own sample readings. */
+/** Sample scenarios (canonical SAMPLE room first, then the other three).
+ *  The only invented numbers, labelled as sample data, anchored to the
+ *  PDF's own sample readings. */
 export const RISK_SCENARIOS = [
+  { label: SAMPLE.room, room: SAMPLE.room, index: SAMPLE.index, band: SAMPLE.band, rh: SAMPLE.rh, temp: SAMPLE.temp, hours: SAMPLE.hours, dew: SAMPLE.dew,
+    note: 'Conditions sit outside the mold window. Nothing to do but keep watching.' },
   { label: 'Closet', room: 'Closet', index: 87, band: 'Act', rh: 79, temp: 29, hours: 26, dew: -0.4,
-    note: 'The PDF sample: closet 82% RH, 26h sustained, dew point margin −0.4°C. The loop has already switched the dehumidifier on.' },
+    note: 'Closet at 79% RH for 26 hours, dew point margin −0.4°C. The loop has already switched the dehumidifier on.' },
   { label: 'Bathroom', room: 'Bathroom', index: 58, band: 'Watch', rh: 71, temp: 29, hours: 9, dew: 1.6,
     note: 'A shower spikes humidity for minutes. Time-weighted scoring keeps this at Watch instead of escalating.' },
   { label: 'Basement', room: 'Basement', index: 93, band: 'Act', rh: 86, temp: 23, hours: 41, dew: -0.2,
     note: 'Warm air meets cold stone, and condensation waits. A negative dew-point margin means surfaces are already wet.' },
-  { label: 'Living room', room: 'Living room', index: 31, band: 'Safe', rh: 52, temp: 27, hours: 2, dew: 4.1,
-    note: 'Conditions sit outside the mold window. Nothing to do but keep watching.' },
 ]
 
 /** PDF page 2, "How it compares." Verbatim rows: option / what it does / cost model / drawbacks. */
@@ -431,8 +450,8 @@ export const COMPARISON = {
       drawbacks: 'You still choose when to run it, and monitoring features vary by model.',
     },
     {
-      option: 'MoldGuard (ours)',
-      does: 'Mold Risk Index (humidity + temperature + duration), closed-loop auto-dehumidification, water-tank monitoring and an illustrative web + mobile dashboard.',
+      option: 'MoldGuard',
+      does: 'Mold Risk Index (humidity + temperature + duration), automatic dehumidification, tank-fill monitoring and the companion app.',
       cost: 'One-time hardware price.',
       drawbacks: 'One small room per device; needs a power source; periodic tank emptying.',
       ours: true,

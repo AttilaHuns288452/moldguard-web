@@ -183,12 +183,12 @@ export default function Loop() {
                   </p>
                 </div>
 
-                <figure className="flex w-full flex-col items-center gap-2 md:w-auto">
+                <div className="flex w-full flex-col items-center gap-2 md:w-auto">
                   {VISUAL[i].node}
-                  <figcaption className="max-w-[215px] text-center text-[12px] leading-snug text-ink-3">
+                  <p className="max-w-[215px] text-center text-[12px] leading-snug text-ink-3">
                     {VISUAL[i].caption}
-                  </figcaption>
-                </figure>
+                  </p>
+                </div>
               </div>
             ))}
           </div>

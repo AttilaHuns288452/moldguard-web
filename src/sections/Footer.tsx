@@ -29,7 +29,7 @@ export default function Footer() {
           ))}
         </nav>
 
-        <div className="grid gap-2 text-[14px]">
+        <div className="grid content-start gap-2 self-start text-[14px]">
           <a href={`mailto:${CONTACT.email}`} className="inline-flex min-h-11 items-center py-1 text-on-dark-2 transition-colors hover:text-on-dark">
             {CONTACT.email}
           </a>
@@ -48,7 +48,7 @@ export default function Footer() {
             no backend, so there is no stored personal data to write a policy
             about. This states what actually happens, which is the trust signal a
             legal-link row would otherwise stand in for. */}
-        <span className="normal-case tracking-normal text-[12px]">We use only what you send us, to reply to you.</span>
+        <span className="normal-case tracking-normal text-[12px]">We use only what you send us to reply to you.</span>
       </div>
     </footer>
   )

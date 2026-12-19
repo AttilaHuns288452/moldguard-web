@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { FAQ } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
 import { splitTitle } from '../lib/motion'
@@ -29,11 +30,11 @@ export default function Faq() {
           </div>
 
           <div>
-            <ul className="divide-y divide-line border-t-2 border-deep">
+            <ul className="border-t-2 border-deep">
               {items.map((item, i) => {
                 const isOpen = open === i
                 return (
-                  <Reveal as="li" key={item.q} delay={Math.min(i, 6) * 40}>
+                  <Reveal as="li" key={item.q} delay={Math.min(i, 6) * 40} className="border-b border-line">
                     <button
                       type="button"
                       onClick={() => setOpen(isOpen ? null : i)}
@@ -48,21 +49,23 @@ export default function Faq() {
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`state mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border text-[13px] transition-all ${
+                        className={`state mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border ${
                           isOpen
-                            ? 'rotate-45 border-accent-ink bg-accent-ink text-white'
+                            ? 'border-accent-ink bg-accent-ink text-white'
                             : 'border-[#b9cde4] text-ink-2 group-hover:border-ink-3 group-hover:text-ink'
                         }`}
                       >
-                        +
+                        {isOpen
+                          ? <X className="size-4" strokeWidth={2} />
+                          : <Plus className="size-4" strokeWidth={2} />}
                       </span>
                     </button>
                     <div
                       id={`faq-${i}`}
                       hidden={!isOpen}
-                      className="faq-answer max-w-[62ch] pb-6 pr-10 text-[14.5px] leading-relaxed text-ink-2 border-b border-line"
+                      className="faq-answer pb-6 pr-10 text-[14.5px] leading-relaxed text-ink-2"
                     >
-                      {item.a}
+                      <p className="max-w-[62ch]">{item.a}</p>
                     </div>
                   </Reveal>
                 )

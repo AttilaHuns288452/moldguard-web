@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { CONTACT, CONTACT_PAGE } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
-import { splitTitle } from '../lib/motion'
+import { splitTitle, prefersReducedMotion } from '../lib/motion'
 import TeamProfiles from '../components/TeamProfiles'
+import { navigate } from '../lib/route'
 import { ArrowRight, Lock } from 'lucide-react'
 
 /**
@@ -137,13 +138,13 @@ export default function Contact() {
               <h2 className="text-[1.15rem] font-[650] text-deep">Share your feedback</h2>
 
               <div className="mt-5 space-y-4">
-                <Field id="c-name" label="Name" error={touched.name ? errs.name : ''}>
+                <Field id="c-name" label="Name (required)" error={touched.name ? errs.name : ''}>
                   <input id="c-name" required value={name} onChange={(e) => setName(e.target.value)}
                     placeholder="Your name" autoComplete="name" className="input"
                     aria-invalid={touched.name && !!errs.name}
                     aria-describedby={touched.name && errs.name ? 'c-name-err' : undefined} />
                 </Field>
-                <Field id="c-email" label="Email" error={touched.email ? errs.email : ''}>
+                <Field id="c-email" label="Email (required)" error={touched.email ? errs.email : ''}>
                   <input id="c-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com" autoComplete="email" className="input"
                     aria-invalid={touched.email && !!errs.email}
@@ -160,7 +161,7 @@ export default function Contact() {
                     ))}
                   </select>
                 </Field>
-                <Field id="c-about" label="Message" error={touched.about ? errs.about : ''}>
+                <Field id="c-about" label="Message (required)" error={touched.about ? errs.about : ''}>
                   <textarea id="c-about" required rows={4} value={about} onChange={(e) => setAbout(e.target.value)}
                     placeholder="Share feedback, questions, or what you would improve"
                     className="input resize-y"
@@ -292,12 +293,12 @@ export default function Contact() {
             <div className="flex flex-wrap gap-3">
               <a
                 href="#contact-form"
-                onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
+                onClick={(e) => { e.preventDefault(); document.getElementById('contact-form')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); document.getElementById('c-name')?.focus({ preventScroll: true }) }}
                 className="inline-flex items-center rounded-btn bg-accent-ink px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-deep"
               >
                 {CONTACT_PAGE.closing.primary}
               </a>
-              <a href="/download" onClick={(e) => { e.preventDefault(); window.history.pushState({}, '', '/download'); window.dispatchEvent(new Event('routechange')) }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
+              <a href="/download" onClick={(e) => { e.preventDefault(); navigate('download') }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
                 Get the app
               </a>
             </div>

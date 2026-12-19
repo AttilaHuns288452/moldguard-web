@@ -164,12 +164,14 @@ export function FrameDetail() {
           <span className="st flex1">Room history</span>
           <span className="chip on">Last 7 days</span>
         </div>
-        <div className="entry-card">
+        <div
+          className="entry-card">
           <span className="aic info"><I d={P.bell} s={17} /></span>
           <span className="st flex1">Alerts</span>
           <I d={P.chev} s={16} c="#8a8f98" />
         </div>
       </div>
+      <Nav active="Room" />
     </div>
   )
 }
@@ -234,6 +236,7 @@ export function FrameControl() {
           </div>
         </div>
       </div>
+      <Nav active="Room" />
     </div>
   )
 }

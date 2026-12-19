@@ -97,20 +97,17 @@ export default function GetApp() {
                 {/* Keep the code square even on the narrowest supported screens. */}
                 <div className="min-w-0">
                   <p className="text-[12.5px] leading-relaxed text-ink-2">
-                    Scan to preview the app page on your phone.
+                    On a computer? Scan to open this preview page on your phone. The app is included with the device; there is no public store listing yet.
                   </p>
-                  <a
-                    href="https://moldguard-web.vercel.app/download"
-                    className="mt-2 inline-flex min-h-11 items-center text-[12.5px] font-[650] text-accent-ink underline-offset-2 hover:underline"
-                    // no break-all: it chopped the host mid-word ("moldguard-web.v /
-                    // ercel.app/downlo / ad"). [overflow-wrap:anywhere] only breaks
-                    // when the line genuinely cannot hold the token.
-                    style={{ overflowWrap: 'anywhere' }}
-                  >
-                    Get the app
-                  </a>
                   <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
-                    The app is included with the device.
+                    Questions about the app?{' '}
+                    <a
+                      href="/contact"
+                      onClick={(e) => { e.preventDefault(); navigate('contact') }}
+                      className="inline-flex min-h-11 items-center font-[650] text-accent-ink underline-offset-2 hover:underline"
+                    >
+                      Tell us what you think
+                    </a>
                   </p>
                 </div>
               </div>
@@ -145,12 +142,11 @@ export default function GetApp() {
                 {/* group scaling: the frames are authored at 390x844 and must not
                     be re-laid-out, so they are zoomed as a whole */}
                 <figure className="overflow-hidden rounded-shell border border-line bg-white shadow-e2">
-                  {/* the frame is authored at 390x844 and must not be re-laid-out,
-                      so it is scaled as a whole. The wrapper must carry the SCALED
-                      footprint: transform does not affect layout, so leaving it at
-                      390px made the row claim 1628px and clip the 4th frame. */}
-                  <div className="h-auto w-[min(366px,100%)] overflow-hidden">
-                    <div className="origin-top-left scale-[0.94] [width:390px] [height:844px]">
+                  {/* Authored at 390x844 and zoomed whole (see .app-frame in
+                      app.css): zoom affects layout, so the card takes exactly the
+                      visible footprint and nothing clips at either edge. */}
+                  <div className="app-frame">
+                    <div className="app-frame__inner">
                       <Frame />
                     </div>
                   </div>
