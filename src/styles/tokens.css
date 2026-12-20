@@ -1,4 +1,10 @@
-@import "tailwindcss";
+/* Scope Tailwind's automatic content detection. Without source(none) v4 scans
+   every tracked file, so a utility name mentioned in QA-LOG.md or docs/ compiles
+   into production CSS (it did: .snap-mandatory). Only src/ and the template ship
+   class names. */
+@import "tailwindcss" source(none);
+@source "../**/*.{ts,tsx}";
+@source "../../index.html";
 
 /* Metric-matched fallback faces (measured in Chromium at 100px, 2026-12-19).
    Only visible while a brand face is still loading: size-adjust aligns string
@@ -50,7 +56,10 @@
    indigo as the ONLY loud accent. Severity is carried by labels and
    typography first; Safe / Watch / Act inks (BAND_INK) only reinforce them. */
 
-@theme {
+/* static: always emit these tokens. With the scoped scan above, tailwind's
+   usage-based tree-shaking dropped --color-surface and --shadow-e1/2/3, which
+   plain CSS and the shadow-* utilities consume via var(). */
+@theme static {
   --color-paper:       #eaf2fc;  /* ice-blue ground, sampled from the PDF */
   --color-paper-deep:  #f7fbff;  /* alternate section band */
   --color-surface:     #f7fbff;  /* inputs, subtle fills */
@@ -93,7 +102,7 @@
 
    dark = navy shadows (cards on pale ground). deep = near-black (panels that
    overlap imagery). The accent ring is separate: it is a state, not elevation. */
-@theme {
+@theme static {
   --shadow-e1: 0 1px 2px rgba(21, 56, 94, .05), 0 16px 36px -28px rgba(21, 56, 94, .40);
   --shadow-e2: 0 1px 2px rgba(21, 56, 94, .06), 0 20px 44px -30px rgba(21, 56, 94, .50);
   --shadow-e3: 0 22px 50px -26px rgba(15, 39, 71, .55);

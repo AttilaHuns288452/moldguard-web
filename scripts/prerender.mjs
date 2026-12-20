@@ -8,7 +8,7 @@
  * features.html, how-it-works.html, contact.html and download.html with that
  * route's own head, so the raw HTML is correct and the SPA still takes over.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 const DIST = resolve('dist')
@@ -101,4 +101,22 @@ for (const [route, meta] of Object.entries(ROUTES)) {
 for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', '404.html']) {
   const has = readFileSync(resolve(DIST, file), 'utf8').includes('rel="preload" as="image" href="/pod-hero.webp"')
   if (has !== (file === 'index.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
+}
+
+// Two build-output canaries for the exact regressions seen in round 6:
+// 1. Tailwind's automatic source scan used to read QA-LOG.md and compile doc
+//    words into CSS (`.snap-mandatory{`). If that class is ever used bare in
+//    src/, update this assertion instead of bypassing it.
+// 2. Scoped scanning once let Tailwind tree-shake --color-surface / --shadow-e*,
+//    which plain CSS consumes via var(); @theme static keeps them.
+{
+  const assets = resolve(DIST, 'assets')
+  const cssFile = readdirSync(assets).find((f) => /^index-.*\.css$/.test(f))
+  if (!cssFile) throw new Error('prerender: built CSS not found')
+  const css = readFileSync(resolve(assets, cssFile), 'utf8')
+  if (css.includes('.snap-mandatory{')) throw new Error('prerender: doc-leaked .snap-mandatory rule in built CSS (tailwind source scan too broad)')
+  for (const token of ['--color-surface:', '--shadow-e1:', '--shadow-e2:', '--shadow-e3:']) {
+    if (!css.includes(token)) throw new Error(`prerender: ${token} missing from built CSS (theme tokens tree-shaken)`)
+  }
+  if (!css.includes('motion-reduce\\:snap-mandatory{')) throw new Error('prerender: motion-reduce snap utility missing from built CSS')
 }
