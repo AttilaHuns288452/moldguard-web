@@ -44,6 +44,13 @@ boundary) read as one continuous slab.
 **Fix.** Restored the section as a hairline three-column band (not cards), which
 returns the page to 8 bands. `SenseScoreAct.tsx` carries the full explanation.
 
+*Round-5 note (2026-12-20): `src/sections/SenseScoreAct.tsx` had been imported
+nowhere since `2c6c70a` and was deleted as dead code (round 5). The rendered
+home band sequence is unchanged: a 1440 measurement of `main > section` returns
+6 background runs (`top` #f7fbff | `problem` #ffffff | `meet` + `features` both
+#eaf2fc | `ownership` #15385e | `placement` #ffffff | `faq` + `closing-cta` both
+#eaf2fc). Restoring the 8-band artboard rhythm is an open owner-gated item.*
+
 ## 2. Typography — the "less polished" gap
 
 The PDF text layer gives exact sizes (`pdftohtml -xml`, `fontspec` per run):

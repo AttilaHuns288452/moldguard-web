@@ -36,6 +36,12 @@ Restored `src/sections/SenseScoreAct.tsx`, rebuilt as the artboard's hairline
 three-column band (a rule + thin dividers, **not** cards). Re-measured: `/` is back to
 8 bands with the correct 5-colour rhythm.
 
+*Round-5 note (2026-12-20): `SenseScoreAct.tsx` was unimported dead code and was
+deleted in round 5; the rendered band sequence did not change (at 1440 the home
+`main > section` backgrounds measure 6 runs: meet + features share `#eaf2fc`,
+faq + closing-cta share `#eaf2fc`). The 8-band artboard rhythm is still an open
+owner-gated item.*
+
 ### 2. Type scale
 
 | Role | Artboard (% of width) | Site before | Site after |
