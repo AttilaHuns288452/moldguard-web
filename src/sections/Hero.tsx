@@ -3,14 +3,14 @@ import { HERO, OFFER, SAMPLE } from '../content'
 import { LineReveal, MagButton } from '../components/ui'
 
 /**
- * Hero: THE PRODUCT ITSELF, IN 3D. The owner's direction (2026-11-19) is
- * explicit: the 3D model is the hero, not a photo. So the live viewer sits in
- * the primary slot, showing the real SketchUp assembly rather than a render of
- * a device that does not exist. The risk readout card overlays it as before.
+ * Hero: the product photo (`pod-hero.webp`) with the risk readout card overlaid.
+ * The live 3D viewer lives in the Meet explorer further down the page, not here.
  *
  * Sales layout: the price sits next to the CTA, and the three bullets under it
  * are the customer's outcome, not a spec list. Everything routes to /contact —
- * there is no checkout on this site.
+ * there is no checkout on this site. On phones the copy wrapper unwraps so the
+ * product visual lands between the CTAs and the supporting specs, inside the
+ * first screen.
  *
  * Background is the PDF's flat #f7fbff hero band (sampled 105..750pt of page 1).
  * The single static .hero-ambient radial wash behind the frame is a deliberate
@@ -22,9 +22,14 @@ export default function Hero() {
       {/* Balanced columns: 0.95fr / 1fr with a 6% gutter. The old 19% gutter at
           1352px+ pushed the copy into a narrow ribbon and split the headline onto
           four lines; the pitch now has room to read as a paragraph. */}
-      <div className="shell relative grid gap-5 pt-6 pb-8 lg:items-center lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-[6%] lg:pt-10 lg:pb-8 min-[1352px]:pt-[64px] min-[1352px]:pb-8">
-        {/* copy */}
-        <div className="relative z-10">
+      <div className="shell relative flex flex-col gap-5 pt-6 pb-8 lg:grid lg:items-center lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-[6%] lg:pt-10 lg:pb-8 min-[1352px]:pt-[64px] min-[1352px]:pb-8">
+        {/* Desktop: one copy column (headline, lede, price, CTAs, specs, note,
+            link) centred against the visual. Phones: the wrapper unwraps
+            (display: contents) so the two halves order around the product -
+            headline/price/CTAs, then the visual, then specs/note/link - which
+            puts the product itself inside the first screen. */}
+        <div className="contents lg:relative lg:z-10 lg:block">
+        <div className="relative z-10 order-1">
           {HERO.cat && <p className="mb-4 text-[13px] text-ink-3">{HERO.cat}</p>}
           <LineReveal
             as="h1"
@@ -37,7 +42,7 @@ export default function Hero() {
           <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-4 sm:mt-6">
             <div>
               <p className="text-[1.9rem] leading-none font-semibold tabular-nums text-deep">{OFFER.price}</p>
-              <p className="mt-1 text-[12.5px] text-ink-2">one-time, nothing renews</p>
+              <p className="mt-1 text-[13px] text-ink-2">one-time, nothing renews</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <MagButton href={HERO.primary.href} icon={<ArrowRight className="size-3.5" strokeWidth={2} />}>
@@ -48,10 +53,12 @@ export default function Hero() {
               </MagButton>
             </div>
           </div>
+        </div>
 
-          {/* The first qualifying questions a buyer asks, answered where the
-              price is, instead of buried three sections down. */}
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-ink-2">
+        {/* First qualifying questions a buyer asks, answered where the price is.
+            Below lg this sits after the visual. */}
+        <div className="relative z-10 order-3">
+          <ul className="grid gap-1.5 text-[13px] text-ink-2 xl:flex xl:flex-wrap xl:gap-x-5 xl:gap-y-1.5 lg:mt-4">
             {OFFER.specs.map((sp) => (
               <li key={sp} className="flex items-center gap-1.5">
                 <span className="size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
@@ -75,11 +82,12 @@ export default function Hero() {
             <span aria-hidden="true">&darr;</span>
           </a>
         </div>
+        </div>
 
         {/* the artboard's hero visual: bento-style product card + readout overlay.
             The wrapper carries the frame's capped width so the overlay's -right-4
             overlap is measured from the photo edge, not the wider grid column. */}
-        <div className="hero-visual">
+        <div className="hero-visual order-2 lg:order-none">
           {/* Static low-alpha radial wash behind the frame (GPU layer, no motion). */}
           <div aria-hidden="true" className="hero-ambient" />
           <div
@@ -98,11 +106,16 @@ export default function Hero() {
               className="h-full w-full object-cover"
               width={1024}
               height={1024}
+              fetchPriority="high"
+              decoding="async"
             />
-            <p className="mt-2 px-1 text-center text-[12px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-ink sm:backdrop-blur-sm">
-              Closed device · built for one small room
-            </p>
           </div>
+
+          {/* Caption sits outside the clipped frame on phones (it was 100% cut
+              off below sm) and overlays the frame edge from sm up. */}
+          <p className="hero-caption mt-2 px-1 text-center text-[12px] leading-snug text-ink-3 sm:pointer-events-none sm:absolute sm:bottom-4 sm:left-4 sm:right-[188px] sm:mt-0 sm:rounded-tight sm:bg-card sm:px-3 sm:py-2 sm:text-ink sm:backdrop-blur-sm">
+            Closed device · built for one small room
+          </p>
 
           {/* app card: navy panel, exactly the artboard's readout. Right edge
               sits flush with the frame's outer edge (sm:right-0), covering the

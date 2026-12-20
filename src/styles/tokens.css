@@ -199,6 +199,8 @@
     color: var(--color-ink-2);
     max-width: 34em;
     line-height: 1.55;
+    /* avoids a lone short word on the last line where the browser supports it */
+    text-wrap: pretty;
   }
   .band-dark .lede { color: var(--color-on-dark-2); }
 

@@ -33,9 +33,12 @@ type Props = {
   onFallback?: () => void
 }
 
-/** Sync probe shared with the explorer so fallback UI is right on first paint. */
 let webglProbe: boolean | null = null
-export function webglAvailable(): boolean {
+/**
+ * Cached WebGL probe. DeviceViewer calls it from its idle mount callback (never
+ * during first render or in a scroll handler) and caches the result for the
+ * session. */
+function webglAvailable(): boolean {
   if (webglProbe !== null) return webglProbe
   if (typeof document === 'undefined') return true
   try {
@@ -54,7 +57,12 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
   const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(() => !webglAvailable())
+  // Start unknown, not failed: webglAvailable() creates a real GL context, and
+  // doing that synchronously during the first render cost ~330-410 ms cold and
+  // held back the hero image request. The IntersectionObserver below probes only
+  // when the stage is within 200px of the viewport, so the fallback is still
+  // resolved before it is ever on screen.
+  const [failed, setFailed] = useState(false)
   const fallbackRef = useRef(onFallback)
   useEffect(() => { fallbackRef.current = onFallback })
   const [resetKey, setResetKey] = useState(0)
@@ -89,7 +97,13 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
     const mount = () => {
       idleMount.current = null
       timedMount.current = null
-      if (!disposed) setMounted(true)
+      if (disposed) return
+      // Probe WebGL only here, off the first-render AND scroll critical paths:
+      // a cold GL context cost 327-412 ms and held the hero image request back
+      // until ~430 ms (LCP ~920 ms). The stage is still off screen when this
+      // resolves, so the fallback is right before it is seen.
+      if (!webglAvailable()) { setFailed(true); return }
+      setMounted(true)
     }
     const scheduleMount = () => {
       if (disposed || scheduled) return
@@ -190,6 +204,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
       <img
         src="/pod-meet.webp"
         alt="MoldGuard shown as a still product photo"
+        decoding="async"
         data-print-still
         // Also the real fallback on devices without WebGL: a product photo beats
         // an empty stage, and the parts list beside it still explains the unit.
@@ -224,7 +239,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
           </SceneBoundary>
         ) : null}
 
-        {!loaded && !failed && (
+        {!loaded && !failed && visible && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <div className="device-silhouette h-[56%] w-[20%] min-h-[180px] min-w-[56px] rounded-soft border border-line-hi/70 bg-gradient-to-b from-white to-[#efece7]" />
             <span className="text-[0.75rem] font-semibold tracking-[0.14em] text-ink-2 uppercase">Preparing the 3D view</span>
@@ -240,7 +255,7 @@ export default function DeviceViewer({ active, onSelect, autoSpin, mode, chrome 
       {chrome && !failed && (
         <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-2 pb-1">
           <span className="pointer-events-none text-[12px] leading-snug text-ink-3">
-            {loaded ? 'Select to explore · drag to orbit' : 'Product view loading'}
+            {loaded ? 'Select to explore · drag to orbit' : ''}
           </span>
           <div className="flex items-center gap-0.5">
             <button type="button" onClick={() => setZoom((z) => Math.min(2.4, z + 0.18))}

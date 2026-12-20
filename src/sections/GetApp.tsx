@@ -129,15 +129,15 @@ export default function GetApp() {
         <div className="relative mt-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-[15px] text-ink-2">Companion app screens. Scroll through the preview.</p>
-          <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-11 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
+          <button type="button" onClick={() => setAutoplay((v) => !v)} aria-label={autoplay ? 'Pause the app screen ticker' : 'Resume the app screen ticker'} aria-pressed={autoplay} disabled={reduced} className="grid size-11 place-items-center rounded-full border border-line-hi bg-white text-ink-2 transition-colors hover:border-accent hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-accent-ink disabled:opacity-40 shrink-0">{autoplay && !reduced ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}</button>
         </div>
         {/* Continuous ticker, not a slide-stepper: the track is rendered twice and
             translated by exactly one copy, so it loops with no visible seam. */}
-        <div className="group/ticker relative -mx-[22px] overflow-hidden px-[22px] pt-2 pb-4 min-[901px]:mx-0 min-[901px]:px-0">
+        <div role={reduced ? 'region' : undefined} aria-label={reduced ? 'Companion app screens' : undefined} tabIndex={reduced ? 0 : undefined} className="group/ticker relative -mx-[22px] overflow-hidden px-[22px] pt-2 pb-4 motion-reduce:overflow-x-auto motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:scroll-px-[22px] min-[901px]:scroll-px-0 min-[901px]:mx-0 min-[901px]:px-0">
         <ul aria-label="MoldGuard app screens ticker" style={{ animationPlayState: autoplay ? 'running' : 'paused' }}
           className="flex w-max gap-5 will-change-transform [animation:app-marquee_38s_linear_infinite] group-hover/ticker:[animation-play-state:paused] motion-reduce:animate-none">
           {[...FRAMES, ...FRAMES].map(({ el: Frame, label, note }, idx) => (
-            <li key={`${label}-${idx}`} aria-hidden={idx >= FRAMES.length ? 'true' : undefined}>
+            <li key={`${label}-${idx}`} aria-hidden={idx >= FRAMES.length ? 'true' : undefined} className={idx >= FRAMES.length ? 'motion-reduce:hidden' : 'motion-reduce:snap-start'}>
               <Reveal>
                 {/* group scaling: the frames are authored at 390x844 and must not
                     be re-laid-out, so they are zoomed as a whole */}

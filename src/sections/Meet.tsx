@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Boxes, Eye, Layers, RefreshCw } from 'lucide-react'
-import DeviceViewer, { webglAvailable } from '../components/DeviceViewer'
+import DeviceViewer from '../components/DeviceViewer'
 import { PARTS, PART_BY_ID, TOUR, MODEL_SIZE, type PartId } from '../components/parts'
 import { MEET, OFFER } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
@@ -28,7 +28,10 @@ export default function Meet() {
   // so a 3D stage that spins regardless was the one place it was ignored.
   const [autoSpin, setAutoSpin] = useState(() => !prefersReducedMotion())
   const [tourStep, setTourStep] = useState(0)
-  const [fallback, setFallback] = useState(() => !webglAvailable())
+  // Resolved lazily by DeviceViewer's onFallback once the stage nears the
+  // viewport; probing during first render pulled the hero image request back
+  // by ~400 ms cold.
+  const [fallback, setFallback] = useState(false)
   /** the 3D stage card, so a part pick can scroll it back on screen on phones */
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -141,7 +144,7 @@ export default function Meet() {
               {!fallback && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
                 <span className="text-[12px] text-ink-3">Model view</span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
                   <button
                     type="button"
                     onClick={() => { setMode('tour'); setActive(null) }}
@@ -168,7 +171,7 @@ export default function Meet() {
                     aria-pressed={autoSpin}
                     aria-label={autoSpin ? 'Stop rotation' : 'Auto-rotate'}
                     title={autoSpin ? 'Stop auto-rotation' : 'Auto-rotate'}
-                    className={`inline-flex min-h-11 min-w-[120px] items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition active:scale-[.98] ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tight border px-2.5 text-[12px] transition active:scale-[.98] sm:min-w-[120px] ${
                       autoSpin ? 'border-accent-ink bg-[#2563eb0f] text-deep' : 'border-line text-ink-3 hover:border-line-hi'
                     }`}
                   >

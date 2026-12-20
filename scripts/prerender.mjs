@@ -50,13 +50,26 @@ const src = readFileSync(resolve(DIST, 'index.html'), 'utf8')
 const faqSchema = readFileSync(resolve(DIST, 'faq.json'), 'utf8').trim().replace(/</g, '\\u003c')
 const FAQ_SCHEMA_SLOT = '<script type="application/ld+json" id="faq-schema"></script>'
 const FAQ_ROUTES = new Set([''])
+const HERO_PRELOAD = '    <link rel="preload" as="image" href="/pod-hero.webp" fetchpriority="high" />\n'
 
 if (!src.includes(FAQ_SCHEMA_SLOT)) throw new Error('prerender: FAQ schema slot missing in index.html')
+// The template's own meta tags must already say what the home route swaps in,
+// or a dev preview (which never runs this script) ships stale copy.
+const templateDescription = src.match(/<meta name="description" content="([^"]*)"/)?.[1]
+if (templateDescription !== ROUTES[''].description) {
+  throw new Error('prerender: index.html meta description drifted from the home route description')
+}
 for (const [route, meta] of Object.entries(ROUTES)) {
   const notFound = route === '__404__'
   const url = `${HOST}/${route}`
   const faqMarkup = FAQ_ROUTES.has(route) ? `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>` : ''
   let html = src.replace(FAQ_SCHEMA_SLOT, faqMarkup)
+  // The hero photo exists on the landing route only; other routes must not
+  // preload 33 KB of a photo they never show.
+  if (route !== '') {
+    if (!html.includes(HERO_PRELOAD)) throw new Error('prerender: hero preload missing in index.html')
+    html = html.replace(HERO_PRELOAD, '')
+  }
   if (notFound) {
     html = html
       .replace(/<link rel="canonical" href="[^"]*"\s*\/>\n?/, '')
@@ -82,4 +95,10 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, html)
   console.log(`prerendered ${route === '__404__' ? '404' : route || '/'} -> ${out.replace(DIST + '/', '')}`)
+}
+
+// The hero image preload belongs to the landing route only.
+for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', '404.html']) {
+  const has = readFileSync(resolve(DIST, file), 'utf8').includes('rel="preload" as="image" href="/pod-hero.webp"')
+  if (has !== (file === 'index.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
 }

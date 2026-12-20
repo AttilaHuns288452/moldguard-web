@@ -97,7 +97,12 @@ export function applyHead(page: Location_) {
     set('meta[property="og:url"]', 'content', url)
   } else {
     document.querySelector('link[rel="canonical"]')?.removeAttribute('href')
+    // An unknown client-side path must not advertise the home URL as og:url.
+    document.querySelector('meta[property="og:url"]')?.removeAttribute('content')
   }
+  // FAQPage JSON-LD describes the home page FAQ. Toggle its type rather than
+  // deleting it, so a client-side trip away from home and back keeps the schema.
+  document.getElementById('faq-schema')?.setAttribute('type', page === 'home' ? 'application/ld+json' : 'text/plain')
   set('meta[property="og:title"]', 'content', meta.title)
   set('meta[property="og:description"]', 'content', meta.description)
   set('meta[name="twitter:title"]', 'content', meta.title)

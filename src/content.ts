@@ -121,16 +121,6 @@ export const MEET = {
   flowNote: 'Sample data.',
 }
 
-export const SENSE_SCORE_ACT = {
-  title: 'Sense. Score. Act.',
-  cta: { label: 'Full walkthrough', href: '/how-it-works' },
-  steps: [
-    { n: '01', title: 'Sense', items: ['Humidity', 'Temperature', 'Time damp'] },
-    { n: '02', title: 'Score', items: ['Mold Risk Index', 'Exposure duration', 'Dew-point conditions'] },
-    { n: '03', title: 'Act', items: ['Dehumidification', 'Alerts'] },
-  ],
-}
-
 export const FEATURES = {
   title: 'See the difference in the room.',
   cta: { label: 'Compare the options', href: '/features#compare' },

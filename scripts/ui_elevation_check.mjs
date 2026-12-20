@@ -78,6 +78,31 @@ await block('hero-fold', async () => {
   }
 })
 
+await block('hero-mobile', async () => {
+  for (const [w, h] of [[320, 700], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.evaluate(async () => { await document.fonts.ready })
+    await p.waitForTimeout(500)
+    const m = await p.evaluate(() => {
+      const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height } }
+      const f = R('.hero-frame'), c = R('.hero-caption'), ro = R('.hero-readout')
+      const overlap = (a, b) => !!(a && b) && !(a.r <= b.x || b.r <= a.x || a.b <= b.y || b.b <= a.y)
+      return { f, c, ro, overlap: overlap(c, ro), vh: innerHeight }
+    })
+    log('HERO-MOBILE', w, h, JSON.stringify(m))
+    // The hero visual sits inside the first phone screen; its caption is visible
+    // (it was clipped by the frame before) and never collides with the readout.
+    // Needs at least 80px of the visual inside the fold (at 320x700 the frame
+    // top is 588; the old layout put it at 811, fully below the fold).
+    if (!m.f || m.f.y > m.vh - 80) issues.push(`hero visual below first screen at ${w}x${h} (top ${Math.round(m.f?.y)})`)
+    if (!m.c || m.c.h <= 0 || m.c.x < -0.5 || m.c.r > w + 0.5) issues.push(`hero caption clipped at ${w}x${h}`)
+    if (m.overlap) issues.push(`hero caption overlaps readout at ${w}x${h}`)
+    await ctx.close()
+  }
+})
+
 await block('gauge', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } })
   const p = await ctx.newPage()

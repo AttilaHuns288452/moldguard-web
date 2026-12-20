@@ -51,5 +51,17 @@ try {
   assert.equal(await reduced.evaluate((s) => getComputedStyle(document.querySelector(s)).animationName, SEL), 'none', 'reduced motion disables the ticker')
   assert.equal(await reduced.getByRole('button', { name: /app screen ticker/i }).isDisabled(), true)
   assert.equal(await reduced.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  // Reduced motion turns the strip into a keyboard-focusable horizontal scroller
+  // holding the four real screens (the duplicated loop copy is hidden).
+  const strip = await reduced.evaluate((s) => {
+    const ul = document.querySelector(s); const wrap = ul.parentElement; const lis = [...ul.children]
+    return { ox: getComputedStyle(wrap).overflowX, oy: getComputedStyle(wrap).overflowY, scrollable: wrap.scrollWidth > wrap.clientWidth, visible: lis.filter((li) => getComputedStyle(li).display !== 'none').length, dupHidden: lis.slice(4).every((li) => getComputedStyle(li).display === 'none'), tab: wrap.tabIndex }
+  }, SEL)
+  assert.equal(strip.ox, 'auto', 'reduced-motion strip is horizontally scrollable')
+  assert.equal(strip.oy, 'hidden')
+  assert.ok(strip.scrollable, 'reduced-motion strip has off-screen frames reachable by scroll')
+  assert.equal(strip.visible, 4, 'only the four real screens are visible under reduced motion')
+  assert.ok(strip.dupHidden, 'duplicated loop frames hidden under reduced motion')
+  assert.equal(strip.tab, 0, 'scroller is keyboard focusable')
   console.log('TICKER: PASS. continuous drift, steady speed, pause/resume, reduced motion off.')
 } finally { await browser.close() }
