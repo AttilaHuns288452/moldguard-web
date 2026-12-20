@@ -47,16 +47,21 @@ The single most valuable outcome is not any one fix: it is that the capture harn
 now fails loudly when content is invisible, and the reveal system no longer depends
 on a scroll event that a saturated main thread can drop.
 
-## Round-7 addendum (2026-12-20, commit `4ab25a1`, local only — push pending)
+## Round-7 addendum (2026-12-20, commit `4ab25a1`, LIVE since ~20:48)
 
-No score change yet, because the fix is not deployed. The `/features` Mold Risk Index
-card now splits gauge/list at 480px instead of 380px: measured list track is
-viewport − 286, the widest metric row needs 150px, so 420/430 (track 134/144) wrapped a
-label and shifted the card 46/27px per scenario tap, while 480 (track 194) keeps every
-label one line with a constant 346px card height. While stacked the gauge is centred
-above the list. The `risk-labels` gate now covers 320-1440, asserts one-line labels,
-gauge placement and card-height stability, and has a negative test on record. Full
-local battery green; vision clean at 320/390/430/479/480/640/1024/1440 plus the
-condensing scenario. Details in `QA-LOG.md` Round 7. Still open: the push itself, live
-verification after deploy, the pre-existing `DeviceScene.tsx` lint warnings, the ~1 MB
-`DeviceScene` chunk, production timing measurement, and the owner-gated content list.
+No score change: this round closed one concrete defect in one component on `/features`,
+not the whole page set. The Mold Risk Index card now splits gauge/list at 480px instead
+of 380px: measured list track is viewport − 286, the widest metric row needs 150px, so
+420/430 (track 134/144) wrapped a label and shifted the card 46/27px per scenario tap,
+while 480 (track 194) keeps every label one line with a constant 346px card height.
+While stacked the gauge is centred above the list. The `risk-labels` gate now covers
+320-1440, asserts one-line labels, gauge placement and card-height stability, and has a
+negative test on record. Deployed as `index-a2pvXxLP.css` / `index-C0WQeJe6.js`; live
+battery green (axe 0/10, ui_elevation `ISSUES: none`, qa 191/191, model/focus/flicker/
+team_download/headings/carousel PASS) and vision clean on the live 390 shot versus the
+before shot. Details in `QA-LOG.md` Round 7. Still open for round 8: the ~1 MB
+`DeviceScene` chunk, below-fold image weight, the 12 tracked zero-importer
+`scripts/.<probe>.mjs` files, the research-profile vision model (discontinued
+`deepseek/deepseek-v4.1-flash-free`), a fresh tile capture from the current bundle,
+production timing measurement, a real-GPU and screen-reader run, and the owner-gated
+content list.
