@@ -152,6 +152,8 @@ export const OWN = {
     { title: 'Companion app', body: 'The app shows live status, alerts and manual control. It runs alongside the device; it does not work on its own.' },
   ],
   fitTitle: 'Is it a fit for your room?',
+  fitYesTitle: 'Good fit',
+  fitNoTitle: 'Not built for',
   fitYes: [
     'One small enclosed room: a cupboard, bathroom, basement or small bedroom',
     'You want the room handled without reading a meter by hand',

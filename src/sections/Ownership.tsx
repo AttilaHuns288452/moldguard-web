@@ -1,7 +1,7 @@
 import { OWN } from '../content'
 import { Reveal, LineReveal, MagButton } from '../components/ui'
 import { splitTitle } from '../lib/motion'
-import { ArrowRight, Check, Minus } from 'lucide-react'
+import { ArrowRight, Check, X } from 'lucide-react'
 
 /**
  * Purchase-offer band: navy on page 1 (PDF band 0.702–0.774).
@@ -28,10 +28,7 @@ export default function Ownership() {
 
               {/* The offer: one figure, one payment, source named, terms scoped. */}
               <div className="mt-7 rounded-soft border border-[#eaf2fc26] bg-[#eaf2fc08] p-5 shadow-[inset_0_1px_0_rgb(234_242_252_/_0.14)]">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="text-[13px] font-semibold text-on-dark">{price.label}</p>
-                  <p className="text-[12px] text-on-dark-2">One-time payment. No subscription.</p>
-                </div>
+                <p className="text-[13px] font-semibold text-on-dark">{price.label}</p>
                 <p className="mt-2 text-[2.4rem] leading-none font-semibold tabular-nums text-white">{price.figure}</p>
 
                 <p className="mt-4 max-w-[72ch] border-t border-[#eaf2fc26] pt-3 text-[12.5px] leading-relaxed text-on-dark">
@@ -66,24 +63,36 @@ export default function Ownership() {
               </ul>
             </Reveal>
 
-            {/* Fit checklist: keeps the sales claim honest about scope. */}
+            {/* Fit checklist: keeps the sales claim honest about scope. Yes and no
+                are separate labelled groups so a skimmer cannot read a "not built
+                for" line as a feature. Labels are <p>, not headings: heading-audit
+                counts every h2 and this is inside the offer list. */}
             <Reveal delay={120}>
               <p className="mt-6 text-[12px] font-[650] tracking-[0.12em] text-on-dark-2 uppercase">{OWN.fitTitle}</p>
-              <ul className="mt-3 grid gap-2">
-                {OWN.fitYes.map((t) => (
-                  <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-on-dark">
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-[#8fb6e6]" strokeWidth={2.5} aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-                {OWN.fitNo.map((t) => (
-                  <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-on-dark-2">
-                    <Minus className="mt-1 size-3.5 shrink-0 text-[#7d94ad]" strokeWidth={2.5} aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-
+              <div className="mt-3 grid gap-5">
+                <div>
+                  <p className="text-[12px] font-[650] tracking-[0.08em] text-[#8fb6e6] uppercase">{OWN.fitYesTitle}</p>
+                  <ul className="mt-2 grid gap-2">
+                    {OWN.fitYes.map((t) => (
+                      <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-on-dark">
+                        <Check className="mt-0.5 size-3.5 shrink-0 text-[#8fb6e6]" strokeWidth={2.5} aria-hidden="true" />
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-[12px] font-[650] tracking-[0.08em] text-on-dark-2 uppercase">{OWN.fitNoTitle}</p>
+                  <ul className="mt-2 grid gap-2">
+                    {OWN.fitNo.map((t) => (
+                      <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-on-dark-2">
+                        <X className="mt-0.5 size-3.5 shrink-0 text-[#7d94ad]" strokeWidth={2.5} aria-hidden="true" />
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </Reveal>
           </div>
         </div>

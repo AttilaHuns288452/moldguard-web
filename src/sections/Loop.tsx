@@ -26,7 +26,7 @@ import './Loop.css'
  */
 
 const VISUAL = [
-  { node: <SensorPodFrame label="Sensor pod" />, caption: 'Sensor pod · live status light' },
+  { node: <SensorPodFrame label="" />, caption: 'Sensor pod · live status light' },
   { node: <RiskGaugeCard />, caption: 'Risk dial · sample reading' },
   {
     node: (
@@ -160,7 +160,7 @@ export default function Loop() {
                   on the label it was masked at phone widths, where the label fills
                   the row). From sm up the original overlay behavior stands. */}
               <p className="relative flex items-center justify-center gap-1.5 bg-card px-2.5 text-center text-balance text-[12px] font-[650] tracking-[0.06em] text-ink-3 uppercase sm:tracking-[0.1em]">
-                <RotateCcw aria-hidden="true" strokeWidth={2} className="size-3 shrink-0" />
+                <RotateCcw aria-hidden="true" strokeWidth={2} className="hidden size-3 shrink-0 sm:block" />
                 Continuous monitoring returns to sense
               </p>
             </div>

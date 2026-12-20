@@ -101,14 +101,14 @@ export function Seq({
 
 /** Magnetic CTA: physical press, travelling icon in its own circular island. */
 export function MagButton({
-  href, children, variant = 'solid', icon,
-}: { href: string; children: ReactNode; variant?: 'solid' | 'ghost'; icon?: ReactNode }) {
+  href, children, variant = 'solid', icon, className,
+}: { href: string; children: ReactNode; variant?: 'solid' | 'ghost'; icon?: ReactNode; className?: string }) {
   const cls =
     variant === 'solid'
       ? 'bg-accent-ink text-white hover:bg-deep hover:shadow-e2'
       : 'bg-card text-ink border border-[#b9cde4] hover:border-ink-2 hover:bg-[#f7fbff]'
   return (
-    <a href={href} className={`btn-mag ${cls}`}>
+    <a href={href} className={`btn-mag ${cls} ${className ?? ''}`}>
       {children}
       {icon && (
         <span className={`ico ${variant === 'solid' ? 'bg-white/15' : 'bg-[#2b2b2b0a]'}`} aria-hidden="true">

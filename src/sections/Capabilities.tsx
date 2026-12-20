@@ -1,4 +1,4 @@
-import { ArrowRight, House, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, House, SlidersHorizontal, Wind } from 'lucide-react'
 import { Reveal, LineReveal, Gauge } from '../components/ui'
 import { splitTitle } from '../lib/motion'
 import { CAPABILITIES } from '../content'
@@ -13,7 +13,7 @@ import '../styles/features-page.css'
 const FLOW = [
   { icon: House, label: 'Room', note: 'Current + historical readings' },
   { icon: SlidersHorizontal, label: 'Pattern', note: 'Sustained conditions, not one spike' },
-  { icon: SlidersHorizontal, label: 'Response', note: 'Built-in drying when needed' },
+  { icon: Wind, label: 'Response', note: 'Built-in drying when needed' },
 ]
 
 const BANDS = ['Safe', 'Watch', 'Act']

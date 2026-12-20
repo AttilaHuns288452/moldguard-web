@@ -89,9 +89,10 @@ await block('hero-mobile', async () => {
       const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height } }
       const f = R('.hero-frame'), c = R('.hero-caption'), ro = R('.hero-readout')
       const overlap = (a, b) => !!(a && b) && !(a.r <= b.x || b.r <= a.x || a.b <= b.y || b.b <= a.y)
-      return { f, c, ro, overlap: overlap(c, ro), vh: innerHeight }
+      const ctas = [...document.querySelectorAll('#top a.btn-mag')].map((a) => { const r = a.getBoundingClientRect(); return { t: a.textContent.trim().slice(0, 24), w: +r.width.toFixed(1), h: +r.height.toFixed(1), x: Math.round(r.x) } })
+      return { f, c, ro, overlap: overlap(c, ro), ctas, vh: innerHeight }
     })
-    log('HERO-MOBILE', w, h, JSON.stringify(m))
+    log('HERO-MOBILE', w, h, JSON.stringify({ f: m.f, c: m.c, ro: m.ro, overlap: m.overlap, ctas: m.ctas, vh: m.vh }))
     // The hero visual sits inside the first phone screen; its caption is visible
     // (it was clipped by the frame before) and never collides with the readout.
     // Needs at least 80px of the visual inside the fold (at 320x700 the frame
@@ -99,6 +100,16 @@ await block('hero-mobile', async () => {
     if (!m.f || m.f.y > m.vh - 80) issues.push(`hero visual below first screen at ${w}x${h} (top ${Math.round(m.f?.y)})`)
     if (!m.c || m.c.h <= 0 || m.c.x < -0.5 || m.c.r > w + 0.5) issues.push(`hero caption clipped at ${w}x${h}`)
     if (m.overlap) issues.push(`hero caption overlaps readout at ${w}x${h}`)
+    // Phone CTA pair: equal widths (they filled a ragged 243/212 stack before) and
+    // at least 44px tall. sm+ returns to natural widths side by side, so only <640.
+    if (w < 640) {
+      if (m.ctas.length !== 2) issues.push(`expected 2 hero CTAs at ${w}x${h}, got ${m.ctas.length}`)
+      else {
+        if (Math.abs(m.ctas[0].w - m.ctas[1].w) > 1) issues.push(`hero CTA widths differ at ${w}x${h}: ${m.ctas[0].w} vs ${m.ctas[1].w}`)
+        if (Math.abs(m.ctas[0].h - m.ctas[1].h) > 1) issues.push(`hero CTA heights differ at ${w}x${h}: ${m.ctas[0].h} vs ${m.ctas[1].h}`)
+        if (Math.min(...m.ctas.map((c) => c.h)) < 44) issues.push(`hero CTA under 44px tall at ${w}x${h}`)
+      }
+    }
     await ctx.close()
   }
 })

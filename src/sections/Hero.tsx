@@ -44,11 +44,14 @@ export default function Hero() {
               <p className="text-[1.9rem] leading-none font-semibold tabular-nums text-deep">{OFFER.price}</p>
               <p className="mt-1 text-[13px] text-ink-2">one-time, nothing renews</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <MagButton href={HERO.primary.href} icon={<ArrowRight className="size-3.5" strokeWidth={2} />}>
+            {/* On phones both CTAs fill the column at one width so the stack reads
+                as a pair; sm+ returns to natural widths side by side. min-h keeps
+                the solid (no border) and ghost (1px border) buttons the same height. */}
+            <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap">
+              <MagButton href={HERO.primary.href} className="min-h-[56px] w-full justify-center sm:w-auto sm:justify-start" icon={<ArrowRight className="size-3.5" strokeWidth={2} />}>
                 {HERO.primary.label}
               </MagButton>
-              <MagButton href={HERO.secondary.href} variant="ghost" icon={<ArrowRight className="size-3.5" strokeWidth={2} />}>
+              <MagButton href={HERO.secondary.href} variant="ghost" className="min-h-[56px] w-full justify-center sm:w-auto sm:justify-start" icon={<ArrowRight className="size-3.5" strokeWidth={2} />}>
                 {HERO.secondary.label}
               </MagButton>
             </div>
