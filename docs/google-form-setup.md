@@ -40,8 +40,14 @@ Two things worth knowing:
 
 ## Vercel
 
-Vite inlines `VITE_*` at **build** time, so these six must also exist in
-Vercel → Project → Settings → Environment Variables. `.env.local` is gitignored.
+Vite inlines `VITE_*` at **build** time. `.env.local` is gitignored. Production
+(checked 2026-12-20) matches the hard-coded defaults in `Contact.tsx` and does
+**not** set `VITE_GOOGLE_FORM_ENTRY_ROLE` (the live bundle has `role: void 0`),
+while the empty `.env.local` value compiles to `role: ""`. Both are falsy, so the
+submit path (`ENTRY.role ? ... : ...`) folds "I am a..." into the message body
+either way. Leaving ROLE out of Vercel is fine; setting it in one place and not
+the other only changes the JS chunk by 4 bytes and makes local and production
+main-chunk hashes differ.
 
 ## Behaviour
 
