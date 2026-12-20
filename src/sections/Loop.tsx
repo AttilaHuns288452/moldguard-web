@@ -145,19 +145,22 @@ export default function Loop() {
             </div>
 
             {/* dashed return: PROTECT feeds back into SENSE */}
-            <div className="relative flex items-center justify-center border-t border-line px-4 py-3.5">
+            <div className="relative flex flex-col items-center justify-center gap-1 border-t border-line px-4 py-3.5 sm:flex-row sm:gap-0">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 1000 16"
                 preserveAspectRatio="none"
                 fill="none"
-                className="absolute inset-x-4 top-4 h-3 w-[calc(100%_-_2rem)] md:inset-x-8 md:w-[calc(100%_-_4rem)]"
+                className="relative h-3 w-full shrink-0 sm:absolute sm:inset-x-4 sm:top-4 sm:w-[calc(100%_-_2rem)] md:inset-x-8 md:w-[calc(100%_-_4rem)]"
               >
                 <path d="M985 2v5M985 7H92" stroke="#9fb8d4" strokeWidth="1.4" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
                 <path d="m99 3-7 4 7 4" stroke="#2563eb" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
               </svg>
-              <p className="relative flex items-center gap-1.5 bg-card px-2.5 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
-                <RotateCcw aria-hidden="true" strokeWidth={2} className="size-3" />
+              {/* Below sm the dashed line sits above the label in flow (overlaid
+                  on the label it was masked at phone widths, where the label fills
+                  the row). From sm up the original overlay behavior stands. */}
+              <p className="relative flex items-center justify-center gap-1.5 bg-card px-2.5 text-center text-balance text-[12px] font-[650] tracking-[0.06em] text-ink-3 uppercase sm:tracking-[0.1em]">
+                <RotateCcw aria-hidden="true" strokeWidth={2} className="size-3 shrink-0" />
                 Continuous monitoring returns to sense
               </p>
             </div>

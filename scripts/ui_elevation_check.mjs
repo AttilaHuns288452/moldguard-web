@@ -103,6 +103,36 @@ await block('hero-mobile', async () => {
   }
 })
 
+await block('loop-return', async () => {
+  // 640/768 matter: from sm up the line is an absolute overlay again, so a label
+  // that grew near the row width there would mask it the same way.
+  for (const [w, h] of [[320, 700], [390, 844], [640, 900], [768, 1024], [1440, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: w < 500 })
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/how-it-works', { waitUntil: 'load' })
+    await p.locator('#how').scrollIntoViewIfNeeded()
+    await p.waitForTimeout(600)
+    const m = await p.evaluate(() => {
+      const svg = [...document.querySelectorAll('#how svg')].find((s) => s.getAttribute('viewBox') === '0 0 1000 16')
+      const row = svg?.parentElement, label = row?.querySelector('p')
+      if (!svg || !row || !label) return { missing: true }
+      const s = svg.getBoundingClientRect(), l = label.getBoundingClientRect(), r = row.getBoundingClientRect()
+      return {
+        svgLeft: Math.round(s.left), svgRight: Math.round(s.right), rowLeft: Math.round(r.left), rowRight: Math.round(r.right),
+        covered: l.left <= s.left + 0.5 && l.right >= s.right - 0.5 && l.top < s.bottom - 0.5 && l.bottom > s.top + 0.5,
+      }
+    })
+    log('LOOP-RETURN', w, JSON.stringify(m))
+    if (m.missing) issues.push(`loop return row missing at ${w}`)
+    else {
+      if (m.svgRight > m.rowRight + 0.5 || m.svgLeft < m.rowLeft - 0.5) issues.push(`loop return svg overflows row at ${w}`)
+      // At phone widths the label fills the row, so an overlaid line would be hidden.
+      if (m.covered) issues.push(`loop return dashed line hidden behind its label at ${w}`)
+    }
+    await ctx.close()
+  }
+})
+
 await block('gauge', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } })
   const p = await ctx.newPage()
