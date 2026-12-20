@@ -4,6 +4,8 @@ Scored after cycle 2 on `refine/ui-ux-cycle`. A 10 means "no known material defe
 within the tested scope", not "an agent likes its own work". Every score names its
 evidence and what is still missing.
 
+**Round-5 addendum (2026-12-20, local commits only, not pushed):** the table below is the cycle-2 baseline. Updated with round-5 evidence: **Performance 7.5 -> 8** (the 370-449 ms cold long task was a sync WebGL context probe inside first render; moved to the idle mount callback, long task is 52-63 ms and the hero image is preloaded on `/` only; LCP 888-992 -> 776-792 ms at 1440 and 520-572 ms at 390 under headless SwiftShader; CLS 0; still missing: ~1 MB DeviceScene chunk, first-load bytes of condensation.webp + pod-meet.webp, physical-GPU LCP). **Responsive 8.5 -> 9** (mobile hero puts the product card in the first screen: frame top 811 -> 588 at 320x700 and 737 -> 562 at 390x844; caption no longer clipped on phones; specs single column until xl; Meet toolbar fits at 320; reduced-motion ticker is a focusable snap scroller; still: 320x568-class screens show no product above the fold). **Accessibility 9** (axe 0/10 re-run; caption now visible; reduced-motion strip is a labelled focusable region; still untested with a real screen reader). **Website functionality 9** (client 404 drops og:url and the FAQPage schema type; template metadata synced with prerender guards). Other rows unchanged; full detail and limits in `QA-LOG.md` Round 5.
+
 | Category | Score | Evidence | Still missing |
 |---|---|---|---|
 | Overall art direction | 9 | Palette and band rhythm trace to the PDF (`DESIGN.md`); no invented one-off colours (band vocabulary is exactly white/pale/dark) | — |
