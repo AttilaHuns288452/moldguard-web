@@ -133,6 +133,91 @@ await block('loop-return', async () => {
   }
 })
 
+await block('risk-labels', async () => {
+  // The gauge/list two-column grid starts at 480px (RiskShowcase). Measured:
+  // list track = width - 286; the widest metric row needs 150px ("Dew-point
+  // margin" + gap 8 + "-0.4°C" 43). At 420 (track 134) and 430 (track 144) a
+  // label wrapped and the card height jumped 46/27px across scenario taps; at
+  // 480 (track 194) every label is one line and card height is constant.
+  // Assertions: every metric label renders on exactly one line at every width;
+  // below RISK_SPLIT the gauge is centred above the list, at/above it sits
+  // left of the list sharing its vertical band; at/above RISK_SPLIT the card
+  // height is stable across the four scenarios (no reflow on tab click).
+  // Note: stacked widths (< RISK_SPLIT) still shift 21px between scenarios
+  // because the "Below dew point, so it condenses" note only renders on the
+  // two condensing scenarios. That is a content change inside the card, not
+  // label reflow, so the stability assertion applies at/above RISK_SPLIT only.
+  // Context pins reducedMotion=reduce so the arc animation cannot shift rects.
+  const RISK_SPLIT = 480
+  for (const w of [320, 390, 430, 479, 480, 640, 1024, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, isMobile: w < 500, hasTouch: w < 500, reducedMotion: 'reduce' })
+    const p = await ctx.newPage()
+    await p.goto(BASE + '/features', { waitUntil: 'load' })
+    await p.evaluate(async () => { await document.fonts.ready })
+    await p.locator('#risk').scrollIntoViewIfNeeded().catch(() => {})
+    await p.waitForTimeout(400)
+    const tabs = p.locator('#risk button[aria-pressed]')
+    const n = await tabs.count()
+    const geo = await p.evaluate(() => {
+      const ul = [...document.querySelectorAll('#risk ul')].find((u) => /Temperature/.test(u.textContent))
+      const gauge = [...document.querySelectorAll('#risk svg')].find((s) => s.getAttribute('viewBox') === '0 0 168 168')
+      if (!ul || !gauge) return null
+      const g = gauge.getBoundingClientRect(), u = ul.getBoundingClientRect()
+      return { gx: g.x, gr: g.right, gy: g.y, gb: g.bottom, ux: u.x, ur: u.right, uy: u.y, ub: u.bottom }
+    })
+    const off = geo ? +(Math.abs((geo.gx + geo.gr) / 2 - (geo.ux + geo.ur) / 2)).toFixed(1) : null
+    log('RISK-GEOM', w, JSON.stringify(geo && { off, gauge: [Math.round(geo.gx), Math.round(geo.gr), Math.round(geo.gy), Math.round(geo.gb)], list: [Math.round(geo.ux), Math.round(geo.ur), Math.round(geo.uy), Math.round(geo.ub)] }))
+    if (!geo) issues.push(`risk gauge or list missing at ${w}`)
+    else if (w < RISK_SPLIT) {
+      // stacked: gauge centred above the list
+      if (off > 2) issues.push(`risk gauge not centred at ${w} (off ${off}px)`)
+      if (geo.gb > geo.uy + 1) issues.push(`risk gauge not above list at ${w}`)
+    } else {
+      // two columns: gauge sits left of the list and their vertical bands overlap
+      // (the gauge is centred against a taller list, so compare intervals, not tops)
+      if (geo.gr > geo.ux + 1) issues.push(`risk gauge not left of list at ${w}`)
+      if (geo.gb <= geo.uy || geo.gy >= geo.ub) issues.push(`risk gauge and list do not share a row at ${w}`)
+    }
+    const wrapped = []
+    const cardH = []
+    for (let i = 0; i < n; i++) {
+      if (i) { await tabs.nth(i).click(); await p.waitForTimeout(200) }
+      const m = await p.evaluate(() => {
+        const ul = [...document.querySelectorAll('#risk ul')].find((u) => /Temperature/.test(u.textContent))
+        if (!ul) return null
+        const lines = []
+        for (const span of ul.querySelectorAll('li > div > span:first-child')) {
+          const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT)
+          let node
+          const tops = new Set()
+          while ((node = walker.nextNode())) {
+            for (const word of node.data.split(/\s+/)) {
+              if (!word) continue
+              const idx = node.data.indexOf(word)
+              const rg = document.createRange(); rg.setStart(node, idx); rg.setEnd(node, idx + word.length)
+              for (const r of rg.getClientRects()) if (r.width > 0.5) tops.add(Math.round(r.top))
+            }
+          }
+          lines.push([span.textContent.trim(), tops.size])
+        }
+        const card = ul.closest('div.rounded-shell')
+        return { lines, h: card ? Math.round(card.getBoundingClientRect().height) : null }
+      })
+      if (m === null) wrapped.push(`${i}:risk list missing`)
+      else {
+        for (const [label, count] of m.lines) if (count > 1) wrapped.push(`${i}:${label}:${count}L`)
+        if (m.h !== null) cardH.push(m.h)
+      }
+    }
+    const delta = cardH.length ? Math.max(...cardH) - Math.min(...cardH) : null
+    log('RISK-LABELS', w, JSON.stringify({ scenarios: n, wrapped, cardH, delta }))
+    if (n !== 4) issues.push(`expected 4 risk scenario buttons at ${w}, got ${n}`)
+    if (wrapped.length) issues.push(`risk metric label wrapped to multiple lines at ${w}: ${wrapped.join(' ')}`)
+    if (w >= RISK_SPLIT && delta !== null && delta > 2) issues.push(`risk card height shifts ${delta}px across scenarios at ${w}`)
+    await ctx.close()
+  }
+})
+
 await block('gauge', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } })
   const p = await ctx.newPage()

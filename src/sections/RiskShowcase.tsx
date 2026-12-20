@@ -79,13 +79,13 @@ export default function RiskShowcase() {
                 <span className="text-[12px] font-[650] tracking-[0.12em] text-ink-2 uppercase">Mold Risk Index</span>
               </div>
 
-              <div className="mt-4 grid items-center gap-6 min-[380px]:grid-cols-[auto_minmax(0,1fr)]">
+              <div className="mt-4 grid items-center gap-4 min-[480px]:grid-cols-[auto_minmax(0,1fr)] min-[480px]:gap-6">
                 {/* gauge */}
                 {/* Fluid, not a fixed 168px. At 320px the card's p-6 + this 168px + gap-6
                     exceeded the viewport by 31px (measured, .findover2.mjs). A viewBox
                     with w-full/h-auto scales the same drawing; max-w keeps desktop
                     identical to the approved frame. */}
-                <svg viewBox="0 0 168 168" aria-hidden="true" className="h-auto w-full max-w-[168px] shrink-0">
+                <svg viewBox="0 0 168 168" aria-hidden="true" className="mx-auto h-auto w-full max-w-[168px] shrink-0 min-[480px]:mx-0">
                   <g transform="rotate(145 84 84)">
                     <circle cx={84} cy={84} r={R} fill="none" stroke="#d7e3f2" strokeWidth={9}
                       strokeDasharray={`${(SWEEP / 360) * C} ${C}`} />
@@ -119,11 +119,16 @@ export default function RiskShowcase() {
                     const pct = belowDew ? 100 : Math.max(0, Math.min(100, (num / (max as number)) * 100))
                     return (
                       <li key={label as string}>
-                        {/* Both sides must be allowed to wrap: at ≤340px the label
-                            column is 52px and "Temperature" needs 65, so it was
-                            clipped (scrollWidth 65 vs clientWidth 52, measured).
-                            min-w-0 lets the flex item shrink, and the label wraps
-                            rather than overflowing. */}
+                        {/* The two-column grid starts at 480px (the side-by-side
+                            track is width - 286: 104px at 390, 144px at 430,
+                            194px at 480). The widest metric row needs 150px
+                            ("Dew-point margin" + gap + "−0.4°C"): 390 split
+                            "Temperature" mid-word; 420 and 430 (134/144)
+                            wrapped a label and jumped the card 46/27px per
+                            scenario tap. 480 leaves 44px headroom and a
+                            constant card height. Below 480 the gauge centres
+                            above the list. min-w-0 + anywhere stay as the
+                            last-resort wrap. */}
                         <div className="flex min-w-0 items-baseline justify-between gap-2">
                           <span className="min-w-0 shrink text-[12px] text-ink-2 [overflow-wrap:anywhere]">{label}</span>
                           <span className={`measure shrink-0 text-[12px] font-[650] ${belowDew ? 'text-[#bf2d2a]' : 'text-deep'}`}>
