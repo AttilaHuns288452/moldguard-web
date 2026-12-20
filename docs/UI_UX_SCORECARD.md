@@ -65,3 +65,28 @@ before shot. Details in `QA-LOG.md` Round 7. Still open for round 8: the ~1 MB
 `deepseek/deepseek-v4.1-flash-free`), a fresh tile capture from the current bundle,
 production timing measurement, a real-GPU and screen-reader run, and the owner-gated
 content list.
+
+## Round-8 addendum (2026-12-20, commit `3aa5167`, LIVE from ~22:52)
+
+No score change. A pasted Gemini audit was triaged against measurements; batch 1 closed
+five concrete items and recorded the rest as either owner decisions or non-defects.
+Closed: fit checklist split into labelled `Good fit` (3 checks) and `Not built for`
+(2 X marks); duplicate `One-time payment. No subscription.` line removed from the price
+card (one "no subscription" remains); phone hero CTAs now one width and one height
+(276x56 at 320, 346x56 at 390; natural widths again from sm up) with a new `hero-mobile`
+parity assertion; the Response step in the capabilities flow uses `Wind` instead of a
+second sliders icon; the duplicated "Sensor pod" caption is gone and the loop return-row
+icon is hidden below 640. Live verified: CSS byte-identical (sha256 `f8e9e55c…`),
+normalized JS equal to local at 365,624 / 1,028,366 chars, live battery `live_exit=0`
+(axe 0/10, ui_elevation `ISSUES: none`, qa 191/191, model 54.72%, focus 12/12, flicker 6,
+team_download 32, headings clean, carousel PASS), live DOM probe `ISSUES: none`, vision
+clean on live 390 fold and ownership. Measured and rejected as non-defects: sticky header
+smear, FAQ-to-closing gap (standard 108px padding, section gap 0), /download 5x inclusion
+copy (actual 2 exact), mockup clipped pill / orphan card, THREE.Clock (upstream
+@react-three/fiber, no Clock in src). Not changed on purpose: hardware spec numbers, CTA
+strategy, nav label, hero photo asset, contact details, copy tone, /features pills. Open
+for batch 2: #meet 3D framing (canvas-only shot clipped top/bottom and left-biased by
+~200px), visible pin numbers 01 to 12 and hover names, PhoneFrames tank label vs 24% fill
+and missing chart Y-axis units, /download ticker controls, loop SENSE panel spacing at
+1440 (457px from copy end to a 132px pod), delete 12 probe scripts, research-profile
+vision model and fresh tile capture. Details in `QA-LOG.md` Round 8 batch 1.
