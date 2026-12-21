@@ -464,7 +464,10 @@ await block('meet', async () => {
   const p = await ctx.newPage()
   await p.goto(BASE + '/', { waitUntil: 'load' })
   await p.locator('#meet').scrollIntoViewIfNeeded()
-  await p.waitForTimeout(1600)
+  await p.waitForTimeout(600)
+  // Round 8b: the 3D stage mounts only after the 3D tab is chosen.
+  await p.locator('#meet [data-meet-view="3d"]').click()
+  await p.waitForTimeout(1200)
   const stepLabel = () => p.evaluate(() => (document.querySelector('#meet')?.innerText.match(/Step \d+ of \d+/) || [''])[0])
   // Click Next from the untouched tour: step 1. Then ArrowRight must advance to
   // step 2 and again to step 3 (proves the keydown handler actually fires), and
@@ -498,7 +501,12 @@ await block('meet', async () => {
   })
   await p2.goto(BASE + '/', { waitUntil: 'load' })
   await p2.locator('#meet').scrollIntoViewIfNeeded()
-  await p2.waitForTimeout(1000)
+  await p2.waitForTimeout(600)
+  // Fallback only exists inside the 3D mode (round 8b). Wait for the fallback
+  // copy instead of sleeping: the chunk is fetched lazily after the click.
+  await p2.locator('#meet [data-meet-view="3d"]').click()
+  await p2.waitForFunction(() => /moldguard product photo · component list/i.test(document.querySelector('#meet')?.innerText || ''), null, { timeout: 15000 }).catch(() => {})
+  await p2.waitForTimeout(800)
   const fb = await p2.evaluate(() => {
     const sec = document.querySelector('#meet')
     const txt = sec?.innerText || ''

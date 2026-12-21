@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Boxes, Eye, Layers, RefreshCw } from 'lucide-react'
 import DeviceViewer from '../components/DeviceViewer'
+import TeaserVideo from '../components/TeaserVideo'
 import { PARTS, PART_BY_ID, TOUR, MODEL_SIZE, type PartId } from '../components/parts'
 import { MEET, OFFER } from '../content'
 import { Reveal, LineReveal } from '../components/ui'
@@ -23,6 +24,9 @@ export default function Meet() {
   // first paint (ready-to-explode look while the toggle read "Assembled") and
   // pre-lit one part, so the default view read as a disassembled product.
   const [active, setActive] = useState<PartId | null>(null)
+  // Round 8b: the 20 s teaser video is the default #meet showcase; the WebGL
+  // scene (and its ~1 MB chunk) mounts only when the 3D tab is chosen.
+  const [view, setView] = useState<'video' | '3d'>('video')
   const [mode, setMode] = useState<'tour' | 'explode'>('tour')
   // Auto-rotate is motion; the rest of the site honours prefers-reduced-motion,
   // so a 3D stage that spins regardless was the one place it was ignored.
@@ -53,6 +57,8 @@ export default function Meet() {
   }
 
   const pick = (id: PartId) => {
+    // A part click from the list in video mode opens the 3D view on that part.
+    setView('3d')
     setActive(id)
     setAutoSpin(false)
     const i = TOUR.indexOf(id)
@@ -66,6 +72,7 @@ export default function Meet() {
     const next = active === null
       ? (dir === 1 ? 0 : TOUR.length - 1)
       : (tourStep + dir + TOUR.length) % TOUR.length
+    setView('3d')
     setTourStep(next)
     setActive(TOUR[next])
     setAutoSpin(false)
@@ -109,16 +116,49 @@ export default function Meet() {
         {/* Row height is fixed at lg so picking a part cannot resize the cards:
             the description is taller than the empty state, and letting it stretch
             the row changed the 3D stage aspect on every selection. */}
-        <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6">
           {/* ── the model ── */}
           <Reveal className="min-w-0">
-            <div ref={stageRef} className="relative w-full max-w-full flex min-w-0 min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card min-[901px]:rounded-soft">
+            <div ref={stageRef} className="relative flex h-full w-full max-w-full min-w-0 min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card min-[901px]:rounded-soft">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2.5">
                 <span className="min-w-0 text-[12px] font-[650] tracking-[0.1em] text-ink-3 uppercase">
-                  {fallback ? 'MoldGuard product photo · component list' : MEET.caption}
+                  {view === 'video' ? 'MoldGuard 3D teaser' : fallback ? 'MoldGuard product photo · component list' : MEET.caption}
                 </span>
                 <span className="measure min-w-0 text-[12px] tracking-[0.08em] text-ink-3 uppercase">Approx. {mm(MODEL_SIZE[0])} &times; {mm(MODEL_SIZE[1])} &times; {mm(MODEL_SIZE[2])} mm</span>
               </div>
+              {/* Mode switcher. Plain pressed buttons, not a tablist: this is a
+                  swap of one media panel, not a multi-tab panel set. Viewing the
+                  video unmounts DeviceViewer (releases the WebGL context) and
+                  choosing 3D unmounts the <video> (stops audio) and is the only
+                  path that imports the DeviceScene chunk and fetches the GLB. */}
+              <div role="group" aria-label="Showcase mode" className="flex flex-wrap gap-1.5 border-b border-line px-4 py-2.5">
+                <button
+                  type="button"
+                  data-meet-view="video"
+                  onClick={() => { setView('video'); setFallback(false) }}
+                  aria-pressed={view === 'video'}
+                  className={`inline-flex min-h-11 items-center rounded-tight border px-3 py-1.5 text-[12.5px] transition-colors ${
+                    view === 'video' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
+                  }`}
+                >
+                  3D teaser video
+                </button>
+                <button
+                  type="button"
+                  data-meet-view="3d"
+                  onClick={() => setView('3d')}
+                  aria-pressed={view === '3d'}
+                  className={`inline-flex min-h-11 items-center rounded-tight border px-3 py-1.5 text-[12.5px] transition-colors ${
+                    view === '3d' ? 'border-accent-ink bg-[#2563eb0f] font-[650] text-deep' : 'border-line text-ink-2 hover:border-line-hi'
+                  }`}
+                >
+                  Explore interactive 3D
+                </button>
+              </div>
+              {view === 'video' ? (
+                <TeaserVideo />
+              ) : (
+                <>
               {/* flex-1, not a viewport clamp. The card is stretched to match the
                 components list beside it (692px), but a clamp(400px,58vh,560px)
                 stage only ever filled part of that: at a 620px-tall window it was
@@ -181,14 +221,17 @@ export default function Meet() {
                 </div>
               </div>
               )}
+                </>
+              )}
             </div>
           </Reveal>
 
           {/* ── the information panel ── */}
           <Reveal delay={90}>
             <div
-              className={`flex min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card ${fallback ? '' : 'lg:h-[692px]'}`}
+              className="flex h-full min-h-0 flex-col overflow-hidden rounded-soft border border-line bg-card"
               onKeyDown={(e) => {
+                if (view !== '3d') return
                 if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
                 else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
               }}
@@ -215,9 +258,11 @@ export default function Meet() {
                     The reserved space now carries the instruction. */}
                 {!selected && (
                   <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-ink-3">
-                    {fallback
-                      ? 'Pick one from the list below to see what each part does.'
-                      : 'Tap a point on the model, or pick from the list below, to see what each part does.'}
+                    {view === 'video'
+                      ? 'Pick one from the list below to open the interactive 3D view on that part.'
+                      : fallback
+                        ? 'Pick one from the list below to see what each part does.'
+                        : 'Tap a point on the model, or pick from the list below, to see what each part does.'}
                   </p>
                 )}
                 {selected && (
@@ -242,7 +287,11 @@ export default function Meet() {
 
               {/* Header row carries only the tour controls; the eyebrow above
                   already names the list, so a second "Components" label here was
-                  the same word twice in one card. */}
+                  the same word twice in one card. The tour strip is hidden while
+                  the teaser video is showing (round 8b): the tour is a 3D-scene
+                  action, and the video already shows its own callouts. */}
+              {view === '3d' && (
+              <>
               <div className="flex items-center justify-between gap-2 border-b border-line bg-paper-deep/50 px-4 py-2.5">
                 <span className="measure text-[12px] text-ink-3">
                   {active ? `Step ${tourStep + 1} of ${TOUR.length}` : `Guided tour · ${TOUR.length} stops`}
@@ -264,6 +313,8 @@ export default function Meet() {
                   style={{ transform: `scaleX(${active ? (tourStep + 1) / TOUR.length : 0})` }}
                 />
               </div>
+              </>
+              )}
 
               {/* component index */}
               {/* A max height, so selecting a part (which grows the panel above)
@@ -302,7 +353,7 @@ export default function Meet() {
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-card to-transparent" />
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
+              <div className="mt-auto flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
                 <span className="text-[12px] text-ink-3">
                   {PARTS.length} documented components
                 </span>

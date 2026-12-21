@@ -15,6 +15,10 @@ const p = await b.newPage({ viewport: { width: 1200, height: 900 }, reducedMotio
 await p.goto(url, { waitUntil: 'load' })
 await p.waitForTimeout(2500)
 await p.locator('#meet').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+await p.waitForTimeout(500)
+// Round 8b: the 3D stage mounts only after the 3D tab is chosen.
+await p.locator('#meet [data-meet-view="3d"]').click()
+await p.waitForSelector('#meet [data-device-canvas] canvas', { timeout: 25000 })
 await p.waitForTimeout(3500)
 
 const frames = []

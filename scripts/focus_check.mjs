@@ -32,6 +32,10 @@ try {
   })
   await page.goto(process.argv[2] || 'http://127.0.0.1:5173/', { waitUntil: 'load' })
   await page.locator('#meet').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(600)
+  // Round 8b: the DeviceScene chunk is fetched only after the 3D tab click; the
+  // route intercept above still patches it when that request happens.
+  await page.locator('#meet [data-meet-view="3d"]').click()
   await page.waitForFunction(() => {
     const canvas = document.querySelector('#meet canvas')
     return document.querySelector('#meet [data-model-loaded="true"]') && globalThis.__qaScenes?.has(canvas)

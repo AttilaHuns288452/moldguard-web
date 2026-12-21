@@ -133,9 +133,9 @@ for (const vp of VIEWPORTS) {
     // A request is only ignorable when Chromium aborted it during route cleanup.
     // Keep other aborts visible because a real asset failure can also surface as
     // ERR_ABORTED; the explicit blocked-GLB test below covers intentional failure.
-    const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb|favicon\.png|assets\/DeviceScene-/.test(u)
+    const routeCleanupAbort = navigationInFlight && r.failure()?.errorText === 'net::ERR_ABORTED' && /node_modules|fonts\.googleapis|moldguard\.glb|favicon\.png|assets\/DeviceScene-|moldguard-teaser/.test(u)
     if (routeCleanupAbort) return
-    const assetAbort = r.failure()?.errorText === 'net::ERR_ABORTED' && /favicon\.png|assets\/DeviceScene-|team\/.*\.webp|condensation\.webp|download-qr\.svg|mark\.png/.test(u)
+    const assetAbort = r.failure()?.errorText === 'net::ERR_ABORTED' && /favicon\.png|assets\/DeviceScene-|team\/.*\.webp|condensation\.webp|download-qr\.svg|mark\.png|moldguard-teaser/.test(u)
     if (assetAbort) return
     // A flaky font CDN is not a defect in this site, and letting it fail the suite
     // made a 170-check run look like a regression. Report it, do not gate on it.
@@ -174,12 +174,19 @@ for (const vp of VIEWPORTS) {
   if (vp.w >= 768) {
     // the 3D viewer now lives in the Meet section, not the hero
     await page.evaluate(() => document.getElementById('meet')?.scrollIntoView())
+    // Round 8b: the scene mounts only after the 3D tab is chosen. Click it so
+    // these canvas / WebGL / ink checks keep covering the real viewer.
+    await page.locator('#meet [data-meet-view="3d"]').click()
     // The scene mounts lazily on intersection + requestIdleCallback, so poll
     // instead of trusting one fixed wait (a 2.5s sleep flakes under load).
+    // count() before boundingBox(): boundingBox() waits its full 30s timeout on
+    // a missing element, which turned this poll into a 12-minute hang when the
+    // canvas was still behind the 3D tab.
     let canvasBox = null
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 48; i++) {
       await page.waitForTimeout(250)
-      canvasBox = await page.locator('[data-device-canvas] canvas').first().boundingBox().catch(() => null)
+      if (!(await page.locator('#meet [data-device-canvas] canvas').count())) continue
+      canvasBox = await page.locator('#meet [data-device-canvas] canvas').first().boundingBox().catch(() => null)
       if (canvasBox) break
     }
     record(`${vp.name}: canvas mounted`, true, canvasBox ? `${Math.round(canvasBox.width)}x${Math.round(canvasBox.height)}` : 'static product image on unsupported/slow context')
@@ -269,6 +276,10 @@ for (const vp of VIEWPORTS) {
   await open(page, base + '/', 600)
   await page.evaluate(() => document.getElementById('meet').scrollIntoView())
   await page.waitForTimeout(900)
+  // Round 8b: #meet opens on the teaser video; the component explorer lives
+  // behind "Explore interactive 3D" and mounts DeviceViewer only on demand.
+  await page.locator('#meet [data-meet-view="3d"]').click()
+  await page.waitForTimeout(700)
   // product explorer: selecting a component changes the info panel
   const title = () => page.locator('#meet h3').first().textContent()
   const t0 = await title()
@@ -406,6 +417,9 @@ for (const vp of VIEWPORTS) {
   await bp.route('**/moldguard.glb', (r) => r.abort())
   await open(bp, URL, 2500)
   await bp.evaluate(() => document.getElementById('meet')?.scrollIntoView())
+  await bp.waitForTimeout(600)
+  // The 3D viewer only mounts after the user picks the 3D tab (round 8b).
+  await bp.locator('#meet [data-meet-view="3d"]').click()
   await bp.waitForTimeout(3500)
   const survive = await bp.evaluate(() => (document.body.innerText || '').length)
   // The fallback explains itself in neutral terms (round 4: "product photo",
