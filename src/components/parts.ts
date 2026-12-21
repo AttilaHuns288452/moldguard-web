@@ -67,7 +67,7 @@ export const PARTS: Part[] = [
   {
     id: 'heatsink', name: 'Heatsink',
     what: 'Extruded aluminium fins bonded to the Peltier stack.',
-    role: 'Dissipates the heat the Peltier modules move. Without it the stack cannot condense efficiently.',
+    role: "Dissipates the heat the Peltier modules move. Without it the stack can't condense efficiently.",
     at: [-0.1898, 0.1431, -0.2241], size: [0.0236, 0.0414, 0.1207],
     face: 'side',
     pin: [-0.2, 0.095, -0.18],
@@ -118,7 +118,7 @@ export const PARTS: Part[] = [
   {
     id: 'enclosure', name: 'Enclosure panels',
     what: 'The front and rear panels that form the body, with the vents and the mounting points.',
-    role: 'Holds every other part in place. Tabletop or wall-mounted, it is the shell the whole loop lives inside.',
+    role: "Holds every other part in place. Tabletop or wall-mounted, it's the shell the whole loop lives inside.",
     at: [-0.0625, 0.1125, -0.2259], size: [0.3153, 0.255, 0.1588],
     face: 'front',
   },

@@ -77,7 +77,7 @@ export default function GetApp() {
                 </a>
               </div>
               <p className="mt-4 max-w-[46ch] text-[13px] leading-relaxed text-ink-2">
-                The companion app comes with the device. Preview its room status, alerts and controls below.
+                Preview its room status, alerts and controls below.
               </p>
             </Reveal>
           </div>
@@ -97,7 +97,7 @@ export default function GetApp() {
                 {/* Keep the code square even on the narrowest supported screens. */}
                 <div className="min-w-0">
                   <p className="text-[12.5px] leading-relaxed text-ink-2">
-                    On a computer? Scan to open this preview page on your phone. The app is included with the device; there is no public store listing yet.
+                    On a computer? Scan to open this preview page on your phone. There is no public store listing yet.
                   </p>
                   <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-ink-3">
                     Questions about the app?{' '}

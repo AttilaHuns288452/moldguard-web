@@ -1,4 +1,4 @@
-import { COMPARISON } from '../content'
+import { COMPARISON, SPECS } from '../content'
 import { Reveal, LineReveal, Seq } from '../components/ui'
 import { splitTitle } from '../lib/motion'
 
@@ -73,6 +73,23 @@ export default function Comparison() {
                 </li>
               ))}
             </Seq>
+          </div>
+        </Reveal>
+
+        {/* Owner-approved specs block: only facts that trace to the project's own
+            documents, plus an explicit note on what is not yet measured. */}
+        <Reveal delay={120}>
+          <div className="mt-6 rounded-soft border border-line bg-card px-5 py-5">
+            <p className="measure text-[12px] font-[650] tracking-[0.1em] text-accent-ink uppercase">{SPECS.title}</p>
+            <dl className="mt-4 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
+              {SPECS.items.map(([k, v]) => (
+                <div key={k} className="border-t border-line py-3">
+                  <dt className="text-[12px] font-[650] tracking-[0.08em] text-ink-3 uppercase">{k}</dt>
+                  <dd className="mt-0.5 text-[14.5px] leading-snug text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-[13px] leading-relaxed text-ink-3">{SPECS.note}</p>
           </div>
         </Reveal>
       </div>
