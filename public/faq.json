@@ -15,7 +15,7 @@
       "name": "How does the risk score work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It is not a single humidity threshold."
+        "text": "It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It isn't a single humidity threshold."
       }
     },
     {
