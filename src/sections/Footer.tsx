@@ -6,6 +6,7 @@ const LINKS = [
   { href: '/how-it-works', label: 'How it works' },
   { href: '/contact', label: 'Contact' },
   { href: '/download', label: 'Get the app' },
+  { href: '/v2', label: 'Preview v2 redesign' },
 ]
 
 export default function Footer() {

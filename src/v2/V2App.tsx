@@ -175,7 +175,19 @@ export default function V2App() {
               })}
             </nav>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault()
+                  navigate('home')
+                }}
+                className="hidden min-h-[40px] items-center gap-1 text-[13.5px] font-medium text-[#425a75] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[#15385e] hover:underline md:inline-flex"
+              >
+                Original site
+                <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              </a>
+
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback')}
@@ -229,6 +241,18 @@ export default function V2App() {
                     className="flex min-h-[46px] items-center text-[15px] font-medium text-[#15385e]"
                   >
                     FAQ &amp; team
+                  </a>
+                  <a
+                    href="/"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setMenuOpen(false)
+                      navigate('home')
+                    }}
+                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[#425a75]"
+                  >
+                    Original site
+                    <ArrowUpRight className="size-4 text-[#425a75]" strokeWidth={2} aria-hidden="true" />
                   </a>
                   <button
                     type="button"

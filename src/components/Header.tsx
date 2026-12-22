@@ -94,6 +94,13 @@ export default function Header({ page }: { page: Location_ }) {
                 {n.label}
               </a>
             ))}
+            <a
+              href="/v2"
+              onClick={(e) => { e.preventDefault(); navigate('v2') }}
+              className="nav-grow flex min-h-11 flex-1 items-center justify-center py-2.5 text-center text-[12px] text-accent transition-colors hover:text-deep lg:flex-none lg:justify-start lg:py-1 lg:text-[14px] lg:text-left"
+            >
+              v2 preview
+            </a>
           </div>
 
           {/* Mobile menu toggle stays in the header. App access remains discoverable
@@ -154,6 +161,18 @@ export default function Header({ page }: { page: Location_ }) {
                 <ArrowRight className="size-4 text-ink-3" strokeWidth={2} />
               </a>
             ))}
+            <a
+              href="/v2"
+              onClick={(e) => {
+                e.preventDefault()
+                setMobileOpen(false)
+                navigate('v2')
+              }}
+              className="flex min-h-12 items-center justify-between text-[16px] font-medium text-accent transition-colors active:text-deep"
+            >
+              v2 preview
+              <ArrowRight className="size-4 text-accent" strokeWidth={2} />
+            </a>
           </nav>
         )}
       </header>

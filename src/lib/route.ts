@@ -37,8 +37,8 @@ export function pageFromLocation(): Location_ {
   return pageFor(window.location.pathname) ?? 'not-found'
 }
 
-export function navigate(page: Page) {
-  const path = pathFor(page)
+export function navigate(page: Page | 'v2') {
+  const path = page === 'v2' ? '/v2' : pathFor(page)
   if (window.location.pathname !== path) {
     window.history.pushState({}, '', path)
     window.dispatchEvent(new Event('routechange'))

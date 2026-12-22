@@ -120,7 +120,8 @@ export default function App() {
       if (!(anchor instanceof HTMLAnchorElement)) return
       if (anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return
       if (anchor.origin !== window.location.origin || anchor.hash) return
-      const next = pageFor(anchor.pathname)
+      const cleanPath = anchor.pathname.replace(/\/+$/, '') || '/'
+      const next = cleanPath === '/v2' ? 'v2' : pageFor(anchor.pathname)
       if (!next) return
       event.preventDefault()
       navigate(next)
