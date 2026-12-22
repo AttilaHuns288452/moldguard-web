@@ -299,7 +299,7 @@ export default function Contact() {
                 {CONTACT_PAGE.closing.primary}
               </a>
               <a href="/download" onClick={(e) => { e.preventDefault(); navigate('download') }} className="inline-flex items-center rounded-btn border border-line-hi bg-card px-6 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3">
-                Companion app
+                Get the app
               </a>
             </div>
           </div>

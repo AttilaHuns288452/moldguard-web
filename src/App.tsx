@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Header from './components/Header'
 import Footer from './sections/Footer'
 import { ScrollProgress } from './components/ui'
@@ -26,6 +26,8 @@ import Contact from './sections/Contact'
 import GetApp from './sections/GetApp'
 import ClosingCta from './sections/ClosingCta'
 import NotFound from './sections/NotFound'
+
+const V2App = lazy(() => import('./v2/V2App'))
 
 /**
  * Page 1 of the PDF, in the PDF's own order and with the PDF's own bands.
@@ -126,6 +128,14 @@ export default function App() {
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
   }, [])
+
+  if (page === 'v2') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#f8fafc]" />}>
+        <V2App />
+      </Suspense>
+    )
+  }
 
   return (
     <>

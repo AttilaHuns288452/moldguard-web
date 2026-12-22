@@ -40,6 +40,11 @@ const ROUTES = {
     description:
       'The companion app for MoldGuard: live room status, Mold Risk Index history, alerts and device control. Included with the hardware.',
   },
+  v2: {
+    title: 'MoldGuard — Redesign Preview',
+    description:
+      'Isolated UI/UX redesign preview for MoldGuard featuring an interactive Mold Risk Index simulator, 3D hardware explorer, room fit checker, and app preview.',
+  },
   '__404__': {
     title: 'Page not found - MoldGuard',
     description: 'That page does not exist. Head back to the MoldGuard home page.',
@@ -94,11 +99,17 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   const out = resolve(DIST, route === '' ? 'index.html' : route === '__404__' ? '404.html' : `${route}.html`)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, html)
+  if (route === 'v2') {
+    const nested = resolve(DIST, 'v2/index.html')
+    mkdirSync(dirname(nested), { recursive: true })
+    writeFileSync(nested, html)
+    console.log('prerendered v2/ -> v2/index.html')
+  }
   console.log(`prerendered ${route === '__404__' ? '404' : route || '/'} -> ${out.replace(DIST + '/', '')}`)
 }
 
 // The hero image preload belongs to the landing route only.
-for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', '404.html']) {
+for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', 'v2.html', 'v2/index.html', '404.html']) {
   const has = readFileSync(resolve(DIST, file), 'utf8').includes('rel="preload" as="image" href="/pod-hero.webp"')
   if (has !== (file === 'index.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
 }

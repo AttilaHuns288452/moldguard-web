@@ -218,7 +218,7 @@ export function FrameControl() {
           </div>
           <div className="tank-track"><div className="tank-fill" style={{ width: '24%' }} /></div>
           <div className="hstack between">
-            <span style={{ fontSize: 13, fontWeight: 700 }}>24% full</span>
+            <span style={{ fontSize: 13, fontWeight: 700 }}>Ready to collect water</span>
             <span className="hint">Device online</span>
           </div>
         </div>
@@ -264,18 +264,12 @@ export function FrameAnalytics() {
           <div className="hstack between">
             <span className="small-t">Humidity &amp; temperature</span>
             <div className="legend-row compact-legend">
-              <span className="lg"><span className="swatch" style={{ background: '#2f4156' }} />Humidity (% RH)</span>
-              <span className="lg"><span className="swatch" style={{ borderTop: '2px dashed #3d6bdf', height: 0 }} />Temperature (°C)</span>
+              <span className="lg"><span className="swatch" style={{ background: '#2f4156' }} />Humidity</span>
+              <span className="lg"><span className="swatch" style={{ borderTop: '2px dashed #3d6bdf', height: 0 }} />Temperature</span>
             </div>
           </div>
           <svg width={330} height={172} viewBox="0 0 330 172" style={{ width: '100%' }} role="img" aria-label="Illustrative bedroom humidity and temperature history for the last 7 days">
             {[30, 70, 110, 150].map((y) => <line key={y} x1={30} x2={325} y1={y} y2={y} stroke="#e3e8f0" />)}
-            {/* Y axis ticks: the axis carries the humidity scale in % RH; temperature
-                (dashed) is drawn on the same frame for shape only in this mock. */}
-            {[['80', 30], ['60', 70], ['40', 110], ['20', 150]].map(([t, y]) => (
-              <text key={t} x={24} y={Number(y) + 4} fontSize={13} textAnchor="end" fill="#666b74" fontFamily="Arial">{t}</text>
-            ))}
-            <text x={24} y={18} fontSize={12} textAnchor="end" fill="#666b74" fontFamily="Arial">%RH</text>
             <polyline points="40,102 90,84 140,76 190,66 240,78 290,92 320,92" fill="none" stroke="#3d6bdf" strokeWidth={2} strokeDasharray="5 4" />
             <polyline points="40,100 90,74 140,62 190,76 240,58 290,86 320,94" fill="none" stroke="#2f4156" strokeWidth={2.5} />
             <circle cx={190} cy={76} r={3.5} fill="#2f4156" />

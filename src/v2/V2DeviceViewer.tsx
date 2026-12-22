@@ -1,0 +1,581 @@
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { MODEL_SIZE, type PartId } from '../components/parts'
+import type {
+  V2Backdrop,
+  V2CameraPreset,
+  V2Finish,
+  V2OrbitNudge,
+  V2StoryPose,
+  V2ViewerMode,
+} from './V2DeviceScene'
+
+const StudioScene = lazy(() => import('./V2DeviceScene'))
+
+class SceneBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+let cachedGlState: { available: boolean; isSoftware: boolean } | null = null
+function probeWebGl(): { available: boolean; isSoftware: boolean } {
+  if (cachedGlState !== null) return cachedGlState
+  if (typeof document === 'undefined') return { available: true, isSoftware: false }
+  try {
+    const c = document.createElement('canvas')
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null
+    if (!gl) {
+      cachedGlState = { available: false, isSoftware: false }
+      return cachedGlState
+    }
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER
+    const gpu = String(gl.getParameter(param) ?? '')
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    cachedGlState = {
+      available: true,
+      isSoftware: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+    }
+    return cachedGlState
+  } catch {
+    cachedGlState = { available: false, isSoftware: false }
+    return cachedGlState
+  }
+}
+
+const mm = (m: number) => Math.round(m * 1000)
+
+type Props = {
+  active: PartId | null
+  onSelect: (id: PartId | null) => void
+  mode: V2ViewerMode
+  cameraPreset?: V2CameraPreset
+  storyPose?: V2StoryPose | null
+  finish?: V2Finish
+  backdrop?: V2Backdrop
+  showFlow?: boolean
+  autoSpin: boolean
+  zoom?: number
+  onZoomChange?: (next: number) => void
+  onModeShortcut?: (mode: V2ViewerMode) => void
+  onToggleFlow?: () => void
+  onRequestReset?: () => void
+  resetKey?: number
+  hotspots?: boolean
+  onFallback?: () => void
+}
+
+const clampZoom = (z: number) => Math.min(2.8, Math.max(0.68, z))
+
+export default function V2DeviceViewer({
+  active,
+  onSelect,
+  mode,
+  cameraPreset = 'hero',
+  storyPose = null,
+  finish = 'arctic',
+  backdrop = 'studio',
+  showFlow = false,
+  autoSpin,
+  zoom: controlledZoom,
+  onZoomChange,
+  onModeShortcut,
+  onToggleFlow,
+  onRequestReset,
+  resetKey = 0,
+  hotspots = false,
+  onFallback,
+}: Props) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [isSoftwareGl, setIsSoftwareGl] = useState(false)
+  const [internalZoom, setInternalZoom] = useState(1)
+  const [hovering, setHovering] = useState(false)
+  const [armed, setArmed] = useState(false)
+  const [pinching, setPinching] = useState(false)
+  const [orbitNudge, setOrbitNudge] = useState<V2OrbitNudge | null>(null)
+  const [prevResetKey, setPrevResetKey] = useState(resetKey)
+  const alive = useRef(true)
+  const fallbackRef = useRef(onFallback)
+  const nudgeSeq = useRef(0)
+  const lastTouchAtRef = useRef(0)
+
+  const zoom = controlledZoom ?? internalZoom
+  const zoomRef = useRef(zoom)
+  const armedRef = useRef(armed)
+  const controlledZoomRef = useRef(controlledZoom)
+  const onZoomChangeRef = useRef(onZoomChange)
+
+  useEffect(() => {
+    zoomRef.current = zoom
+    armedRef.current = armed
+    controlledZoomRef.current = controlledZoom
+    onZoomChangeRef.current = onZoomChange
+  })
+
+  const applyZoom = useCallback((nextRaw: number) => {
+    const clamped = clampZoom(nextRaw)
+    zoomRef.current = clamped
+    if (controlledZoomRef.current !== undefined && onZoomChangeRef.current) {
+      onZoomChangeRef.current(clamped)
+    } else {
+      setInternalZoom(clamped)
+    }
+  }, [])
+
+  const setZoom = useCallback(
+    (updater: number | ((z: number) => number)) => {
+      const next = typeof updater === 'function' ? updater(zoomRef.current) : updater
+      applyZoom(next)
+    },
+    [applyZoom],
+  )
+
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey)
+    if (controlledZoom === undefined) setInternalZoom(1)
+    setArmed(false)
+    setPinching(false)
+  }
+
+  useEffect(() => {
+    fallbackRef.current = onFallback
+  })
+
+  const handleLoaded = useCallback(() => {
+    if (alive.current) setLoaded(true)
+  }, [])
+  const handleError = useCallback(() => {
+    if (alive.current) setFailed(true)
+  }, [])
+  const handleHover = useCallback(() => {
+    if (alive.current) setHovering(true)
+  }, [])
+
+  const handleReset = useCallback(() => {
+    setZoom(1)
+    setArmed(false)
+    onRequestReset?.()
+  }, [onRequestReset, setZoom])
+
+  useEffect(() => {
+    alive.current = true
+    const el = hostRef.current
+    if (!el) return
+    let disposed = false
+    let scheduled = false
+    let idleId: number | null = null
+    let timerId: number | null = null
+
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+
+    const mount = () => {
+      idleId = null
+      timerId = null
+      if (disposed) return
+      const probe = probeWebGl()
+      if (!probe.available) {
+        setFailed(true)
+        return
+      }
+      setIsSoftwareGl(probe.isSoftware)
+      setMounted(true)
+    }
+
+    const scheduleMount = () => {
+      if (disposed || scheduled) return
+      scheduled = true
+      if (win.requestIdleCallback) idleId = win.requestIdleCallback(mount, { timeout: 600 })
+      else timerId = window.setTimeout(mount, 120)
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (disposed) return
+        const shown = entries.some((e) => e.isIntersecting)
+        setVisible(shown)
+        if (shown) scheduleMount()
+      },
+      { rootMargin: '200px' },
+    )
+    io.observe(el)
+
+    return () => {
+      disposed = true
+      alive.current = false
+      io.disconnect()
+      if (idleId !== null) win.cancelIdleCallback?.(idleId)
+      if (timerId !== null) window.clearTimeout(timerId)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (failed) fallbackRef.current?.()
+  }, [failed])
+
+  useEffect(() => {
+    if (!hovering) return
+    const t = window.setTimeout(() => setHovering(false), 1400)
+    return () => window.clearTimeout(t)
+  }, [hovering])
+
+  // Attach gesture listeners ONCE via refs so controlled zoom updates never tear down an active pinch!
+  useEffect(() => {
+    const el = hostRef.current
+    if (!el) return
+
+    const onWheel = (e: WheelEvent) => {
+      if (!armedRef.current && !e.ctrlKey && !e.metaKey) return
+      if (Math.abs(e.deltaY) < 2) return
+      e.preventDefault()
+      applyZoom(zoomRef.current - e.deltaY * 0.0018)
+    }
+
+    let pinchStartDist: number | null = null
+    let pinchStartZoom = 1
+    let lastTapTime = 0
+    let lastTapX = 0
+    let lastTapY = 0
+    let tapStartX = 0
+    let tapStartY = 0
+    let tapMoved = false
+    let multiTouchActive = false
+
+    const touchDist = (touches: TouchList) =>
+      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY)
+
+    const onTouchStart = (e: TouchEvent) => {
+      lastTouchAtRef.current = Date.now()
+      if (e.touches.length >= 2) {
+        multiTouchActive = true
+        tapMoved = true
+        if (e.cancelable) e.preventDefault()
+        pinchStartDist = Math.max(touchDist(e.touches), 1)
+        pinchStartZoom = zoomRef.current
+        setPinching(true)
+        setArmed(true)
+        return
+      }
+      if (e.touches.length === 1) {
+        multiTouchActive = false
+        tapMoved = false
+        tapStartX = e.touches[0].clientX
+        tapStartY = e.touches[0].clientY
+      }
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length >= 2) {
+        if (e.cancelable) e.preventDefault()
+        const d = Math.max(touchDist(e.touches), 1)
+        if (pinchStartDist === null) {
+          pinchStartDist = d
+          pinchStartZoom = zoomRef.current
+          setPinching(true)
+          return
+        }
+        applyZoom(pinchStartZoom * (d / pinchStartDist))
+        return
+      }
+      if (e.touches.length === 1 && !multiTouchActive) {
+        if (
+          Math.abs(e.touches[0].clientX - tapStartX) > 10 ||
+          Math.abs(e.touches[0].clientY - tapStartY) > 10
+        ) {
+          tapMoved = true
+        }
+      }
+    }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      lastTouchAtRef.current = Date.now()
+      if (e.touches.length < 2 && pinchStartDist !== null) {
+        pinchStartDist = null
+        setPinching(false)
+      }
+      // Double-tap on touch screens toggles 1.0x <-> 1.8x zoom cleanly for one-handed phone use
+      if (e.touches.length === 0 && !multiTouchActive && !tapMoved) {
+        const target = e.target as HTMLElement | null
+        if (!target?.closest('button')) {
+          const now = Date.now()
+          const dist = Math.hypot(tapStartX - lastTapX, tapStartY - lastTapY)
+          if (now - lastTapTime < 300 && dist < 36) {
+            applyZoom(zoomRef.current > 1.25 ? 1 : 1.8)
+            lastTapTime = 0
+          } else {
+            lastTapTime = now
+            lastTapX = tapStartX
+            lastTapY = tapStartY
+          }
+        }
+      }
+      if (e.touches.length === 0) multiTouchActive = false
+    }
+
+    // Safari iOS WebKit gesture events prevent native whole-page zoom while pinching on the 3D stage
+    let gestureStartZoom = 1
+    const onGestureStart = (e: Event) => {
+      e.preventDefault()
+      gestureStartZoom = zoomRef.current
+      setPinching(true)
+    }
+    const onGestureChange = (e: Event) => {
+      e.preventDefault()
+      const scale = (e as unknown as { scale?: number }).scale
+      if (typeof scale === 'number' && scale > 0) {
+        applyZoom(gestureStartZoom * scale)
+      }
+    }
+    const onGestureEnd = () => {
+      setPinching(false)
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setArmed(false)
+    }
+    const onDocDown = (e: PointerEvent) => {
+      if (armedRef.current && !el.contains(e.target as Node)) setArmed(false)
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    el.addEventListener('gesturestart', onGestureStart, { passive: false })
+    el.addEventListener('gesturechange', onGestureChange, { passive: false })
+    el.addEventListener('gestureend', onGestureEnd)
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDocDown)
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+      el.removeEventListener('gesturestart', onGestureStart)
+      el.removeEventListener('gesturechange', onGestureChange)
+      el.removeEventListener('gestureend', onGestureEnd)
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDocDown)
+    }
+  }, [applyZoom])
+
+  // Keyboard navigation when viewport has focus (arrows orbit, +/- zoom, R reset, 1/2/3 modes, F airflow)
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return
+    const step = 0.22
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      setOrbitNudge({ id: ++nudgeSeq.current, dYaw: -step, dPitch: 0 })
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      setOrbitNudge({ id: ++nudgeSeq.current, dYaw: step, dPitch: 0 })
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setOrbitNudge({ id: ++nudgeSeq.current, dYaw: 0, dPitch: 0.14 })
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setOrbitNudge({ id: ++nudgeSeq.current, dYaw: 0, dPitch: -0.14 })
+    } else if (e.key === '+' || e.key === '=') {
+      e.preventDefault()
+      setZoom((z) => z + 0.18)
+    } else if (e.key === '-' || e.key === '_') {
+      e.preventDefault()
+      setZoom((z) => z - 0.18)
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault()
+      handleReset()
+    } else if (e.key === '1') {
+      onModeShortcut?.('tour')
+    } else if (e.key === '2') {
+      onModeShortcut?.('cutaway')
+    } else if (e.key === '3') {
+      onModeShortcut?.('explode')
+    } else if (e.key === 'f' || e.key === 'F') {
+      onToggleFlow?.()
+    }
+  }
+
+  const isDaylight = backdrop === 'daylight'
+
+  return (
+    <div className="relative h-full w-full">
+      <img
+        src="/pod-meet.webp"
+        alt="MoldGuard hardware unit"
+        referrerPolicy="no-referrer"
+        decoding="async"
+        data-print-still
+        className={
+          failed
+            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain p-6'
+            : 'hidden h-full w-full object-contain'
+        }
+      />
+
+      <div
+        ref={hostRef}
+        tabIndex={failed ? undefined : 0}
+        onKeyDown={handleKeyDown}
+        data-model-loaded={loaded ? 'true' : 'false'}
+        data-zoom={Math.round(zoom * 100)}
+        className={`relative h-full w-full cursor-grab select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
+          armed || pinching ? 'touch-none' : 'touch-pan-y'
+        }`}
+        onClick={() => {
+          if (!armed) setArmed(true)
+        }}
+        role={failed ? undefined : 'application'}
+        aria-label={
+          failed
+            ? undefined
+            : 'Interactive 3D studio model of MoldGuard. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.'
+        }
+      >
+        {mounted && !failed ? (
+          <SceneBoundary onError={handleError}>
+            <Suspense fallback={null}>
+              <StudioScene
+                active={active}
+                onSelect={onSelect}
+                mode={mode}
+                cameraPreset={cameraPreset}
+                storyPose={storyPose}
+                finish={finish}
+                backdrop={backdrop}
+                showFlow={showFlow}
+                autoSpin={autoSpin && !hovering && !isSoftwareGl}
+                resetKey={resetKey}
+                orbitNudge={orbitNudge}
+                onDoubleClickReset={() => {
+                  if (Date.now() - lastTouchAtRef.current < 600) return
+                  handleReset()
+                }}
+                zoom={zoom}
+                onLoaded={handleLoaded}
+                onHoverHotspot={handleHover}
+                hotspots={hotspots}
+                portal={hostRef as RefObject<HTMLElement>}
+                visible={visible}
+                isSoftwareGl={isSoftwareGl}
+              />
+            </Suspense>
+          </SceneBoundary>
+        ) : null}
+
+        {/* Quiet unboxed hardware specification readout anchored top-left */}
+        {!failed && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[11px] leading-snug v2-tabular ${
+              isDaylight ? 'text-[#284466]/80' : 'text-[#b9cde5]/78'
+            }`}
+          >
+            <span>
+              {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
+            </span>
+            <span className={isDaylight ? 'text-[#425a75]/75' : 'text-[#8ea9c8]/72'}>
+              1 L removable tank
+            </span>
+          </div>
+        )}
+
+        {/* Quiet legend when airflow overlay is active */}
+        {!failed && showFlow && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-3 text-[11px] font-medium ${
+              isDaylight ? 'text-[#15385e]/82' : 'text-[#c9dcf2]/86'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: isDaylight ? '#1d4ed8' : '#60a5fa' }}
+              />
+              Airflow
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="size-2 rounded-full"
+                style={{ backgroundColor: isDaylight ? '#0e7490' : '#67e8f9' }}
+              />
+              Condensate
+            </span>
+          </div>
+        )}
+
+        {/* Live zoom % indicator when zoomed away from default 100% */}
+        {!failed && loaded && Math.abs(zoom - 1) > 0.04 && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute right-4 z-10 font-mono text-[11px] font-medium v2-tabular ${
+              showFlow ? 'top-9' : 'top-3.5'
+            } ${isDaylight ? 'text-[#15385e]/85' : 'text-[#93c5fd]'}`}
+          >
+            {Math.round(zoom * 100)}%
+          </div>
+        )}
+
+        {!loaded && !failed && visible && (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
+            <div
+              className={`h-[46%] w-[36%] min-h-[120px] min-w-[140px] rounded-[16px] border ${
+                isDaylight
+                  ? 'border-[#15385e]/16 bg-[#dbe7f5]/75'
+                  : 'border-[#93c5fd]/22 bg-[#1a3a63]/45'
+              }`}
+            />
+            <span
+              className={`font-mono text-[12px] ${
+                isDaylight ? 'text-[#364e68]' : 'text-[#a8bcd4]'
+              }`}
+            >
+              Loading 3D hardware…
+            </span>
+          </div>
+        )}
+
+        {loaded && !failed && !isSoftwareGl && (
+          <p
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-[11px] whitespace-nowrap transition-opacity duration-200 ${
+              isDaylight ? 'text-[#2b4666]/72' : 'text-[#b9cde5]/74'
+            }`}
+          >
+            {armed
+              ? 'Scroll, pinch, or double-tap to zoom · R to reset'
+              : 'Drag to orbit · Pinch or double-tap to zoom'}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

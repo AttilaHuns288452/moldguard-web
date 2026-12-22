@@ -6,7 +6,7 @@
 export const PAGES = ['home', 'features', 'how-it-works', 'contact', 'download'] as const
 export type Page = (typeof PAGES)[number]
 /** Not a route: a URL that matches nothing. Rendered as a real 404. */
-export type Location_ = Page | 'not-found'
+export type Location_ = Page | 'v2' | 'not-found'
 
 const PATHS: Record<Page, string> = {
   home: '/',
@@ -29,6 +29,8 @@ export function pageFor(pathname: string): Page | null {
 }
 
 export function pageFromLocation(): Location_ {
+  const p = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (p === '/v2' || p.startsWith('/v2/')) return 'v2'
   // 'not-found', NOT 'home': falling back to the home page served every mistyped
   // URL with HTTP 200 and the home content, so a broken link looked fine to both
   // the visitor and to a crawler.
@@ -75,6 +77,11 @@ const HEAD: Record<Location_, { title: string; description: string }> = {
     description:
       'The companion app for MoldGuard: live room status, Mold Risk Index history, alerts and device control. Included with the hardware.',
   },
+  v2: {
+    title: 'MoldGuard — Redesign Preview',
+    description:
+      'Isolated UI/UX redesign preview for MoldGuard featuring an interactive Mold Risk Index simulator, 3D hardware explorer, room fit checker, and app preview.',
+  },
   'not-found': {
     title: 'Page not found - MoldGuard',
     description: 'That page does not exist. Head back to the MoldGuard home page.',
@@ -91,7 +98,12 @@ export function applyHead(page: Location_) {
   set('meta[name="description"]', 'content', meta.description)
   // No canonical for a URL that does not exist: pointing it at '/' would tell a
   // crawler the wrong page is canonical.
-  const url = page === 'not-found' ? null : `https://moldguard-web.vercel.app${pathFor(page)}`
+  const url =
+    page === 'not-found'
+      ? null
+      : page === 'v2'
+        ? `https://moldguard-web.vercel.app/v2`
+        : `https://moldguard-web.vercel.app${pathFor(page)}`
   if (url) {
     set('link[rel="canonical"]', 'href', url)
     set('meta[property="og:url"]', 'content', url)

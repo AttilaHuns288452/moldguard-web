@@ -33,10 +33,10 @@
   transition: background-color var(--dur-micro) var(--ease-state),
               box-shadow var(--dur-micro) var(--ease-state);
 }
-/* Fully opaque once scrolled: the 86% + blur version let dark section content
-   ghost behind the wordmark. */
 .site-header[data-scrolled='true'] {
-  background-color: #ffffff;
+  background-color: rgb(255 255 255 / .86);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
   box-shadow: 0 1px 2px rgba(21, 56, 94, .05), 0 12px 28px -24px rgba(21, 56, 94, .55);
 }
 

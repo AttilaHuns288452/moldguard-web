@@ -421,7 +421,7 @@ await block('contact', async () => {
   const f = await p.evaluate(() => ({ active: document.activeElement?.id, top: Math.round(document.getElementById('contact-form').getBoundingClientRect().top), vh: innerHeight }))
   log('CONTACT primary', JSON.stringify(f))
   if (f.active !== 'c-name') issues.push('closing CTA did not focus c-name: ' + f.active)
-  await p.locator('#contact a', { hasText: 'Companion app' }).last().click()
+  await p.locator('#contact a', { hasText: 'Get the app' }).last().click()
   await p.waitForTimeout(500)
   const path = await p.evaluate(() => location.pathname)
   log('CONTACT secondary', path)
@@ -464,10 +464,7 @@ await block('meet', async () => {
   const p = await ctx.newPage()
   await p.goto(BASE + '/', { waitUntil: 'load' })
   await p.locator('#meet').scrollIntoViewIfNeeded()
-  await p.waitForTimeout(600)
-  // Round 8b: the 3D stage mounts only after the 3D tab is chosen.
-  await p.locator('#meet [data-meet-view="3d"]').click()
-  await p.waitForTimeout(1200)
+  await p.waitForTimeout(1600)
   const stepLabel = () => p.evaluate(() => (document.querySelector('#meet')?.innerText.match(/Step \d+ of \d+/) || [''])[0])
   // Click Next from the untouched tour: step 1. Then ArrowRight must advance to
   // step 2 and again to step 3 (proves the keydown handler actually fires), and
@@ -501,12 +498,7 @@ await block('meet', async () => {
   })
   await p2.goto(BASE + '/', { waitUntil: 'load' })
   await p2.locator('#meet').scrollIntoViewIfNeeded()
-  await p2.waitForTimeout(600)
-  // Fallback only exists inside the 3D mode (round 8b). Wait for the fallback
-  // copy instead of sleeping: the chunk is fetched lazily after the click.
-  await p2.locator('#meet [data-meet-view="3d"]').click()
-  await p2.waitForFunction(() => /moldguard product photo · component list/i.test(document.querySelector('#meet')?.innerText || ''), null, { timeout: 15000 }).catch(() => {})
-  await p2.waitForTimeout(800)
+  await p2.waitForTimeout(1000)
   const fb = await p2.evaluate(() => {
     const sec = document.querySelector('#meet')
     const txt = sec?.innerText || ''
@@ -578,9 +570,7 @@ await block('header-motion', async () => {
   const at = () => p.evaluate(() => {
     const h = document.querySelector('header.site-header')
     const cs = h && getComputedStyle(h)
-    // Round 8c: the scrolled header is fully opaque white (no blur) and adds a
-    // shadow; the base header is already white, so the shadow is the state cue.
-    return { scrolled: h?.getAttribute('data-scrolled'), h: h?.offsetHeight, bg: cs?.backgroundColor, bf: cs?.backdropFilter || '', sh: cs?.boxShadow || '' }
+    return { scrolled: h?.getAttribute('data-scrolled'), h: h?.offsetHeight, bg: cs?.backgroundColor, bf: cs?.backdropFilter || '' }
   })
   const top = await at()
   await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(350)
@@ -594,7 +584,7 @@ await block('header-motion', async () => {
   const afterRoute = await p.evaluate(() => ({ path: location.pathname, y: Math.round(scrollY), scrolled: document.querySelector('header.site-header')?.getAttribute('data-scrolled') }))
   log('HEADER', JSON.stringify({ top, down, back, afterRoute }))
   if (top.scrolled) issues.push('header data-scrolled present at top')
-  if (down.scrolled !== 'true' || down.bg !== 'rgb(255, 255, 255)' || down.sh === 'none' || down.sh === top.sh) issues.push('header scrolled state not opaque + shadowed: ' + JSON.stringify(down))
+  if (down.scrolled !== 'true' || !/blur/.test(down.bf) || down.bg === top.bg) issues.push('header frost not active: ' + JSON.stringify(down))
   if (down.h !== top.h) issues.push('header height changed on scroll: ' + top.h + ' -> ' + down.h)
   if (back.scrolled) issues.push('header frost stuck at top: ' + JSON.stringify(back))
   if (afterRoute.path !== '/features' || afterRoute.y !== 0 || afterRoute.scrolled) issues.push('header frost after routechange wrong: ' + JSON.stringify(afterRoute))

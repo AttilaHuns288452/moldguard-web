@@ -90,23 +90,3 @@ for batch 2: #meet 3D framing (canvas-only shot clipped top/bottom and left-bias
 and missing chart Y-axis units, /download ticker controls, loop SENSE panel spacing at
 1440 (457px from copy end to a 132px pod), delete 12 probe scripts, research-profile
 vision model and fresh tile capture. Details in `QA-LOG.md` Round 8 batch 1.
-
-## Round-8b / 8c addendum (2026-12-21, commits `6004158` + `7ee0957`, LIVE)
-
-The teardown teaser (20 s, 1280x720, 1.6 MB) is now the default `#meet` showcase with the
-interactive 3D viewer behind an `Explore interactive 3D` switch: on load, at 320, 390 and
-1440, there is no canvas and zero `DeviceScene`/GLB requests until the tab is pressed, and
-the WebGL chunk + GLB only mount after it (teaser_check PASS, local and live). The video is
-muted, in-view autoplay only, never under reduced motion (`play()` calls 0), with 44x44
-play/mute controls inside the frame at bottom-right. The switcher's two card columns now
-share one height at 1024/1440/1920 (532/542/676 video; 785/762/762 3D). Same batch: nav
-`Get the app` -> `Companion app`, scrolled header fully opaque white + shadow (no blur), a
-`Hardware, stated plainly` specs block on /features carrying only documented facts plus an
-explicit "not measured" note, relaxed copy tone, the app-mockup tank label and chart axis
-fixes, and 12 probe scripts deleted (lint 18 -> 15 warnings). Measured and kept out of the
-specs block: removal rate, room coverage, noise, running power (feasibility-study.md says
-they have not been measured); sensor part numbers (study says SHT41/SGP40, teaser says
-DHT11). Notes: the teaser bakes a `MoldGuard · avisala.exe` credit and a `by avisala.exe`
-end-card line; its audio track was not transcribed. Both bundles live: CSS byte-identical to
-local (`8066285b…` / `4c2320ae…`), normalized main diff equal, every gate script green on
-the pre-deploy build. Details and open items in `QA-LOG.md` Rounds 8b and 8c.

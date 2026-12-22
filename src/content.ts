@@ -95,12 +95,12 @@ export const APP_MOCK = {
 }
 
 export const PROBLEM = {
-  title: "Damp rooms don't announce the problem early.",
+  title: 'Damp rooms do not announce the problem early.',
   lede: 'Condensation on the windows. A cupboard that smells musty. A dehumidifier switched on by hand and forgotten. By the time you see mold, the room has already been damp for a while.',
   bridge: 'MoldGuard keeps watching between checks, then runs its built-in dehumidifier when the room stays damp. You get a clearer answer than a meter can give you.',
   items: [
-    { n: '01', title: "The cupboard you don't open", body: 'Damp collects behind closed doors, where you notice it only once the smell or the stains arrive.' },
-    { n: '02', title: 'Wet windows after wet weather', body: "Condensation can linger on cold surfaces. Checking one humidity reading doesn't tell you how long damp conditions have lasted." },
+    { n: '01', title: 'The cupboard you do not open', body: 'Damp collects behind closed doors, where you notice it only once the smell or the stains arrive.' },
+    { n: '02', title: 'Wet windows after wet weather', body: 'Condensation can linger on cold surfaces. Checking one humidity reading does not tell you how long damp conditions have lasted.' },
     { n: '03', title: 'Switching it on by hand', body: 'Manual switching leaves the timing to you. MoldGuard links its built-in dehumidifier to the room’s risk score.' },
     { n: '04', title: 'Not knowing while you are away', body: 'A long week at work or a trip away: the room keeps its own conditions, and you find out afterwards.' },
   ],
@@ -149,7 +149,7 @@ export const OWN = {
     { title: 'Room sensing', body: 'Humidity and temperature sensing, with the Mold Risk Index running on the device.' },
     { title: 'Automatic dehumidifier', body: 'Thermoelectric stack and fan that pull moisture from the air when risk rises.' },
     { title: 'Removable reservoir', body: 'A 1-litre tank collects the extracted water, with its fill level monitored.' },
-    { title: 'Companion app', body: "The app shows live status, alerts and manual control. It runs alongside the device; it doesn't work on its own." },
+    { title: 'Companion app', body: 'The app shows live status, alerts and manual control. It runs alongside the device; it does not work on its own.' },
   ],
   fitTitle: 'Is it a fit for your room?',
   fitYesTitle: 'Good fit',
@@ -181,21 +181,21 @@ export const CTA = {
   lede: 'MoldGuard keeps watching one small enclosed room, scores the pattern behind the readings, and runs its built-in dehumidifier when the room needs it. The app shows you what happened.',
   primary: OFFER.cta,
   // Never a second contact link: this route already ends on /contact.
-  secondary: { label: 'Companion app', href: '/download' },
+  secondary: { label: 'Get the app', href: '/download' },
   // The companion app is included with the device; the app page shows its finished experience.
-  downloadSecondary: { label: 'Companion app', href: '/download' },
+  downloadSecondary: { label: 'Get the app', href: '/download' },
 }
 
 export const CAPABILITIES = {
-  title: "One reading isn't the whole room.",
+  title: 'One reading is not the whole room.',
   // The supplied sources describe forecast integration as planned/under
   // evaluation, so keep it out of the base offer until it is verified live.
-  lede: "Warm, humid rooms are mold's ideal habitat. A humidity reading alone doesn't show how long damp conditions have persisted. MoldGuard reads humidity, temperature, exposure duration and a dew-point estimate, then responds on its own.",
+  lede: "Warm, humid rooms are mold's ideal habitat. A humidity reading alone does not show how long damp conditions have persisted. MoldGuard reads humidity, temperature, exposure duration and a dew-point estimate, then responds on its own.",
   blocks: [
     {
       n: '01',
       eyebrow: 'Mold Risk Index engine',
-      body: "Risk scoring uses humidity, temperature, how long those conditions last, and a surface dew-point estimate. It doesn't rely on one humidity threshold, so a brief spike doesn't set it off.",
+      body: 'Risk scoring uses humidity, temperature, how long those conditions last, and a surface dew-point estimate. It does not rely on one humidity threshold, so a brief spike does not set it off.',
       index: 38,
       band: 'Safe',
     },
@@ -213,7 +213,7 @@ export const WHAT_IT_DOES = {
   auto: {
     eyebrow: 'Automatic Dehumidification',
     title: 'It acts before you would.',
-    body: "When risk climbs, the dehumidifier starts. It stops once conditions return to a safe range, so you don't have to schedule it or remember to switch it off.",
+    body: 'When risk climbs, the dehumidifier starts. It stops once conditions return to a safe range, so you do not have to schedule it or remember to switch it off.',
     diagram: [
       { a: '76% RH held', b: 'Watch' },
       { a: 'Risk pattern stays high', b: 'Decision made' },
@@ -233,7 +233,7 @@ export const WHAT_IT_DOES = {
   analytics: {
     eyebrow: 'Analytics & History',
     title: 'See which days caused the problem.',
-    body: "Humidity, temperature and dew-point trends are logged for the room, so you can look back at the week the damp started. One room per device; multi-room views aren't part of this offer.",
+    body: 'Humidity, temperature and dew-point trends are logged for the room, so you can look back at the week the damp started. One room per device; multi-room views are not part of this offer.',
     sample: 'Bedroom · 30 days',
     rangeNote: 'Sample data',
   },
@@ -278,7 +278,7 @@ export const SETUP = {
   steps: [
     { n: '1', title: 'Place the unit', body: 'Tabletop or wall-mounted, near the humidity-prone area: a cupboard, bathroom, basement or small bedroom.' },
     { n: '2', title: 'Open the companion app', body: 'The app comes with the device and shows room status, alerts, history and control while the device is online.' },
-    { n: '3', title: 'Let the loop run', body: "From here it's automatic. Check trends in the app and empty the tank when it's full." },
+    { n: '3', title: 'Let the loop run', body: 'From here it is automatic. Check trends in the app and empty the tank when it is full.' },
   ],
   caption: 'Placed in the room, tabletop or wall-mount',
 }
@@ -287,7 +287,7 @@ export const FAQ = {
   title: 'Questions before you buy.',
   items: [
     { q: 'What is MoldGuard?', a: 'A one-time-purchase device for one small enclosed room. It monitors humidity and temperature, scores a room-level Mold Risk Index, and runs a built-in thermoelectric dehumidifier automatically. The companion app shows status, alerts and control.' },
-    { q: 'How does the risk score work?', a: 'It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It isn\'t a single humidity threshold.' },
+    { q: 'How does the risk score work?', a: 'It scores the conditions mold needs rather than looking for mold. The Mold Risk Index combines humidity, temperature, how long those conditions persist, and a dew-point estimate for condensation on cold surfaces. It is not a single humidity threshold.' },
     { q: 'Does it include a dehumidifier?', a: 'Yes. MoldGuard contains its own thermoelectric dehumidifier. When the risk pattern stays high it pulls moisture from the air, then stops once conditions settle.' },
     { q: 'Why not just buy a cheap dehumidifier?', a: 'A dehumidifier dries when you switch it on. MoldGuard also decides when that should happen, using humidity, temperature and how long the room has stayed damp rather than one humidity reading. You are paying for the sensing and the automatic response in the same unit. If you only need a fan and a compressor on a manual switch, a cheaper unit covers that.' },
     { q: 'What does the app show?', a: 'Live status for the room: the readings behind the score, humidity and temperature history, alerts, and manual override when the device is online. The app is a companion to the device; monitoring and dehumidification run on the unit itself.' },
@@ -307,12 +307,12 @@ export const CONTACT_PAGE = {
   directNotes: [
     'Feedback and product questions, replies from the team.',
     'Call to talk through the device or anything else.',
-    "Sharing feedback doesn't place an order.",
+    'Sharing feedback does not place an order.',
   ],
   app: {
     kicker: 'Included with the device',
     body: 'The MoldGuard companion shows live risk scores, alerts and controls for the room.',
-    cta: 'Companion app',
+    cta: 'Get the app',
   },
   steps: {
     title: 'What happens after you share feedback.',
@@ -325,7 +325,7 @@ export const CONTACT_PAGE = {
   },
   teamTitle: 'The people behind the loop.',
   teamLede: 'MoldGuard is built in-house, across hardware, firmware, backend, frontend, design and QA.',
-  closing: { title: 'Have feedback for us?', primary: 'Tell us what you think', secondary: 'Companion app' },
+  closing: { title: 'Have feedback for us?', primary: 'Tell us what you think', secondary: 'Get the app' },
 }
 
 export type TeamMember = {
@@ -451,30 +451,6 @@ export const COMPARISON = {
       ours: true,
     },
   ],
-}
-
-/**
- * Verified hardware facts for the comparison section. Sources: DIRECTION.md
- * data contract (size) and moldguard-defense/context/feasibility-study.md §4.1
- * (ESP32 with Wi-Fi + BLE, 12 V Peltier subsystem, 80 mm fan class, 16x2 LCD,
- * monitored 1 L tank). The same study lists removal rate, room coverage, noise
- * and energy use as NOT measured, so the note says so instead of printing
- * invented numbers. Sensor part numbers are left out on purpose: the study
- * names SHT41/SGP40 while the current model and teaser say DHT11, and that
- * conflict is unresolved.
- */
-export const SPECS = {
-  title: 'Hardware, stated plainly',
-  items: [
-    ['Size', 'Approx. 318 × 255 × 159 mm'],
-    ['Display', '16×2 backlit LCD on the unit'],
-    ['Dehumidifier', 'Built-in thermoelectric (Peltier) stack, 12 V'],
-    ['Fan', '80 mm axial fan across the heatsink'],
-    ['Tank', '1 L removable, fill level monitored'],
-    ['Controller', 'ESP32-S3 with Wi-Fi and Bluetooth LE'],
-    ['Placement', 'Tabletop or wall-mounted'],
-  ] as [string, string][],
-  note: "Removal rate, room coverage, noise and running power haven't been measured yet, so we don't quote numbers for them. Warranty, shipping and lead time are confirmed per unit.",
 }
 
 /**
