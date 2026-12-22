@@ -27,10 +27,8 @@ function Portrait({ member, active }: { member: TeamMember; active: boolean }) {
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       loading="lazy"
-      className={`aspect-square w-full object-cover object-top transition duration-300 ${
-        active
-          ? 'grayscale-0 scale-[1.03]'
-          : 'grayscale group-hover:grayscale-0 group-hover:scale-[1.03]'
+      className={`aspect-square w-full object-cover object-top transition duration-200 ${
+        active ? 'scale-[1.02]' : 'group-hover:scale-[1.02]'
       }`}
     />
   )
@@ -121,7 +119,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   const hasHiddenFaqs = !query.trim() && FAQ.items.length > 6
 
   return (
-    <section id="v2-feedback" className="bg-[#f7fbff] py-20 lg:py-28">
+    <section id="v2-feedback" className="bg-[#f7fbff] py-16 lg:py-22">
       <div className="v2-shell">
         {/* Searchable FAQ */}
         <motion.div
@@ -281,7 +279,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
             </ol>
           </div>
 
-          <div className="rounded-[24px] border border-[#d5e2f0] bg-white p-6 shadow-[0_20px_46px_-32px_rgba(21,56,94,0.28)] lg:p-10">
+          <div className="rounded-[22px] border border-[#d5e2f0] bg-white p-6 lg:p-9">
             <AnimatePresence mode="wait">
               {state === 'sent' ? (
                 <motion.div
@@ -491,7 +489,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-20 border-t border-[#d5e2f0] pt-14 lg:mt-24 lg:pt-16"
+          className="mt-16 border-t border-[#d5e2f0] pt-12 lg:mt-20 lg:pt-14"
         >
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h3 className="text-[26px] text-[#15385e]">
@@ -546,7 +544,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                 >
                   <div
                     className={`overflow-hidden rounded-[12px] transition-opacity ${
-                      active ? 'opacity-100' : 'opacity-85 group-hover:opacity-100'
+                      active ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
                     }`}
                   >
                     <Portrait member={member} active={active} />

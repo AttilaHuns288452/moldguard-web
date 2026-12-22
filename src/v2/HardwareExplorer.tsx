@@ -267,7 +267,7 @@ export default function HardwareExplorer() {
   return (
     <section
       id="v2-hardware"
-      className="v2-dark scroll-mt-16 bg-[#15385e] py-20 text-[#eaf2fc] lg:py-24"
+      className="v2-dark scroll-mt-16 bg-[#15385e] py-16 text-[#eaf2fc] lg:py-20"
     >
       <div className="v2-shell">
         <motion.div
@@ -344,7 +344,7 @@ export default function HardwareExplorer() {
           {/* Plain un-transformed sticky wrapper around V2DeviceViewer */}
           <div
             ref={stageRef}
-            className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#eaf2fc]/18 bg-[#091729] shadow-[0_32px_64px_-28px_rgba(6,17,33,0.68)] lg:sticky lg:top-[84px]"
+            className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#eaf2fc]/18 bg-[#091729] lg:sticky lg:top-[84px]"
           >
             <div
               className={
@@ -594,8 +594,8 @@ export default function HardwareExplorer() {
                 </div>
               </div>
 
-              {/* 5 editorial scroll chapters on desktop / active detail card on mobile */}
-              <div className="flex flex-col gap-5 lg:gap-12 lg:pb-16">
+              {/* 5 open-canvas editorial scroll chapters separated by hairline dividers */}
+              <div className="flex flex-col lg:pb-12">
                 {STORY_STEPS.map((s, idx) => {
                   const isOn = idx === storyIndex
                   return (
@@ -608,14 +608,18 @@ export default function HardwareExplorer() {
                       onClick={() => selectStoryStep(idx)}
                       className={`${
                         isOn ? 'block' : 'hidden lg:block'
-                      } cursor-pointer rounded-[18px] border p-6 transition-all duration-300 lg:min-h-[250px] lg:p-7 ${
+                      } cursor-pointer border-t py-6 transition-opacity duration-300 first:border-t-0 first:pt-2 lg:min-h-[240px] lg:py-8 ${
                         isOn
-                          ? 'border-[#60a5fa]/55 bg-[#0e2644]/90 shadow-[0_18px_40px_-24px_rgba(3,10,20,0.7)] opacity-100'
-                          : 'border-[#eaf2fc]/12 bg-[#0b1f38]/35 opacity-55 hover:border-[#eaf2fc]/28 hover:opacity-85'
+                          ? 'border-[#60a5fa]/65 opacity-100'
+                          : 'border-[#eaf2fc]/14 opacity-45 hover:opacity-80'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[11.5px] font-medium text-[#93c5fd] v2-tabular">
+                        <span
+                          className={`font-mono text-[11.5px] font-medium v2-tabular ${
+                            isOn ? 'text-[#93c5fd]' : 'text-[#a8bcd4]'
+                          }`}
+                        >
                           {s.n} · {s.kicker}
                         </span>
                         {s.flow && (

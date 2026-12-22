@@ -67,7 +67,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
   return (
     <>
       {/* Band A: Honest Comparison + Compact Horizontal Room Fit Check (ZERO wasted whitespace) */}
-      <section id="v2-compare" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-20 lg:py-24">
+      <section id="v2-compare" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-16 lg:py-20">
         <div className="v2-shell">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -87,7 +87,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
           <p className="mt-8 text-[12.5px] font-medium text-[#425a75] md:hidden">
             Swipe horizontally to compare all columns →
           </p>
-          <div className="mt-3 overflow-x-auto rounded-[20px] border border-[#d5e2f0] bg-white shadow-[0_18px_40px_-30px_rgba(21,56,94,0.24)] md:mt-9">
+          <div className="mt-3 overflow-x-auto rounded-[20px] border border-[#d5e2f0] bg-white md:mt-8">
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#e3ecf7] bg-[#f7fbff]">
@@ -134,7 +134,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="mt-8 rounded-[20px] border border-[#d5e2f0] bg-white p-6 shadow-[0_16px_38px_-30px_rgba(21,56,94,0.22)] lg:p-7"
+            className="mt-6 rounded-[20px] border border-[#d5e2f0] bg-white p-6 lg:p-7"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e3ecf7] pb-4">
               <h3 className="text-[20px] leading-tight text-[#15385e]">
@@ -270,7 +270,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       </section>
 
       {/* Band B: Full-Width Balanced Deep Navy Ownership & Scope Band (OWN) */}
-      <section id="v2-own" className="v2-dark bg-[#15385e] py-20 text-[#eaf2fc] lg:py-24">
+      <section id="v2-own" className="v2-dark bg-[#15385e] py-16 text-[#eaf2fc] lg:py-20">
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
             {/* Left column: price + narrative + terms + action */}

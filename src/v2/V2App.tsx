@@ -36,6 +36,14 @@ export default function V2App() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 })
 
   useEffect(() => {
+    const prev = document.documentElement.style.scrollPaddingTop
+    document.documentElement.style.scrollPaddingTop = '0px'
+    return () => {
+      document.documentElement.style.scrollPaddingTop = prev
+    }
+  }, [])
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -127,7 +135,7 @@ export default function V2App() {
         <header
           className={`sticky top-0 z-40 transition-colors duration-200 ${
             scrolled
-              ? 'border-b border-[#d5e2f0] bg-[#f7fbff]/92 backdrop-blur-md shadow-[0_6px_24px_-22px_rgba(21,56,94,0.45)]'
+              ? 'border-b border-[#d5e2f0] bg-[#f7fbff]/95 backdrop-blur-md'
               : 'border-b border-transparent bg-[#f7fbff]'
           }`}
         >

@@ -160,10 +160,13 @@ export default function RiskSimulator({ initialPreset }: Props) {
   const arcLen = Math.PI * radius
   const dashOffset = arcLen * (1 - result.index / 100)
 
+  const isDefaultBedroom =
+    matched?.label === RISK_SCENARIOS[0].label
+
   return (
     <section
       id="v2-simulator"
-      className="border-b border-[#d5e2f0] bg-white py-20 lg:py-28"
+      className="border-b border-[#d5e2f0] bg-white py-16 lg:py-20"
     >
       <div className="v2-shell">
         <motion.div
@@ -184,8 +187,9 @@ export default function RiskSimulator({ initialPreset }: Props) {
 
           <button
             type="button"
+            disabled={isDefaultBedroom}
             onClick={() => applyPreset(RISK_SCENARIOS[0].label)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-[#364e68] whitespace-nowrap shrink-0 transition-colors hover:text-[#15385e]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-[#364e68] whitespace-nowrap shrink-0 transition-colors hover:text-[#15385e] disabled:cursor-default disabled:opacity-40 disabled:hover:text-[#364e68]"
           >
             <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
             Reset to Bedroom
@@ -198,7 +202,7 @@ export default function RiskSimulator({ initialPreset }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.52, ease: EASE }}
-          className="mt-9 overflow-hidden rounded-[24px] border border-[#d5e2f0] bg-[#f7fbff]/55 shadow-[0_22px_50px_-34px_rgba(21,56,94,0.22)]"
+          className="mt-7 overflow-hidden rounded-[22px] border border-[#d5e2f0] bg-[#f7fbff]/55"
         >
           {/* Console top bar: preset switcher + compare toggle */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e3ecf7] bg-[#eaf2fc]/55 px-5 py-3.5 lg:px-9">
@@ -250,8 +254,8 @@ export default function RiskSimulator({ initialPreset }: Props) {
           {/* Open two-column split with single interior divider */}
           <div className="grid lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)]">
             {/* Left: tactile sliders + hairline comparison */}
-            <div className="flex flex-col justify-between p-6 lg:border-r lg:border-[#e3ecf7] lg:p-10">
-              <div className="space-y-9">
+            <div className="flex flex-col justify-between p-6 lg:border-r lg:border-[#e3ecf7] lg:p-8">
+              <div className="space-y-6">
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
                     <label htmlFor="v2-rh" className="text-[15px] font-medium text-[#15385e]">
@@ -356,7 +360,7 @@ export default function RiskSimulator({ initialPreset }: Props) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.22, ease: EASE }}
-                    className="mt-9 border-t border-[#e3ecf7] pt-6"
+                    className="mt-7 border-t border-[#e3ecf7] pt-5"
                   >
                     <div className="grid grid-cols-2 gap-6">
                       <div>
@@ -391,7 +395,7 @@ export default function RiskSimulator({ initialPreset }: Props) {
             </div>
 
             {/* Right: Gauge + Live 48h Curve + dew-point readout */}
-            <div className="flex flex-col justify-between border-t border-[#e3ecf7] p-6 lg:border-t-0 lg:p-10">
+            <div className="flex flex-col justify-between border-t border-[#e3ecf7] p-6 lg:border-t-0 lg:p-8">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-[13px] font-medium text-[#425a75]">
                   {matched ? `${matched.room} · Sample preset` : 'Custom room · Simulation'}
@@ -406,10 +410,10 @@ export default function RiskSimulator({ initialPreset }: Props) {
               </div>
 
               {/* Animated SVG Arc Gauge */}
-              <div className="mt-4 flex justify-center">
+              <div className="mt-2 flex justify-center">
                 <svg
                   viewBox="0 0 220 124"
-                  className="w-full max-w-[260px] overflow-visible"
+                  className="w-full max-w-[236px] overflow-visible"
                   role="img"
                   aria-label={`Mold Risk Index ${result.index} out of 100, ${result.band}`}
                 >
@@ -484,7 +488,7 @@ export default function RiskSimulator({ initialPreset }: Props) {
 
                 <svg
                   viewBox={`0 0 ${chart.w} ${chart.h}`}
-                  className="mt-2 h-[114px] w-full overflow-visible"
+                  className="mt-2 aspect-[360/114] w-full overflow-visible"
                   role="img"
                   aria-label={`48-hour risk trajectory at ${rh}% humidity and ${temp}°C. At ${hours} hours the index is ${result.index} out of 100 (${result.band}).`}
                 >

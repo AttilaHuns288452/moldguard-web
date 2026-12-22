@@ -22,7 +22,7 @@ import { prefersReducedMotion } from '../lib/motion'
 import bathImage from '../assets/images/mg_room_bathroom_1797808218110.jpg'
 import closetImage from '../assets/images/mg_room_closet_1797808216969.jpg'
 import basementImage from '../assets/images/mg_room_basement_1797808217390.jpg'
-import { HERO, OFFER, PROBLEM, SAMPLE } from '../content'
+import { HERO, OFFER, PROBLEM } from '../content'
 
 type Props = {
   onJump: (sectionId: string) => void
@@ -133,7 +133,7 @@ export default function V2Hero({ onJump, onSelectRoomPreset }: Props) {
         id="v2-top"
         className="border-b border-[#d5e2f0] bg-[linear-gradient(180deg,#f7fbff_0%,#eef4fc_68%,#eaf2fc_100%)]"
       >
-        <div className="v2-shell pt-6 pb-12 lg:pt-7 lg:pb-14">
+        <div className="v2-shell pt-5 pb-10 lg:pt-6 lg:pb-12">
           {/* Centered editorial intro */}
           <div className="mx-auto max-w-[780px] text-center">
             <motion.h1
@@ -166,7 +166,7 @@ export default function V2Hero({ onJump, onSelectRoomPreset }: Props) {
                 whileTap={{ scale: 0.985 }}
                 type="button"
                 onClick={() => onJump('v2-feedback')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[#1d4ed8] px-5 py-2.5 text-[14.5px] font-medium text-white shadow-[0_12px_24px_-12px_rgba(29,78,216,0.72)] whitespace-nowrap shrink-0 transition-colors hover:bg-[#15385e]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[#1d4ed8] px-5 py-2.5 text-[14.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#15385e]"
               >
                 {HERO.primary.label}
                 <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -203,10 +203,10 @@ export default function V2Hero({ onJump, onSelectRoomPreset }: Props) {
 
           {/* Interactive 3D Studio Stage (NO transform/will-change wrapper around WebGL) */}
           <div
-            className={`mt-6 overflow-hidden rounded-[22px] border lg:mt-7 ${
+            className={`mt-5 overflow-hidden rounded-[20px] border lg:mt-6 ${
               backdrop === 'daylight'
-                ? 'border-[#c5d7ec] bg-[#eef4fc] shadow-[0_32px_68px_-34px_rgba(15,39,71,0.28)]'
-                : 'v2-dark border-[#1d3a62]/70 bg-[#0b1c31] shadow-[0_36px_76px_-34px_rgba(9,23,40,0.62)]'
+                ? 'border-[#c5d7ec] bg-[#eef4fc]'
+                : 'v2-dark border-[#1d3a62]/70 bg-[#0b1c31]'
             }`}
           >
             {/* Unobstructed full-bleed studio viewport */}
@@ -436,14 +436,8 @@ export default function V2Hero({ onJump, onSelectRoomPreset }: Props) {
                 <span className="text-[12.5px] text-[#c3d3e7]">MoldGuard hardware assembly</span>
               )}
 
-              {/* Right quiet sample metadata + jump to 12-part explorer */}
-              <div className="flex shrink-0 items-center gap-3 text-[11.5px] text-[#a8bcd4] v2-tabular whitespace-nowrap">
-                <span className="hidden xl:inline">
-                  Sample: <strong className="text-white">{SAMPLE.room}</strong> ·{' '}
-                  <span className="font-mono font-medium text-[#8ee3dc]">
-                    {SAMPLE.index}/100 {SAMPLE.band}
-                  </span>
-                </span>
+              {/* Right jump to full 12-part hardware explorer */}
+              <div className="flex shrink-0 items-center text-[12px] whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => onJump('v2-hardware')}
@@ -485,7 +479,7 @@ export default function V2Hero({ onJump, onSelectRoomPreset }: Props) {
       </section>
 
       {/* Problem & Real Rooms Section on crisp #ffffff */}
-      <section id="v2-rooms" className="border-b border-[#d5e2f0] bg-white py-20 lg:py-24">
+      <section id="v2-rooms" className="border-b border-[#d5e2f0] bg-white py-16 lg:py-20">
         <div className="v2-shell">
           <motion.div
             initial={{ opacity: 0, y: 16 }}

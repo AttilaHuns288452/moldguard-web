@@ -106,7 +106,7 @@ export default function ProductFilm() {
     <section
       id="v2-film"
       ref={sectionRef}
-      className="v2-dark border-b border-[#1d3a62] bg-[linear-gradient(180deg,#0b1b2f_0%,#0f2747_100%)] py-14 text-[#eaf2fc] lg:py-16"
+      className="v2-dark border-b border-[#1d3a62] bg-[linear-gradient(180deg,#0b1b2f_0%,#0f2747_100%)] py-12 text-[#eaf2fc] lg:py-14"
     >
       <div className="v2-shell">
         <motion.div
@@ -114,7 +114,7 @@ export default function ProductFilm() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mx-auto flex max-w-[960px] flex-wrap items-end justify-between gap-4"
+          className="mx-auto flex max-w-[880px] flex-wrap items-end justify-between gap-4"
         >
           <div className="max-w-[580px]">
             <h2 className="text-[clamp(1.8rem,3.1vw,2.5rem)] leading-[1.06] font-bold text-white">
@@ -135,7 +135,7 @@ export default function ProductFilm() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.18 }}
           transition={{ duration: 0.52, ease: EASE }}
-          className="mx-auto mt-6 max-w-[960px] overflow-hidden rounded-[22px] border border-[#eaf2fc]/18 bg-[#05080f] shadow-[0_38px_82px_-32px_rgba(4,10,20,0.78)]"
+          className="mx-auto mt-5 max-w-[880px] overflow-hidden rounded-[20px] border border-[#eaf2fc]/18 bg-[#05080f]"
         >
           <div className="relative aspect-video w-full bg-[#05080f]">
             {!videoFailed ? (
@@ -201,7 +201,7 @@ export default function ProductFilm() {
             <div
               role="group"
               aria-label="Film chapters"
-              className="flex items-center gap-1 overflow-x-auto pb-0.5 lg:flex-nowrap lg:overflow-visible lg:pb-0"
+              className="flex items-center gap-0.5 overflow-x-auto pb-0.5 lg:flex-nowrap lg:overflow-visible lg:pb-0"
             >
               {CHAPTERS.map((ch) => {
                 const isOn = activeChapter === ch.id
@@ -211,13 +211,13 @@ export default function ProductFilm() {
                     type="button"
                     aria-pressed={isOn}
                     onClick={() => jumpToChapter(ch.time)}
-                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-[7px] px-2.5 text-[11.5px] whitespace-nowrap shrink-0 transition-colors ${
+                    className={`inline-flex min-h-[30px] items-center gap-1 rounded-[7px] px-2 text-[11px] whitespace-nowrap shrink-0 transition-colors ${
                       isOn
                         ? 'bg-[#eaf2fc]/14 font-medium text-white'
                         : 'text-[#a8bcd4] hover:bg-white/[0.05] hover:text-white'
                     }`}
                   >
-                    <span className="v2-tabular font-mono text-[10.5px] text-[#93c5fd]">
+                    <span className="v2-tabular font-mono text-[10px] text-[#93c5fd]">
                       {ch.stamp}
                     </span>
                     <span>{ch.label}</span>

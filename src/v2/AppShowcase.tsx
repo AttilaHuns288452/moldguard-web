@@ -102,7 +102,7 @@ export default function AppShowcase() {
   }
 
   return (
-    <section id="v2-app" className="border-b border-[#d5e2f0] bg-white py-20 lg:py-28">
+    <section id="v2-app" className="border-b border-[#d5e2f0] bg-white py-16 lg:py-22">
       <div className="v2-shell">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
           {/* Left editorial switcher */}
@@ -249,12 +249,8 @@ export default function AppShowcase() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.52, delay: 0.06, ease: EASE }}
-            className="relative flex justify-center py-6 lg:px-8"
+            className="relative flex justify-center py-4 lg:px-8"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(62%_58%_at_50%_54%,rgba(29,78,216,0.10)_0%,rgba(21,56,94,0.06)_44%,transparent_76%)]"
-            />
             <div className="relative z-10">
               <AnimatePresence mode="wait">
                 {showQr ? (
@@ -264,7 +260,7 @@ export default function AppShowcase() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.24, ease: EASE }}
-                    className="flex w-[292px] flex-col items-center rounded-[28px] border border-[#d5e2f0] bg-[#f7fbff] p-8 text-center shadow-[0_30px_60px_-32px_rgba(21,56,94,0.28)]"
+                    className="flex w-[292px] flex-col items-center rounded-[28px] border border-[#d5e2f0] bg-[#f7fbff] p-8 text-center"
                   >
                     {qrBroken ? (
                       <div className="grid aspect-square w-[224px] place-items-center rounded-[12px] border border-[#d5e2f0] bg-white p-4 text-[13px] text-[#425a75]">
@@ -302,18 +298,20 @@ export default function AppShowcase() {
                       aria-label={`${current.label} companion app screen`}
                     >
                       <div className="v2-phone-screen">
-                        <AnimatePresence mode="wait">
-                          <motion.div
-                            key={current.id}
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -12 }}
-                            transition={{ duration: 0.24, ease: EASE }}
-                            className="v2-phone-scaler"
-                          >
-                            <CurrentFrame />
-                          </motion.div>
-                        </AnimatePresence>
+                        <div className="v2-phone-scaler">
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={current.id}
+                              initial={{ opacity: 0, y: 12 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -12 }}
+                              transition={{ duration: 0.24, ease: EASE }}
+                              className="h-full w-full"
+                            >
+                              <CurrentFrame />
+                            </motion.div>
+                          </AnimatePresence>
+                        </div>
                       </div>
                     </div>
 
@@ -351,7 +349,7 @@ export default function AppShowcase() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-20 grid gap-10 border-t border-[#e3ecf7] pt-16 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
+          className="mt-16 grid gap-10 border-t border-[#e3ecf7] pt-12 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
         >
           <div>
             <h3 className="text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1] text-[#15385e]">

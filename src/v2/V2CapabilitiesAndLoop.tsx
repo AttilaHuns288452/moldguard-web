@@ -116,7 +116,7 @@ export default function V2CapabilitiesAndLoop() {
   const activeTrendBand = activeTrend.risk >= 75 ? 'Act' : activeTrend.risk >= 50 ? 'Watch' : 'Safe'
 
   return (
-    <section id="v2-features" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-20 lg:py-28">
+    <section id="v2-features" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-16 lg:py-22">
       <div className="v2-shell">
         {/* Section header drawing from CAPABILITIES */}
         <motion.div
@@ -140,8 +140,7 @@ export default function V2CapabilitiesAndLoop() {
         </motion.div>
 
         {/* Interactive 4-stage Closed Loop */}
-        <div className="mt-10 overflow-hidden rounded-[22px] border border-[#d5e2f0] bg-white shadow-[0_20px_46px_-32px_rgba(21,56,94,0.26)]">
-          <div aria-hidden="true" className="h-[3px] w-full bg-[#15385e]" />
+        <div className="mt-8 overflow-hidden rounded-[20px] border border-[#d5e2f0] bg-white">
 
           <div
             role="tablist"
@@ -377,7 +376,7 @@ export default function V2CapabilitiesAndLoop() {
               </p>
 
               {/* Calm realistic push notification mockup */}
-              <div className="mt-6 flex items-start gap-3 rounded-[14px] bg-[#0f2747] p-4 border border-[#eaf2fc]/14">
+              <div className="mt-6 flex items-start gap-3 rounded-[14px] bg-[#0f2747] p-4">
                 <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[9px] bg-[#1d4ed8] text-white">
                   <Bell className="size-4" strokeWidth={2} aria-hidden="true" />
                 </span>
@@ -449,7 +448,7 @@ export default function V2CapabilitiesAndLoop() {
 
               <svg
                 viewBox={`0 0 ${trend.w} ${trend.h}`}
-                className="mt-2 h-[118px] w-full overflow-visible"
+                className="mt-2 aspect-[420/112] w-full overflow-visible"
                 role="img"
                 aria-label="Illustrative 30-day Bedroom mold risk trend. Hover, tap, or focus points to inspect daily readings."
               >
