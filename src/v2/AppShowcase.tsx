@@ -109,7 +109,7 @@ export default function AppShowcase() {
   return (
     <section
       id="v2-app"
-      className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-16 text-[#15385e] lg:py-22"
+      className="bg-[var(--v2-bg-alt)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
     >
       <div className="v2-shell">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
@@ -120,40 +120,19 @@ export default function AppShowcase() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, ease: EASE }}
           >
-            <p className="font-mono text-[12px] tracking-[0.12em] uppercase text-[#425a75]">
-              04 / Companion app &amp; setup
+            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+              Companion app &amp; setup
             </p>
 
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="max-w-[16ch] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[#15385e]">
-                Quiet control from anywhere.
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => setShowQr((v) => !v)}
-                aria-expanded={showQr}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[#b5cae2] bg-white px-3.5 text-[13px] font-medium text-[#15385e] transition-colors hover:border-[#15385e]"
-              >
-                {showQr ? (
-                  <>
-                    <Smartphone className="size-4" strokeWidth={1.8} aria-hidden="true" />
-                    Inspect screens
-                  </>
-                ) : (
-                  <>
-                    <QrCode className="size-4" strokeWidth={1.8} aria-hidden="true" />
-                    Mobile QR preview
-                  </>
-                )}
-              </button>
-            </div>
+            <h2 className="mt-3 max-w-[15ch] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
+              Quiet control from anywhere.
+            </h2>
 
             <div
               role="tablist"
               aria-label="Companion app screens"
               onKeyDown={onTabKey}
-              className="mt-8 flex flex-wrap gap-6 border-b border-[#c5d7ec]"
+              className="mt-8 flex flex-wrap gap-6 border-b border-[var(--v2-line)]"
             >
               {SCREENS.map((screen, idx) => {
                 const selected = !showQr && screen.id === activeId
@@ -172,10 +151,12 @@ export default function AppShowcase() {
                       setActiveId(screen.id)
                     }}
                     className={`relative min-h-[44px] min-w-[44px] pb-3 text-[14.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      selected ? 'text-[#15385e]' : 'text-[#425a75] hover:text-[#15385e]'
+                      selected
+                        ? 'text-[var(--v2-ink)]'
+                        : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                     }`}
                   >
-                    <span className="v2-tabular mr-1.5 font-mono text-[12px] text-[#425a75]">
+                    <span className="v2-tabular mr-1.5 font-mono text-[12px] text-[var(--v2-ink-3)]">
                       {screen.code}
                     </span>
                     {screen.label}
@@ -183,7 +164,7 @@ export default function AppShowcase() {
                       <motion.span
                         layoutId="v2-app-tab-underline"
                         transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                        className="absolute inset-x-0 -bottom-px h-[2px] bg-[#15385e]"
+                        className="absolute inset-x-0 -bottom-px h-[2px] bg-[var(--v2-accent)]"
                       />
                     )}
                   </button>
@@ -202,10 +183,10 @@ export default function AppShowcase() {
                     transition={{ duration: 0.22, ease: EASE }}
                     className="mt-8 max-w-[500px]"
                   >
-                    <h3 className="text-[24px] leading-[1.2] font-bold text-[#15385e]">
+                    <h3 className="text-[24px] leading-[1.2] font-bold text-[var(--v2-ink)]">
                       Open this preview on your phone.
                     </h3>
-                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[#425a75]">
+                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
                       Scan the code to view the MoldGuard preview directly on mobile. The companion app ships with the hardware; there is no public store listing yet.
                     </p>
                   </motion.div>
@@ -218,17 +199,17 @@ export default function AppShowcase() {
                     transition={{ duration: 0.22, ease: EASE }}
                     className="mt-8 max-w-[520px]"
                   >
-                    <p className="font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]">
+                    <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
                       {current.label} · Illustrative screen
                     </p>
-                    <h3 className="mt-2 text-[26px] leading-[1.16] font-bold text-[#15385e]">
+                    <h3 className="mt-2 text-[26px] leading-[1.16] font-bold text-[var(--v2-ink)]">
                       {current.headline}
                     </h3>
-                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[#425a75]">
+                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
                       {current.summary}
                     </p>
 
-                    <ul className="mt-7 divide-y divide-[#c5d7ec] border-t border-b border-[#c5d7ec]">
+                    <ul className="mt-7 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
                       {current.points.map((pt, i) => (
                         <motion.li
                           key={pt}
@@ -237,10 +218,12 @@ export default function AppShowcase() {
                           transition={{ duration: 0.24, delay: i * 0.04, ease: EASE }}
                           className="flex items-baseline gap-4 py-3.5"
                         >
-                          <span className="v2-tabular font-mono text-[12px] text-[#1d4ed8]">
+                          <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
                             0{i + 1}
                           </span>
-                          <span className="text-[14.5px] leading-snug text-[#15385e]">{pt}</span>
+                          <span className="text-[14.5px] leading-snug text-[var(--v2-ink)]">
+                            {pt}
+                          </span>
                         </motion.li>
                       ))}
                     </ul>
@@ -249,11 +232,11 @@ export default function AppShowcase() {
               </AnimatePresence>
             </div>
 
-            <p className="mt-6 text-[13.5px] leading-relaxed text-[#425a75]">
-              <span className="font-medium text-[#15385e]">Included with MoldGuard</span>
-              <span className="mx-2 text-[#8ba4c0]" aria-hidden="true">·</span>
+            <p className="mt-6 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <span className="font-medium text-[var(--v2-ink)]">Included with MoldGuard</span>
+              <span className="mx-2 text-[var(--v2-ink-3)]" aria-hidden="true">·</span>
               <span>Runs alongside the unit while online</span>
-              <span className="mx-2 text-[#8ba4c0]" aria-hidden="true">·</span>
+              <span className="mx-2 text-[var(--v2-ink-3)]" aria-hidden="true">·</span>
               <span>No separate subscription</span>
             </p>
           </motion.div>
@@ -264,9 +247,13 @@ export default function AppShowcase() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.52, delay: 0.06, ease: EASE }}
-            className="relative flex justify-center py-4 lg:px-6"
+            className="relative flex flex-col items-center justify-center py-4 lg:px-6"
           >
-            <div className="relative z-10">
+            <div
+              aria-hidden="true"
+              className="v2-phone-aura pointer-events-none absolute -inset-x-10 inset-y-4 rounded-full"
+            />
+            <div className="relative z-10 flex flex-col items-center">
               <AnimatePresence mode="wait">
                 {showQr ? (
                   <motion.div
@@ -275,28 +262,30 @@ export default function AppShowcase() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.22, ease: EASE }}
-                    className="flex w-[292px] flex-col items-center rounded-[4px] border border-[#b5cae2] bg-white p-8 text-center"
+                    className="v2-surface-card flex h-[606px] w-[292px] flex-col items-center justify-center rounded-[28px] p-8 text-center"
                   >
                     {qrBroken ? (
-                      <div className="grid aspect-square w-[224px] place-items-center rounded-[4px] border border-[#d5e2f0] bg-[#f7fbff] p-4 text-[13px] text-[#425a75]">
+                      <div className="grid aspect-square w-[216px] place-items-center rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-4 text-[13px] text-[var(--v2-ink-2)]">
                         QR unavailable in preview
                       </div>
                     ) : (
-                      <img
-                        src="/download-qr.svg"
-                        alt="QR code opening the MoldGuard preview page"
-                        referrerPolicy="no-referrer"
-                        width={224}
-                        height={224}
-                        onError={() => setQrBroken(true)}
-                        className="aspect-square w-[224px] rounded-[4px]"
-                      />
+                      <div className="rounded-[14px] bg-white p-2.5 shadow-sm">
+                        <img
+                          src="/download-qr.svg"
+                          alt="QR code opening the MoldGuard preview page"
+                          referrerPolicy="no-referrer"
+                          width={208}
+                          height={208}
+                          onError={() => setQrBroken(true)}
+                          className="aspect-square w-[208px] rounded-[8px]"
+                        />
+                      </div>
                     )}
-                    <p className="mt-5 text-[14px] font-medium text-[#15385e]">
-                      Scan to open preview
+                    <p className="mt-6 text-[15px] font-medium text-[var(--v2-ink)]">
+                      Scan to open on mobile
                     </p>
-                    <p className="mt-1 text-[12.5px] text-[#425a75]">
-                      Companion app included with unit
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--v2-ink-2)]">
+                      Companion app ships with the hardware unit.
                     </p>
                   </motion.div>
                 ) : (
@@ -329,31 +318,55 @@ export default function AppShowcase() {
                         </div>
                       </div>
                     </div>
-
-                    <div className="mt-5 flex items-center gap-3">
-                      <button
-                        type="button"
-                        aria-label="Previous app screen"
-                        onClick={() => stepScreen(-1)}
-                        className="grid size-11 place-items-center rounded-[4px] border border-[#b5cae2] bg-white text-[#15385e] transition-colors hover:border-[#15385e]"
-                      >
-                        <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
-                      </button>
-                      <span className="v2-tabular min-w-[56px] text-center font-mono text-[12.5px] text-[#425a75]">
-                        0{currentIdx + 1} / 0{SCREENS.length}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Next app screen"
-                        onClick={() => stepScreen(1)}
-                        className="grid size-11 place-items-center rounded-[4px] border border-[#b5cae2] bg-white text-[#15385e] transition-colors hover:border-[#15385e]"
-                      >
-                        <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
-                      </button>
-                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {/* Unified phone pedestal control strip */}
+              <div className="mt-5 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous app screen"
+                  onClick={() => stepScreen(-1)}
+                  className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+                >
+                  <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
+                </button>
+                <span className="v2-tabular min-w-[52px] text-center font-mono text-[12.5px] text-[var(--v2-ink-2)]">
+                  0{currentIdx + 1} / 0{SCREENS.length}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next app screen"
+                  onClick={() => stepScreen(1)}
+                  className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+                >
+                  <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" className="mx-1 h-5 w-px bg-[var(--v2-line-hi)]" />
+                <button
+                  type="button"
+                  onClick={() => setShowQr((v) => !v)}
+                  aria-pressed={showQr}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                    showQr
+                      ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                      : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
+                  }`}
+                >
+                  {showQr ? (
+                    <>
+                      <Smartphone className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
+                      <span>Screens</span>
+                    </>
+                  ) : (
+                    <>
+                      <QrCode className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
+                      <span>QR code</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -364,13 +377,13 @@ export default function AppShowcase() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-16 grid gap-10 border-t border-[#c5d7ec] pt-12 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
+          className="mt-20 grid gap-10 border-t border-[var(--v2-line)] pt-16 lg:mt-26 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-20"
         >
           <div>
-            <h3 className="text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.08] font-bold text-[#15385e]">
+            <h3 className="text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.08] font-bold text-[var(--v2-ink)]">
               {PLACEMENT.title}
             </h3>
-            <p className="mt-3 max-w-[48ch] text-[15px] leading-[1.62] text-[#425a75]">
+            <p className="mt-3 max-w-[48ch] text-[15px] leading-[1.62] text-[var(--v2-ink-2)]">
               {PLACEMENT.lede}
             </p>
 
@@ -378,16 +391,16 @@ export default function AppShowcase() {
               {SETUP.steps.map((step, i) => (
                 <li key={step.n} className="relative flex gap-4">
                   <div className="flex flex-col items-center">
-                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-[4px] border border-[#b5cae2] bg-white font-mono text-[12px] font-medium text-[#15385e]">
+                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-[8px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] font-mono text-[12px] font-medium text-[var(--v2-ink)]">
                       {step.n}
                     </span>
                     {i < SETUP.steps.length - 1 && (
-                      <span aria-hidden="true" className="mt-1.5 w-px flex-1 bg-[#b5cae2]" />
+                      <span aria-hidden="true" className="mt-1.5 w-px flex-1 bg-[var(--v2-line-hi)]" />
                     )}
                   </div>
                   <div className={i < SETUP.steps.length - 1 ? 'pb-3' : ''}>
-                    <p className="text-[15px] font-medium text-[#15385e]">{step.title}</p>
-                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#425a75]">
+                    <p className="text-[15px] font-medium text-[var(--v2-ink)]">{step.title}</p>
+                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                       {step.body}
                     </p>
                   </div>
@@ -397,9 +410,9 @@ export default function AppShowcase() {
           </div>
 
           <figure>
-            <div className="overflow-hidden rounded-[4px] border border-[#c5d7ec] bg-[#d9e7f7]">
+            <div className="overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-surface-strong)] shadow-[var(--v2-elev-soft)]">
               {photoBroken ? (
-                <div className="grid aspect-[16/10] w-full place-items-center bg-[#d9e7f7] p-6 text-center text-[14px] font-medium text-[#15385e]">
+                <div className="grid aspect-[16/10] w-full place-items-center bg-[var(--v2-surface-strong)] p-6 text-center text-[14px] font-medium text-[var(--v2-ink)]">
                   {PLACEMENT.photoCaption}
                 </div>
               ) : (
@@ -413,7 +426,7 @@ export default function AppShowcase() {
                 />
               )}
             </div>
-            <figcaption className="mt-3 font-mono text-[12px] text-[#425a75]">
+            <figcaption className="mt-3 text-[12.5px] text-[var(--v2-ink-3)]">
               {PLACEMENT.photoCaption} · {SETUP.caption}
             </figcaption>
           </figure>

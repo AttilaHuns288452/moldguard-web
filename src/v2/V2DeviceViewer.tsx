@@ -566,9 +566,9 @@ export default function V2DeviceViewer({
         {!loaded && !failed && visible && (
           <span
             aria-live="polite"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-[4px] border px-3 py-1 font-mono text-[12px] whitespace-nowrap ${
+            className={`pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap ${
               isDaylight
-                ? 'border-[#d5e2f0] bg-[#f7fbff] text-[#15385e]'
+                ? 'border-[#d7e4f2] bg-white/95 text-[#123052]'
                 : 'border-[#eaf2fc]/22 bg-[#0f2747]/92 text-[#eaf2fc]'
             }`}
           >

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, Box, Gauge, Maximize2, Pause, Play, RotateCcw } from 'lucide-react'
 import { prefersReducedMotion } from '../lib/motion'
 import type { PartId } from '../components/parts'
@@ -56,7 +56,7 @@ const CHAPTERS: Chapter[] = [
     stamp: '0:10',
     label: '1 L reservoir',
     detail: 'Extracted condensate drains cleanly down twin funnels into the removable bottom 1-litre tank.',
-    specTag: '1 L removable tank · ToF fill sensor',
+    specTag: '1 L removable tank · Fill-level sensor',
     hardwareStep: 1,
     hardwarePart: 'sensor',
     inspectLabel: 'Inspect sensing & tank in 3D',
@@ -112,6 +112,12 @@ export default function ProductFilm({ onInspectHardware }: Props) {
   const [videoFailed, setVideoFailed] = useState(false)
   const [activeStage, setActiveStage] = useState(0)
   const stageRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'center center'],
+  })
+  const frameScale = useTransform(scrollYProgress, [0, 1], [0.975, 1])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -174,7 +180,6 @@ export default function ProductFilm({ onInspectHardware }: Props) {
   }
 
   const jumpToChapter = (t: number) => {
-    // Jump slightly inside chapter start for immediate frame clarity
     seekTo(t === 0 ? 0.2 : t + 0.15)
     const vid = videoRef.current
     if (!vid || videoFailed) return
@@ -197,10 +202,10 @@ export default function ProductFilm({ onInspectHardware }: Props) {
     <section
       id="v2-film"
       ref={sectionRef}
-      className="v2-dark border-b border-[#eaf2fc]/14 bg-[#15385e] py-16 text-[#eaf2fc] lg:py-22"
+      className="bg-[var(--v2-bg-alt)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
     >
       <div className="v2-shell">
-        {/* Header */}
+        {/* Clean Editorial Header — bright, breathable, zero mechanical prefixes */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -209,33 +214,37 @@ export default function ProductFilm({ onInspectHardware }: Props) {
           className="grid gap-6 lg:grid-cols-12 lg:items-end"
         >
           <div className="lg:col-span-7">
-            <p className="font-mono text-[12px] tracking-[0.06em] uppercase text-[#a8bcd4]">
-              <span>02</span>
-              <span className="mx-2 text-[#5c7ea3]" aria-hidden="true">/</span>
-              <span>Hardware film · 20 seconds</span>
+            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+              Product film · 20 seconds
             </p>
-            <h2 className="mt-3 text-[clamp(2.1rem,3.6vw,3.1rem)] leading-[1.04] font-bold text-white">
+            <h2 className="mt-2.5 text-[clamp(2.1rem,3.6vw,3.15rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
               Watch the whole closed loop.
             </h2>
           </div>
 
-          <div className="lg:col-span-5 lg:border-l lg:border-[#eaf2fc]/16 lg:pl-6">
-            <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
-              {activeChapterObj.specTag}
-            </p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[#c3d3e7]">
-              Use the chapters below or switch to 0.5× slow-motion to study the 12-module internal layout frame by frame.
+          <div className="lg:col-span-5 lg:border-l lg:border-[var(--v2-line)] lg:pl-6">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={activeChapterObj.id}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className="font-mono text-[12.5px] font-medium text-[var(--v2-accent)] v2-tabular"
+              >
+                {activeChapterObj.specTag}
+              </motion.p>
+            </AnimatePresence>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              Jump directly to any chapter or switch to 0.5× slow-motion to study the internal layout frame by frame.
             </p>
           </div>
         </motion.div>
 
-        {/* Precision Cinema Frame */}
+        {/* Museum-Framed Cinema Stage — dark projection frame floating in a bright architectural gallery */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.14 }}
-          transition={{ duration: 0.48, ease: EASE }}
-          className="mt-8 overflow-hidden rounded-[4px] border border-[#eaf2fc]/18 bg-[#0b1e36]"
+          style={{ scale: frameScale }}
+          className="v2-dark mt-9 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[#0c1d34] shadow-[var(--v2-elev)] will-change-transform"
           onKeyDown={(e) => {
             if (e.target instanceof HTMLInputElement) return
             if (e.key === ' ' || e.key.toLowerCase() === 'k') {
@@ -250,7 +259,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
             }
           }}
         >
-          <div className="relative aspect-[16/9] w-full bg-[#0b1e36]">
+          <div className="relative aspect-[16/9] w-full bg-[#0b1b30]">
             {videoFailed ? (
               <img
                 src="/moldguard-teaser-poster.jpg"
@@ -287,48 +296,64 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                 type="button"
                 onClick={togglePlay}
                 aria-label="Play 20-second MoldGuard film"
-                className="absolute inset-0 m-auto grid size-16 place-items-center rounded-[4px] border border-[#eaf2fc]/40 bg-[#0f2747]/92 text-white transition-transform duration-150 hover:scale-105 hover:bg-[#1d4ed8]"
+                className="absolute inset-0 m-auto grid size-16 place-items-center rounded-2xl border border-[#eaf2fc]/35 bg-[#0f2747]/92 text-white transition-transform duration-150 hover:scale-105 hover:bg-[#1d4ed8]"
               >
                 <Play className="size-6 translate-x-0.5" fill="currentColor" strokeWidth={1.8} />
               </button>
             )}
           </div>
 
-          {/* Live Synchronized Chapter Narration + Direct 3D Hardware Handoff */}
-          <div className="flex flex-col gap-3 border-t border-[#eaf2fc]/14 bg-[#0f2747] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          {/* Synchronized Chapter Narration + Direct 3D Handoff */}
+          <div className="flex flex-col gap-3 border-t border-[#eaf2fc]/14 bg-[#0f2440] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0">
-              <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
-                Now showing · {activeChapterObj.stamp} {activeChapterObj.label}
-              </p>
-              <p className="mt-0.5 text-[14px] leading-snug text-[#eaf2fc]">
-                {activeChapterObj.detail}
-              </p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeChapterObj.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE }}
+                >
+                  <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
+                    {activeChapterObj.stamp} · {activeChapterObj.label}
+                  </p>
+                  <p className="mt-0.5 text-[14.5px] leading-snug text-[#eef5fd]">
+                    {activeChapterObj.detail}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
             </div>
             {onInspectHardware && (
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.975 }}
                 onClick={() =>
                   onInspectHardware(activeChapterObj.hardwareStep, activeChapterObj.hardwarePart)
                 }
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[4px] border border-[#eaf2fc]/26 bg-[#15385e] px-3.5 text-[13px] font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-[#1d4ed8]"
+                className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[10px] border border-[#eaf2fc]/26 bg-[#173860] px-4 text-[13px] font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-[#2563eb]"
               >
                 <Box className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>{activeChapterObj.inspectLabel}</span>
-                <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              </button>
+                <ArrowRight
+                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </motion.button>
             )}
           </div>
 
-          {/* Precision Timeline Scrubber with Chapter Notches */}
+          {/* Timeline Scrubber with Chapter Notches */}
           {!videoFailed && (
-            <div className="border-t border-[#eaf2fc]/12 bg-[#0f2747] px-4 pt-2.5 pb-1">
+            <div className="border-t border-[#eaf2fc]/12 bg-[#0f2440] px-5 pt-2.5 pb-1">
               <div className="relative flex h-6 items-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none relative h-[3px] w-full bg-[#eaf2fc]/18"
+                  className="pointer-events-none relative h-[3px] w-full rounded-full bg-[#eaf2fc]/18"
                 >
                   <div
-                    className="h-full bg-[#93c5fd]"
+                    className="h-full rounded-full bg-[#93c5fd]"
                     style={{ width: `${pct}%` }}
                   />
                   {CHAPTERS.slice(1).map((ch) => (
@@ -354,8 +379,8 @@ export default function ProductFilm({ onInspectHardware }: Props) {
             </div>
           )}
 
-          {/* Individual Progress Chapter Buttons + Transport Controls (incl. 0.5× Slow-Mo) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f2747] px-3 pb-3 sm:px-4">
+          {/* Individual Chapter Progress Buttons + Transport Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f2440] px-4 pb-4 sm:px-5">
             <div
               role="group"
               aria-label="Film chapters"
@@ -376,24 +401,31 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                     type="button"
                     onClick={() => jumpToChapter(ch.time)}
                     aria-pressed={isOn}
-                    className={`relative inline-flex min-h-[44px] items-center gap-1.5 overflow-hidden rounded-[4px] px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                    className={`relative inline-flex min-h-[44px] items-center gap-1.5 overflow-hidden rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                       isOn
-                        ? 'bg-white text-[#0f2747]'
-                        : 'text-[#c3d3e7] hover:bg-[#15385e] hover:text-white'
+                        ? 'text-[#0f2747]'
+                        : 'text-[#c3d3e7] hover:bg-[#173860] hover:text-white'
                     }`}
                   >
+                    {isOn && (
+                      <motion.span
+                        layoutId="v2-film-chapter-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="absolute inset-0 rounded-[8px] bg-white"
+                      />
+                    )}
                     <span
-                      className={`v2-tabular font-mono text-[12px] ${
+                      className={`v2-tabular relative z-10 font-mono text-[12px] ${
                         isOn ? 'text-[#1d4ed8]' : 'text-[#93c5fd]'
                       }`}
                     >
                       {ch.stamp}
                     </span>
-                    <span>{ch.label}</span>
+                    <span className="relative z-10">{ch.label}</span>
                     {!videoFailed && (
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-0 bottom-0 h-[2px] ${
+                        className={`absolute inset-x-0 bottom-0 z-10 h-[2px] ${
                           isOn ? 'bg-[#d5e2f0]' : 'bg-white/10'
                         }`}
                       >
@@ -420,10 +452,10 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   type="button"
                   onClick={() => setSlowMo((s) => !s)}
                   aria-pressed={slowMo}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border px-2.5 font-mono text-[12px] font-medium whitespace-nowrap transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[12px] font-medium whitespace-nowrap transition-colors ${
                     slowMo
-                      ? 'border-[#93c5fd] bg-[#1d4ed8] text-white'
-                      : 'border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-[#eaf2fc]/55 hover:bg-[#15385e]'
+                      ? 'border-[#93c5fd] bg-[#2563eb] text-white'
+                      : 'border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-[#eaf2fc]/55 hover:bg-[#173860]'
                   }`}
                 >
                   <Gauge className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -434,7 +466,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   type="button"
                   onClick={togglePlay}
                   aria-label={playing ? 'Pause film' : 'Play film'}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#eaf2fc]/22 px-3 text-[12px] font-medium text-white whitespace-nowrap transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#15385e]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/22 px-3 text-[12.5px] font-medium text-white whitespace-nowrap transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   {playing ? (
                     <>
@@ -454,7 +486,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   onClick={() => jumpToChapter(0)}
                   aria-label="Replay film from start"
                   title="Replay"
-                  className="grid size-[44px] place-items-center rounded-[4px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#15385e]"
+                  className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -464,7 +496,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   onClick={openFullscreen}
                   aria-label="Fullscreen film"
                   title="Fullscreen"
-                  className="grid size-[44px] place-items-center rounded-[4px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#15385e]"
+                  className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -473,116 +505,127 @@ export default function ProductFilm({ onInspectHardware }: Props) {
           </div>
         </motion.div>
 
-        {/* 4-Stage Closed-Loop Architecture Matrix */}
-        <div id="v2-loop" className="mt-14 border-t border-[#eaf2fc]/14 pt-10">
+        {/* Airy Adaptive 4-Stage Closed-Loop Architecture */}
+        <div id="v2-loop" className="mt-20 border-t border-[var(--v2-line)] pt-14 lg:mt-24 lg:pt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#a8bcd4]">
-                Closed-loop architecture
+              <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+                Closed-loop workflow
               </p>
-              <h3 className="mt-1 text-[clamp(1.5rem,2.4vw,2.1rem)] leading-[1.1] font-bold text-white">
+              <h3 className="mt-1.5 text-[clamp(1.6rem,2.5vw,2.2rem)] leading-[1.1] font-bold text-[var(--v2-ink)]">
                 {LOOP.title}
               </h3>
             </div>
-            <p className="max-w-[44ch] text-[14px] leading-relaxed text-[#c3d3e7]">
+            <p className="max-w-[44ch] text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
               Select any stage to trace how MoldGuard senses, scores, dries, and confirms automatically.
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Closed-loop stages"
-            onKeyDown={(e) => {
-              let next: number | null = null
-              if (e.key === 'ArrowRight') next = (activeStage + 1) % LOOP.rail.length
-              else if (e.key === 'ArrowLeft')
-                next = (activeStage - 1 + LOOP.rail.length) % LOOP.rail.length
-              else if (e.key === 'Home') next = 0
-              else if (e.key === 'End') next = LOOP.rail.length - 1
-              if (next === null) return
-              e.preventDefault()
-              setActiveStage(next)
-              stageRefs.current[next]?.focus()
-            }}
-            className="mt-6 grid grid-cols-2 border border-[#eaf2fc]/18 sm:grid-cols-4"
-          >
-            {LOOP.rail.map((item, i) => {
-              const selected = i === activeStage
-              return (
-                <button
-                  key={item.n}
-                  ref={(el) => {
-                    stageRefs.current[i] = el
-                  }}
-                  type="button"
-                  role="tab"
-                  tabIndex={selected ? 0 : -1}
-                  aria-selected={selected}
-                  onClick={() => setActiveStage(i)}
-                  className={`flex min-h-[82px] flex-col justify-between p-4 text-left transition-colors ${
-                    i > 0 ? 'border-l border-[#eaf2fc]/18' : ''
-                  } ${i >= 2 ? 'border-t border-[#eaf2fc]/18 sm:border-t-0' : ''} ${
-                    selected
-                      ? 'bg-white text-[#15385e]'
-                      : 'bg-[#0f2747] text-[#c3d3e7] hover:bg-[#1a4370] hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`v2-tabular font-mono text-[12px] font-medium ${
-                        selected ? 'text-[#1d4ed8]' : 'text-[#93c5fd]'
-                      }`}
-                    >
-                      {item.n}
-                    </span>
-                    {i < LOOP.rail.length - 1 && (
-                      <ArrowRight
-                        className={`hidden size-3.5 sm:block ${
-                          selected ? 'text-[#425a75]' : 'text-[#a8bcd4]'
-                        }`}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <span
-                    className={`mt-2 font-display text-[17px] font-[650] ${
-                      selected ? 'text-[#15385e]' : 'text-white'
+          <div className="v2-surface-card mt-7 overflow-hidden rounded-[16px]">
+            <div
+              role="tablist"
+              aria-label="Closed-loop stages"
+              onKeyDown={(e) => {
+                let next: number | null = null
+                if (e.key === 'ArrowRight') next = (activeStage + 1) % LOOP.rail.length
+                else if (e.key === 'ArrowLeft')
+                  next = (activeStage - 1 + LOOP.rail.length) % LOOP.rail.length
+                else if (e.key === 'Home') next = 0
+                else if (e.key === 'End') next = LOOP.rail.length - 1
+                if (next === null) return
+                e.preventDefault()
+                setActiveStage(next)
+                stageRefs.current[next]?.focus()
+              }}
+              className="grid grid-cols-2 border-b border-[var(--v2-line)] sm:grid-cols-4"
+            >
+              {LOOP.rail.map((item, i) => {
+                const selected = i === activeStage
+                return (
+                  <button
+                    key={item.n}
+                    ref={(el) => {
+                      stageRefs.current[i] = el
+                    }}
+                    type="button"
+                    role="tab"
+                    tabIndex={selected ? 0 : -1}
+                    aria-selected={selected}
+                    onClick={() => setActiveStage(i)}
+                    className={`relative flex min-h-[88px] flex-col justify-between overflow-hidden p-5 text-left transition-colors ${
+                      i > 0 ? 'border-l border-[var(--v2-line)]' : ''
+                    } ${i >= 2 ? 'border-t border-[var(--v2-line)] sm:border-t-0' : ''} ${
+                      selected
+                        ? 'text-[var(--v2-inv-ink)]'
+                        : 'bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)] hover:text-[var(--v2-ink)]'
                     }`}
                   >
-                    {item.name}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+                    {selected && (
+                      <motion.span
+                        layoutId="v2-loop-stage-bg"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        className="absolute inset-0 bg-[var(--v2-inv-bg)]"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <span
+                        className={`v2-tabular font-mono text-[12px] font-medium ${
+                          selected ? 'text-[var(--v2-inv-muted)]' : 'text-[var(--v2-accent)]'
+                        }`}
+                      >
+                        {item.n}
+                      </span>
+                      {i < LOOP.rail.length - 1 && (
+                        <ArrowRight
+                          className={`hidden size-3.5 sm:block ${
+                            selected ? 'text-[var(--v2-inv-ink)]/70' : 'text-[var(--v2-ink-3)]'
+                          }`}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                    <span
+                      className={`relative z-10 mt-2 font-display text-[17px] font-[650] ${
+                        selected ? 'text-[var(--v2-inv-ink)]' : 'text-[var(--v2-ink)]'
+                      }`}
+                    >
+                      {item.name.charAt(0) + item.name.slice(1).toLowerCase()}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
 
-          <div className="border-x border-b border-[#eaf2fc]/18 bg-[#0f2747] px-5 py-5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={stage.n}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.16, ease: EASE }}
-                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="max-w-[64ch]">
-                  <p className="text-[16px] leading-[1.45] font-medium text-white">
-                    <span className="mr-2 font-mono text-[12.5px] text-[#93c5fd]">{stage.n}</span>
-                    {LOOP.stages[activeStage]?.head ?? stage.meta}
+            <div className="bg-[var(--v2-surface)] px-6 py-5">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={stage.n}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.16, ease: EASE }}
+                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="max-w-[64ch]">
+                    <p className="text-[16px] leading-[1.45] font-medium text-[var(--v2-ink)]">
+                      <span className="mr-2 font-mono text-[12.5px] text-[var(--v2-accent)]">
+                        {stage.n}
+                      </span>
+                      {LOOP.stages[activeStage]?.head ?? stage.meta}
+                    </p>
+                    <p className="mt-1.5 text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                      {LOOP.stages[activeStage]?.body ?? LOOP_SPECS[activeStage]}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+                    {activeStage === 3
+                      ? 'Cycle returns to 01 Sense'
+                      : `Next: ${LOOP.rail[activeStage + 1].n} ${LOOP.rail[activeStage + 1].name.charAt(0) + LOOP.rail[activeStage + 1].name.slice(1).toLowerCase()}`}
                   </p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#c3d3e7]">
-                    {LOOP.stages[activeStage]?.body ?? LOOP_SPECS[activeStage]}
-                  </p>
-                </div>
-                <p className="shrink-0 font-mono text-[12px] text-[#a8bcd4] v2-tabular">
-                  {activeStage === 3
-                    ? 'Loop returns to 01 SENSE ↺'
-                    : `Next: ${LOOP.rail[activeStage + 1].n} ${LOOP.rail[activeStage + 1].name}`}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>

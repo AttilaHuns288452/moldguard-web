@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
 import { AlertTriangle, ArrowLeftRight, CheckCircle2, Flame, RotateCcw } from 'lucide-react'
 import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
 import {
@@ -9,17 +9,32 @@ import {
   build48HourCurve,
   simulateRoomRisk,
 } from './riskModel'
+import type { V2Theme } from './V2App'
 
 type Props = {
+  theme: V2Theme
   onBandChange?: (band: Band, index: number) => void
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const BAND_META: Record<Band, { color: string; Icon: typeof CheckCircle2; bg: string }> = {
-  Safe: { color: '#177069', Icon: CheckCircle2, bg: 'rgba(23, 112, 105, 0.09)' },
-  Watch: { color: '#9c6200', Icon: AlertTriangle, bg: 'rgba(156, 98, 0, 0.1)' },
-  Act: { color: '#bf2d2a', Icon: Flame, bg: 'rgba(191, 45, 42, 0.09)' },
+const BAND_COLORS: Record<V2Theme, Record<Band, string>> = {
+  light: {
+    Safe: '#156a63',
+    Watch: '#965c00',
+    Act: '#b92927',
+  },
+  dark: {
+    Safe: '#5eead4',
+    Watch: '#fbbf24',
+    Act: '#f87171',
+  },
+}
+
+const BAND_ICONS: Record<Band, typeof CheckCircle2> = {
+  Safe: CheckCircle2,
+  Watch: AlertTriangle,
+  Act: Flame,
 }
 
 const TREND_DAYS = [
@@ -46,7 +61,20 @@ function describeArc(cx: number, cy: number, r: number, start: number, end: numb
   return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`
 }
 
-export default function RiskSimulator({ onBandChange }: Props) {
+const FULL_GAUGE_ARC = describeArc(120, 114, 88, -112, 112)
+
+function AnimatedScore({ value }: { value: number }) {
+  const spring = useSpring(value, { stiffness: 180, damping: 24, mass: 0.7 })
+  const rounded = useTransform(spring, (latest) => Math.round(latest))
+
+  useEffect(() => {
+    spring.set(value)
+  }, [spring, value])
+
+  return <motion.span>{rounded}</motion.span>
+}
+
+export default function RiskSimulator({ theme, onBandChange }: Props) {
   const [rh, setRh] = useState(RISK_SCENARIOS[0].rh)
   const [temp, setTemp] = useState(RISK_SCENARIOS[0].temp)
   const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
@@ -69,8 +97,10 @@ export default function RiskSimulator({ onBandChange }: Props) {
     onBandChange?.(result.band, result.index)
   }, [result.band, result.index, onBandChange])
 
-  const meta = BAND_META[result.band]
-  const BandIcon = meta.Icon
+  const palette = BAND_COLORS[theme]
+  const activeColor = palette[result.band]
+  const BandIcon = BAND_ICONS[result.band]
+  const isDark = theme === 'dark'
 
   const applyPreset = (label: string) => {
     const p = LAB_PRESETS.find((s) => s.label === label)
@@ -82,11 +112,8 @@ export default function RiskSimulator({ onBandChange }: Props) {
 
   const isShowerSpike = matchedPreset?.id === SHOWER_SPIKE_PRESET.id
   const toggleSpikeVsDamp = () => {
-    if (isShowerSpike) {
-      applyPreset('Closet')
-    } else {
-      applyPreset(SHOWER_SPIKE_PRESET.label)
-    }
+    if (isShowerSpike) applyPreset('Closet')
+    else applyPreset(SHOWER_SPIKE_PRESET.label)
   }
 
   const isDefaultBedroom =
@@ -112,7 +139,6 @@ export default function RiskSimulator({ onBandChange }: Props) {
   const basicY = yForS(result.basicSwitchOn ? 92 : 6)
   const curX = xForH(hours)
   const curY = yForS(result.index)
-  const gaugeAngle = -112 + (result.index / 100) * 224
 
   // 30-day illustrative Bedroom trend geometry
   const TW = 460
@@ -129,10 +155,10 @@ export default function RiskSimulator({ onBandChange }: Props) {
   return (
     <section
       id="v2-simulator"
-      className="border-b border-[#d5e2f0] bg-[#f7fbff] py-16 text-[#15385e] lg:py-22"
+      className="bg-[var(--v2-bg)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
     >
       <div className="v2-shell">
-        {/* Top Swiss Editorial Intro */}
+        {/* Clean Editorial Intro */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -141,26 +167,24 @@ export default function RiskSimulator({ onBandChange }: Props) {
           className="grid gap-8 lg:grid-cols-12 lg:items-end"
         >
           <div className="lg:col-span-7">
-            <p className="font-mono text-[12px] tracking-[0.02em] text-[#425a75]">
-              <span>01</span>
-              <span className="mx-2 text-[#8ba4c0]" aria-hidden="true">/</span>
-              <span>Psychrometric Risk Lab</span>
+            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+              Psychrometric Risk Lab
             </p>
-            <h2 className="mt-3 text-[clamp(2.1rem,3.8vw,3.3rem)] leading-[1.04] font-bold text-[#15385e]">
+            <h2 className="mt-2.5 text-[clamp(2.1rem,3.8vw,3.3rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
               Score the pattern, not a single spike.
             </h2>
-            <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.6] text-[#425a75]">
+            <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.62] text-[var(--v2-ink-2)]">
               A hot shower pushes humidity past 80% for minutes. Mold needs sustained hours. Compare a brief shower spike against lingering dampness below.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 lg:col-span-5 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 lg:col-span-5 lg:justify-end">
             <button
               type="button"
               onClick={toggleSpikeVsDamp}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#1d4ed8]/35 bg-[#eaf2fc] px-3.5 text-[13px] font-medium text-[#15385e] whitespace-nowrap shrink-0 transition-colors hover:border-[#1d4ed8] hover:bg-white"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--v2-accent)]/40 bg-[var(--v2-accent-soft)] px-4 text-[13.5px] font-medium text-[var(--v2-ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--v2-accent)]"
             >
-              <ArrowLeftRight className="size-3.5 text-[#1d4ed8]" strokeWidth={2} aria-hidden="true" />
+              <ArrowLeftRight className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
               <span>{isShowerSpike ? 'Compare: 26h lingering damp' : 'Compare: 1h shower spike'}</span>
             </button>
 
@@ -168,7 +192,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
               type="button"
               disabled={isDefaultBedroom}
               onClick={() => applyPreset(RISK_SCENARIOS[0].label)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#b5cae2] bg-white px-3.5 text-[13px] font-medium text-[#15385e] whitespace-nowrap shrink-0 transition-colors hover:border-[#15385e] disabled:cursor-default disabled:opacity-45"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-3.5 text-[13.5px] font-medium text-[var(--v2-ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--v2-ink)] disabled:cursor-default disabled:opacity-45"
             >
               <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
               <span>Reset</span>
@@ -176,16 +200,16 @@ export default function RiskSimulator({ onBandChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Machined MoldGuard Laboratory Instrument Deck */}
+        {/* Clean Single-Elevation Instrument Deck */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.12 }}
           transition={{ duration: 0.46, ease: EASE }}
-          className="mt-9 border border-[#d5e2f0] bg-white"
+          className="v2-surface-card mt-10 overflow-hidden rounded-[20px]"
         >
           {/* Instrument top rail: 5 room presets + 65% switch comparison toggle */}
-          <div className="flex flex-col gap-3 border-b border-[#d5e2f0] bg-[#eaf2fc]/70 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
+          <div className="flex flex-col gap-3 border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
             <div
               role="tablist"
               aria-label="Room presets"
@@ -201,17 +225,24 @@ export default function RiskSimulator({ onBandChange }: Props) {
                     type="button"
                     aria-selected={active}
                     onClick={() => applyPreset(s.label)}
-                    className={`relative min-h-[44px] rounded-[4px] px-3.5 py-2 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative min-h-[44px] rounded-[10px] px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isSpike ? 'col-span-2 sm:col-span-1' : ''
                     } ${
                       active
-                        ? 'bg-[#15385e] text-white'
+                        ? 'text-[var(--v2-inv-ink)]'
                         : isSpike
-                          ? 'border border-[#1d4ed8]/35 bg-white text-[#1d4ed8] hover:border-[#1d4ed8]'
-                          : 'text-[#425a75] hover:bg-white hover:text-[#15385e]'
+                          ? 'border border-[var(--v2-accent)]/40 bg-[var(--v2-card)] text-[var(--v2-accent)] hover:border-[var(--v2-accent)]'
+                          : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-card)] hover:text-[var(--v2-ink)]'
                     }`}
                   >
-                    <span>{s.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="v2-risk-preset-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="absolute inset-0 rounded-[10px] bg-[var(--v2-inv-bg)]"
+                      />
+                    )}
+                    <span className="relative z-10">{s.label}</span>
                   </button>
                 )
               })}
@@ -221,33 +252,33 @@ export default function RiskSimulator({ onBandChange }: Props) {
               type="button"
               aria-pressed={showCompare}
               onClick={() => setShowCompare((v) => !v)}
-              className={`min-h-[44px] w-fit border-b-2 px-1 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[44px] w-fit border-b-2 px-1 py-1 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                 showCompare
-                  ? 'border-[#1d4ed8] text-[#1d4ed8]'
-                  : 'border-transparent text-[#425a75] hover:text-[#15385e]'
+                  ? 'border-[var(--v2-accent)] text-[var(--v2-accent)]'
+                  : 'border-transparent text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
               }`}
             >
               {showCompare ? 'Comparing 65% switch' : 'Compare 65% switch'}
             </button>
           </div>
 
-          {/* Main Instrument Split: Left Machined Faders / Right Live Readout & 48h Oscilloscope */}
+          {/* Main Split: Left Faders / Right Live Readout & 48h Trajectory */}
           <div className="grid lg:grid-cols-12">
             {/* Left 6 cols: Tactile Faders + Side-by-Side Logic Verdict */}
-            <div className="flex flex-col justify-between p-6 lg:col-span-6 lg:border-r lg:border-[#d5e2f0] lg:p-8">
+            <div className="flex flex-col justify-between bg-[var(--v2-card)] p-6 lg:col-span-6 lg:border-r lg:border-[var(--v2-line)] lg:p-8">
               <div className="space-y-8">
                 {/* Relative Humidity */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-rh" className="text-[14px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-rh" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
                       Relative humidity
                     </label>
                     <output
                       htmlFor="v2-rh"
-                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#15385e]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[var(--v2-ink)]"
                     >
                       {rh}%
-                      <span className="ml-1.5 text-[12px] font-normal text-[#425a75]">RH</span>
+                      <span className="ml-1.5 text-[12px] font-normal text-[var(--v2-ink-3)]">RH</span>
                     </output>
                   </div>
                   <div className="relative mt-4 flex h-[34px] items-center">
@@ -255,7 +286,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       <span
                         aria-hidden="true"
                         style={{ left: `${((65 - 35) / 60) * 100}%` }}
-                        className="pointer-events-none absolute top-1/2 h-4 w-[1.5px] -translate-y-1/2 bg-[#15385e]/45"
+                        className="pointer-events-none absolute top-1/2 h-4 w-[1.5px] -translate-y-1/2 bg-[var(--v2-ink-3)]"
                       />
                     )}
                     <input
@@ -271,7 +302,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       style={{ '--v2-pct': `${((rh - 35) / 60) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#425a75] v2-tabular">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>35% dry</span>
                     <span>65% basic switch</span>
                     <span>95% saturated</span>
@@ -281,12 +312,12 @@ export default function RiskSimulator({ onBandChange }: Props) {
                 {/* Room Temperature */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-temp" className="text-[14px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-temp" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
                       Room temperature
                     </label>
                     <output
                       htmlFor="v2-temp"
-                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#15385e]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[var(--v2-ink)]"
                     >
                       {temp}°C
                     </output>
@@ -305,7 +336,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       style={{ '--v2-pct': `${((temp - 16) / 22) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#425a75] v2-tabular">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>16°C cool</span>
                     <span>26°C mild</span>
                     <span>38°C warm</span>
@@ -315,15 +346,15 @@ export default function RiskSimulator({ onBandChange }: Props) {
                 {/* Duration Held Damp */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-hours" className="text-[14px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-hours" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
                       Duration held damp
                     </label>
                     <output
                       htmlFor="v2-hours"
-                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#15385e]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[var(--v2-ink)]"
                     >
                       {hours}
-                      <span className="ml-1.5 text-[12px] font-normal text-[#425a75]">
+                      <span className="ml-1.5 text-[12px] font-normal text-[var(--v2-ink-3)]">
                         {hours === 1 ? 'hr' : 'hrs'}
                       </span>
                     </output>
@@ -342,7 +373,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       style={{ '--v2-pct': `${((hours - 1) / 47) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#425a75] v2-tabular">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>1 hr spike</span>
                     <span>24 hrs</span>
                     <span>48 hrs sustained</span>
@@ -350,34 +381,33 @@ export default function RiskSimulator({ onBandChange }: Props) {
                 </div>
               </div>
 
-              {/* Clean Hairline Comparison Verdict (Zero Nested Cards) */}
+              {/* Clean Hairline Comparison Verdict */}
               {showCompare && (
-                <div className="mt-9 border-t border-[#d5e2f0] pt-5">
+                <div className="mt-9 border-t border-[var(--v2-line)] pt-5">
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="font-mono text-[12px] text-[#425a75]">Basic 65% switch</p>
+                      <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Basic 65% switch</p>
                       <p
-                        className={`mt-1.5 text-[15px] font-semibold ${
-                          result.basicSwitchOn ? 'text-[#bf2d2a]' : 'text-[#425a75]'
-                        }`}
+                        className="mt-1 text-[15px] font-semibold"
+                        style={{ color: result.basicSwitchOn ? palette.Act : 'var(--v2-ink-2)' }}
                       >
                         {result.basicSwitchOn ? 'Fires ON immediately' : 'Stays OFF'}
                       </p>
-                      <p className="mt-1 text-[12.5px] leading-snug text-[#425a75]">
+                      <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
                         Ignores duration &amp; temperature
                       </p>
                     </div>
-                    <div className="border-l border-[#d5e2f0] pl-5">
-                      <p className="font-mono text-[12px] text-[#1d4ed8]">MoldGuard logic</p>
-                      <p className="mt-1.5 text-[15px] font-semibold" style={{ color: meta.color }}>
+                    <div className="border-l border-[var(--v2-line)] pl-5">
+                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">MoldGuard logic</p>
+                      <p className="mt-1 text-[15px] font-semibold" style={{ color: activeColor }}>
                         {result.dehumidifier}
                       </p>
-                      <p className="mt-1 text-[12.5px] leading-snug text-[#425a75]">
+                      <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
                         Weights RH, warmth &amp; hours
                       </p>
                     </div>
                   </div>
-                  <p className="mt-4 text-[13px] leading-relaxed text-[#15385e]">
+                  <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--v2-ink)]">
                     <span className="font-semibold">Verdict: </span>
                     {result.basicSwitchOn && !moldGuardOn
                       ? 'a basic 65% switch triggers on brief moisture; MoldGuard waits until dampness persists.'
@@ -389,23 +419,30 @@ export default function RiskSimulator({ onBandChange }: Props) {
               )}
             </div>
 
-            {/* Right 6 cols: Monumental Risk Index Dial + 48h Trajectory + 4-Metric Telemetry Strip */}
-            <div className="flex flex-col justify-between border-t border-[#d5e2f0] bg-[#f7fbff]/75 p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
+            {/* Right 6 cols: Live Risk Dial + 48h Trajectory + 4-Metric Telemetry Strip */}
+            <div className="flex flex-col justify-between border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[12px] text-[#425a75]">
+                  <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">
                     {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room reading'}
                   </span>
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[13px] font-semibold"
-                    style={{ color: meta.color, backgroundColor: meta.bg }}
-                  >
-                    <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
-                    <span>{result.band}</span>
-                  </span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={result.band}
+                      initial={{ opacity: 0, y: 5, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -5, scale: 0.94 }}
+                      transition={{ duration: 0.18, ease: EASE }}
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold"
+                      style={{ color: activeColor }}
+                    >
+                      <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                      <span>{result.band}</span>
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
 
-                {/* Precision Radial Index Readout */}
+                {/* Precision Radial Index Readout with Spring-Physics Arc & Rolling Counter */}
                 <div className="mt-4 flex flex-col items-center">
                   <svg
                     viewBox="0 0 240 136"
@@ -413,18 +450,21 @@ export default function RiskSimulator({ onBandChange }: Props) {
                     aria-hidden="true"
                   >
                     <path
-                      d={describeArc(120, 114, 88, -112, 112)}
+                      d={FULL_GAUGE_ARC}
                       fill="none"
-                      stroke="#d5e2f0"
+                      stroke={isDark ? 'rgba(216, 232, 249, 0.16)' : '#d5e2f0'}
                       strokeWidth="12"
-                      strokeLinecap="butt"
+                      strokeLinecap="round"
                     />
-                    <path
-                      d={describeArc(120, 114, 88, -112, Math.max(-108, gaugeAngle))}
+                    <motion.path
+                      d={FULL_GAUGE_ARC}
                       fill="none"
-                      stroke={meta.color}
+                      stroke={activeColor}
                       strokeWidth="12"
-                      strokeLinecap="butt"
+                      strokeLinecap="round"
+                      initial={false}
+                      animate={{ pathLength: Math.max(0.02, result.index / 100) }}
+                      transition={{ type: 'spring', stiffness: 170, damping: 24, mass: 0.7 }}
                       className="transition-[stroke] duration-200"
                     />
                   </svg>
@@ -432,27 +472,27 @@ export default function RiskSimulator({ onBandChange }: Props) {
                     <span className="sr-only">
                       Mold Risk Index {result.index} out of 100, {result.band} band, dehumidifier {result.dehumidifier}.
                     </span>
-                    <div className="v2-tabular font-display text-[50px] leading-none font-bold text-[#15385e]">
-                      {result.index}
+                    <div className="v2-tabular font-display text-[50px] leading-none font-bold text-[var(--v2-ink)]">
+                      <AnimatedScore value={result.index} />
                     </div>
-                    <div className="mt-3 font-mono text-[12px] text-[#425a75]">
+                    <div className="mt-3 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
                       Risk index · out of 100
                     </div>
                   </div>
                 </div>
 
-                {/* 48-Hour Oscilloscope Trajectory */}
-                <div className="mt-7 border-t border-[#d5e2f0] pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                    <span className="font-mono font-medium text-[#15385e]">48-hour risk trajectory</span>
-                    <div className="flex items-center gap-4 text-[#425a75]">
+                {/* 48-Hour Trajectory */}
+                <div className="mt-7 border-t border-[var(--v2-line)] pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                    <span className="font-medium text-[var(--v2-ink)]">48-hour risk trajectory</span>
+                    <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-[2px] w-3.5" style={{ backgroundColor: meta.color }} />
+                        <span className="h-[2px] w-3.5" style={{ backgroundColor: activeColor }} />
                         MoldGuard
                       </span>
                       {showCompare && (
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[#425a75]" />
+                          <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[var(--v2-ink-3)]" />
                           65% switch
                         </span>
                       )}
@@ -470,21 +510,21 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       y={padY}
                       width={plotW}
                       height={yForS(75) - padY}
-                      fill="rgba(191, 45, 42, 0.05)"
+                      fill={isDark ? 'rgba(248, 113, 113, 0.08)' : 'rgba(185, 41, 39, 0.05)'}
                     />
                     <rect
                       x={padX}
                       y={yForS(75)}
                       width={plotW}
                       height={yForS(50) - yForS(75)}
-                      fill="rgba(156, 98, 0, 0.05)"
+                      fill={isDark ? 'rgba(251, 191, 36, 0.07)' : 'rgba(150, 92, 0, 0.05)'}
                     />
                     <line
                       x1={padX}
                       x2={W - padX}
                       y1={yForS(75)}
                       y2={yForS(75)}
-                      stroke="rgba(191, 45, 42, 0.35)"
+                      stroke={isDark ? 'rgba(248, 113, 113, 0.42)' : 'rgba(185, 41, 39, 0.35)'}
                       strokeDasharray="3 4"
                     />
                     <line
@@ -492,14 +532,14 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       x2={W - padX}
                       y1={yForS(50)}
                       y2={yForS(50)}
-                      stroke="rgba(156, 98, 0, 0.35)"
+                      stroke={isDark ? 'rgba(251, 191, 36, 0.42)' : 'rgba(150, 92, 0, 0.35)'}
                       strokeDasharray="3 4"
                     />
                     <text
                       x={W - padX - 4}
                       y={yForS(75) - 4}
                       textAnchor="end"
-                      fill="#bf2d2a"
+                      fill={palette.Act}
                       fontSize="12"
                       fontFamily="var(--font-mono)"
                     >
@@ -509,7 +549,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                       x={W - padX - 4}
                       y={yForS(50) + 12}
                       textAnchor="end"
-                      fill="#9c6200"
+                      fill={palette.Watch}
                       fontSize="12"
                       fontFamily="var(--font-mono)"
                     >
@@ -522,34 +562,43 @@ export default function RiskSimulator({ onBandChange }: Props) {
                         x2={W - padX}
                         y1={basicY}
                         y2={basicY}
-                        stroke="#425a75"
+                        stroke={isDark ? '#93aecb' : '#435c78'}
                         strokeWidth="1.5"
                         strokeDasharray="5 4"
                       />
                     )}
 
-                    <path d={areaPath} fill={meta.color} fillOpacity="0.1" />
+                    <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
                     <path
                       d={linePath}
                       fill="none"
-                      stroke={meta.color}
+                      stroke={activeColor}
                       strokeWidth="2.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
 
-                    <line
-                      x1={curX}
-                      x2={curX}
+                    <motion.line
+                      initial={false}
+                      animate={{ x1: curX, x2: curX }}
+                      transition={{ type: 'spring', stiffness: 280, damping: 28 }}
                       y1={padY}
                       y2={padY + plotH}
-                      stroke="rgba(21, 56, 94, 0.25)"
+                      stroke={isDark ? 'rgba(241, 246, 253, 0.25)' : 'rgba(18, 48, 82, 0.25)'}
                       strokeDasharray="2 3"
                     />
-                    <circle cx={curX} cy={curY} r="5.5" fill={meta.color} stroke="#ffffff" strokeWidth="2.2" />
+                    <motion.circle
+                      initial={false}
+                      animate={{ cx: curX, cy: curY }}
+                      transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                      r="5.5"
+                      fill={activeColor}
+                      stroke={isDark ? '#0c1a2e' : '#ffffff'}
+                      strokeWidth="2.2"
+                    />
                   </svg>
 
-                  <div className="flex justify-between px-3 font-mono text-[12px] text-[#425a75] v2-tabular">
+                  <div className="flex justify-between px-3 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>1h</span>
                     <span>12h</span>
                     <span>24h</span>
@@ -560,64 +609,64 @@ export default function RiskSimulator({ onBandChange }: Props) {
               </div>
 
               {/* 4-Metric Psychrometric Telemetry Bar */}
-              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#d5e2f0] pt-4 sm:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--v2-line)] pt-4 sm:grid-cols-4">
                 <div>
-                  <p className="font-mono text-[12px] text-[#425a75]">Dew point</p>
-                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[#15385e]">
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew point</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
                     {result.dewPointC.toFixed(1)}°C
                   </p>
                 </div>
-                <div className="border-l border-[#d5e2f0] pl-3">
-                  <p className="font-mono text-[12px] text-[#425a75]">Dew margin</p>
-                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[#15385e]">
+                <div className="border-l border-[var(--v2-line)] pl-3">
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew margin</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
                     {result.dewMargin >= 0 ? '+' : ''}
                     {result.dewMargin.toFixed(1)}°C
                   </p>
                 </div>
-                <div className="sm:border-l sm:border-[#d5e2f0] sm:pl-3">
-                  <p className="font-mono text-[12px] text-[#425a75]">Dehumidifier</p>
-                  <p className="mt-1 text-[14.5px] font-semibold" style={{ color: meta.color }}>
+                <div className="sm:border-l sm:border-[var(--v2-line)] sm:pl-3">
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dehumidifier</p>
+                  <p className="mt-1 text-[14.5px] font-semibold" style={{ color: activeColor }}>
                     {result.dehumidifier}
                   </p>
                 </div>
-                <div className="border-l border-[#d5e2f0] pl-3">
-                  <p className="font-mono text-[12px] text-[#425a75]">1 L tank est.</p>
-                  <p className="mt-1 v2-tabular font-mono text-[14px] font-semibold text-[#15385e]">
+                <div className="border-l border-[var(--v2-line)] pl-3">
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">1 L tank est.</p>
+                  <p className="mt-1 v2-tabular font-mono text-[14px] font-semibold text-[var(--v2-ink)]">
                     {result.estTankDays}
                   </p>
                 </div>
               </div>
 
-              <p className="mt-4 border-t border-[#d5e2f0] pt-3.5 text-[13.5px] leading-relaxed text-[#425a75]">
+              <p className="mt-4 border-t border-[var(--v2-line)] pt-3.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                 {result.note}
               </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Grounded Architectural Proof Band: 30-Day Bedroom Log + 4 Unboxed Problem Truths */}
-        <div className="mt-12 grid gap-10 border-t border-[#d5e2f0] pt-10 lg:grid-cols-12 lg:gap-12">
+        {/* Grounded Proof Band: 30-Day Bedroom Log + 4 Unboxed Problem Truths */}
+        <div className="mt-16 grid gap-10 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pt-16">
           {/* Left 5 cols: Interactive 30-Day Illustrative Bedroom Log */}
           <div className="lg:col-span-5">
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] text-[#425a75]">30-day illustrative log · Bedroom</p>
-                <h3 className="mt-1 text-[20px] font-[650] text-[#15385e]">
-                  A single damp week builds risk slowly.
-                </h3>
-              </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">
+                30-day illustrative log · Bedroom
+              </p>
               <span
-                className="font-mono text-[12.5px] font-semibold v2-tabular"
-                style={{ color: BAND_META[activeTrendBand].color }}
+                className="font-mono text-[12.5px] font-semibold whitespace-nowrap v2-tabular"
+                style={{ color: palette[activeTrendBand] }}
               >
                 Day {activeTrend.day} · {activeTrend.risk} {activeTrendBand}
               </span>
             </div>
+            <h3 className="mt-2 text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
+              A single damp week builds risk slowly.
+            </h3>
 
-            <div className="mt-4 border border-[#d5e2f0] bg-white p-4">
+            <div className="mt-5 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-5">
               <svg
                 viewBox={`0 0 ${TW} ${TH}`}
-                className="h-[114px] w-full overflow-visible"
+                className="h-[132px] w-full overflow-visible"
                 role="group"
                 aria-label="Illustrative 30-day Bedroom mold risk trend. Hover, tap, or focus points to inspect daily readings."
               >
@@ -626,7 +675,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                   x2={TW - 18}
                   y1={tyFor(75)}
                   y2={tyFor(75)}
-                  stroke="rgba(191, 45, 42, 0.3)"
+                  stroke={isDark ? 'rgba(248, 113, 113, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
                   strokeDasharray="3 4"
                 />
                 <line
@@ -634,14 +683,14 @@ export default function RiskSimulator({ onBandChange }: Props) {
                   x2={TW - 18}
                   y1={tyFor(50)}
                   y2={tyFor(50)}
-                  stroke="rgba(156, 98, 0, 0.3)"
+                  stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(150, 92, 0, 0.3)'}
                   strokeDasharray="3 4"
                 />
-                <path d={trendArea} fill="#1d4ed8" fillOpacity="0.08" />
+                <path d={trendArea} fill={isDark ? '#60a5fa' : '#1d4ed8'} fillOpacity="0.1" />
                 <path
                   d={trendPath}
                   fill="none"
-                  stroke="#15385e"
+                  stroke={isDark ? '#f1f6fd' : '#123052'}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -651,7 +700,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                   const cy = tyFor(p.risk)
                   const on = i === selectedDayIdx
                   const b = bandForScore(p.risk)
-                  const col = BAND_META[b].color
+                  const col = palette[b]
                   return (
                     <g key={p.day}>
                       <circle
@@ -677,7 +726,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                         cx={cx}
                         cy={cy}
                         r={on ? 5.5 : 3.5}
-                        fill={on ? col : '#ffffff'}
+                        fill={on ? col : isDark ? '#0c1a2e' : '#ffffff'}
                         stroke={col}
                         strokeWidth={on ? 2.2 : 1.8}
                         className="pointer-events-none"
@@ -686,7 +735,7 @@ export default function RiskSimulator({ onBandChange }: Props) {
                   )
                 })}
               </svg>
-              <div className="mt-2 flex items-center justify-between font-mono text-[12px] text-[#425a75] v2-tabular">
+              <div className="mt-2 flex items-center justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                 <span>Day 1</span>
                 <span>Day {activeTrend.day}: {activeTrend.rh}% RH</span>
                 <span>Day 30</span>
@@ -694,18 +743,15 @@ export default function RiskSimulator({ onBandChange }: Props) {
             </div>
           </div>
 
-          {/* Right 7 cols: 2×2 Swiss Hairline Grid of Grounded Problem Truths */}
+          {/* Right 7 cols: 2×2 Unboxed Problem Truths */}
           <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-7">
             {PROBLEM.items.map((item, idx) => (
-              <div
-                key={item.title}
-                className="border-t border-[#d5e2f0] pt-4"
-              >
-                <p className="font-mono text-[12px] text-[#1d4ed8]">0{idx + 1}</p>
-                <h3 className="mt-1.5 text-[16.5px] leading-snug font-[650] text-[#15385e]">
+              <div key={item.title} className="border-t border-[var(--v2-line)] pt-4">
+                <p className="font-mono text-[12px] text-[var(--v2-accent)]">0{idx + 1}</p>
+                <h3 className="mt-1.5 text-[16.5px] leading-snug font-[650] text-[var(--v2-ink)]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[#425a75]">
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
                   {item.body}
                 </p>
               </div>

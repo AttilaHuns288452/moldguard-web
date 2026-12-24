@@ -30,7 +30,7 @@ function Portrait({ member, active }: { member: TeamMember; active: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed) {
     return (
-      <div className="grid aspect-square w-full place-items-center bg-[#eaf2fc] text-[18px] font-medium text-[#15385e]">
+      <div className="grid aspect-[4/5] w-full place-items-center bg-[var(--v2-surface-strong)] text-[18px] font-medium text-[var(--v2-ink)]">
         {member.initials}
       </div>
     )
@@ -42,10 +42,10 @@ function Portrait({ member, active }: { member: TeamMember; active: boolean }) {
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       loading="lazy"
-      className={`aspect-square w-full object-cover object-top transition duration-200 ${
+      className={`aspect-[4/5] w-full object-cover object-top transition duration-300 ${
         active
-          ? 'scale-[1.02] grayscale-0'
-          : 'grayscale-[35%] group-hover:scale-[1.02] group-hover:grayscale-0'
+          ? 'scale-[1.03] grayscale-0'
+          : 'grayscale-[40%] group-hover:scale-[1.03] group-hover:grayscale-0'
       }`}
     />
   )
@@ -146,7 +146,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   const hasHiddenFaqs = !query.trim() && FAQ.items.length > 6
 
   return (
-    <section id="v2-feedback" className="bg-[#f7fbff] py-16 text-[#15385e] lg:py-22">
+    <section
+      id="v2-feedback"
+      className="bg-[var(--v2-bg-hero)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+    >
       <div className="v2-shell">
         {/* Searchable FAQ */}
         <motion.div
@@ -154,19 +157,19 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="grid gap-10 border-b border-[#d5e2f0] pb-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-18"
+          className="grid gap-10 border-b border-[var(--v2-line)] pb-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-24"
         >
           <div>
-            <p className="font-mono text-[12px] tracking-[0.12em] uppercase text-[#425a75]">
-              07 / Questions, feedback &amp; team
+            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+              Questions, feedback &amp; team
             </p>
-            <h2 className="mt-3 text-[clamp(1.9rem,3.2vw,2.65rem)] leading-[1.06] font-bold text-[#15385e]">
+            <h2 className="mt-3 text-[clamp(1.9rem,3.2vw,2.65rem)] leading-[1.06] font-bold text-[var(--v2-ink)]">
               Clear answers before you decide.
             </h2>
 
             <div className="relative mt-6 max-w-[340px]">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#425a75]"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--v2-ink-3)]"
                 strokeWidth={1.9}
                 aria-hidden="true"
               />
@@ -176,20 +179,20 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search (e.g. Wi-Fi, tank, price)"
                 aria-label="Search frequently asked questions"
-                className="min-h-[44px] w-full rounded-[4px] border border-[#b5cae2] bg-white py-2 pr-12 pl-10 text-[14px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:outline-none"
+                className="min-h-[44px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] py-2 pr-12 pl-10 text-[14px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-[4px] text-[#425a75] hover:bg-[#eaf2fc] hover:text-[#15385e]"
+                  className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-[10px] text-[var(--v2-ink-2)] hover:bg-[var(--v2-surface-strong)] hover:text-[var(--v2-ink)]"
                 >
                   <X className="size-4" strokeWidth={2} />
                 </button>
               )}
             </div>
-            <p className="v2-tabular mt-2.5 font-mono text-[12px] text-[#425a75]">
+            <p className="v2-tabular mt-2.5 text-[12.5px] text-[var(--v2-ink-3)]">
               {query.trim()
                 ? `${filteredFaqs.length} matching ${filteredFaqs.length === 1 ? 'question' : 'questions'}`
                 : `Showing ${filteredFaqs.length} of ${FAQ.items.length} questions`}
@@ -197,9 +200,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
 
           <div>
-            <div className="divide-y divide-[#d5e2f0] border-t border-b border-[#d5e2f0]">
+            <div className="divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
               {filteredFaqs.length === 0 ? (
-                <p className="py-8 text-[14.5px] text-[#425a75]">
+                <p className="py-8 text-[14.5px] text-[var(--v2-ink-2)]">
                   No matches for &ldquo;{query}&rdquo;. Ask us directly in the feedback form below.
                 </p>
               ) : (
@@ -211,12 +214,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         type="button"
                         aria-expanded={open}
                         onClick={() => setOpenFaq(open ? null : item.idx)}
-                        className="flex min-h-[58px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[#1d4ed8]"
+                        className="flex min-h-[58px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[var(--v2-accent)]"
                       >
-                        <span className="text-[15.5px] font-medium text-[#15385e]">{item.q}</span>
+                        <span className="text-[15.5px] font-medium text-[var(--v2-ink)]">
+                          {item.q}
+                        </span>
                         <ChevronDown
-                          className={`size-4 shrink-0 text-[#425a75] transition-transform duration-200 ${
-                            open ? 'rotate-180 text-[#15385e]' : ''
+                          className={`size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-200 ${
+                            open ? 'rotate-180 text-[var(--v2-ink)]' : ''
                           }`}
                           strokeWidth={2}
                           aria-hidden="true"
@@ -225,12 +230,13 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       <AnimatePresence initial={false}>
                         {open && (
                           <motion.div
-                            initial={{ opacity: 0, y: -4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.2, ease: EASE }}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.24, ease: EASE }}
+                            className="overflow-hidden"
                           >
-                            <p className="max-w-[64ch] pb-5 text-[14.5px] leading-[1.65] text-[#425a75]">
+                            <p className="max-w-[64ch] pb-5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
                               {item.a}
                             </p>
                           </motion.div>
@@ -246,7 +252,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
               <button
                 type="button"
                 onClick={() => setShowAllFaqs((v) => !v)}
-                className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-medium text-[#15385e] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-medium text-[var(--v2-ink)] underline-offset-4 hover:text-[var(--v2-accent)] hover:underline"
               >
                 {showAllFaqs ? 'Show fewer questions' : `Show all ${FAQ.items.length} questions`}
                 <ChevronDown
@@ -267,49 +273,51 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="grid gap-12 pt-16 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-16 lg:pt-20"
+          className="grid gap-12 pt-20 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:pt-24"
         >
           <div>
-            <h2 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] font-bold text-[#15385e]">
+            <h2 className="text-[clamp(1.9rem,3.4vw,2.75rem)] leading-[1.06] font-bold text-[var(--v2-ink)]">
               Tell us what you think.
             </h2>
-            <p className="mt-3 max-w-[42ch] text-[15.5px] leading-[1.62] text-[#425a75]">
+            <p className="mt-3 max-w-[42ch] text-[15.5px] leading-[1.62] text-[var(--v2-ink-2)]">
               {CONTACT_PAGE.lede}
             </p>
 
-            <div className="mt-8 space-y-2 border-t border-[#d5e2f0] pt-6 text-[14.5px]">
+            <div className="mt-8 space-y-2 border-t border-[var(--v2-line)] pt-6 text-[14.5px]">
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[#15385e] hover:text-[#1d4ed8]"
+                className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
               >
-                <Mail className="size-4 text-[#1d4ed8]" strokeWidth={1.8} aria-hidden="true" />
+                <Mail className="size-4 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
                 {CONTACT.email}
               </a>
               <a
                 href={`tel:${CONTACT.phoneHref}`}
-                className="v2-tabular flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[#15385e] hover:text-[#1d4ed8]"
+                className="v2-tabular flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
               >
-                <Phone className="size-4 text-[#1d4ed8]" strokeWidth={1.8} aria-hidden="true" />
+                <Phone className="size-4 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
                 {CONTACT.phone}
               </a>
             </div>
 
-            <ol className="mt-8 space-y-4 border-t border-[#d5e2f0] pt-6">
+            <ol className="mt-8 space-y-4 border-t border-[var(--v2-line)] pt-6">
               {CONTACT_PAGE.steps.items.map((step) => (
                 <li key={step.n} className="flex items-baseline gap-3">
-                  <span className="v2-tabular font-mono text-[12px] font-medium text-[#1d4ed8]">
+                  <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
                     {step.n}
                   </span>
                   <div>
-                    <p className="text-[14px] font-medium text-[#15385e]">{step.title}</p>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-[#425a75]">{step.body}</p>
+                    <p className="text-[14px] font-medium text-[var(--v2-ink)]">{step.title}</p>
+                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                      {step.body}
+                    </p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="rounded-[4px] border border-[#d5e2f0] bg-white p-6 lg:p-9">
+          <div className="v2-surface-card rounded-[20px] p-7 lg:p-10">
             <AnimatePresence mode="wait">
               {state === 'sent' ? (
                 <motion.div
@@ -323,14 +331,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   className="py-10 text-center"
                 >
                   <CheckCircle2
-                    className="mx-auto size-10 text-[#177069]"
+                    className="mx-auto size-10 text-[var(--v2-safe)]"
                     strokeWidth={1.8}
                     aria-hidden="true"
                   />
-                  <h3 className="mt-4 text-[22px] font-bold text-[#15385e]">
+                  <h3 className="mt-4 text-[22px] font-bold text-[var(--v2-ink)]">
                     Feedback received.
                   </h3>
-                  <p className="mx-auto mt-2 max-w-[40ch] text-[15px] leading-relaxed text-[#425a75]">
+                  <p className="mx-auto mt-2 max-w-[40ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                     Submitted via Google Forms. No payment was taken on this site.
                   </p>
                   <button
@@ -340,7 +348,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       setTouched(false)
                       setState('idle')
                     }}
-                    className="mt-6 inline-flex min-h-[44px] items-center rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] px-5 py-2.5 text-[14px] font-medium text-[#15385e] hover:border-[#15385e]"
+                    className="mt-6 inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
                   >
                     Send another note
                   </button>
@@ -359,7 +367,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <div>
                       <label
                         htmlFor="v2-name"
-                        className="block font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]"
+                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Name
                       </label>
@@ -372,10 +380,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         placeholder="Your name"
                         aria-invalid={touched && Boolean(nameErr)}
                         aria-describedby={touched && nameErr ? 'v2-name-err' : undefined}
-                        className="mt-1.5 min-h-[46px] w-full rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[14.5px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                       />
                       {touched && nameErr && (
-                        <p id="v2-name-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">
+                        <p id="v2-name-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                           {nameErr}
                         </p>
                       )}
@@ -383,7 +391,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <div>
                       <label
                         htmlFor="v2-email"
-                        className="block font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]"
+                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Email
                       </label>
@@ -396,10 +404,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         placeholder="you@example.com"
                         aria-invalid={touched && Boolean(emailErr)}
                         aria-describedby={touched && emailErr ? 'v2-email-err' : undefined}
-                        className="mt-1.5 min-h-[46px] w-full rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[14.5px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                       />
                       {touched && emailErr && (
-                        <p id="v2-email-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">
+                        <p id="v2-email-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                           {emailErr}
                         </p>
                       )}
@@ -410,9 +418,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <div>
                       <label
                         htmlFor="v2-phone"
-                        className="block font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]"
+                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
-                        Phone <span className="normal-case tracking-normal text-[#425a75]">(optional)</span>
+                        Phone <span className="font-normal text-[var(--v2-ink-3)]">(optional)</span>
                       </label>
                       <input
                         id="v2-phone"
@@ -421,13 +429,13 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         onChange={(e) => setPhone(e.target.value)}
                         autoComplete="tel"
                         placeholder="09XX XXX XXXX"
-                        className="mt-1.5 min-h-[46px] w-full rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[14.5px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="v2-role"
-                        className="block font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]"
+                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
                         I am a
                       </label>
@@ -436,16 +444,20 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                           id="v2-role"
                           value={role}
                           onChange={(e) => setRole(e.target.value)}
-                          className="min-h-[46px] w-full appearance-none rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] pr-10 pl-3.5 text-[14.5px] text-[#15385e] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                          className="min-h-[46px] w-full appearance-none rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] pr-10 pl-3.5 text-[14.5px] text-[var(--v2-ink)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                         >
                           {ROLES.map((r) => (
-                            <option key={r} value={r}>
+                            <option
+                              key={r}
+                              value={r}
+                              className="bg-[var(--v2-card)] text-[var(--v2-ink)]"
+                            >
                               {r}
                             </option>
                           ))}
                         </select>
                         <ChevronDown
-                          className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#425a75]"
+                          className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[var(--v2-ink-3)]"
                           strokeWidth={2}
                           aria-hidden="true"
                         />
@@ -457,7 +469,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <label
                         htmlFor="v2-about"
-                        className="block font-mono text-[12px] tracking-[0.06em] uppercase text-[#425a75]"
+                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Message or room question
                       </label>
@@ -465,14 +477,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         <button
                           type="button"
                           onClick={() => onAboutChange('')}
-                          className="min-h-[44px] text-[12.5px] font-medium text-[#1d4ed8] underline-offset-2 hover:underline"
+                          className="min-h-[44px] text-[12.5px] font-medium text-[var(--v2-accent)] underline-offset-2 hover:underline"
                         >
                           Clear note
                         </button>
                       )}
                     </div>
 
-                    {/* Behavioral UX: Cognitive-ease starter prompts when empty */}
+                    {/* Cognitive-ease starter prompts when empty */}
                     {!about.trim() && (
                       <div
                         className="mt-2 flex flex-wrap items-center gap-2"
@@ -483,7 +495,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                             key={topic.label}
                             type="button"
                             onClick={() => applyStarter(topic.starter)}
-                            className="inline-flex min-h-[44px] items-center rounded-[4px] border border-[#d5e2f0] bg-[#f7fbff] px-3 text-[12.5px] font-medium text-[#15385e] transition-colors hover:border-[#15385e] hover:bg-[#eaf2fc]"
+                            className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-3.5 text-[12.5px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] hover:bg-[var(--v2-surface-strong)]"
                           >
                             {topic.label}
                           </button>
@@ -499,17 +511,17 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
                       aria-invalid={touched && Boolean(aboutErr)}
                       aria-describedby={touched && aboutErr ? 'v2-about-err' : undefined}
-                      className="mt-2 w-full rounded-[4px] border border-[#b5cae2] bg-[#f7fbff] px-3.5 py-3 text-[14.5px] leading-relaxed text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                      className="mt-2 w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 py-3 text-[14.5px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                     />
                     {touched && aboutErr && (
-                      <p id="v2-about-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">
+                      <p id="v2-about-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                         {aboutErr}
                       </p>
                     )}
                   </div>
 
                   {state === 'error' && (
-                    <p role="alert" className="text-[13.5px] text-[#bf2d2a]">
+                    <p role="alert" className="text-[13.5px] text-[var(--v2-act)]">
                       Could not reach Google Forms.{' '}
                       <a href={mailto} className="font-medium underline">
                         Email us directly instead
@@ -519,7 +531,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <p className="max-w-[34ch] text-[12px] leading-relaxed text-[#425a75]">
+                    <p className="max-w-[34ch] text-[12.5px] leading-relaxed text-[var(--v2-ink-3)]">
                       Sent via Google Forms to the MoldGuard team. We only use your contact details to follow up on your message.
                     </p>
                     <motion.button
@@ -527,7 +539,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       whileTap={{ scale: 0.985 }}
                       type="submit"
                       disabled={state === 'sending'}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-[4px] bg-[#1d4ed8] px-6 py-3 text-[14.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#15385e] disabled:opacity-60"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[14.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn-hover)] disabled:opacity-60"
                     >
                       {state === 'sending' ? 'Sending...' : 'Send feedback'}
                       <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -539,16 +551,16 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Monochrome-to-Color Team Strip */}
+        {/* Monochrome-to-Color Editorial Team Strip */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-16 border-t border-[#d5e2f0] pt-12 lg:mt-20 lg:pt-14"
+          className="mt-20 border-t border-[var(--v2-line)] pt-16 lg:mt-24 lg:pt-20"
         >
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h3 className="text-[26px] font-bold text-[#15385e]">
+            <h3 className="text-[26px] font-bold text-[var(--v2-ink)]">
               {CONTACT_PAGE.teamTitle}
             </h3>
             <div className="min-h-[64px] max-w-[480px] text-left lg:text-right">
@@ -560,14 +572,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2, ease: EASE }}
                 >
-                  <p className="text-[15px] font-medium text-[#15385e]">
+                  <p className="text-[15px] font-medium text-[var(--v2-ink)]">
                     {activeMember.name}
-                    <span className="mx-2 font-normal text-[#8ba4c0]" aria-hidden="true">
+                    <span className="mx-2 font-normal text-[var(--v2-ink-3)]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-normal text-[#425a75]">{activeMember.role}</span>
+                    <span className="font-normal text-[var(--v2-ink-2)]">{activeMember.role}</span>
                   </p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[#425a75]">
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                     {activeMember.bio}
                   </p>
                 </motion.div>
@@ -576,7 +588,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
 
           <div
-            className="mt-8 grid grid-cols-4 gap-3 sm:grid-cols-8"
+            className="mt-9 grid grid-cols-4 gap-3.5 sm:grid-cols-8 sm:gap-4"
             onKeyDown={(e) => {
               const idx = TEAM.findIndex((m) => m.id === activeMember.id)
               if (e.key === 'ArrowRight') {
@@ -591,25 +603,28 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
             {TEAM.map((member) => {
               const active = member.id === activeMember.id
               return (
-                <button
+                <motion.button
                   key={member.id}
                   type="button"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ duration: 0.18, ease: EASE }}
                   aria-pressed={active}
                   onClick={() => setSelectedId(member.id)}
-                  className="group relative rounded-[4px] pb-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2"
+                  className="group relative rounded-[14px] pb-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] focus-visible:ring-offset-2"
                 >
                   <div
-                    className={`overflow-hidden rounded-[4px] border transition-opacity ${
+                    className={`overflow-hidden rounded-[14px] border bg-[var(--v2-surface)] transition-all ${
                       active
-                        ? 'border-[#15385e] opacity-100'
-                        : 'border-[#d5e2f0] opacity-80 group-hover:opacity-100'
+                        ? 'border-[var(--v2-accent)] ring-2 ring-[var(--v2-accent)]/25 opacity-100'
+                        : 'border-[var(--v2-line)] opacity-85 group-hover:border-[var(--v2-line-hi)] group-hover:opacity-100'
                     }`}
                   >
                     <Portrait member={member} active={active} />
                   </div>
                   <p
-                    className={`mt-2 truncate text-[12.5px] ${
-                      active ? 'font-medium text-[#15385e]' : 'text-[#425a75]'
+                    className={`mt-2.5 truncate text-[12.5px] ${
+                      active ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
                     }`}
                   >
                     {member.firstName}
@@ -618,10 +633,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <motion.span
                       layoutId="v2-team-underline"
                       transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#15385e]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--v2-accent)]"
                     />
                   )}
-                </button>
+                </motion.button>
               )
             })}
           </div>

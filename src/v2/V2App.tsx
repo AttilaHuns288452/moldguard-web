@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { Logo } from '../components/Marks'
 import type { PartId } from '../components/parts'
 import { CONTACT, type Band } from '../content'
@@ -15,6 +16,10 @@ import ClosedLoopAndFit from './ClosedLoopAndFit'
 import FeedbackAndTeam from './FeedbackAndTeam'
 import './v2.css'
 
+export type V2Theme = 'light' | 'dark'
+
+const THEME_STORAGE_KEY = 'mg-v2-theme'
+
 const NAV_LINKS = [
   { id: 'v2-simulator', label: 'Risk Lab' },
   { id: 'v2-film', label: 'Film' },
@@ -23,9 +28,20 @@ const NAV_LINKS = [
   { id: 'v2-compare', label: 'Compare' },
 ] as const
 
+function readInitialTheme(): V2Theme {
+  if (typeof window === 'undefined') return 'light'
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch {
+    // Storage unavailable
+  }
+  return 'light'
+}
+
 export default function V2App() {
+  const [theme, setTheme] = useState<V2Theme>(readInitialTheme)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [activeNav, setActiveNav] = useState<string>('')
   const [about, setAbout] = useState('')
   const [activeRiskBand, setActiveRiskBand] = useState<Band>('Safe')
@@ -37,18 +53,19 @@ export default function V2App() {
 
   // Document title, canonical, and robots meta are managed centrally by applyHead(page) in App.tsx.
 
-  // Header surface transition: deep marine navy seamless over hero -> crisp airy paper on scroll
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 560)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme])
 
-  // Active nav highlight synced to section visibility
+  // Active nav highlight synced to section visibility (clears cleanly in Ownership/Feedback)
   useEffect(() => {
-    const ids = NAV_LINKS.map((l) => l.id)
-    const els = ids
+    const navIdSet = new Set<string>(NAV_LINKS.map((l) => l.id))
+    const observedIds = [...NAV_LINKS.map((l) => l.id), 'v2-own', 'v2-feedback']
+    const els = observedIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el))
     if (!els.length) return
@@ -58,13 +75,55 @@ export default function V2App() {
         const hit = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (hit) setActiveNav(hit.target.id)
+        if (hit) {
+          setActiveNav(navIdSet.has(hit.target.id) ? hit.target.id : '')
+        }
       },
       { rootMargin: '-32% 0px -52% 0px', threshold: [0.05, 0.25, 0.5] },
     )
     els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+
+    const onScroll = () => {
+      if (window.scrollY < 160) setActiveNav('')
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      io.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
+
+  const toggleTheme = (e: MouseEvent<HTMLButtonElement>) => {
+    const next: V2Theme = theme === 'light' ? 'dark' : 'light'
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+    }
+    if (prefersReducedMotion() || !doc.startViewTransition) {
+      setTheme(next)
+      return
+    }
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = rect.left + rect.width / 2
+    const y = rect.top + rect.height / 2
+    const maxR = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )
+    const root = document.documentElement
+    root.style.setProperty('--v2-iris-x', `${x}px`)
+    root.style.setProperty('--v2-iris-y', `${y}px`)
+    root.style.setProperty('--v2-iris-r', `${maxR}px`)
+
+    root.classList.add('v2-theme-switching')
+    const vt = doc.startViewTransition(() => {
+      flushSync(() => {
+        setTheme(next)
+      })
+    })
+    vt.finished.finally(() => {
+      root.classList.remove('v2-theme-switching')
+    })
+  }
 
   const jumpTo = (id: string) => {
     setMenuOpen(false)
@@ -91,14 +150,12 @@ export default function V2App() {
     jumpTo('v2-hardware')
   }
 
-  const darkHeader = !scrolled && !menuOpen
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mg-v2">
+      <div className="mg-v2" data-theme={theme}>
         <a
           href="#v2-main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[4px] focus:bg-[#15385e] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:bg-[var(--v2-inv-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--v2-inv-ink)]"
         >
           Skip to content
         </a>
@@ -107,18 +164,12 @@ export default function V2App() {
         <motion.div
           aria-hidden="true"
           style={{ scaleX }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#1d4ed8]"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--v2-accent)]"
         />
 
-        {/* Strict 3-Zone Top Bar — adapts seamlessly from Deep Marine Hero to Crisp Ice Paper */}
-        <header
-          className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
-            darkHeader
-              ? 'v2-dark border-[#eaf2fc]/14 bg-[#0f2747] text-[#eaf2fc]'
-              : 'border-[#d5e2f0] bg-[#f7fbff] text-[#15385e]'
-          }`}
-        >
-          <div className="v2-shell flex h-[64px] items-center justify-between gap-8">
+        {/* Strict 3-Zone Top Bar — Soft frosted translucency, luminous in Light Mode, serene marine in Dark Mode */}
+        <header className="sticky top-0 z-40 border-b border-[var(--v2-line)] bg-[var(--v2-header-bg)] text-[var(--v2-ink)] backdrop-blur-md transition-colors duration-200">
+          <div className="v2-shell flex h-[68px] items-center justify-between gap-8">
             <a
               href="#v2-top"
               onClick={(e) => {
@@ -126,9 +177,7 @@ export default function V2App() {
                 setActiveNav('')
                 jumpTo('v2-top')
               }}
-              className={`inline-flex min-h-[44px] items-center gap-2 font-display text-[19px] font-bold tracking-[-0.03em] whitespace-nowrap shrink-0 transition-colors ${
-                darkHeader ? 'text-white' : 'text-[#15385e]'
-              }`}
+              className="inline-flex min-h-[44px] items-center gap-2 font-display text-[19px] font-bold tracking-[-0.03em] text-[var(--v2-ink)] whitespace-nowrap shrink-0"
             >
               <Logo className="size-[23px]" />
               MoldGuard
@@ -147,14 +196,10 @@ export default function V2App() {
                       setActiveNav(link.id)
                       jumpTo(link.id)
                     }}
-                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      darkHeader
-                        ? isActive
-                          ? 'text-white'
-                          : 'text-[#c3d3e7] hover:text-white'
-                        : isActive
-                          ? 'text-[#15385e]'
-                          : 'text-[#425a75] hover:text-[#15385e]'
+                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      isActive
+                        ? 'text-[var(--v2-ink)]'
+                        : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                     }`}
                   >
                     {link.label}
@@ -162,9 +207,7 @@ export default function V2App() {
                       <motion.span
                         layoutId="v2-nav-underline"
                         transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                        className={`absolute inset-x-0 bottom-1.5 h-[2px] ${
-                          darkHeader ? 'bg-[#93c5fd]' : 'bg-[#1d4ed8]'
-                        }`}
+                        className="absolute inset-x-0 bottom-1.5 h-[2px] rounded-full bg-[var(--v2-accent)]"
                       />
                     )}
                   </a>
@@ -176,26 +219,44 @@ export default function V2App() {
                   e.preventDefault()
                   navigate('home')
                 }}
-                className={`inline-flex min-h-[44px] items-center gap-1 border-l pl-5 text-[13.5px] font-medium whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:underline ${
-                  darkHeader
-                    ? 'border-[#eaf2fc]/18 text-[#c3d3e7] hover:text-white'
-                    : 'border-[#d5e2f0] text-[#425a75] hover:text-[#15385e]'
-                }`}
+                className="inline-flex min-h-[44px] items-center gap-1 border-l border-[var(--v2-line)] pl-5 text-[14px] font-medium text-[var(--v2-ink-2)] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[var(--v2-ink)] hover:underline"
               >
                 Original site
                 <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
               </a>
             </nav>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.93 }}
+                onClick={toggleTheme}
+                aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={theme === 'light' ? 'Dark mode' : 'Light mode'}
+                className="grid size-11 place-items-center overflow-hidden rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ rotate: -55, scale: 0.65, opacity: 0 }}
+                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                    exit={{ rotate: 55, scale: 0.65, opacity: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid place-items-center"
+                  >
+                    {theme === 'light' ? (
+                      <Moon className="size-4" strokeWidth={1.9} aria-hidden="true" />
+                    ) : (
+                      <Sun className="size-4" strokeWidth={1.9} aria-hidden="true" />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.button>
+
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback')}
-                className={`hidden min-h-[44px] items-center rounded-[4px] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors md:inline-flex ${
-                  darkHeader
-                    ? 'bg-white text-[#15385e] hover:bg-[#eaf2fc]'
-                    : 'bg-[#15385e] text-white hover:bg-[#1d4ed8]'
-                }`}
+                className="hidden min-h-[44px] items-center rounded-[10px] bg-[var(--v2-inv-bg)] px-4 py-2 text-[13.5px] font-medium text-[var(--v2-inv-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn)] hover:text-white md:inline-flex"
               >
                 Share feedback
               </button>
@@ -205,11 +266,7 @@ export default function V2App() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className={`grid size-11 place-items-center rounded-[4px] border md:hidden ${
-                  darkHeader
-                    ? 'border-[#eaf2fc]/25 text-[#eaf2fc]'
-                    : 'border-[#b5cae2] text-[#15385e]'
-                }`}
+                className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] md:hidden"
               >
                 {menuOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
               </button>
@@ -224,9 +281,9 @@ export default function V2App() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.16 }}
                 aria-label="Mobile navigation"
-                className="v2-shell border-t border-[#d5e2f0] bg-[#f7fbff] py-3 text-[#15385e] md:hidden"
+                className="v2-shell border-t border-[var(--v2-line)] bg-[var(--v2-bg-hero)] py-3 text-[var(--v2-ink)] md:hidden"
               >
-                <div className="flex flex-col divide-y divide-[#e3ecf7]">
+                <div className="flex flex-col divide-y divide-[var(--v2-line)]">
                   {NAV_LINKS.map((link) => (
                     <a
                       key={link.id}
@@ -235,7 +292,7 @@ export default function V2App() {
                         e.preventDefault()
                         jumpTo(link.id)
                       }}
-                      className="flex min-h-[46px] items-center text-[15px] font-medium text-[#15385e]"
+                      className="flex min-h-[46px] items-center text-[15px] font-medium text-[var(--v2-ink)]"
                     >
                       {link.label}
                     </a>
@@ -247,7 +304,7 @@ export default function V2App() {
                       setMenuOpen(false)
                       navigate('home')
                     }}
-                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[#425a75]"
+                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[var(--v2-ink-2)]"
                   >
                     Original site
                     <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -256,7 +313,7 @@ export default function V2App() {
                     <button
                       type="button"
                       onClick={() => jumpTo('v2-feedback')}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[4px] bg-[#1d4ed8] px-4 text-[14.5px] font-medium text-white"
+                      className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-[var(--v2-accent-btn)] px-4 text-[14.5px] font-medium text-white"
                     >
                       Share feedback
                     </button>
@@ -268,54 +325,68 @@ export default function V2App() {
         </header>
 
         <main id="v2-main" tabIndex={-1}>
-          {/* 1. Deep Marine Full-Viewport Hardware Studio Hero */}
+          {/* 1. Luminous Light-First Architectural Hero (adapts seamlessly to Dark Mode) */}
           <V2Hero
+            theme={theme}
             riskBand={activeRiskBand}
             riskIndex={activeRiskIndex}
             onJumpFeedback={() => jumpTo('v2-feedback')}
-            onJumpLab={() => jumpTo('v2-simulator')}
-            onJumpHardware={() => jumpTo('v2-hardware')}
             onJumpFilm={() => jumpTo('v2-film')}
           />
 
-          {/* 2. Airy Ice Paper: Live Psychrometric Risk Lab + 30-Day Log + Problem Truths */}
+          {/* 2. Pure Gallery White: Live Psychrometric Risk Lab + 30-Day Log + Problem Truths */}
           <RiskSimulator
+            theme={theme}
             onBandChange={(band, idx) => {
               setActiveRiskBand(band)
               if (typeof idx === 'number') setActiveRiskIndex(idx)
             }}
           />
 
-          {/* 3. Deep Navy Cinema: Upgraded 20s Hardware Film + 4-Stage Closed Loop Matrix */}
+          {/* 3. Ice-Blue Gallery Cinema: Upgraded 20s Film + 4-Stage Closed Loop */}
           <ProductFilm onInspectHardware={handleInspectFromFilm} />
 
-          {/* 4. Pure Gallery White: Daylight 3D Hardware Dissection & 12-Part Matrix */}
-          <HardwareExplorer riskBand={activeRiskBand} externalFocus={hardwareFocus} />
+          {/* 4. Pure Gallery White: 3D Hardware Dissection & 12-Part Matrix */}
+          <HardwareExplorer
+            theme={theme}
+            riskBand={activeRiskBand}
+            externalFocus={hardwareFocus}
+          />
 
           {/* 5. Ice-Blue Paper: Companion App + Placement */}
           <AppShowcase />
 
-          {/* 6. Gallery White Comparison + Room Fit Check + Deep Navy Ownership Manifesto */}
+          {/* 6. Gallery White Comparison & Room Fit + Deep Navy Ownership Climax */}
           <ClosedLoopAndFit
             onSendFitToFeedback={handleSendFit}
             onJumpFeedback={() => jumpTo('v2-feedback')}
           />
 
-          {/* 7. Airy Ice Paper: Searchable FAQ + Validated Feedback Form + Team */}
+          {/* 7. Airy Mist Paper: Searchable FAQ + Validated Feedback Form + Team */}
           <FeedbackAndTeam about={about} onAboutChange={setAbout} />
         </main>
 
-        <footer className="border-t border-[#d5e2f0] bg-[#eaf2fc] py-10">
-          <div className="v2-shell flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 font-display text-[17px] font-bold text-[#15385e]">
+        <footer className="border-t border-[var(--v2-line)] bg-[var(--v2-bg-alt)] py-14 lg:py-16">
+          <div className="v2-shell flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-2.5">
+              <a
+                href="#v2-top"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setActiveNav('')
+                  jumpTo('v2-top')
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 font-display text-[18px] font-bold tracking-[-0.025em] text-[var(--v2-ink)] transition-colors hover:text-[var(--v2-accent)]"
+              >
                 <Logo className="size-5" />
                 <span>MoldGuard</span>
-              </div>
-              <p className="text-[13px] text-[#425a75]">{CONTACT.disclaimer}</p>
+              </a>
+              <p className="max-w-[44ch] text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                Autonomous dehumidification for one small enclosed room. {CONTACT.disclaimer}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] font-medium text-[#425a75]">
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[13.5px] font-medium text-[var(--v2-ink-2)]">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.id}
@@ -324,7 +395,7 @@ export default function V2App() {
                     e.preventDefault()
                     jumpTo(link.id)
                   }}
-                  className="inline-flex min-h-[44px] items-center hover:text-[#15385e]"
+                  className="inline-flex min-h-[44px] items-center transition-colors hover:text-[var(--v2-ink)]"
                 >
                   {link.label}
                 </a>
@@ -335,12 +406,12 @@ export default function V2App() {
                   e.preventDefault()
                   navigate('home')
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1 text-[#15385e] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-1 border-l border-[var(--v2-line)] pl-5 text-[var(--v2-ink)] underline-offset-4 transition-colors hover:text-[var(--v2-accent)] hover:underline"
               >
                 Original site
                 <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
               </a>
-            </div>
+            </nav>
           </div>
         </footer>
       </div>
