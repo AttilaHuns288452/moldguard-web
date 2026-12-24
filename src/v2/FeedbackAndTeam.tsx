@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, CheckCircle2, ChevronDown, Mail, Phone, Search, X } from 'lucide-react'
-import { CONTACT, CONTACT_PAGE, FAQ, OFFER, TEAM, type TeamMember } from '../content'
+import { CONTACT, CONTACT_PAGE, FAQ, TEAM, type TeamMember } from '../content'
 
 type Props = {
   about: string
@@ -9,7 +9,7 @@ type Props = {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
-const ROLES = ['Homeowner', 'Renter', 'Building manager', 'Student / researcher', 'Other']
+const ROLES = ['Select one (optional)', 'Homeowner', 'Renter', 'Building manager', 'Student / researcher', 'Other']
 
 function Portrait({ member, active }: { member: TeamMember; active: boolean }) {
   const [failed, setFailed] = useState(false)
@@ -119,7 +119,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   const hasHiddenFaqs = !query.trim() && FAQ.items.length > 6
 
   return (
-    <section id="v2-feedback" className="bg-[#f7fbff] py-16 lg:py-22">
+    <section id="v2-feedback" className="bg-[#f7fbff] py-14 lg:py-18">
       <div className="v2-shell">
         {/* Searchable FAQ */}
         <motion.div
@@ -127,7 +127,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="grid gap-10 border-b border-[#d5e2f0] pb-18 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-20"
+          className="grid gap-10 border-b border-[#d5e2f0] pb-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-16"
         >
           <div>
             <h2 className="text-[clamp(1.85rem,3vw,2.5rem)] leading-[1.08] font-bold text-[#15385e]">
@@ -146,14 +146,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search (e.g. Wi-Fi, tank, price)"
                 aria-label="Search frequently asked questions"
-                className="min-h-[44px] w-full rounded-[10px] border border-[#d5e2f0] bg-white py-2 pr-11 pl-10 text-[14px] text-[#15385e] placeholder:text-[#536b85] focus:border-[#1d4ed8] focus:outline-none"
+                className="min-h-[44px] w-full rounded-[10px] border border-[#d5e2f0] bg-white py-2 pr-12 pl-10 text-[14px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-[8px] text-[#425a75] hover:bg-[#eaf2fc] hover:text-[#15385e]"
+                  className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-[8px] text-[#425a75] hover:bg-[#eaf2fc] hover:text-[#15385e]"
                 >
                   <X className="size-4" strokeWidth={2} />
                 </button>
@@ -216,7 +216,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
               <button
                 type="button"
                 onClick={() => setShowAllFaqs((v) => !v)}
-                className="mt-5 inline-flex min-h-[40px] items-center gap-1.5 text-[13.5px] font-medium text-[#1d4ed8] underline-offset-4 hover:underline"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-medium text-[#1d4ed8] underline-offset-4 hover:underline"
               >
                 {showAllFaqs ? 'Show fewer questions' : `Show all ${FAQ.items.length} questions`}
                 <ChevronDown
@@ -250,14 +250,14 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
             <div className="mt-8 space-y-2.5 border-t border-[#d5e2f0] pt-6 text-[14.5px]">
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="flex min-h-[40px] w-fit items-center gap-2.5 font-medium text-[#15385e] hover:text-[#1d4ed8]"
+                className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[#15385e] hover:text-[#1d4ed8]"
               >
                 <Mail className="size-4 text-[#1d4ed8]" strokeWidth={1.8} aria-hidden="true" />
                 {CONTACT.email}
               </a>
               <a
                 href={`tel:${CONTACT.phoneHref}`}
-                className="flex min-h-[40px] w-fit items-center gap-2.5 font-medium text-[#15385e] v2-tabular hover:text-[#1d4ed8]"
+                className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[#15385e] v2-tabular hover:text-[#1d4ed8]"
               >
                 <Phone className="size-4 text-[#1d4ed8]" strokeWidth={1.8} aria-hidden="true" />
                 {CONTACT.phone}
@@ -342,7 +342,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         placeholder="Your name"
                         aria-invalid={touched && Boolean(nameErr)}
                         aria-describedby={touched && nameErr ? 'v2-name-err' : undefined}
-                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#536b85] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                       />
                       {touched && nameErr && (
                         <p id="v2-name-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">{nameErr}</p>
@@ -364,7 +364,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         placeholder="you@example.com"
                         aria-invalid={touched && Boolean(emailErr)}
                         aria-describedby={touched && emailErr ? 'v2-email-err' : undefined}
-                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#536b85] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                       />
                       {touched && emailErr && (
                         <p id="v2-email-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">{emailErr}</p>
@@ -386,8 +386,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         autoComplete="tel"
-                        placeholder="0992 543 0608"
-                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#536b85] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                        placeholder="09XX XXX XXXX"
+                        className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 text-[14.5px] text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
@@ -445,7 +445,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
                       aria-invalid={touched && Boolean(aboutErr)}
                       aria-describedby={touched && aboutErr ? 'v2-about-err' : undefined}
-                      className="mt-1.5 w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 py-3 text-[14.5px] leading-relaxed text-[#15385e] placeholder:text-[#536b85] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
+                      className="mt-1.5 w-full rounded-[10px] border border-[#d5e2f0] bg-[#f7fbff] px-3.5 py-3 text-[14.5px] leading-relaxed text-[#15385e] placeholder:text-[#425a75] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
                     />
                     {touched && aboutErr && (
                       <p id="v2-about-err" className="mt-1 text-[12.5px] font-medium text-[#bf2d2a]">{aboutErr}</p>
@@ -463,8 +463,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <p className="text-[12.5px] text-[#425a75]">
-                      Fixed at {OFFER.price} · No payment taken here
+                    <p className="max-w-[34ch] text-[12px] leading-relaxed text-[#425a75]">
+                      Sent via Google Forms to the MoldGuard team. We only use your contact details to follow up on your message.
                     </p>
                     <motion.button
                       whileHover={{ y: -1 }}

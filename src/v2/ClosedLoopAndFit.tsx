@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, ArrowRight, Check, CheckCircle2, HelpCircle, X } from 'lucide-react'
 import { COMPARISON, OFFER, OWN } from '../content'
-
-type RoomType = 'bathroom' | 'closet' | 'bedroom' | 'basement' | 'open-plan'
-type RoomSize = 'small' | 'large'
-type VisibleMold = 'no' | 'unsure' | 'yes'
+import {
+  evaluateRoomFit,
+  type RoomSize,
+  type RoomType,
+  type VisibleMold,
+} from './riskModel'
 
 type Props = {
   onSendFitToFeedback: (summary: string) => void
@@ -22,40 +24,20 @@ const ROOM_OPTIONS: { id: RoomType; label: string }[] = [
   { id: 'open-plan', label: 'Open-plan' },
 ]
 
+const VERDICT_META = {
+  remediate: { color: '#bf2d2a', Icon: AlertCircle },
+  outside: { color: '#9c6200', Icon: HelpCircle },
+  fit: { color: '#177069', Icon: CheckCircle2 },
+} as const
+
 export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }: Props) {
   const [roomType, setRoomType] = useState<RoomType>('bathroom')
   const [roomSize, setRoomSize] = useState<RoomSize>('small')
   const [visibleMold, setVisibleMold] = useState<VisibleMold>('no')
 
-  const getVerdict = () => {
-    if (visibleMold === 'yes') {
-      return {
-        key: 'remediate',
-        color: '#bf2d2a',
-        Icon: AlertCircle,
-        title: 'Remediate existing mold first',
-        body: 'MoldGuard monitors conditions and dries enclosed air; it is not a diagnostic tool or mold removal service.',
-      }
-    }
-    if (roomType === 'open-plan' || roomSize === 'large') {
-      return {
-        key: 'outside',
-        color: '#9c6200',
-        Icon: HelpCircle,
-        title: 'Outside single-unit coverage',
-        body: 'One MoldGuard covers one small enclosed room. Larger or open-plan spaces need higher-capacity equipment.',
-      }
-    }
-    return {
-      key: 'fit',
-      color: '#177069',
-      Icon: CheckCircle2,
-      title: 'Strong fit for one MoldGuard',
-      body: 'Small enclosed rooms where damp lingers are exactly what MoldGuard watches and dries automatically.',
-    }
-  }
-
-  const verdict = getVerdict()
+  const evaluated = evaluateRoomFit(roomType, roomSize, visibleMold)
+  const meta = VERDICT_META[evaluated.key]
+  const verdict = { ...evaluated, ...meta }
   const VerdictIcon = verdict.Icon
   const roomLabel = ROOM_OPTIONS.find((r) => r.id === roomType)?.label ?? 'Room'
 
@@ -67,7 +49,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
   return (
     <>
       {/* Band A: Honest Comparison + Compact Horizontal Room Fit Check (ZERO wasted whitespace) */}
-      <section id="v2-compare" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-16 lg:py-20">
+      <section id="v2-compare" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-14 lg:py-18">
         <div className="v2-shell">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -87,7 +69,12 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
           <p className="mt-8 text-[12.5px] font-medium text-[#425a75] md:hidden">
             Swipe horizontally to compare all columns →
           </p>
-          <div className="mt-3 overflow-x-auto rounded-[20px] border border-[#d5e2f0] bg-white md:mt-8">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="MoldGuard comparison table"
+            className="mt-3 overflow-x-auto rounded-[20px] border border-[#d5e2f0] bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] md:mt-8"
+          >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#e3ecf7] bg-[#f7fbff]">
@@ -141,15 +128,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 Quick room fit check
               </h3>
               <p className="text-[13px] text-[#425a75]">
-                Three taps to see whether one MoldGuard fits your space.
+                Pick your room details to update the fit check live.
               </p>
             </div>
 
-            <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-10">
+            <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)] lg:items-center lg:gap-8">
               {/* Left: compact responsive controls */}
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span className="text-[13px] font-medium text-[#15385e] sm:w-[116px] sm:shrink-0">
+                  <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0">
                     Room type
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -159,7 +146,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         type="button"
                         aria-pressed={roomType === opt.id}
                         onClick={() => setRoomType(opt.id)}
-                        className={`min-h-[38px] rounded-[8px] border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                        className={`min-h-[44px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                           roomType === opt.id
                             ? 'border-[#15385e] bg-[#15385e] text-white'
                             : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
@@ -171,9 +158,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-8">
+                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[116px] sm:shrink-0">
+                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0">
                       Enclosure size
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +173,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           type="button"
                           aria-pressed={roomSize === opt.id}
                           onClick={() => setRoomSize(opt.id)}
-                          className={`min-h-[38px] rounded-[8px] border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                          className={`min-h-[44px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                             roomSize === opt.id
                               ? 'border-[#15385e] bg-[#15385e] text-white'
                               : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
@@ -199,7 +186,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[116px] sm:shrink-0 xl:w-auto xl:mr-1">
+                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0 xl:w-auto xl:mr-1">
                       Visible mold?
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
@@ -213,7 +200,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           type="button"
                           aria-pressed={visibleMold === opt.id}
                           onClick={() => setVisibleMold(opt.id)}
-                          className={`min-h-[38px] rounded-[8px] border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                          className={`min-h-[44px] min-w-[48px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                             visibleMold === opt.id
                               ? 'border-[#15385e] bg-[#15385e] text-white'
                               : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
@@ -258,7 +245,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <button
                   type="button"
                   onClick={sendProfile}
-                  className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-[9px] bg-[#1d4ed8] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#15385e]"
+                  className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[9px] bg-[#1d4ed8] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#15385e]"
                 >
                   Send room profile
                   <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -270,7 +257,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       </section>
 
       {/* Band B: Full-Width Balanced Deep Navy Ownership & Scope Band (OWN) */}
-      <section id="v2-own" className="v2-dark bg-[#15385e] py-16 text-[#eaf2fc] lg:py-20">
+      <section id="v2-own" className="v2-dark bg-[#15385e] py-14 text-[#eaf2fc] lg:py-18">
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
             {/* Left column: price + narrative + terms + action */}
@@ -295,8 +282,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <p className="mt-2.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#eaf2fc]">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2 text-[12.5px] text-[#a8bcd4]">
-                  {OWN.price.terms} · {OWN.price.source}
+                <p className="mt-2 text-[12.5px] text-[#c3d3e7]">
+                  {OWN.price.terms}
                 </p>
               </div>
 

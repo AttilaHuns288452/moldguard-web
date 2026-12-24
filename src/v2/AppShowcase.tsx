@@ -102,7 +102,7 @@ export default function AppShowcase() {
   }
 
   return (
-    <section id="v2-app" className="border-b border-[#d5e2f0] bg-white py-16 lg:py-22">
+    <section id="v2-app" className="border-b border-[#d5e2f0] bg-white py-14 lg:py-18">
       <div className="v2-shell">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
           {/* Left editorial switcher */}
@@ -121,7 +121,7 @@ export default function AppShowcase() {
                 type="button"
                 onClick={() => setShowQr((v) => !v)}
                 aria-expanded={showQr}
-                className="inline-flex min-h-[40px] items-center gap-2 text-[13.5px] font-medium text-[#15385e] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-2 text-[13.5px] font-medium text-[#15385e] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
               >
                 {showQr ? (
                   <>
@@ -131,7 +131,7 @@ export default function AppShowcase() {
                 ) : (
                   <>
                     <QrCode className="size-4" strokeWidth={1.8} aria-hidden="true" />
-                    Scan mobile QR
+                    Mobile QR preview
                   </>
                 )}
               </button>
@@ -159,7 +159,7 @@ export default function AppShowcase() {
                       setShowQr(false)
                       setActiveId(screen.id)
                     }}
-                    className={`relative min-h-[42px] pb-3 text-[14.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative min-h-[44px] min-w-[44px] pb-3 text-[14.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       selected ? 'text-[#15385e]' : 'text-[#425a75] hover:text-[#15385e]'
                     }`}
                   >
@@ -320,18 +320,18 @@ export default function AppShowcase() {
                         type="button"
                         aria-label="Previous app screen"
                         onClick={() => stepScreen(-1)}
-                        className="grid size-9 place-items-center rounded-[8px] border border-[#d5e2f0] bg-white text-[#15385e] transition-colors hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
+                        className="grid size-11 place-items-center rounded-[8px] border border-[#d5e2f0] bg-white text-[#15385e] transition-colors hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
                       >
                         <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
-                      <span className="v2-tabular min-w-[54px] text-center font-mono text-[12.5px] text-[#425a75]">
+                      <span className="v2-tabular min-w-[56px] text-center font-mono text-[12.5px] text-[#425a75]">
                         0{currentIdx + 1} / 0{SCREENS.length}
                       </span>
                       <button
                         type="button"
                         aria-label="Next app screen"
                         onClick={() => stepScreen(1)}
-                        className="grid size-9 place-items-center rounded-[8px] border border-[#d5e2f0] bg-white text-[#15385e] transition-colors hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
+                        className="grid size-11 place-items-center rounded-[8px] border border-[#d5e2f0] bg-white text-[#15385e] transition-colors hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
                       >
                         <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -363,7 +363,7 @@ export default function AppShowcase() {
               {SETUP.steps.map((step, i) => (
                 <li key={step.n} className="relative flex gap-4">
                   <div className="flex flex-col items-center">
-                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-full border border-[#b5cae2] bg-[#f7fbff] font-mono text-[11.5px] font-medium text-[#1d4ed8]">
+                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-full border border-[#b5cae2] bg-[#f7fbff] font-mono text-[12px] font-medium text-[#1d4ed8]">
                       {step.n}
                     </span>
                     {i < SETUP.steps.length - 1 && (

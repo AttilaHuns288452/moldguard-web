@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ChevronUp,
   Compass,
   Eye,
   Layers,
@@ -20,7 +21,7 @@ import {
 import V2DeviceViewer from './V2DeviceViewer'
 import type { V2Backdrop, V2Finish, V2StoryPose, V2ViewerMode } from './V2DeviceScene'
 import { MODEL_SIZE, PARTS, PART_BY_ID, PART_NO, type PartId } from '../components/parts'
-import { PARTS_TRUST } from '../content'
+import { PARTS_TRUST, type Band } from '../content'
 import { prefersReducedMotion } from '../lib/motion'
 
 type Category = 'all' | 'sensing' | 'cooling' | 'control' | 'enclosure'
@@ -142,22 +143,24 @@ const STORY_STEPS: StoryStep[] = [
 const clampZoom = (z: number) => Math.min(2.8, Math.max(0.68, z))
 const mm = (m: number) => Math.round(m * 1000)
 
-export default function HardwareExplorer() {
+export default function HardwareExplorer({ riskBand = 'Safe' }: { riskBand?: Band }) {
   const [panelMode, setPanelMode] = useState<PanelMode>('story')
   const [storyIndex, setStoryIndex] = useState(0)
   const [active, setActive] = useState<PartId | null>(null)
   const [category, setCategory] = useState<Category>('all')
   const [mode, setMode] = useState<V2ViewerMode>('cutaway')
+  const [explodePct, setExplodePct] = useState(0)
   const [finish, setFinish] = useState<V2Finish>('arctic')
   const [backdrop, setBackdrop] = useState<V2Backdrop>('studio')
   const [showFlow, setShowFlow] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [autoSpin, setAutoSpin] = useState(() => !prefersReducedMotion())
+  const [dockOpen, setDockOpen] = useState(true)
   const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
   const [openSpec, setOpenSpec] = useState<string | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const chapterRefs = useRef<(HTMLDivElement | null)[]>([])
+  const chapterRefs = useRef<(HTMLElement | null)[]>([])
 
   const currentStep = STORY_STEPS[storyIndex]
 
@@ -167,6 +170,8 @@ export default function HardwareExplorer() {
   const effectiveFlow = panelMode === 'story' ? currentStep.flow : showFlow
   const effectiveSpin = panelMode === 'story' ? false : autoSpin
   const effectivePose = panelMode === 'story' ? currentStep.pose : null
+  const effectiveExplodeAmount =
+    panelMode === 'story' ? (currentStep.mode === 'explode' ? 1 : 0) : explodePct / 100
 
   // Observe story chapters on desktop to drive smooth scroll-linked model breakdown
   useEffect(() => {
@@ -193,9 +198,11 @@ export default function HardwareExplorer() {
   }, [panelMode])
 
   const enterExploreWith = (id: PartId | null, nextMode?: V2ViewerMode) => {
+    const resolvedMode = nextMode ?? (id ? 'cutaway' : effectiveMode)
     setPanelMode('explore')
     setActive(id)
-    setMode(nextMode ?? (id ? 'cutaway' : effectiveMode))
+    setMode(resolvedMode)
+    setExplodePct(resolvedMode === 'explode' ? 100 : 0)
     setShowFlow(effectiveFlow)
     setAutoSpin(false)
   }
@@ -212,6 +219,8 @@ export default function HardwareExplorer() {
     }
     setActive(null)
     setZoom(1)
+    setExplodePct(0)
+    setMode('cutaway')
     setResetKey((k) => k + 1)
   }
 
@@ -267,7 +276,7 @@ export default function HardwareExplorer() {
   return (
     <section
       id="v2-hardware"
-      className="v2-dark scroll-mt-16 bg-[#15385e] py-16 text-[#eaf2fc] lg:py-20"
+      className="v2-dark scroll-mt-16 bg-[#15385e] py-14 text-[#eaf2fc] lg:py-18"
     >
       <div className="v2-shell">
         <motion.div
@@ -309,14 +318,15 @@ export default function HardwareExplorer() {
                       if (id === 'explore') {
                         setPanelMode('explore')
                         setMode(currentStep.mode)
+                        setExplodePct(currentStep.mode === 'explode' ? 100 : 0)
                         setShowFlow(currentStep.flow)
                       } else {
                         setPanelMode('story')
                         setZoom(1)
                       }
                     }}
-                    className={`relative inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-                      isOn ? 'text-[#0f2747]' : 'text-[#c3d3e7] hover:text-white'
+                    className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                      isOn ? 'text-[#0f2747]' : 'text-[#dbeafe] hover:text-white'
                     }`}
                   >
                     {isOn && (
@@ -349,8 +359,8 @@ export default function HardwareExplorer() {
             <div
               className={
                 fallback
-                  ? `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative aspect-square w-full`
-                  : `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative h-[400px] w-full sm:h-[460px] lg:h-[clamp(480px,64vh,590px)]`
+                  ? `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative aspect-square w-full overflow-hidden`
+                  : `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative h-[400px] w-full overflow-hidden sm:h-[460px] lg:h-[clamp(480px,64vh,590px)]`
               }
             >
               <V2DeviceViewer
@@ -366,6 +376,8 @@ export default function HardwareExplorer() {
                 backdrop={backdrop}
                 showFlow={effectiveFlow}
                 zoom={zoom}
+                explodeAmount={effectiveExplodeAmount}
+                riskBand={riskBand}
                 onZoomChange={setZoom}
                 onModeShortcut={(m) => {
                   enterExploreWith(null, m)
@@ -379,15 +391,42 @@ export default function HardwareExplorer() {
                     return next
                   })
                 }}
+                onToggleDock={() => setDockOpen((v) => !v)}
                 onRequestReset={handleReset}
                 resetKey={resetKey}
                 hotspots={true}
                 onFallback={() => setFallback(true)}
               />
+
+              {!fallback && (
+                <button
+                  type="button"
+                  onClick={() => setDockOpen((v) => !v)}
+                  aria-expanded={dockOpen}
+                  className={`absolute right-3 bottom-3 z-20 inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                    backdrop === 'daylight'
+                      ? 'border-[#15385e]/20 bg-white/95 text-[#15385e] hover:border-[#1d4ed8]'
+                      : 'border-[#eaf2fc]/22 bg-[#091729]/92 text-[#dbeafe] hover:border-[#eaf2fc]/55 hover:text-white'
+                  }`}
+                >
+                  {dockOpen ? (
+                    <>
+                      <ChevronDown className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                      <span>Hide controls</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronUp className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                      <span>Show controls</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
-            {!fallback && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eaf2fc]/14 bg-[#091729] px-3 py-2.5 sm:px-3.5 lg:flex-nowrap">
+            {!fallback && dockOpen && (
+              <div className="relative z-20 border-t border-[#eaf2fc]/14 bg-[#091729] px-3 py-2 sm:px-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex rounded-[9px] bg-[#eaf2fc]/10 p-0.5">
                   {MODE_OPTIONS.map(({ id, label, Icon }) => {
                     const isOn = effectiveMode === id
@@ -398,12 +437,13 @@ export default function HardwareExplorer() {
                         onClick={() => {
                           setPanelMode('explore')
                           setMode(id)
+                          setExplodePct(id === 'explode' ? 100 : 0)
                           if (id === 'explode') setAutoSpin(false)
                           setActive(null)
                         }}
                         aria-pressed={isOn}
-                        className={`relative inline-flex min-h-[30px] items-center gap-1 rounded-[7px] px-2 text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                          isOn ? 'text-[#0f2747]' : 'text-[#c3d3e7] hover:text-white'
+                        className={`relative inline-flex min-h-[44px] items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                          isOn ? 'text-[#0f2747]' : 'text-[#dbeafe] hover:text-white'
                         }`}
                       >
                         {isOn && (
@@ -420,11 +460,11 @@ export default function HardwareExplorer() {
                   })}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
+                <div className="flex flex-wrap items-center gap-1">
                   <div
                     role="group"
                     aria-label="Enclosure finish"
-                    className="inline-flex items-center gap-1 pr-0.5"
+                    className="inline-flex items-center"
                   >
                     {FINISH_SWATCHES.map((sw) => {
                       const isOn = finish === sw.id
@@ -436,14 +476,14 @@ export default function HardwareExplorer() {
                           aria-label={sw.label}
                           aria-pressed={isOn}
                           title={sw.label}
-                          className={`grid size-[22px] place-items-center rounded-full border transition-transform hover:scale-110 ${
-                            isOn
-                              ? 'border-[#93c5fd] ring-2 ring-[#60a5fa]/45'
-                              : 'border-white/25'
-                          }`}
+                          className="grid size-[44px] place-items-center rounded-full transition-transform hover:scale-105"
                         >
                           <span
-                            className="size-3 rounded-full"
+                            className={`size-5 rounded-full border ${
+                              isOn
+                                ? 'border-[#93c5fd] ring-2 ring-[#60a5fa]/65'
+                                : 'border-white/35'
+                            }`}
                             style={{ backgroundColor: sw.swatch }}
                           />
                         </button>
@@ -463,32 +503,32 @@ export default function HardwareExplorer() {
                     }}
                     aria-pressed={effectiveFlow}
                     title="Toggle airflow and condensation stream"
-                    className={`inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border px-2 text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] border px-2.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       effectiveFlow
-                        ? 'border-[#67e8f9]/65 bg-[#0e7490]/35 text-white'
-                        : 'border-[#eaf2fc]/22 text-[#c3d3e7] hover:border-[#eaf2fc]/50 hover:text-white'
+                        ? 'border-[#67e8f9]/65 bg-[#0e7490]/40 text-white'
+                        : 'border-[#eaf2fc]/24 text-[#dbeafe] hover:border-[#eaf2fc]/50 hover:text-white'
                     }`}
                   >
                     <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
                     <span className="hidden sm:inline">Flow</span>
                   </button>
 
-                  <div className="inline-flex items-center overflow-hidden rounded-[8px] border border-[#eaf2fc]/22">
+                  <div className="inline-flex items-center overflow-hidden rounded-[8px] border border-[#eaf2fc]/24">
                     <button
                       type="button"
                       onClick={() => setZoom((z) => clampZoom(z - 0.18))}
                       aria-label="Zoom out"
-                      className="grid size-[28px] place-items-center text-[#c3d3e7] transition-colors hover:bg-white/10 hover:text-white"
+                      className="grid size-[44px] place-items-center text-[#dbeafe] transition-colors hover:bg-white/10 hover:text-white"
                     >
-                      <Minus className="size-3" strokeWidth={2} aria-hidden="true" />
+                      <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom((z) => clampZoom(z + 0.18))}
                       aria-label="Zoom in"
-                      className="grid size-[28px] place-items-center border-l border-[#eaf2fc]/18 text-[#c3d3e7] transition-colors hover:bg-white/10 hover:text-white"
+                      className="grid size-[44px] place-items-center border-l border-[#eaf2fc]/18 text-[#dbeafe] transition-colors hover:bg-white/10 hover:text-white"
                     >
-                      <Plus className="size-3" strokeWidth={2} aria-hidden="true" />
+                      <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
                     </button>
                   </div>
 
@@ -501,12 +541,12 @@ export default function HardwareExplorer() {
                         : 'Switch to Dark studio backdrop'
                     }
                     title={backdrop === 'studio' ? 'Daylight backdrop' : 'Studio backdrop'}
-                    className="grid size-[30px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#c3d3e7] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
+                    className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/24 text-[#dbeafe] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
                   >
                     {backdrop === 'studio' ? (
-                      <Sun className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                      <Sun className="size-4" strokeWidth={2} aria-hidden="true" />
                     ) : (
-                      <Moon className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                      <Moon className="size-4" strokeWidth={2} aria-hidden="true" />
                     )}
                   </button>
 
@@ -519,13 +559,13 @@ export default function HardwareExplorer() {
                     aria-pressed={effectiveSpin}
                     aria-label={effectiveSpin ? 'Pause rotation' : 'Auto-spin'}
                     title={effectiveSpin ? 'Pause rotation' : 'Auto-spin'}
-                    className={`grid size-[30px] place-items-center rounded-[8px] border transition-colors ${
+                    className={`grid size-[44px] place-items-center rounded-[8px] border transition-colors ${
                       effectiveSpin
-                        ? 'border-[#93c5fd]/65 bg-[#1d4ed8]/30 text-white'
-                        : 'border-[#eaf2fc]/22 bg-transparent text-[#c3d3e7] hover:border-[#eaf2fc]/50 hover:text-white'
+                        ? 'border-[#93c5fd]/65 bg-[#1d4ed8]/35 text-white'
+                        : 'border-[#eaf2fc]/24 bg-transparent text-[#dbeafe] hover:border-[#eaf2fc]/50 hover:text-white'
                     }`}
                   >
-                    <RefreshCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    <RefreshCw className="size-4" strokeWidth={2} aria-hidden="true" />
                   </button>
 
                   <button
@@ -533,10 +573,47 @@ export default function HardwareExplorer() {
                     onClick={handleReset}
                     aria-label="Reset camera view"
                     title="Reset camera view"
-                    className="grid size-[30px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#c3d3e7] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
+                    className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/24 text-[#dbeafe] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
                   >
-                    <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                   </button>
+                </div>
+                </div>
+
+                {/* Continuous 0–100% Explode Scrubber */}
+                <div className="mt-2 flex items-center gap-3 border-t border-[#eaf2fc]/12 pt-2">
+                  <label
+                    htmlFor="v2-hw-explode-scrub"
+                    className="shrink-0 font-mono text-[12px] font-medium text-[#bfdbfe]"
+                  >
+                    Explode layers
+                  </label>
+                  <input
+                    id="v2-hw-explode-scrub"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Math.round(effectiveExplodeAmount * 100)}
+                    onChange={(e) => {
+                      const pct = Number(e.target.value)
+                      setPanelMode('explore')
+                      setExplodePct(pct)
+                      setMode(pct > 0 ? 'explode' : 'cutaway')
+                      setAutoSpin(false)
+                    }}
+                    aria-valuetext={`${Math.round(effectiveExplodeAmount * 100)} percent exploded`}
+                    className="v2-slider flex-1"
+                    style={
+                      {
+                        '--v2-pct': `${Math.round(effectiveExplodeAmount * 100)}%`,
+                        '--v2-accent': '#93c5fd',
+                      } as CSSProperties
+                    }
+                  />
+                  <span className="w-[42px] shrink-0 text-right font-mono text-[12px] font-medium text-white v2-tabular">
+                    {Math.round(effectiveExplodeAmount * 100)}%
+                  </span>
                 </div>
               </div>
             )}
@@ -545,11 +622,11 @@ export default function HardwareExplorer() {
           {/* Right column: Scroll Story (sticky scroll-linked chapters) OR Free 12-Part Explore */}
           {panelMode === 'story' ? (
             <div className="flex min-w-0 flex-col">
-              {/* Mobile compact step rail (no sticky scroll hijacking on phones) */}
+              {/* Mobile compact step rail (flex-wrap avoids scrollable-region trap, 44px targets) */}
               <div
                 role="tablist"
                 aria-label="Hardware breakdown steps"
-                className="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden"
+                className="mb-4 flex flex-wrap items-center gap-1.5 lg:hidden"
               >
                 {STORY_STEPS.map((s, idx) => {
                   const isOn = idx === storyIndex
@@ -560,25 +637,25 @@ export default function HardwareExplorer() {
                       role="tab"
                       aria-selected={isOn}
                       onClick={() => selectStoryStep(idx)}
-                      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
                         isOn
-                          ? 'border-[#93c5fd]/65 bg-[#1d4ed8]/30 text-white'
-                          : 'border-[#eaf2fc]/18 text-[#a8bcd4]'
+                          ? 'border-[#93c5fd]/75 bg-[#1d4ed8]/40 text-white'
+                          : 'border-[#eaf2fc]/22 text-[#dbeafe]'
                       }`}
                     >
-                      <span className="font-mono text-[11px] text-[#93c5fd]">{s.n}</span>
+                      <span className="font-mono text-[12px] text-[#bfdbfe]">{s.n}</span>
                       <span>{s.kicker}</span>
                     </button>
                   )
                 })}
               </div>
 
-              {/* Desktop sticky progress indicator */}
-              <div className="mb-4 hidden items-center justify-between border-b border-[#eaf2fc]/14 pb-3 lg:flex">
-                <span className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
+              {/* Desktop sticky progress indicator with accessible 44px dot hit targets */}
+              <div className="mb-4 hidden items-center justify-between border-b border-[#eaf2fc]/18 pb-2 lg:flex">
+                <span className="font-mono text-[12px] text-[#bfdbfe] v2-tabular">
                   Chapter {currentStep.n} / 0{STORY_STEPS.length}
                 </span>
-                <div className="flex items-center gap-1.5" role="navigation" aria-label="Story chapters">
+                <div className="flex items-center" role="navigation" aria-label="Story chapters">
                   {STORY_STEPS.map((s, idx) => (
                     <button
                       key={s.id}
@@ -586,89 +663,100 @@ export default function HardwareExplorer() {
                       aria-label={`Jump to chapter ${s.n}: ${s.kicker}`}
                       aria-current={idx === storyIndex ? 'step' : undefined}
                       onClick={() => selectStoryStep(idx, true)}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        idx === storyIndex ? 'w-6 bg-[#60a5fa]' : 'w-1.5 bg-[#eaf2fc]/22 hover:bg-[#eaf2fc]/45'
-                      }`}
-                    />
+                      className="grid size-11 place-items-center rounded-full"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-300 ${
+                          idx === storyIndex ? 'w-6 bg-[#93c5fd]' : 'w-2 bg-[#eaf2fc]/40 hover:bg-[#eaf2fc]/70'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>
 
-              {/* 5 open-canvas editorial scroll chapters separated by hairline dividers */}
+              {/* 5 open-canvas editorial scroll chapters (high-contrast, zero nested interactive elements) */}
               <div className="flex flex-col lg:pb-12">
                 {STORY_STEPS.map((s, idx) => {
                   const isOn = idx === storyIndex
                   return (
-                    <div
+                    <article
                       key={s.id}
                       data-step-idx={idx}
                       ref={(el) => {
                         chapterRefs.current[idx] = el
                       }}
-                      onClick={() => selectStoryStep(idx)}
                       className={`${
                         isOn ? 'block' : 'hidden lg:block'
-                      } cursor-pointer border-t py-6 transition-opacity duration-300 first:border-t-0 first:pt-2 lg:min-h-[240px] lg:py-8 ${
-                        isOn
-                          ? 'border-[#60a5fa]/65 opacity-100'
-                          : 'border-[#eaf2fc]/14 opacity-45 hover:opacity-80'
+                      } border-t py-6 transition-colors duration-200 first:border-t-0 first:pt-2 lg:min-h-[240px] lg:py-8 ${
+                        isOn ? 'border-[#93c5fd]/75' : 'border-[#eaf2fc]/18'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={`font-mono text-[11.5px] font-medium v2-tabular ${
-                            isOn ? 'text-[#93c5fd]' : 'text-[#a8bcd4]'
+                      <button
+                        type="button"
+                        onClick={() => selectStoryStep(idx)}
+                        aria-current={isOn ? 'step' : undefined}
+                        className="group block w-full text-left focus-visible:outline-none"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span
+                            className={`font-mono text-[12px] font-medium v2-tabular ${
+                              isOn ? 'text-[#bfdbfe]' : 'text-[#c3d3e7]'
+                            }`}
+                          >
+                            {s.n} · {s.kicker}
+                          </span>
+                          {s.flow && (
+                            <span className="font-mono text-[12px] text-[#a5f3fc]">
+                              Airflow active
+                            </span>
+                          )}
+                        </div>
+
+                        <h3
+                          className={`mt-3 text-[22px] leading-[1.2] transition-colors lg:text-[24px] ${
+                            isOn ? 'text-white' : 'text-[#dbeafe] group-hover:text-white'
                           }`}
                         >
-                          {s.n} · {s.kicker}
-                        </span>
-                        {s.flow && (
-                          <span className="font-mono text-[10.5px] text-[#67e8f9]">
-                            Airflow active
-                          </span>
-                        )}
-                      </div>
+                          {s.title}
+                        </h3>
+                        <p className="mt-3 text-[14.5px] leading-[1.62] text-[#cbd8e8]">
+                          {s.body}
+                        </p>
+                      </button>
 
-                      <h3 className="mt-3 text-[22px] leading-[1.2] text-white lg:text-[24px]">
-                        {s.title}
-                      </h3>
-                      <p className="mt-3 text-[14.5px] leading-[1.62] text-[#cbd8e8]">
-                        {s.body}
-                      </p>
-
-                      {/* Clickable component links jump directly into full 12-part Explore */}
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#eaf2fc]/12 pt-4">
+                      {/* Sibling component links jump directly into full 12-part Explore */}
+                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#eaf2fc]/16 pt-4">
                         {s.parts.map((pid) => (
                           <button
                             key={pid}
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
+                            onClick={() =>
                               enterExploreWith(pid, s.mode === 'tour' ? 'cutaway' : s.mode)
-                            }}
-                            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[7px] border border-[#eaf2fc]/18 bg-white/[0.04] px-2.5 text-[12px] text-[#eaf2fc] transition-colors hover:border-[#93c5fd]/70 hover:bg-[#1d4ed8]/25 hover:text-white"
+                            }
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[7px] border border-[#eaf2fc]/24 bg-white/[0.06] px-3 text-[12.5px] text-[#f4f8ff] transition-colors hover:border-[#93c5fd]/80 hover:bg-[#1d4ed8]/35 hover:text-white"
                           >
-                            <span className="font-mono text-[10.5px] text-[#93c5fd]">
+                            <span className="font-mono text-[12px] text-[#bfdbfe]">
                               {PART_NO[pid]}
                             </span>
                             <span>{PART_BY_ID[pid].name}</span>
                           </button>
                         ))}
                       </div>
-                    </div>
+                    </article>
                   )
                 })}
               </div>
 
               {/* Clean bottom prompt transitioning into free 12-part exploration */}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#eaf2fc]/14 pt-4">
-                <span className="text-[13px] text-[#a8bcd4]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#eaf2fc]/18 pt-4">
+                <span className="text-[13px] text-[#c3d3e7]">
                   Want to click every component yourself?
                 </span>
                 <button
                   type="button"
                   onClick={() => enterExploreWith(currentStep.active, currentStep.mode)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-[13.5px] font-medium text-[#93c5fd] underline-offset-4 hover:text-white hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-medium text-[#bfdbfe] underline-offset-4 hover:text-white hover:underline"
                 >
                   Open full 12-part index
                   <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -811,8 +899,8 @@ export default function HardwareExplorer() {
                         }`}
                       >
                         <span
-                          className={`v2-tabular font-mono text-[11.5px] shrink-0 ${
-                            isOn ? 'text-[#93c5fd]' : 'text-[#a8bcd4]'
+                          className={`v2-tabular font-mono text-[12px] shrink-0 ${
+                            isOn ? 'text-[#bfdbfe]' : 'text-[#c3d3e7]'
                           }`}
                         >
                           {idx}

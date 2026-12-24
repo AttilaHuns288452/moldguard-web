@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import HtmlOverlay from '../components/HtmlOverlay'
 import { PARTS, PART_NO, type PartId } from '../components/parts'
+import type { Band } from '../content'
 import { prefersReducedMotion } from '../lib/motion'
 
 const extendLoader = (loader: { setMeshoptDecoder?: (d: unknown) => void }) => {
@@ -79,6 +80,12 @@ const PART_NODE_MATCHERS: Partial<Record<PartId, RegExp>> = {
 const HIGHLIGHT = new THREE.Color('#60a5fa')
 const EXPLODE_WORLD = 0.048
 
+const LCD_BAND_COLORS: Record<Band, { albedo: string; emissive: string; intensity: number }> = {
+  Safe: { albedo: '#1f7d64', emissive: '#1aa37e', intensity: 0.6 },
+  Watch: { albedo: '#8c5a12', emissive: '#d97706', intensity: 0.68 },
+  Act: { albedo: '#8c2224', emissive: '#dc2626', intensity: 0.78 },
+}
+
 // Pre-allocated scratch helpers (zero per-frame GC)
 const _goal = new THREE.Vector3()
 const _dir = new THREE.Vector3()
@@ -88,6 +95,31 @@ const _liveCtr = new THREE.Vector3()
 const _liveSize = new THREE.Vector3()
 const _worldTmp = new THREE.Vector3()
 const _partBox = new THREE.Box3()
+const _lcdColor = new THREE.Color()
+
+/** Deterministic tileable micro-grain texture for tactile bead-blasted polymer & anodized finishes. */
+function makeMicroMatteTexture(): THREE.CanvasTexture {
+  const s = 128
+  const c = document.createElement('canvas')
+  c.width = c.height = s
+  const g = c.getContext('2d')!
+  const img = g.createImageData(s, s)
+  let seed = 1337
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 16807) % 2147483647
+    const v = 118 + (seed % 28)
+    img.data[i] = v
+    img.data[i + 1] = v
+    img.data[i + 2] = v
+    img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(6, 6)
+  return tex
+}
 
 function matsOf(mesh: THREE.Mesh): THREE.MeshStandardMaterial[] {
   const m = mesh.material
@@ -343,10 +375,13 @@ type Props = {
   onLoaded: () => void
   onHoverHotspot: () => void
   zoom: number
+  explodeAmount?: number
+  riskBand?: Band
   hotspots?: boolean
   visible?: boolean
   portal?: RefObject<HTMLElement>
   isSoftwareGl?: boolean
+  onContextLost?: () => void
 }
 
 function StudioRig({
@@ -362,6 +397,8 @@ function StudioRig({
   storyPose,
   onLoaded,
   zoom,
+  explodeAmount,
+  riskBand = 'Safe',
   onSelect,
   hotspots,
 }: Props) {
@@ -418,13 +455,16 @@ function StudioRig({
 
   const shadowTex = useMemo(() => makeShadowTexture(backdrop === 'daylight'), [backdrop])
   const reticleTex = useMemo(() => makeReticleTexture(backdrop === 'daylight'), [backdrop])
+  const microMatteTex = useMemo(() => makeMicroMatteTexture(), [])
+  const lcdMatsRef = useRef<THREE.MeshStandardMaterial[]>([])
 
   useEffect(() => {
     return () => {
       shadowTex.dispose()
       reticleTex.dispose()
+      microMatteTex.dispose()
     }
-  }, [shadowTex, reticleTex])
+  }, [shadowTex, reticleTex, microMatteTex])
 
   // Update exposure smoothly whenever backdrop switches
   useEffect(() => {
@@ -550,6 +590,8 @@ function StudioRig({
           mat.color.set(FINISH_PALETTE.arctic.shell)
           mat.metalness = FINISH_PALETTE.arctic.metalness
           mat.roughness = FINISH_PALETTE.arctic.roughness
+          mat.bumpMap = microMatteTex
+          mat.bumpScale = 0.00055
           mat.transparent = false
           mat.depthWrite = true
           m.userData.isShell = true
@@ -576,15 +618,16 @@ function StudioRig({
             mat.roughness = 0.35
           }
         } else if (isDisplay) {
-          // High-contrast backlit green-teal 16x2 LCD glass
+          // High-contrast backlit 16x2 LCD glass synced to room risk band
           mat.metalness = 0.1
           mat.roughness = 0.14
           if (mat.color && mat.color.g > mat.color.r * 1.12) {
-            mat.color.set('#1f7d64')
+            mat.color.set(LCD_BAND_COLORS.Safe.albedo)
             if (mat.emissive) {
-              mat.emissive.set('#1aa37e')
-              mat.emissiveIntensity = 0.58
+              mat.emissive.set(LCD_BAND_COLORS.Safe.emissive)
+              mat.emissiveIntensity = LCD_BAND_COLORS.Safe.intensity
             }
+            lcdMatsRef.current.push(mat)
           } else if (mat.color && mat.color.r + mat.color.g + mat.color.b > 2.4) {
             // Frame bezel darkened slightly for crisp readability
             mat.color.set('#273548')
@@ -747,7 +790,20 @@ function StudioRig({
     meshPart.current = owner
     ready.current = true
     onLoaded()
-  }, [model, scene, onLoaded])
+  }, [model, scene, onLoaded, microMatteTex])
+
+  // Sync live backlit 16x2 LCD screen tint with active Risk Lab band
+  useEffect(() => {
+    const palette = LCD_BAND_COLORS[riskBand]
+    for (const mat of lcdMatsRef.current) {
+      mat.color.set(palette.albedo)
+      if (mat.emissive) {
+        _lcdColor.set(palette.emissive)
+        mat.userData.baseEmissive = _lcdColor.clone()
+        mat.userData.baseEmissiveI = palette.intensity
+      }
+    }
+  }, [riskBand])
 
   // Apply finish swatch live to enclosure shell + CAD crease lines
   useEffect(() => {
@@ -917,9 +973,17 @@ function StudioRig({
     }
 
     // Subtle water volume inside the 1L tank visible when cutaway or exploded
+    const explodeFactor =
+      typeof explodeAmount === 'number'
+        ? Math.min(1, Math.max(0, explodeAmount))
+        : explode
+          ? 1
+          : 0
+    const isExploding = explodeFactor > 0.01
+
     if (waterBoxRef.current) {
       const wMat = waterBoxRef.current.material as THREE.MeshStandardMaterial
-      const wantWater = cutaway ? 0.46 : explode ? 0.28 : 0
+      const wantWater = cutaway ? 0.46 : isExploding ? 0.34 : 0
       wMat.opacity += (wantWater - wMat.opacity) * k
       waterBoxRef.current.visible = wMat.opacity > 0.015
     }
@@ -931,7 +995,7 @@ function StudioRig({
         ? 0.08
         : cutaway
           ? 0.32
-          : explode
+          : isExploding
             ? 0.22
             : finish === 'slate'
               ? 0.28
@@ -953,25 +1017,25 @@ function StudioRig({
         mat.emissive.lerp(picked ? HIGHLIGHT : (mat.userData.baseEmissive as THREE.Color), k)
       }
 
-      // Floor-safe radial exploded displacement (NO part ever sinks below floorY!)
+      // Floor-safe radial exploded displacement (supports continuous 0..1 scrubbing!)
       const base = m.userData.basePos as THREE.Vector3 | undefined
       if (base) {
         _goal.copy(base)
-        if (explode && m.userData.partCentre) {
+        if (isExploding && m.userData.partCentre) {
           const c = m.userData.partCentre as THREE.Vector3
           _dir.set(
             c.x - modelCtr.current.x,
             c.y - modelCtr.current.y,
             c.z - modelCtr.current.z,
           )
-          // Bias lower parts outward & slightly upward instead of plunging into the floor
           if (_dir.y < 0) _dir.y *= 0.14
           if (_dir.lengthSq() > 1e-8) {
             _dir.normalize()
-            const liftWorld = 0.022
-            const dxW = _dir.x * EXPLODE_WORLD
-            let dyW = _dir.y * EXPLODE_WORLD + liftWorld
-            const dzW = _dir.z * EXPLODE_WORLD
+            const span = EXPLODE_WORLD * explodeFactor
+            const liftWorld = 0.022 * explodeFactor
+            const dxW = _dir.x * span
+            let dyW = _dir.y * span + liftWorld
+            const dzW = _dir.z * span
             const minWorldY = (m.userData.worldMinY as number) ?? floorWorldY.current
             if (minWorldY + dyW < floorWorldY.current + 0.004) {
               dyW = floorWorldY.current + 0.004 - minWorldY
@@ -998,16 +1062,16 @@ function StudioRig({
                   : 0.07
               : cutaway
                 ? 0.11
-                : explode
-                  ? 0.14
+                : isExploding
+                  ? THREE.MathUtils.lerp(baseOpacity, 0.14, Math.min(1, explodeFactor * 1.4))
                   : baseOpacity
             : dimmed
               ? storyPose?.keepContext
                 ? 0.34
                 : 0.14
-              : m.userData.isTank && (cutaway || explode)
+              : m.userData.isTank && (cutaway || isExploding)
                 ? 0.58
-                : m.userData.isBacking && (cutaway || explode)
+                : m.userData.isBacking && (cutaway || isExploding)
                   ? 0.35
                   : baseOpacity
 
@@ -1093,7 +1157,7 @@ function StudioRig({
       hx / (Math.tan(halfFov) * cam.aspect) / 0.62,
     )
 
-    const modePad = explode ? 1.32 : 1.0
+    const modePad = 1.0 + explodeFactor * 0.32
     const keepContext = Boolean(storyPose?.keepContext)
     const isNarrow = cam.aspect < 0.95
     const wantAim = active
@@ -1103,7 +1167,7 @@ function StudioRig({
       : target.current
     const wantR = active
       ? keepContext
-        ? fitR.current * (explode ? 1.18 : isNarrow ? 1.04 : 0.9)
+        ? fitR.current * (isExploding ? 1.18 : isNarrow ? 1.04 : 0.9)
         : Math.max(
             Math.max(_liveSize.x, _liveSize.y, _liveSize.z) / (2 * 0.56 * Math.tan(halfFov)),
             fitR.current * 0.34,
@@ -1268,6 +1332,14 @@ export default function V2DeviceScene(props: Props) {
         gl.outputColorSpace = THREE.SRGBColorSpace
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = isDaylight ? 0.92 : 0.94
+        gl.domElement.addEventListener(
+          'webglcontextlost',
+          (e) => {
+            e.preventDefault()
+            props.onContextLost?.()
+          },
+          false,
+        )
       }}
       camera={{ fov: 30, near: 0.02, far: 20, position: [-0.46, 0.24, 0.72] }}
     >

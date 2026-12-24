@@ -109,8 +109,8 @@
 .mg-v2 .v2-hotspot-btn {
   position: relative;
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   cursor: pointer;
   background: transparent;
@@ -120,18 +120,18 @@
 
 .mg-v2 .v2-hotspot-pin {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: #eaf2fc;
-  background: rgba(11, 28, 49, 0.9);
-  border: 1.5px solid rgba(147, 197, 253, 0.72);
+  color: #f4f8ff;
+  background: rgba(11, 28, 49, 0.94);
+  border: 1.5px solid rgba(147, 197, 253, 0.8);
   box-shadow: 0 4px 14px rgba(4, 12, 24, 0.45);
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease,
     border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
@@ -171,7 +171,7 @@
   border-radius: 7px;
   padding: 4px 8px;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
   color: #f4f8ff;
@@ -226,8 +226,8 @@
 .mg-v2 input[type='range'].v2-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--v2-accent);
   border: 3px solid #ffffff;
@@ -236,13 +236,13 @@
 }
 
 .mg-v2 input[type='range'].v2-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.1);
   background: var(--v2-deep);
 }
 
 .mg-v2 input[type='range'].v2-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--v2-accent);
   border: 3px solid #ffffff;

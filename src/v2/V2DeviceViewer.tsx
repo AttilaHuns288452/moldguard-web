@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import { MODEL_SIZE, type PartId } from '../components/parts'
+import type { Band } from '../content'
 import type {
   V2Backdrop,
   V2CameraPreset,
@@ -76,9 +77,12 @@ type Props = {
   showFlow?: boolean
   autoSpin: boolean
   zoom?: number
+  explodeAmount?: number
+  riskBand?: Band
   onZoomChange?: (next: number) => void
   onModeShortcut?: (mode: V2ViewerMode) => void
   onToggleFlow?: () => void
+  onToggleDock?: () => void
   onRequestReset?: () => void
   resetKey?: number
   hotspots?: boolean
@@ -98,9 +102,12 @@ export default function V2DeviceViewer({
   showFlow = false,
   autoSpin,
   zoom: controlledZoom,
+  explodeAmount,
+  riskBand = 'Safe',
   onZoomChange,
   onModeShortcut,
   onToggleFlow,
+  onToggleDock,
   onRequestReset,
   resetKey = 0,
   hotspots = false,
@@ -420,24 +427,33 @@ export default function V2DeviceViewer({
       onModeShortcut?.('explode')
     } else if (e.key === 'f' || e.key === 'F') {
       onToggleFlow?.()
+    } else if (e.key === 'h' || e.key === 'H') {
+      onToggleDock?.()
     }
   }
 
   const isDaylight = backdrop === 'daylight'
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full overflow-hidden">
       <img
-        src="/pod-meet.webp"
+        src="/moldguard-teaser-poster.jpg"
         alt="MoldGuard hardware unit"
         referrerPolicy="no-referrer"
         decoding="async"
         data-print-still
         className={
           failed
-            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain p-6'
-            : 'hidden h-full w-full object-contain'
+            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%]'
+            : loaded
+              ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-0 transition-opacity duration-300'
+              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-100 transition-opacity duration-300'
         }
+        style={{
+          maskImage: 'radial-gradient(ellipse 78% 76% at 50% 48%, #000 55%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 78% 76% at 50% 48%, #000 55%, transparent 100%)',
+        }}
       />
 
       <div
@@ -446,7 +462,7 @@ export default function V2DeviceViewer({
         onKeyDown={handleKeyDown}
         data-model-loaded={loaded ? 'true' : 'false'}
         data-zoom={Math.round(zoom * 100)}
-        className={`relative h-full w-full cursor-grab select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
+        className={`relative h-full w-full overflow-hidden cursor-grab select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
           armed || pinching ? 'touch-none' : 'touch-pan-y'
         }`}
         onClick={() => {
@@ -479,8 +495,11 @@ export default function V2DeviceViewer({
                   handleReset()
                 }}
                 zoom={zoom}
+                explodeAmount={explodeAmount}
+                riskBand={riskBand}
                 onLoaded={handleLoaded}
                 onHoverHotspot={handleHover}
+                onContextLost={handleError}
                 hotspots={hotspots}
                 portal={hostRef as RefObject<HTMLElement>}
                 visible={visible}
@@ -494,14 +513,14 @@ export default function V2DeviceViewer({
         {!failed && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[11px] leading-snug v2-tabular ${
-              isDaylight ? 'text-[#284466]/80' : 'text-[#b9cde5]/78'
+            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular ${
+              isDaylight ? 'text-[#1e3a5f]' : 'text-[#dbeafe]'
             }`}
           >
             <span>
               {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
             </span>
-            <span className={isDaylight ? 'text-[#425a75]/75' : 'text-[#8ea9c8]/72'}>
+            <span className={isDaylight ? 'text-[#364e68]' : 'text-[#c3d3e7]'}>
               1 L removable tank
             </span>
           </div>
@@ -511,8 +530,8 @@ export default function V2DeviceViewer({
         {!failed && showFlow && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-3 text-[11px] font-medium ${
-              isDaylight ? 'text-[#15385e]/82' : 'text-[#c9dcf2]/86'
+            className={`pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-3 text-[12px] font-medium ${
+              isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -536,38 +555,32 @@ export default function V2DeviceViewer({
         {!failed && loaded && Math.abs(zoom - 1) > 0.04 && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute right-4 z-10 font-mono text-[11px] font-medium v2-tabular ${
-              showFlow ? 'top-9' : 'top-3.5'
-            } ${isDaylight ? 'text-[#15385e]/85' : 'text-[#93c5fd]'}`}
+            className={`pointer-events-none absolute right-4 z-10 font-mono text-[12px] font-medium v2-tabular ${
+              showFlow ? 'top-10' : 'top-3.5'
+            } ${isDaylight ? 'text-[#15385e]' : 'text-[#bfdbfe]'}`}
           >
             {Math.round(zoom * 100)}%
           </div>
         )}
 
         {!loaded && !failed && visible && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
-            <div
-              className={`h-[46%] w-[36%] min-h-[120px] min-w-[140px] rounded-[16px] border ${
-                isDaylight
-                  ? 'border-[#15385e]/16 bg-[#dbe7f5]/75'
-                  : 'border-[#93c5fd]/22 bg-[#1a3a63]/45'
-              }`}
-            />
-            <span
-              className={`font-mono text-[12px] ${
-                isDaylight ? 'text-[#364e68]' : 'text-[#a8bcd4]'
-              }`}
-            >
-              Loading 3D hardware…
-            </span>
-          </div>
+          <span
+            aria-live="polite"
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 font-mono text-[12px] whitespace-nowrap ${
+              isDaylight
+                ? 'bg-white/90 text-[#1e3a5f]'
+                : 'bg-[#091729]/88 text-[#dbeafe]'
+            }`}
+          >
+            Loading interactive 3D…
+          </span>
         )}
 
         {loaded && !failed && !isSoftwareGl && (
           <p
             aria-hidden="true"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-[11px] whitespace-nowrap transition-opacity duration-200 ${
-              isDaylight ? 'text-[#2b4666]/72' : 'text-[#b9cde5]/74'
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap transition-opacity duration-200 ${
+              isDaylight ? 'text-[#1e3a5f]' : 'text-[#dbeafe]'
             }`}
           >
             {armed

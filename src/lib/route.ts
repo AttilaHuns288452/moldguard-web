@@ -119,4 +119,13 @@ export function applyHead(page: Location_) {
   set('meta[property="og:description"]', 'content', meta.description)
   set('meta[name="twitter:title"]', 'content', meta.title)
   set('meta[name="twitter:description"]', 'content', meta.description)
+
+  // Prevent search engines from indexing the /v2 preview or 404 routes.
+  let robots = document.querySelector('meta[name="robots"]')
+  if (!robots) {
+    robots = document.createElement('meta')
+    robots.setAttribute('name', 'robots')
+    document.head.appendChild(robots)
+  }
+  robots.setAttribute('content', page === 'v2' || page === 'not-found' ? 'noindex, nofollow' : 'index, follow')
 }
