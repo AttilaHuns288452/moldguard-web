@@ -134,15 +134,15 @@ function makeShadowTexture(daylight: boolean): THREE.CanvasTexture {
   const g = c.getContext('2d')!
   const grad = g.createRadialGradient(s / 2, s / 2, s * 0.05, s / 2, s / 2, s * 0.5)
   if (daylight) {
-    grad.addColorStop(0, 'rgba(15, 39, 71, 0.32)')
-    grad.addColorStop(0.38, 'rgba(15, 39, 71, 0.16)')
-    grad.addColorStop(0.72, 'rgba(21, 56, 94, 0.05)')
-    grad.addColorStop(1, 'rgba(21, 56, 94, 0)')
+    grad.addColorStop(0, 'rgba(17, 20, 25, 0.28)')
+    grad.addColorStop(0.38, 'rgba(17, 20, 25, 0.13)')
+    grad.addColorStop(0.72, 'rgba(17, 20, 25, 0.04)')
+    grad.addColorStop(1, 'rgba(17, 20, 25, 0)')
   } else {
-    grad.addColorStop(0, 'rgba(2, 8, 18, 0.82)')
-    grad.addColorStop(0.36, 'rgba(4, 14, 28, 0.48)')
-    grad.addColorStop(0.72, 'rgba(8, 22, 42, 0.14)')
-    grad.addColorStop(1, 'rgba(8, 22, 42, 0)')
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.88)')
+    grad.addColorStop(0.36, 'rgba(4, 6, 10, 0.52)')
+    grad.addColorStop(0.72, 'rgba(8, 10, 14, 0.14)')
+    grad.addColorStop(1, 'rgba(8, 10, 14, 0)')
   }
   g.fillStyle = grad
   g.fillRect(0, 0, s, s)
@@ -162,22 +162,22 @@ function makeReticleTexture(daylight: boolean): THREE.CanvasTexture {
 
   const glow = g.createRadialGradient(cx, cy, s * 0.04, cx, cy, s * 0.48)
   if (daylight) {
-    glow.addColorStop(0, 'rgba(29, 78, 216, 0.06)')
-    glow.addColorStop(0.55, 'rgba(21, 56, 94, 0.02)')
-    glow.addColorStop(1, 'rgba(21, 56, 94, 0)')
+    glow.addColorStop(0, 'rgba(17, 20, 25, 0.04)')
+    glow.addColorStop(0.55, 'rgba(17, 20, 25, 0.015)')
+    glow.addColorStop(1, 'rgba(17, 20, 25, 0)')
   } else {
-    glow.addColorStop(0, 'rgba(96, 165, 250, 0.18)')
-    glow.addColorStop(0.5, 'rgba(59, 130, 246, 0.05)')
-    glow.addColorStop(1, 'rgba(29, 78, 216, 0)')
+    glow.addColorStop(0, 'rgba(244, 243, 239, 0.08)')
+    glow.addColorStop(0.5, 'rgba(244, 243, 239, 0.02)')
+    glow.addColorStop(1, 'rgba(244, 243, 239, 0)')
   }
   g.fillStyle = glow
   g.beginPath()
   g.arc(cx, cy, s * 0.48, 0, Math.PI * 2)
   g.fill()
 
-  const lineHi = daylight ? 'rgba(21, 56, 94, 0.22)' : 'rgba(147, 197, 253, 0.30)'
-  const lineLo = daylight ? 'rgba(21, 56, 94, 0.11)' : 'rgba(147, 197, 253, 0.15)'
-  const tickCol = daylight ? 'rgba(21, 56, 94, 0.24)' : 'rgba(147, 197, 253, 0.26)'
+  const lineHi = daylight ? 'rgba(17, 20, 25, 0.18)' : 'rgba(244, 243, 239, 0.22)'
+  const lineLo = daylight ? 'rgba(17, 20, 25, 0.09)' : 'rgba(244, 243, 239, 0.11)'
+  const tickCol = daylight ? 'rgba(17, 20, 25, 0.22)' : 'rgba(244, 243, 239, 0.24)'
 
   g.strokeStyle = lineHi
   g.lineWidth = 1.25
@@ -1296,7 +1296,6 @@ function StudioHotspot({
             onPointerLeave={() => onHover(false)}
             onFocus={() => onHover(true)}
             onBlur={() => onHover(false)}
-            aria-label={`Part ${PART_NO[part.id]}: ${part.name}`}
             aria-pressed={open}
             className="v2-hotspot-btn"
           >
@@ -1307,7 +1306,8 @@ function StudioHotspot({
             >
               {PART_NO[part.id]}
             </span>
-            <span className="v2-hotspot-tip" data-backdrop={backdrop}>
+            <span className="sr-only"> {part.name}</span>
+            <span className="v2-hotspot-tip" data-backdrop={backdrop} aria-hidden="true">
               {part.name}
             </span>
           </button>

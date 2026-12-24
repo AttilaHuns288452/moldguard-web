@@ -1,198 +1,177 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, CheckCircle2, Droplets, RotateCcw } from 'lucide-react'
-import { BAND_INK, PROBLEM, RISK_SCENARIOS, WHAT_IT_DOES, type Band } from '../content'
+import { motion } from 'motion/react'
+import { AlertTriangle, CheckCircle2, Flame, RotateCcw } from 'lucide-react'
+import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
 import {
   LAB_PRESETS,
   SHOWER_SPIKE_PRESET,
+  bandForScore,
   build48HourCurve,
   simulateRoomRisk,
 } from './riskModel'
 
 type Props = {
-  initialPreset?: string
-  onBandChange?: (band: Band) => void
+  onBandChange?: (band: Band, index: number) => void
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const BAND_META: Record<Band, { label: string; Icon: typeof CheckCircle2 }> = {
-  Safe: { label: 'Safe', Icon: CheckCircle2 },
-  Watch: { label: 'Watch', Icon: AlertTriangle },
-  Act: { label: 'Act', Icon: Droplets },
+const BAND_META: Record<Band, { color: string; Icon: typeof CheckCircle2; bg: string }> = {
+  Safe: { color: '#0f766e', Icon: CheckCircle2, bg: 'rgba(15, 118, 110, 0.08)' },
+  Watch: { color: '#9c5a00', Icon: AlertTriangle, bg: 'rgba(156, 90, 0, 0.09)' },
+  Act: { color: '#b91c1c', Icon: Flame, bg: 'rgba(185, 28, 28, 0.08)' },
 }
 
-const TREND_SERIES = [
-  { day: 1, risk: 31, rh: 52 },
-  { day: 4, risk: 36, rh: 55 },
-  { day: 8, risk: 41, rh: 58 },
-  { day: 12, risk: 58, rh: 68 },
-  { day: 16, risk: 74, rh: 75 },
-  { day: 19, risk: 63, rh: 70 },
-  { day: 23, risk: 45, rh: 60 },
-  { day: 27, risk: 39, rh: 56 },
-  { day: 30, risk: 38, rh: 55 },
+const TREND_DAYS = [
+  { day: 1, rh: 52, risk: 31 },
+  { day: 4, rh: 55, risk: 36 },
+  { day: 8, rh: 58, risk: 41 },
+  { day: 12, rh: 68, risk: 58 },
+  { day: 16, rh: 75, risk: 74 },
+  { day: 19, rh: 70, risk: 63 },
+  { day: 23, rh: 60, risk: 45 },
+  { day: 27, rh: 56, risk: 38 },
+  { day: 30, rh: 54, risk: 35 },
 ]
 
-const pctStyle = (val: number, min: number, max: number): CSSProperties =>
-  ({ '--v2-pct': `${Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100))}%` }) as CSSProperties
+function polar(cx: number, cy: number, r: number, deg: number) {
+  const rad = ((deg - 90) * Math.PI) / 180
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+}
 
-export default function RiskSimulator({ initialPreset, onBandChange }: Props) {
-  const start = LAB_PRESETS.find((p) => p.label === initialPreset) ?? LAB_PRESETS[0]
-  const [preset, setPreset] = useState<string | null>(start.label)
-  const [rh, setRh] = useState(start.rh)
-  const [temp, setTemp] = useState(start.temp)
-  const [hours, setHours] = useState(start.hours)
+function describeArc(cx: number, cy: number, r: number, start: number, end: number) {
+  const s = polar(cx, cy, r, start)
+  const e = polar(cx, cy, r, end)
+  const large = end - start > 180 ? 1 : 0
+  return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${e.x.toFixed(1)} ${e.y.toFixed(1)}`
+}
+
+export default function RiskSimulator({ onBandChange }: Props) {
+  const [rh, setRh] = useState(RISK_SCENARIOS[0].rh)
+  const [temp, setTemp] = useState(RISK_SCENARIOS[0].temp)
+  const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
   const [showCompare, setShowCompare] = useState(true)
   const [selectedDayIdx, setSelectedDayIdx] = useState(4)
 
   const matchedPreset = useMemo(
-    () =>
-      preset
-        ? LAB_PRESETS.find(
-            (s) => s.label === preset && s.rh === rh && s.temp === temp && s.hours === hours,
-          ) ?? null
-        : null,
-    [preset, rh, temp, hours],
+    () => LAB_PRESETS.find((s) => s.rh === rh && s.temp === temp && s.hours === hours) ?? null,
+    [rh, temp, hours],
   )
 
   const result = useMemo(
     () => simulateRoomRisk(rh, temp, hours, matchedPreset?.canonical ? matchedPreset.label : null),
     [rh, temp, hours, matchedPreset],
   )
+  const curve = useMemo(() => build48HourCurve(rh, temp), [rh, temp])
+  const moldGuardOn = result.dehumidifier === 'Active drying'
 
   useEffect(() => {
-    onBandChange?.(result.band)
-  }, [result.band, onBandChange])
-
-  // Build 48-hour MoldGuard trajectory curve + basic 65% switch comparison line
-  const chart = useMemo(() => {
-    const w = 360
-    const h = 114
-    const padX = 8
-    const padY = 12
-    const usableW = w - padX * 2
-    const usableH = h - padY * 2
-
-    const curve = build48HourCurve(rh, temp)
-    const pts = curve.map((p) => ({
-      ...p,
-      x: padX + (p.hr / 48) * usableW,
-      y: padY + (1 - p.sc / 100) * usableH,
-    }))
-
-    const linePath = pts
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(' ')
-    const areaPath = `${linePath} L ${(padX + usableW).toFixed(1)} ${(h - padY).toFixed(1)} L ${padX.toFixed(1)} ${(h - padY).toFixed(1)} Z`
-
-    const markerX = padX + (hours / 48) * usableW
-    const markerY = padY + (1 - result.index / 100) * usableH
-    const actY = padY + (1 - 75 / 100) * usableH
-    const watchY = padY + (1 - 50 / 100) * usableH
-    const basicY = rh >= 65 ? padY + (1 - 88 / 100) * usableH : h - padY - 2
-
-    return { w, h, padX, usableW, linePath, areaPath, markerX, markerY, actY, watchY, basicY }
-  }, [rh, temp, hours, result.index])
-
-  // 30-day illustrative Bedroom trend SVG geometry
-  const trend = useMemo(() => {
-    const w = 420
-    const h = 112
-    const padX = 12
-    const padY = 14
-    const usableW = w - padX * 2
-    const usableH = h - padY * 2
-    const pts = TREND_SERIES.map((d, idx) => ({
-      ...d,
-      idx,
-      x: padX + (idx / (TREND_SERIES.length - 1)) * usableW,
-      y: padY + (1 - d.risk / 100) * usableH,
-    }))
-    const line = pts
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(' ')
-    const area = `${line} L ${(padX + usableW).toFixed(1)} ${(h - padY).toFixed(1)} L ${padX.toFixed(1)} ${(h - padY).toFixed(1)} Z`
-    const watchY = padY + (1 - 50 / 100) * usableH
-    return { w, h, padX, pts, line, area, watchY }
-  }, [])
+    onBandChange?.(result.band, result.index)
+  }, [result.band, result.index, onBandChange])
 
   const meta = BAND_META[result.band]
   const BandIcon = meta.Icon
-  const accentColor = BAND_INK[result.band]
-  const belowDew = result.dewMargin < 0
 
   const applyPreset = (label: string) => {
-    const s = LAB_PRESETS.find((item) => item.label === label)
-    if (!s) return
-    setPreset(s.label)
-    setRh(s.rh)
-    setTemp(s.temp)
-    setHours(s.hours)
+    const p = LAB_PRESETS.find((s) => s.label === label)
+    if (!p) return
+    setRh(p.rh)
+    setTemp(p.temp)
+    setHours(p.hours)
   }
 
-  const radius = 82
-  const arcLen = Math.PI * radius
-  const dashOffset = arcLen * (1 - result.index / 100)
-  const isDefaultBedroom = matchedPreset?.label === RISK_SCENARIOS[0].label
+  const isDefaultBedroom =
+    rh === RISK_SCENARIOS[0].rh &&
+    temp === RISK_SCENARIOS[0].temp &&
+    hours === RISK_SCENARIOS[0].hours
 
-  const activeTrend = trend.pts[selectedDayIdx] ?? trend.pts[0]
-  const activeTrendBand: Band =
-    activeTrend.risk >= 75 ? 'Act' : activeTrend.risk >= 50 ? 'Watch' : 'Safe'
+  // 48-hour oscilloscope trajectory geometry
+  const W = 520
+  const H = 132
+  const padX = 14
+  const padY = 14
+  const plotW = W - padX * 2
+  const plotH = H - padY * 2
+  const xForH = (h: number) => padX + ((h - 1) / 47) * plotW
+  const yForS = (s: number) => padY + (1 - s / 100) * plotH
+
+  const linePath = curve
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xForH(p.hr).toFixed(1)} ${yForS(p.sc).toFixed(1)}`)
+    .join(' ')
+  const areaPath = `${linePath} L ${xForH(48).toFixed(1)} ${(padY + plotH).toFixed(1)} L ${xForH(1).toFixed(1)} ${(padY + plotH).toFixed(1)} Z`
+
+  const basicY = yForS(result.basicSwitchOn ? 92 : 6)
+  const curX = xForH(hours)
+  const curY = yForS(result.index)
+  const gaugeAngle = -112 + (result.index / 100) * 224
+
+  // 30-day illustrative Bedroom trend geometry
+  const TW = 460
+  const TH = 114
+  const txFor = (day: number) => 18 + ((day - 1) / 29) * (TW - 36)
+  const tyFor = (risk: number) => 14 + (1 - risk / 100) * (TH - 28)
+  const trendPath = TREND_DAYS.map(
+    (p, i) => `${i === 0 ? 'M' : 'L'} ${txFor(p.day).toFixed(1)} ${tyFor(p.risk).toFixed(1)}`,
+  ).join(' ')
+  const trendArea = `${trendPath} L ${txFor(30).toFixed(1)} ${(TH - 14).toFixed(1)} L ${txFor(1).toFixed(1)} ${(TH - 14).toFixed(1)} Z`
+  const activeTrend = TREND_DAYS[selectedDayIdx]
+  const activeTrendBand = bandForScore(activeTrend.risk)
 
   return (
     <section
       id="v2-simulator"
-      className="border-b border-[#d5e2f0] bg-white py-14 lg:py-18"
+      className="border-b border-[#111419]/12 bg-[#f5f4f0] py-16 lg:py-22"
     >
       <div className="v2-shell">
-        {/* Header */}
+        {/* Top Swiss Editorial Intro */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="flex flex-wrap items-end justify-between gap-6"
+          className="grid gap-8 lg:grid-cols-12 lg:items-end"
         >
-          <div className="max-w-[620px]">
-            <p className="text-[12.5px] font-medium text-[#364e68]">
-              Interactive Risk Lab
-              <span className="mx-2 text-[#8ca3be]" aria-hidden="true">·</span>
-              Live psychrometric model
+          <div className="lg:col-span-8">
+            <p className="font-mono text-[12px] tracking-[0.02em] text-[#4b5260]">
+              <span>01</span>
+              <span className="mx-2 text-[#a0a6b1]" aria-hidden="true">/</span>
+              <span>Psychrometric Risk Lab</span>
             </p>
-            <h2 className="mt-2 text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1.06] font-bold text-[#15385e]">
+            <h2 className="mt-3 text-[clamp(2.1rem,3.8vw,3.3rem)] leading-[1.04] font-bold text-[#111419]">
               Score the pattern, not a single spike.
             </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.6] text-[#425a75]">
-              A hot shower pushes humidity high for minutes. Mold needs hours. Test a short shower spike against sustained dampness to see how MoldGuard avoids wasted cycles.
+            <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.6] text-[#4b5260]">
+              A hot shower pushes humidity past 80% for minutes. Mold needs sustained hours. Compare a brief shower spike against lingering dampness below.
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={isDefaultBedroom}
-            onClick={() => applyPreset(RISK_SCENARIOS[0].label)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-[13px] font-medium text-[#364e68] whitespace-nowrap shrink-0 transition-colors hover:text-[#15385e] disabled:cursor-default disabled:opacity-50 disabled:hover:text-[#364e68]"
-          >
-            <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
-            Reset to Bedroom
-          </button>
+          <div className="flex lg:col-span-4 lg:justify-end">
+            <button
+              type="button"
+              disabled={isDefaultBedroom}
+              onClick={() => applyPreset(RISK_SCENARIOS[0].label)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#111419]/16 bg-white px-3.5 text-[13px] font-medium text-[#111419] whitespace-nowrap shrink-0 transition-colors hover:border-[#111419] disabled:cursor-default disabled:opacity-45"
+            >
+              <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              <span>Reset to Bedroom</span>
+            </button>
+          </div>
         </motion.div>
 
-        {/* Unified Precision Instrument Panel */}
+        {/* Machined Braun / Teenage Engineering Laboratory Instrument Deck */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.14 }}
-          transition={{ duration: 0.48, ease: EASE }}
-          className="mt-7 overflow-hidden rounded-[20px] border border-[#d5e2f0] bg-[#f7fbff]/60"
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.46, ease: EASE }}
+          className="mt-9 border border-[#111419]/14 bg-white"
         >
-          {/* Console top bar: 4 room presets + 1-tap Shower Spike proof preset + 65% compare toggle */}
-          <div className="flex flex-col gap-3 border-b border-[#e3ecf7] bg-[#eaf2fc]/55 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
+          {/* Instrument top rail: 5 room presets + 65% switch comparison toggle */}
+          <div className="flex flex-col gap-3 border-b border-[#111419]/12 bg-[#eceae4]/65 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
             <div
               role="tablist"
               aria-label="Room presets"
-              className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center"
+              className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
             >
               {LAB_PRESETS.map((s) => {
                 const active = matchedPreset?.label === s.label
@@ -204,24 +183,17 @@ export default function RiskSimulator({ initialPreset, onBandChange }: Props) {
                     type="button"
                     aria-selected={active}
                     onClick={() => applyPreset(s.label)}
-                    className={`relative min-h-[44px] rounded-[8px] px-3.5 py-2 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative min-h-[44px] rounded-[4px] px-3.5 py-2 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isSpike ? 'col-span-2 sm:col-span-1' : ''
                     } ${
                       active
-                        ? 'text-white'
+                        ? 'bg-[#111419] text-[#f4f3ef]'
                         : isSpike
-                          ? 'border border-[#1d4ed8]/30 bg-white/80 text-[#1d4ed8] hover:border-[#1d4ed8] hover:text-[#15385e]'
-                          : 'text-[#425a75] hover:text-[#15385e]'
+                          ? 'border border-[#1d4ed8]/35 bg-white text-[#1d4ed8] hover:border-[#1d4ed8]'
+                          : 'text-[#4b5260] hover:bg-white/75 hover:text-[#111419]'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="v2-risk-preset-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-[8px] bg-[#15385e]"
-                      />
-                    )}
-                    <span className="relative z-10">{s.label}</span>
+                    <span>{s.label}</span>
                   </button>
                 )
               })}
@@ -234,122 +206,125 @@ export default function RiskSimulator({ initialPreset, onBandChange }: Props) {
               className={`min-h-[44px] w-fit border-b-2 px-1 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                 showCompare
                   ? 'border-[#1d4ed8] text-[#1d4ed8]'
-                  : 'border-transparent text-[#425a75] hover:text-[#15385e]'
+                  : 'border-transparent text-[#4b5260] hover:text-[#111419]'
               }`}
             >
               {showCompare ? 'Comparing 65% switch' : 'Compare 65% switch'}
             </button>
           </div>
 
-          {/* Open two-column split */}
-          <div className="grid lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)]">
-            {/* Left: tactile sliders + basic switch vs MoldGuard logic */}
-            <div className="flex flex-col justify-between p-6 lg:border-r lg:border-[#e3ecf7] lg:p-8">
-              <div className="space-y-6">
+          {/* Main Instrument Split: Left Machined Faders / Right Live Readout & 48h Oscilloscope */}
+          <div className="grid lg:grid-cols-12">
+            {/* Left 6 cols: Tactile Faders + Side-by-Side Logic Verdict */}
+            <div className="flex flex-col justify-between p-6 lg:col-span-6 lg:border-r lg:border-[#111419]/12 lg:p-8">
+              <div className="space-y-8">
+                {/* Relative Humidity */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-rh" className="text-[14.5px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-rh" className="text-[14px] font-medium text-[#111419]">
                       Relative humidity
                     </label>
                     <output
                       htmlFor="v2-rh"
-                      className="v2-tabular font-mono text-[20px] font-semibold text-[#1d4ed8]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#111419]"
                     >
-                      {rh}% <span className="text-[13px] font-normal text-[#425a75]">RH</span>
+                      {rh}%
+                      <span className="ml-1.5 text-[12px] font-normal text-[#4b5260]">RH</span>
                     </output>
                   </div>
-                  <div className="relative mt-2.5 flex min-h-[28px] items-center">
-                    <span
-                      aria-hidden="true"
-                      style={{ left: `${((65 - 35) / (95 - 35)) * 100}%` }}
-                      className="pointer-events-none absolute top-1/2 h-3.5 w-[2px] -translate-y-1/2 rounded-full bg-[#425a75]/45"
-                    />
+                  <div className="relative mt-4 flex h-[34px] items-center">
+                    {showCompare && (
+                      <span
+                        aria-hidden="true"
+                        style={{ left: `${((65 - 35) / 60) * 100}%` }}
+                        className="pointer-events-none absolute top-1/2 h-4 w-[1.5px] -translate-y-1/2 bg-[#111419]/40"
+                      />
+                    )}
                     <input
                       id="v2-rh"
                       type="range"
                       min={35}
                       max={95}
+                      step={1}
                       value={rh}
-                      style={pctStyle(rh, 35, 95)}
-                      onChange={(e) => {
-                        setPreset(null)
-                        setRh(Number(e.target.value))
-                      }}
+                      onChange={(e) => setRh(Number(e.target.value))}
+                      aria-valuetext={`${rh} percent relative humidity`}
                       className="v2-slider"
+                      style={{ '--v2-pct': `${((rh - 35) / 60) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between text-[12px] text-[#425a75]">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#4b5260] v2-tabular">
                     <span>35% dry</span>
-                    <span>65% switch point</span>
+                    <span>65% basic switch</span>
                     <span>95% saturated</span>
                   </div>
                 </div>
 
+                {/* Room Temperature */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-temp" className="text-[14.5px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-temp" className="text-[14px] font-medium text-[#111419]">
                       Room temperature
                     </label>
                     <output
                       htmlFor="v2-temp"
-                      className="v2-tabular font-mono text-[20px] font-semibold text-[#15385e]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#111419]"
                     >
                       {temp}°C
                     </output>
                   </div>
-                  <div className="mt-2.5 flex min-h-[28px] items-center">
+                  <div className="mt-4 flex h-[34px] items-center">
                     <input
                       id="v2-temp"
                       type="range"
                       min={16}
                       max={38}
+                      step={1}
                       value={temp}
-                      style={pctStyle(temp, 16, 38)}
-                      onChange={(e) => {
-                        setPreset(null)
-                        setTemp(Number(e.target.value))
-                      }}
+                      onChange={(e) => setTemp(Number(e.target.value))}
+                      aria-valuetext={`${temp} degrees Celsius`}
                       className="v2-slider"
+                      style={{ '--v2-pct': `${((temp - 16) / 22) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between text-[12px] text-[#425a75]">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#4b5260] v2-tabular">
                     <span>16°C cool</span>
                     <span>26°C mild</span>
                     <span>38°C warm</span>
                   </div>
                 </div>
 
+                {/* Duration Held Damp */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <label htmlFor="v2-hours" className="text-[14.5px] font-medium text-[#15385e]">
+                    <label htmlFor="v2-hours" className="text-[14px] font-medium text-[#111419]">
                       Duration held damp
                     </label>
                     <output
                       htmlFor="v2-hours"
-                      className="v2-tabular font-mono text-[20px] font-semibold text-[#15385e]"
+                      className="v2-tabular font-mono text-[22px] leading-none font-semibold text-[#111419]"
                     >
-                      {hours}{' '}
-                      <span className="text-[13px] font-normal text-[#425a75]">
+                      {hours}
+                      <span className="ml-1.5 text-[12px] font-normal text-[#4b5260]">
                         {hours === 1 ? 'hr' : 'hrs'}
                       </span>
                     </output>
                   </div>
-                  <div className="mt-2.5 flex min-h-[28px] items-center">
+                  <div className="mt-4 flex h-[34px] items-center">
                     <input
                       id="v2-hours"
                       type="range"
                       min={1}
                       max={48}
+                      step={1}
                       value={hours}
-                      style={pctStyle(hours, 1, 48)}
-                      onChange={(e) => {
-                        setPreset(null)
-                        setHours(Number(e.target.value))
-                      }}
+                      onChange={(e) => setHours(Number(e.target.value))}
+                      aria-valuetext={`${hours} ${hours === 1 ? 'hour' : 'hours'} held damp`}
                       className="v2-slider"
+                      style={{ '--v2-pct': `${((hours - 1) / 47) * 100}%` } as CSSProperties}
                     />
                   </div>
-                  <div className="mt-1 flex justify-between text-[12px] text-[#425a75]">
+                  <div className="mt-1 flex justify-between font-mono text-[12px] text-[#4b5260] v2-tabular">
                     <span>1 hr spike</span>
                     <span>24 hrs</span>
                     <span>48 hrs sustained</span>
@@ -357,416 +332,364 @@ export default function RiskSimulator({ initialPreset, onBandChange }: Props) {
                 </div>
               </div>
 
-              {/* Clean hairline comparison between basic 65% switch and MoldGuard */}
+              {/* Clean Hairline Comparison Verdict (Zero Nested Cards) */}
               {showCompare && (
-                <div className="mt-7 border-t border-[#e3ecf7] pt-5">
+                <div className="mt-9 border-t border-[#111419]/12 pt-5">
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-[12px] font-medium text-[#425a75]">Basic 65% switch</p>
+                      <p className="font-mono text-[12px] text-[#4b5260]">Basic 65% switch</p>
                       <p
-                        className="mt-1 text-[16px] font-medium"
-                        style={{ color: result.basicSwitchOn ? '#bf2d2a' : '#364e68' }}
+                        className={`mt-1.5 text-[15px] font-semibold ${
+                          result.basicSwitchOn ? 'text-[#b91c1c]' : 'text-[#4b5260]'
+                        }`}
                       >
                         {result.basicSwitchOn ? 'Fires ON immediately' : 'Stays OFF'}
                       </p>
-                      <p className="mt-1 text-[12px] leading-snug text-[#425a75]">
+                      <p className="mt-1 text-[12.5px] leading-snug text-[#4b5260]">
                         Ignores duration &amp; temperature
                       </p>
                     </div>
-                    <div className="border-l border-[#e3ecf7] pl-6">
-                      <p className="text-[12px] font-medium text-[#1d4ed8]">MoldGuard logic</p>
-                      <p
-                        className="mt-1 text-[16px] font-medium"
-                        style={{ color: accentColor }}
-                      >
+                    <div className="border-l border-[#111419]/12 pl-5">
+                      <p className="font-mono text-[12px] text-[#1d4ed8]">MoldGuard logic</p>
+                      <p className="mt-1.5 text-[15px] font-semibold" style={{ color: meta.color }}>
                         {result.dehumidifier}
                       </p>
-                      <p className="mt-1 text-[12px] leading-snug text-[#425a75]">
+                      <p className="mt-1 text-[12.5px] leading-snug text-[#4b5260]">
                         Weights RH, warmth &amp; hours
                       </p>
                     </div>
                   </div>
-                  <p className="mt-3.5 text-[12.5px] leading-relaxed font-medium text-[#15385e]">
-                    {result.falseTriggerPrevented
-                      ? 'Difference: a basic 65% switch fires on brief humidity; MoldGuard stays calm until dampness persists.'
-                      : result.band === 'Act' && !result.basicSwitchOn
-                        ? 'Difference: warm sustained damp builds risk even below a fixed 65% threshold.'
-                        : result.band === 'Act'
-                          ? 'Difference: both act here, and MoldGuard logs the full trend and dew-point margin.'
-                          : 'Difference: both stay at rest while room conditions sit outside the damp window.'}
+                  <p className="mt-4 text-[13px] leading-relaxed text-[#111419]">
+                    <span className="font-semibold">Verdict: </span>
+                    {result.basicSwitchOn && !moldGuardOn
+                      ? 'a basic 65% switch triggers on brief moisture; MoldGuard waits until dampness persists.'
+                      : moldGuardOn
+                        ? 'sustained warm dampness crosses the risk band — MoldGuard runs the dehumidifier automatically.'
+                        : 'both remain in standby while room air sits outside the mold window.'}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Right: Live Risk Gauge + 48-hour Curve + 4-Metric Psychrometric Strip */}
-            <div
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-              className="flex flex-col justify-between bg-white p-6 lg:p-8"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-[13px] font-medium text-[#364e68]">
-                  {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room profile'}
-                </p>
-                <span
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium"
-                  style={{ color: accentColor }}
-                >
-                  <BandIcon className="size-4" strokeWidth={2} aria-hidden="true" />
-                  {meta.label}
-                </span>
-              </div>
-
-              {/* Semicircular gauge */}
-              <div className="relative mx-auto mt-3 flex w-full max-w-[232px] flex-col items-center">
-                <svg viewBox="0 0 220 124" className="w-full overflow-visible" aria-hidden="true">
-                  <path
-                    d="M 28 112 A 82 82 0 0 1 192 112"
-                    fill="none"
-                    stroke="#e3ecf7"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                  />
-                  <motion.path
-                    d="M 28 112 A 82 82 0 0 1 192 112"
-                    fill="none"
-                    stroke={accentColor}
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                    strokeDasharray={arcLen}
-                    animate={{ strokeDashoffset: dashOffset }}
-                    transition={{ type: 'spring', stiffness: 180, damping: 26 }}
-                  />
-                </svg>
-
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center">
-                  <motion.span
-                    key={result.index}
-                    initial={{ opacity: 0.6, y: 3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.16 }}
-                    className="v2-tabular font-display text-[50px] leading-none font-bold text-[#15385e]"
+            {/* Right 6 cols: Monumental Risk Index Dial + 48h Trajectory + 4-Metric Telemetry Strip */}
+            <div className="flex flex-col justify-between border-t border-[#111419]/12 bg-[#faf9f6] p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[12px] text-[#4b5260]">
+                    {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room reading'}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[13px] font-semibold"
+                    style={{ color: meta.color, backgroundColor: meta.bg }}
                   >
-                    {result.index}
-                  </motion.span>
-                  <span className="mt-1 text-[12px] text-[#425a75]">Risk index · out of 100</span>
-                </div>
-              </div>
-
-              {/* Live 48-hour progression chart */}
-              <div className="mt-5 border-t border-[#e3ecf7] pt-4">
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="font-medium text-[#15385e]">48-hour risk trajectory</span>
-                  <span className="flex items-center gap-3 text-[#425a75]">
-                    <span className="inline-flex items-center gap-1">
-                      <span
-                        className="inline-block h-[2px] w-3 rounded-full"
-                        style={{ backgroundColor: accentColor }}
-                      />
-                      MoldGuard
-                    </span>
-                    {showCompare && (
-                      <span className="inline-flex items-center gap-1">
-                        <span className="inline-block w-3 border-t border-dashed border-[#425a75]" />
-                        65% switch
-                      </span>
-                    )}
+                    <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                    <span>{result.band}</span>
                   </span>
                 </div>
 
-                <svg
-                  viewBox={`0 0 ${chart.w} ${chart.h}`}
-                  className="mt-2 aspect-[360/114] w-full overflow-visible"
-                  role="img"
-                  aria-label={`48-hour risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours`}
-                >
-                  <rect
-                    x={chart.padX}
-                    y={12}
-                    width={chart.usableW}
-                    height={chart.actY - 12}
-                    fill="#bf2d2a"
-                    fillOpacity="0.06"
-                  />
-                  <rect
-                    x={chart.padX}
-                    y={chart.actY}
-                    width={chart.usableW}
-                    height={chart.watchY - chart.actY}
-                    fill="#9c6200"
-                    fillOpacity="0.05"
-                  />
-                  <line
-                    x1={chart.padX}
-                    y1={chart.actY}
-                    x2={chart.padX + chart.usableW}
-                    y2={chart.actY}
-                    stroke="#bf2d2a"
-                    strokeOpacity="0.35"
-                    strokeDasharray="3 3"
-                  />
-                  <line
-                    x1={chart.padX}
-                    y1={chart.watchY}
-                    x2={chart.padX + chart.usableW}
-                    y2={chart.watchY}
-                    stroke="#9c6200"
-                    strokeOpacity="0.35"
-                    strokeDasharray="3 3"
-                  />
-                  <text
-                    x={chart.padX + chart.usableW - 2}
-                    y={chart.actY - 3}
-                    textAnchor="end"
-                    fill="#bf2d2a"
-                    fontSize="12"
-                    fontFamily="var(--font-mono)"
+                {/* Precision Radial Index Readout */}
+                <div className="mt-4 flex flex-col items-center">
+                  <svg
+                    viewBox="0 0 240 136"
+                    className="h-auto w-[228px] max-w-full"
+                    aria-hidden="true"
                   >
-                    Act 75
-                  </text>
-                  <text
-                    x={chart.padX + chart.usableW - 2}
-                    y={chart.watchY - 3}
-                    textAnchor="end"
-                    fill="#9c6200"
-                    fontSize="12"
-                    fontFamily="var(--font-mono)"
-                  >
-                    Watch 50
-                  </text>
-
-                  {showCompare && (
-                    <line
-                      x1={chart.padX}
-                      y1={chart.basicY}
-                      x2={chart.padX + chart.usableW}
-                      y2={chart.basicY}
-                      stroke="#425a75"
-                      strokeOpacity="0.6"
-                      strokeWidth="1.4"
-                      strokeDasharray="4 4"
+                    <path
+                      d={describeArc(120, 114, 88, -112, 112)}
+                      fill="none"
+                      stroke="#e2e0d8"
+                      strokeWidth="12"
+                      strokeLinecap="butt"
                     />
-                  )}
+                    <path
+                      d={describeArc(120, 114, 88, -112, Math.max(-108, gaugeAngle))}
+                      fill="none"
+                      stroke={meta.color}
+                      strokeWidth="12"
+                      strokeLinecap="butt"
+                      className="transition-[stroke] duration-200"
+                    />
+                  </svg>
+                  <div className="-mt-[62px] text-center" aria-live="polite" aria-atomic="true">
+                    <span className="sr-only">
+                      Mold Risk Index {result.index} out of 100, {result.band} band, dehumidifier {result.dehumidifier}.
+                    </span>
+                    <div className="v2-tabular font-display text-[50px] leading-none font-bold text-[#111419]">
+                      {result.index}
+                    </div>
+                    <div className="mt-3 font-mono text-[12px] text-[#4b5260]">
+                      Risk index · out of 100
+                    </div>
+                  </div>
+                </div>
 
-                  <path d={chart.areaPath} fill={accentColor} fillOpacity="0.1" />
-                  <path
-                    d={chart.linePath}
-                    fill="none"
-                    stroke={accentColor}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                {/* 48-Hour Oscilloscope Trajectory */}
+                <div className="mt-7 border-t border-[#111419]/10 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <span className="font-mono font-medium text-[#111419]">48-hour risk trajectory</span>
+                    <div className="flex items-center gap-4 text-[#4b5260]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-[2px] w-3.5" style={{ backgroundColor: meta.color }} />
+                        MoldGuard
+                      </span>
+                      {showCompare && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[#4b5260]" />
+                          65% switch
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-                  <line
-                    x1={chart.markerX}
-                    y1={12}
-                    x2={chart.markerX}
-                    y2={chart.h - 12}
-                    stroke="#15385e"
-                    strokeOpacity="0.24"
-                    strokeDasharray="2 3"
-                  />
-                  <circle
-                    cx={chart.markerX}
-                    cy={chart.markerY}
-                    r="5.5"
-                    fill={accentColor}
-                    stroke="#ffffff"
-                    strokeWidth="2.5"
-                  />
-                </svg>
+                  <svg
+                    viewBox={`0 0 ${W} ${H}`}
+                    className="mt-2.5 h-[132px] w-full overflow-visible"
+                    role="img"
+                    aria-label={`48-hour risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours`}
+                  >
+                    <rect
+                      x={padX}
+                      y={padY}
+                      width={plotW}
+                      height={yForS(75) - padY}
+                      fill="rgba(185, 28, 28, 0.05)"
+                    />
+                    <rect
+                      x={padX}
+                      y={yForS(75)}
+                      width={plotW}
+                      height={yForS(50) - yForS(75)}
+                      fill="rgba(156, 90, 0, 0.05)"
+                    />
+                    <line
+                      x1={padX}
+                      x2={W - padX}
+                      y1={yForS(75)}
+                      y2={yForS(75)}
+                      stroke="rgba(185, 28, 28, 0.35)"
+                      strokeDasharray="3 4"
+                    />
+                    <line
+                      x1={padX}
+                      x2={W - padX}
+                      y1={yForS(50)}
+                      y2={yForS(50)}
+                      stroke="rgba(156, 90, 0, 0.35)"
+                      strokeDasharray="3 4"
+                    />
+                    <text
+                      x={W - padX - 4}
+                      y={yForS(75) - 4}
+                      textAnchor="end"
+                      fill="#b91c1c"
+                      fontSize="12"
+                      fontFamily="var(--font-mono)"
+                    >
+                      Act 75
+                    </text>
+                    <text
+                      x={W - padX - 4}
+                      y={yForS(50) + 12}
+                      textAnchor="end"
+                      fill="#9c5a00"
+                      fontSize="12"
+                      fontFamily="var(--font-mono)"
+                    >
+                      Watch 50
+                    </text>
 
-                <div className="flex justify-between text-[12px] text-[#425a75] v2-tabular">
-                  <span>1h</span>
-                  <span>12h</span>
-                  <span>24h</span>
-                  <span>36h</span>
-                  <span>48h</span>
+                    {showCompare && (
+                      <line
+                        x1={padX}
+                        x2={W - padX}
+                        y1={basicY}
+                        y2={basicY}
+                        stroke="#4b5260"
+                        strokeWidth="1.5"
+                        strokeDasharray="5 4"
+                      />
+                    )}
+
+                    <path d={areaPath} fill={meta.color} fillOpacity="0.1" />
+                    <path
+                      d={linePath}
+                      fill="none"
+                      stroke={meta.color}
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+
+                    <line
+                      x1={curX}
+                      x2={curX}
+                      y1={padY}
+                      y2={padY + plotH}
+                      stroke="rgba(17, 20, 25, 0.25)"
+                      strokeDasharray="2 3"
+                    />
+                    <circle cx={curX} cy={curY} r="5.5" fill={meta.color} stroke="#ffffff" strokeWidth="2.2" />
+                  </svg>
+
+                  <div className="flex justify-between px-3 font-mono text-[12px] text-[#4b5260] v2-tabular">
+                    <span>1h</span>
+                    <span>12h</span>
+                    <span>24h</span>
+                    <span>36h</span>
+                    <span>48h</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Live 4-metric psychrometric readout strip */}
-              <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[#e3ecf7] pt-4 sm:grid-cols-4">
+              {/* 4-Metric Psychrometric Telemetry Bar */}
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#111419]/12 pt-4 sm:grid-cols-4">
                 <div>
-                  <dt className="text-[12px] text-[#425a75]">Dew point</dt>
-                  <dd className="mt-0.5 v2-tabular font-mono text-[16px] font-semibold text-[#15385e]">
-                    {result.dewPointC}°C
-                  </dd>
+                  <p className="font-mono text-[12px] text-[#4b5260]">Dew point</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[#111419]">
+                    {result.dewPointC.toFixed(1)}°C
+                  </p>
                 </div>
-                <div className="border-l border-[#e3ecf7] pl-4">
-                  <dt className="text-[12px] text-[#425a75]">Dew margin</dt>
-                  <dd
-                    className="mt-0.5 v2-tabular font-mono text-[16px] font-semibold"
-                    style={{ color: belowDew ? '#bf2d2a' : '#15385e' }}
-                  >
-                    {result.dewMargin > 0 ? `+${result.dewMargin}°C` : `${result.dewMargin}°C`}
-                  </dd>
+                <div className="border-l border-[#111419]/12 pl-3">
+                  <p className="font-mono text-[12px] text-[#4b5260]">Dew margin</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[#111419]">
+                    {result.dewMargin >= 0 ? '+' : ''}
+                    {result.dewMargin.toFixed(1)}°C
+                  </p>
                 </div>
-                <div className="sm:border-l sm:border-[#e3ecf7] sm:pl-4">
-                  <dt className="text-[12px] text-[#425a75]">Dehumidifier</dt>
-                  <dd
-                    className="mt-0.5 text-[14.5px] font-medium"
-                    style={{ color: accentColor }}
-                  >
+                <div className="sm:border-l sm:border-[#111419]/12 sm:pl-3">
+                  <p className="font-mono text-[12px] text-[#4b5260]">Dehumidifier</p>
+                  <p className="mt-1 text-[14.5px] font-semibold" style={{ color: meta.color }}>
                     {result.dehumidifier}
-                  </dd>
+                  </p>
                 </div>
-                <div className="border-l border-[#e3ecf7] pl-4">
-                  <dt className="text-[12px] text-[#425a75]">1 L tank est.</dt>
-                  <dd className="mt-0.5 v2-tabular font-mono text-[13.5px] font-medium text-[#15385e]">
+                <div className="border-l border-[#111419]/12 pl-3">
+                  <p className="font-mono text-[12px] text-[#4b5260]">1 L tank est.</p>
+                  <p className="mt-1 v2-tabular font-mono text-[14px] font-semibold text-[#111419]">
                     {result.estTankDays}
-                  </dd>
+                  </p>
                 </div>
-              </dl>
+              </div>
 
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={result.note}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18 }}
-                  className="mt-4 border-t border-[#e3ecf7] pt-3.5 text-[13.5px] leading-[1.58] text-[#364e68]"
-                >
-                  {result.note}
-                </motion.p>
-              </AnimatePresence>
+              <p className="mt-4 border-t border-[#111419]/10 pt-3.5 text-[13.5px] leading-relaxed text-[#4b5260]">
+                {result.note}
+              </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Compact Asymmetric Proof Band: Interactive 30-day Bedroom Trend + 4 Real-Room Problem Truths */}
-        <div className="mt-12 grid gap-10 border-t border-[#e3ecf7] pt-11 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
-          {/* Interactive 30-day illustrative Bedroom trend */}
-          <div>
-            <p className="text-[12.5px] font-medium text-[#364e68]">
-              {WHAT_IT_DOES.analytics.sample} · {WHAT_IT_DOES.analytics.rangeNote}
-            </p>
-            <h3 className="mt-1.5 text-[22px] leading-[1.18] text-[#15385e]">
-              {WHAT_IT_DOES.analytics.title}
-            </h3>
-            <p className="mt-2 text-[14.5px] leading-[1.6] text-[#425a75]">
-              {WHAT_IT_DOES.analytics.body}
-            </p>
-
-            <div className="mt-5 border-t border-[#e3ecf7] pt-4">
-              <div className="flex items-baseline justify-between gap-3 text-[13px] v2-tabular">
-                <span className="font-medium text-[#15385e]">
-                  Day {activeTrend.day} · {activeTrend.rh}% RH
-                </span>
-                <span
-                  className="font-mono font-medium"
-                  style={{ color: BAND_INK[activeTrendBand] }}
-                >
-                  {activeTrend.risk}/100 {activeTrendBand}
-                </span>
+        {/* Grounded Architectural Proof Band: 30-Day Bedroom Log + 4 Unboxed Problem Truths */}
+        <div className="mt-12 grid gap-10 border-t border-[#111419]/12 pt-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left 5 cols: Interactive 30-Day Illustrative Bedroom Log */}
+          <div className="lg:col-span-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <div>
+                <p className="font-mono text-[12px] text-[#4b5260]">30-day illustrative log · Bedroom</p>
+                <h3 className="mt-1 text-[20px] font-[650] text-[#111419]">
+                  A single damp week builds risk slowly.
+                </h3>
               </div>
+              <span
+                className="font-mono text-[12.5px] font-semibold v2-tabular"
+                style={{ color: BAND_META[activeTrendBand].color }}
+              >
+                Day {activeTrend.day} · {activeTrend.risk} {activeTrendBand}
+              </span>
+            </div>
 
+            <div className="mt-4 border border-[#111419]/12 bg-white p-4">
               <svg
-                viewBox={`0 0 ${trend.w} ${trend.h}`}
-                className="mt-2 aspect-[420/112] w-full overflow-visible"
+                viewBox={`0 0 ${TW} ${TH}`}
+                className="h-[114px] w-full overflow-visible"
                 role="group"
                 aria-label="Illustrative 30-day Bedroom mold risk trend. Hover, tap, or focus points to inspect daily readings."
               >
                 <line
-                  x1={activeTrend.x}
-                  y1={12}
-                  x2={activeTrend.x}
-                  y2={trend.h - 12}
-                  stroke="#15385e"
-                  strokeOpacity="0.2"
-                  strokeDasharray="3 3"
+                  x1={18}
+                  x2={TW - 18}
+                  y1={tyFor(75)}
+                  y2={tyFor(75)}
+                  stroke="rgba(185, 28, 28, 0.3)"
+                  strokeDasharray="3 4"
                 />
                 <line
-                  x1={trend.padX}
-                  y1={trend.watchY}
-                  x2={trend.w - trend.padX}
-                  y2={trend.watchY}
-                  stroke="#9c6200"
-                  strokeOpacity="0.34"
-                  strokeDasharray="4 4"
+                  x1={18}
+                  x2={TW - 18}
+                  y1={tyFor(50)}
+                  y2={tyFor(50)}
+                  stroke="rgba(156, 90, 0, 0.3)"
+                  strokeDasharray="3 4"
                 />
-                <text
-                  x={trend.w - trend.padX}
-                  y={trend.watchY - 4}
-                  textAnchor="end"
-                  fill="#9c6200"
-                  fontSize="12"
-                  fontFamily="var(--font-mono)"
-                >
-                  Watch 50
-                </text>
-                <path d={trend.area} fill="#1d4ed8" fillOpacity="0.09" />
+                <path d={trendArea} fill="#1d4ed8" fillOpacity="0.08" />
                 <path
-                  d={trend.line}
+                  d={trendPath}
                   fill="none"
-                  stroke="#1d4ed8"
-                  strokeWidth="2.4"
+                  stroke="#111419"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                {trend.pts.map((p) => {
-                  const active = p.idx === selectedDayIdx
-                  const band: Band = p.risk >= 75 ? 'Act' : p.risk >= 50 ? 'Watch' : 'Safe'
+                {TREND_DAYS.map((p, i) => {
+                  const cx = txFor(p.day)
+                  const cy = tyFor(p.risk)
+                  const on = i === selectedDayIdx
+                  const b = bandForScore(p.risk)
+                  const col = BAND_META[b].color
                   return (
                     <g key={p.day}>
                       <circle
-                        cx={p.x}
-                        cy={p.y}
-                        r={active ? 6 : 3.5}
-                        fill={active ? BAND_INK[band] : '#ffffff'}
-                        stroke={active ? '#ffffff' : '#1d4ed8'}
-                        strokeWidth={active ? 2.5 : 1.75}
-                        className="pointer-events-none"
-                      />
-                      <circle
-                        cx={p.x}
-                        cy={p.y}
-                        r={14}
+                        cx={cx}
+                        cy={cy}
+                        r={16}
                         fill="transparent"
+                        className="cursor-pointer"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Day ${p.day}: ${p.rh}% RH, risk ${p.risk}/100 ${band}`}
-                        className="cursor-pointer outline-none focus-visible:stroke-[#1d4ed8] focus-visible:stroke-[1.5]"
-                        onMouseEnter={() => setSelectedDayIdx(p.idx)}
-                        onFocus={() => setSelectedDayIdx(p.idx)}
-                        onClick={() => setSelectedDayIdx(p.idx)}
+                        aria-label={`Day ${p.day}: ${p.rh}% RH, risk ${p.risk}/100 ${b}`}
+                        onMouseEnter={() => setSelectedDayIdx(i)}
+                        onFocus={() => setSelectedDayIdx(i)}
+                        onClick={() => setSelectedDayIdx(i)}
                         onKeyDown={(e) => {
-                          if (e.key === 'ArrowRight') {
+                          if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault()
-                            setSelectedDayIdx((idx) => Math.min(trend.pts.length - 1, idx + 1))
-                          } else if (e.key === 'ArrowLeft') {
-                            e.preventDefault()
-                            setSelectedDayIdx((idx) => Math.max(0, idx - 1))
+                            setSelectedDayIdx(i)
                           }
                         }}
+                      />
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={on ? 5.5 : 3.5}
+                        fill={on ? col : '#ffffff'}
+                        stroke={col}
+                        strokeWidth={on ? 2.2 : 1.8}
+                        className="pointer-events-none"
                       />
                     </g>
                   )
                 })}
               </svg>
-
-              <div className="flex justify-between text-[12px] text-[#425a75] v2-tabular">
+              <div className="mt-2 flex items-center justify-between font-mono text-[12px] text-[#4b5260] v2-tabular">
                 <span>Day 1</span>
-                <span>Day 10</span>
-                <span>Day 20</span>
+                <span>Day {activeTrend.day}: {activeTrend.rh}% RH</span>
                 <span>Day 30</span>
               </div>
             </div>
           </div>
 
-          {/* 4 grounded damp-room problem truths (clean typographic grid, zero AI stock photos) */}
-          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {PROBLEM.items.map((item) => (
-              <div key={item.n} className="border-t border-[#d5e2f0] pt-4">
-                <span className="v2-tabular font-mono text-[12px] font-medium text-[#1d4ed8]">
-                  {item.n}
-                </span>
-                <h3 className="mt-1.5 text-[16.5px] leading-snug text-[#15385e]">{item.title}</h3>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-[#425a75]">{item.body}</p>
+          {/* Right 7 cols: 2×2 Swiss Hairline Grid of Grounded Problem Truths */}
+          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-7">
+            {PROBLEM.items.map((item, idx) => (
+              <div
+                key={item.title}
+                className="border-t border-[#111419]/12 pt-4"
+              >
+                <p className="font-mono text-[12px] text-[#1d4ed8]">0{idx + 1}</p>
+                <h3 className="mt-1.5 text-[16.5px] leading-snug font-[650] text-[#111419]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[#4b5260]">
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>

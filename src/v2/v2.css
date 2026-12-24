@@ -1,24 +1,25 @@
-/* Isolated /v2 Redesign System — anchored directly to MoldGuard's main palette:
-   ice-blue #eaf2fc · soft white #f7fbff · crisp white #ffffff
-   deep navy #15385e · deeper navy #0f2747 · cobalt accent #1d4ed8.
-   Strictly scoped to .mg-v2 so zero styling leaks onto the main site. */
+/* Isolated /v2 Swiss Industrial Hardware Design System
+   Dieter Rams × Teenage Engineering × Gallery Editorial discipline:
+   Warm mineral paper #F5F4F0 · Machined stone #ECEAE4 · Gallery white #FFFFFF
+   Matte obsidian #0B0E13 · Graphite ink #111419 · Precision signal cobalt #1D4ED8.
+   Strictly scoped to .mg-v2 so zero styling leaks onto the main site (/). */
 
 .mg-v2 {
-  --v2-paper: #eaf2fc;
-  --v2-paper-soft: #f7fbff;
+  --v2-paper: #f5f4f0;
+  --v2-stone: #eceae4;
   --v2-white: #ffffff;
-  --v2-deep: #15385e;
-  --v2-deeper: #0f2747;
-  --v2-line: #d5e2f0;
-  --v2-line-hi: #b5cae2;
-  --v2-ink: #15385e;
-  --v2-ink-2: #425a75;
-  --v2-ink-3: #364e68;
+  --v2-obsidian: #0b0e13;
+  --v2-obsidian-elev: #12161e;
+  --v2-line: rgba(17, 20, 25, 0.12);
+  --v2-line-hi: rgba(17, 20, 25, 0.28);
+  --v2-ink: #111419;
+  --v2-ink-2: #4b5260;
+  --v2-ink-3: #363c48;
   --v2-accent: #1d4ed8;
-  --v2-on-dark: #eaf2fc;
-  --v2-on-dark-2: #a8bcd4;
+  --v2-on-dark: #f4f3ef;
+  --v2-on-dark-2: #b4bac6;
 
-  background: var(--v2-paper-soft);
+  background: var(--v2-paper);
   color: var(--v2-ink);
   font-family: var(--font-sans);
   min-height: 100svh;
@@ -30,23 +31,22 @@
   scroll-margin-top: 64px;
 }
 
-/* Match the exact shipped Bricolage Grotesque font weights (500 / 650 / 700).
-   tokens.css sets font-synthesis-weight: none, so font-semibold (600) fell back to 500! */
+/* Shipped Bricolage Grotesque weights (500 / 650 / 700) — Swiss architectural tracking */
 .mg-v2 h1,
 .mg-v2 h2 {
   font-family: var(--font-display);
-  color: var(--v2-deep);
+  color: var(--v2-ink);
   font-weight: 700;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.036em;
   text-wrap: balance;
 }
 
 .mg-v2 h3,
 .mg-v2 h4 {
   font-family: var(--font-display);
-  color: var(--v2-deep);
+  color: var(--v2-ink);
   font-weight: 650;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.024em;
   text-wrap: balance;
 }
 
@@ -54,58 +54,44 @@
 .mg-v2 .v2-dark h2,
 .mg-v2 .v2-dark h3,
 .mg-v2 .v2-dark h4 {
-  color: #f4f8ff;
+  color: #f4f3ef;
 }
 
 .mg-v2 .v2-shell {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1320px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4.5vw, 56px);
+  padding-inline: clamp(20px, 4.2vw, 56px);
 }
 
 .mg-v2 .v2-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Calibrated cool slate-ice backdrop behind the warm ivory 3D MoldGuard assembly.
-   Eliminates the white-on-white washout noted in DeviceScene.tsx comments. */
-.mg-v2 .v2-model-stage {
-  background: radial-gradient(
-    72% 64% at 50% 46%,
-    #eef4fb 0%,
-    #d4e3f3 58%,
-    #b7cee7 100%
-  );
-}
-
-/* Flagship sapphire-slate studio cyclorama for high-contrast industrial 3D hardware presentation.
-   Soft overhead cove light + cool horizon glow gives crisp 3-plane tonal separation. */
+/* Matte Obsidian Architectural Cyclorama — clean overhead studio softbox falloff, zero neon glow */
 .mg-v2 .v2-studio-stage {
   background:
-    radial-gradient(62% 52% at 50% 42%, rgba(56, 118, 196, 0.36) 0%, rgba(19, 48, 86, 0.14) 55%, transparent 82%),
-    radial-gradient(88% 36% at 50% 96%, rgba(102, 162, 232, 0.18) 0%, transparent 72%),
-    linear-gradient(180deg, #0b1b2f 0%, #102642 46%, #0c1f37 78%, #071323 100%);
+    radial-gradient(64% 52% at 50% 44%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 52%, transparent 80%),
+    radial-gradient(82% 30% at 50% 96%, rgba(200, 212, 232, 0.06) 0%, transparent 72%),
+    linear-gradient(180deg, #0b0e13 0%, #10141c 52%, #0a0d12 100%);
 }
 
-/* Crisp ice-silver daylight cyclorama aligned directly with MoldGuard's light editorial palette. */
+/* Crisp Mineral-Stone Gallery Daylight Cyclorama (Braun / Teenage Engineering catalog look) */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(62% 52% at 50% 42%, #ffffff 0%, rgba(235, 243, 252, 0.92) 48%, rgba(203, 221, 242, 0.65) 100%),
-    radial-gradient(90% 34% at 50% 94%, rgba(255, 255, 255, 0.85) 0%, transparent 70%),
-    linear-gradient(180deg, #e5eef9 0%, #eef4fc 50%, #d2e1f2 82%, #c3d5ea 100%);
+    radial-gradient(66% 54% at 50% 42%, #ffffff 0%, rgba(245, 244, 240, 0.94) 50%, rgba(226, 224, 216, 0.72) 100%),
+    radial-gradient(88% 30% at 50% 94%, rgba(255, 255, 255, 0.8) 0%, transparent 70%),
+    linear-gradient(180deg, #eeece6 0%, #f5f4f0 48%, #e2dfd7 100%);
 }
 
-/* Canvas and R3F wrapper divs always inherit V2DeviceViewer's touch-action so 2-finger pinch
-   zooms the 3D model while 1-finger vertical scroll still glides past the viewer when unarmed. */
+/* Canvas and R3F wrappers inherit V2DeviceViewer touch-action for 2-finger pinch + 1-finger scroll */
 .mg-v2 [data-model-loaded] > div,
 .mg-v2 [data-model-loaded] > div > div,
 .mg-v2 [data-model-loaded] canvas {
   touch-action: inherit;
 }
 
-/* Always-readable numbered 3D hotspot pins (overrides legacy dot-only .hotspot-pin inside /v2).
-   Zero backdrop-blur over WebGL so compositing stays razor crisp on every GPU. */
+/* Precision numbered 3D hotspot pins — 44px hit target, zero backdrop-blur over WebGL */
 .mg-v2 .v2-hotspot-btn {
   position: relative;
   display: grid;
@@ -123,42 +109,41 @@
   width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
-  color: #f4f8ff;
-  background: rgba(11, 28, 49, 0.94);
-  border: 1.5px solid rgba(147, 197, 253, 0.8);
-  box-shadow: 0 4px 14px rgba(4, 12, 24, 0.45);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease,
-    border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  color: #f4f3ef;
+  background: rgba(14, 18, 25, 0.94);
+  border: 1px solid rgba(244, 243, 239, 0.42);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease,
+    border-color 150ms ease, color 150ms ease;
 }
 
 .mg-v2 .v2-hotspot-pin[data-backdrop='daylight'] {
-  color: #0f2747;
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(21, 56, 94, 0.45);
-  box-shadow: 0 4px 12px rgba(15, 39, 71, 0.18);
+  color: #111419;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(17, 20, 25, 0.36);
+  box-shadow: 0 3px 10px rgba(17, 20, 25, 0.14);
 }
 
 .mg-v2 .v2-hotspot-btn:hover .v2-hotspot-pin,
 .mg-v2 .v2-hotspot-btn:focus-visible .v2-hotspot-pin {
-  transform: scale(1.16);
+  transform: scale(1.12);
   background: #1d4ed8;
   color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.28), 0 6px 16px rgba(4, 12, 24, 0.48);
+  border-color: #1d4ed8;
 }
 
 .mg-v2 .v2-hotspot-pin[data-open='true'] {
-  transform: scale(1.22);
+  transform: scale(1.18);
   background: #1d4ed8;
   color: #ffffff;
   border-color: #ffffff;
-  box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.38), 0 8px 18px rgba(4, 12, 24, 0.5);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.32), 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
 .mg-v2 .v2-hotspot-tip {
@@ -168,25 +153,25 @@
   left: 50%;
   transform: translateX(-50%) translateY(4px);
   white-space: nowrap;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 4px 8px;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
-  color: #f4f8ff;
-  background: rgba(9, 23, 41, 0.96);
-  border: 1px solid rgba(147, 197, 253, 0.32);
-  box-shadow: 0 8px 20px rgba(3, 10, 20, 0.42);
+  color: #f4f3ef;
+  background: #111419;
+  border: 1px solid rgba(244, 243, 239, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
   opacity: 0;
-  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 140ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .mg-v2 .v2-hotspot-tip[data-backdrop='daylight'] {
-  color: #0f2747;
-  background: rgba(255, 255, 255, 0.97);
-  border-color: rgba(21, 56, 94, 0.16);
-  box-shadow: 0 8px 20px rgba(15, 39, 71, 0.16);
+  color: #111419;
+  background: #ffffff;
+  border-color: rgba(17, 20, 25, 0.18);
+  box-shadow: 0 6px 16px rgba(17, 20, 25, 0.14);
 }
 
 .mg-v2 .v2-hotspot-btn:hover .v2-hotspot-tip,
@@ -201,90 +186,108 @@
 }
 
 .mg-v2 .v2-hotspot-btn:focus-visible .v2-hotspot-pin {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
 
-/* Precision range slider with live cobalt fill track (--v2-pct) */
+/* Machined linear fader slider (Braun / Teenage Engineering inspired hardware detent) */
 .mg-v2 input[type='range'].v2-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 5px;
-  border-radius: 999px;
+  height: 4px;
+  border-radius: 2px;
   background: linear-gradient(
     to right,
     var(--v2-accent) 0%,
     var(--v2-accent) var(--v2-pct, 50%),
-    #cfdfee var(--v2-pct, 50%),
-    #cfdfee 100%
+    rgba(17, 20, 25, 0.16) var(--v2-pct, 50%),
+    rgba(17, 20, 25, 0.16) 100%
   );
   outline: none;
   cursor: pointer;
 }
 
+.mg-v2 .v2-dark input[type='range'].v2-slider {
+  background: linear-gradient(
+    to right,
+    var(--v2-accent) 0%,
+    var(--v2-accent) var(--v2-pct, 50%),
+    rgba(244, 243, 239, 0.22) var(--v2-pct, 50%),
+    rgba(244, 243, 239, 0.22) 100%
+  );
+}
+
 .mg-v2 input[type='range'].v2-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
+  width: 20px;
   height: 24px;
-  border-radius: 999px;
-  background: var(--v2-accent);
-  border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(21, 56, 94, 0.34);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+  border-radius: 4px;
+  background: #111419;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+}
+
+.mg-v2 .v2-dark input[type='range'].v2-slider::-webkit-slider-thumb {
+  background: #f4f3ef;
+  border-color: #0b0e13;
 }
 
 .mg-v2 input[type='range'].v2-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-  background: var(--v2-deep);
+  transform: scale(1.08);
+  background: var(--v2-accent);
 }
 
 .mg-v2 input[type='range'].v2-slider::-moz-range-thumb {
-  width: 24px;
+  width: 20px;
   height: 24px;
-  border-radius: 999px;
-  background: var(--v2-accent);
-  border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(21, 56, 94, 0.34);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+  border-radius: 4px;
+  background: #111419;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+}
+
+.mg-v2 .v2-dark input[type='range'].v2-slider::-moz-range-thumb {
+  background: #f4f3ef;
+  border-color: #0b0e13;
 }
 
 .mg-v2 input[type='range'].v2-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.25), 0 2px 10px rgba(21, 56, 94, 0.34);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.32), 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .mg-v2 input[type='range'].v2-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.25), 0 2px 10px rgba(21, 56, 94, 0.34);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.32), 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-/* Crisp light focus ring on navy bands */
+/* Crisp light focus ring on dark bands */
 .mg-v2 .v2-dark :focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px rgba(15, 39, 71, 0.85);
+  box-shadow: 0 0 0 4px rgba(11, 14, 19, 0.85);
 }
 
-/* Sculptural navy phone studio pedestal — STRICT UNIFORM SCALING (390×844 exact ratio).
-   Desktop: 270 / 390 = 0.692308 -> height 844 * 0.692308 = 584.3px (screen 584px).
-   Mobile:  246 / 390 = 0.630769 -> height 844 * 0.630769 = 532.3px (screen 532px). */
+/* Machined anodized aluminum phone pedestal — STRICT UNIFORM SCALING (390×844 exact ratio) */
 .mg-v2 .v2-phone-stage {
   position: relative;
   width: 292px;
   height: 606px;
-  border-radius: 40px;
-  background: linear-gradient(160deg, #1b4474 0%, #0f2747 100%);
+  border-radius: 38px;
+  background: linear-gradient(165deg, #252a34 0%, #0f1218 100%);
   padding: 11px;
   box-shadow:
-    0 36px 72px -30px rgba(15, 39, 71, 0.52),
-    inset 0 1px 0 rgba(234, 242, 252, 0.25);
+    0 32px 64px -28px rgba(11, 14, 19, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .mg-v2 .v2-phone-screen {
   position: relative;
   width: 270px;
   height: 584px;
-  border-radius: 29px;
+  border-radius: 27px;
   overflow: hidden;
   background: #ffffff;
 }
@@ -300,47 +303,25 @@
   .mg-v2 .v2-phone-stage {
     width: 264px;
     height: 550px;
-    border-radius: 34px;
+    border-radius: 32px;
     padding: 9px;
   }
   .mg-v2 .v2-phone-screen {
     width: 246px;
     height: 532px;
-    border-radius: 25px;
+    border-radius: 23px;
   }
   .mg-v2 .v2-phone-scaler {
     transform: scale(0.630769);
   }
 }
 
-/* Override the cream portrait loading silhouette inside DeviceViewer when used on /v2
-   so it matches the real landscape-proportion assembly (318 x 255 mm) and cool backdrop. */
 .mg-v2 .device-silhouette {
   width: 44% !important;
   height: 46% !important;
   min-width: 140px !important;
   min-height: 120px !important;
-  border-radius: 14px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(215, 227, 242, 0.7) 100%) !important;
-  border-color: rgba(21, 56, 94, 0.14) !important;
-}
-
-/* Subtle marching return flow for the continuous loop diagram */
-@keyframes v2-dash-march {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 16;
-  }
-}
-
-.mg-v2 .v2-loop-dash {
-  animation: v2-dash-march 1.6s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mg-v2 .v2-loop-dash {
-    animation: none;
-  }
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(226, 224, 216, 0.7) 100%) !important;
+  border-color: rgba(17, 20, 25, 0.14) !important;
 }

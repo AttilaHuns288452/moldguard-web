@@ -446,8 +446,8 @@ export default function V2DeviceViewer({
           failed
             ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%]'
             : loaded
-              ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-0 transition-opacity duration-300'
-              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-100 transition-opacity duration-300'
+              ? 'pointer-events-none hidden'
+              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-100'
         }
         style={{
           maskImage: 'radial-gradient(ellipse 78% 76% at 50% 48%, #000 55%, transparent 100%)',
@@ -462,9 +462,9 @@ export default function V2DeviceViewer({
         onKeyDown={handleKeyDown}
         data-model-loaded={loaded ? 'true' : 'false'}
         data-zoom={Math.round(zoom * 100)}
-        className={`relative h-full w-full overflow-hidden cursor-grab select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
-          armed || pinching ? 'touch-none' : 'touch-pan-y'
-        }`}
+        className={`relative h-full w-full overflow-hidden cursor-grab select-none transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
+          loaded || failed ? 'opacity-100' : 'opacity-0'
+        } ${armed || pinching ? 'touch-none' : 'touch-pan-y'}`}
         onClick={() => {
           if (!armed) setArmed(true)
         }}
@@ -514,13 +514,13 @@ export default function V2DeviceViewer({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular ${
-              isDaylight ? 'text-[#1e3a5f]' : 'text-[#dbeafe]'
+              isDaylight ? 'text-[#111419]' : 'text-[#e4e6eb]'
             }`}
           >
             <span>
               {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
             </span>
-            <span className={isDaylight ? 'text-[#364e68]' : 'text-[#c3d3e7]'}>
+            <span className={isDaylight ? 'text-[#4b5260]' : 'text-[#9ea6b5]'}>
               1 L removable tank
             </span>
           </div>
@@ -531,7 +531,7 @@ export default function V2DeviceViewer({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-3 text-[12px] font-medium ${
-              isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
+              isDaylight ? 'text-[#111419]' : 'text-[#f4f3ef]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -544,7 +544,7 @@ export default function V2DeviceViewer({
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="size-2 rounded-full"
-                style={{ backgroundColor: isDaylight ? '#0e7490' : '#67e8f9' }}
+                style={{ backgroundColor: isDaylight ? '#0f766e' : '#2dd4bf' }}
               />
               Condensate
             </span>
@@ -557,7 +557,7 @@ export default function V2DeviceViewer({
             aria-hidden="true"
             className={`pointer-events-none absolute right-4 z-10 font-mono text-[12px] font-medium v2-tabular ${
               showFlow ? 'top-10' : 'top-3.5'
-            } ${isDaylight ? 'text-[#15385e]' : 'text-[#bfdbfe]'}`}
+            } ${isDaylight ? 'text-[#111419]' : 'text-[#d2d6de]'}`}
           >
             {Math.round(zoom * 100)}%
           </div>
@@ -566,10 +566,10 @@ export default function V2DeviceViewer({
         {!loaded && !failed && visible && (
           <span
             aria-live="polite"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 font-mono text-[12px] whitespace-nowrap ${
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-[4px] border px-3 py-1 font-mono text-[12px] whitespace-nowrap ${
               isDaylight
-                ? 'bg-white/90 text-[#1e3a5f]'
-                : 'bg-[#091729]/88 text-[#dbeafe]'
+                ? 'border-[#111419]/14 bg-[#f5f4f0]/95 text-[#111419]'
+                : 'border-[#f4f3ef]/18 bg-[#0b0e13]/92 text-[#d2d6de]'
             }`}
           >
             Loading interactive 3D…
@@ -580,7 +580,7 @@ export default function V2DeviceViewer({
           <p
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap transition-opacity duration-200 ${
-              isDaylight ? 'text-[#1e3a5f]' : 'text-[#dbeafe]'
+              isDaylight ? 'text-[#4b5260]' : 'text-[#9ea6b5]'
             }`}
           >
             {armed

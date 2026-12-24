@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { Logo } from '../components/Marks'
-import { CONTACT, SAMPLE, type Band } from '../content'
+import { CONTACT, type Band } from '../content'
 import { navigate } from '../lib/route'
+import { prefersReducedMotion } from '../lib/motion'
 import V2Hero from './V2Hero'
-import ProductFilm from './ProductFilm'
 import RiskSimulator from './RiskSimulator'
+import ProductFilm from './ProductFilm'
 import HardwareExplorer from './HardwareExplorer'
 import AppShowcase from './AppShowcase'
 import ClosedLoopAndFit from './ClosedLoopAndFit'
@@ -14,117 +15,96 @@ import FeedbackAndTeam from './FeedbackAndTeam'
 import './v2.css'
 
 const NAV_LINKS = [
-  { id: 'v2-film', label: 'Film' },
   { id: 'v2-simulator', label: 'Risk Lab' },
+  { id: 'v2-film', label: 'Film' },
   { id: 'v2-hardware', label: 'Hardware' },
   { id: 'v2-app', label: 'App' },
   { id: 'v2-compare', label: 'Compare' },
-]
+] as const
 
 export default function V2App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeNav, setActiveNav] = useState<string>('')
-  const [feedbackMessage, setFeedbackMessage] = useState('')
-  const [activeRiskBand, setActiveRiskBand] = useState<Band>(SAMPLE.band)
+  const [about, setAbout] = useState('')
+  const [activeRiskBand, setActiveRiskBand] = useState<Band>('Safe')
+  const [activeRiskIndex, setActiveRiskIndex] = useState<number>(38)
 
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 })
+  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 34, restDelta: 0.001 })
 
-  useEffect(() => {
-    const prev = document.documentElement.style.scrollPaddingTop
-    document.documentElement.style.scrollPaddingTop = '0px'
-    return () => {
-      document.documentElement.style.scrollPaddingTop = prev
-    }
-  }, [])
+  // Document title, canonical, and robots meta are managed centrally by applyHead(page) in App.tsx.
 
+  // Header surface transition: dark obsidian seamless over hero -> crisp mineral paper on scroll
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 560)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Active nav highlight synced to section visibility
   useEffect(() => {
-    const ids = [...NAV_LINKS.map((l) => l.id), 'v2-top', 'v2-own', 'v2-feedback']
-    const elements = ids
+    const ids = NAV_LINKS.map((l) => l.id)
+    const els = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el))
-    if (!elements.length) return
+    if (!els.length) return
 
-    const observer = new IntersectionObserver(
+    const io = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        const id = visible[0]?.target.id
-        if (!id) return
-        if (id === 'v2-top' || id === 'v2-own' || id === 'v2-feedback') {
-          setActiveNav('')
-        } else {
-          setActiveNav(id)
-        }
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (hit) setActiveNav(hit.target.id)
       },
-      { rootMargin: '-22% 0px -56% 0px', threshold: [0.08, 0.3, 0.55] },
+      { rootMargin: '-32% 0px -52% 0px', threshold: [0.05, 0.25, 0.5] },
     )
-
-    elements.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
   }, [])
 
-  const jumpTo = useCallback((id: string) => {
+  const jumpTo = (id: string) => {
     setMenuOpen(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  }
 
-  const handleSendFitToFeedback = useCallback(
-    (summary: string) => {
-      setFeedbackMessage(summary)
-      jumpTo('v2-feedback')
-      window.setTimeout(() => {
-        const area = document.getElementById('v2-about') as HTMLTextAreaElement | null
-        if (area) {
-          area.focus({ preventScroll: true })
-          area.setSelectionRange(area.value.length, area.value.length)
-        }
-      }, 450)
-    },
-    [jumpTo],
-  )
+  const handleSendFit = (summary: string) => {
+    setAbout(summary)
+    jumpTo('v2-feedback')
+    window.setTimeout(() => {
+      const box = document.getElementById('v2-about') as HTMLTextAreaElement | null
+      box?.focus()
+    }, 450)
+  }
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+  const darkHeader = !scrolled && !menuOpen
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="mg-v2">
         <a
           href="#v2-main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-[#15385e] focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[4px] focus:bg-[#111419] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
         >
           Skip to content
         </a>
 
-        {/* Cobalt scroll progress hairline */}
+        {/* Hairline scroll progress rule */}
         <motion.div
           aria-hidden="true"
           style={{ scaleX }}
-          className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#1d4ed8]"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#1d4ed8]"
         />
 
-        {/* Strict 3-zone Top Bar: Brand wordmark | Nav links + Original site | Single Primary CTA */}
+        {/* Strict 3-Zone Swiss Top Bar Contract — adapts seamlessly from Obsidian Hero to Mineral Paper */}
         <header
-          className={`sticky top-0 z-40 transition-colors duration-200 ${
-            scrolled
-              ? 'border-b border-[#d5e2f0] bg-[#f7fbff]/95 backdrop-blur-md'
-              : 'border-b border-transparent bg-[#f7fbff]'
+          className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
+            darkHeader
+              ? 'v2-dark border-[#f4f3ef]/12 bg-[#0b0e13] text-[#f4f3ef]'
+              : 'border-[#111419]/12 bg-[#f5f4f0] text-[#111419]'
           }`}
         >
           <div className="v2-shell flex h-[64px] items-center justify-between gap-8">
@@ -135,13 +115,15 @@ export default function V2App() {
                 setActiveNav('')
                 jumpTo('v2-top')
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 font-display text-[19px] font-bold tracking-[-0.025em] text-[#15385e] whitespace-nowrap shrink-0"
+              className={`inline-flex min-h-[44px] items-center gap-2 font-display text-[19px] font-bold tracking-[-0.03em] whitespace-nowrap shrink-0 transition-colors ${
+                darkHeader ? 'text-[#f4f3ef]' : 'text-[#111419]'
+              }`}
             >
-              <Logo className="size-[25px] text-[#1d4ed8]" />
+              <Logo className={`size-[23px] ${darkHeader ? 'text-[#60a5fa]' : 'text-[#1d4ed8]'}`} />
               MoldGuard
             </a>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-5 md:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
               {NAV_LINKS.map((link) => {
                 const isActive = activeNav === link.id
                 return (
@@ -154,8 +136,14 @@ export default function V2App() {
                       setActiveNav(link.id)
                       jumpTo(link.id)
                     }}
-                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      isActive ? 'text-[#15385e]' : 'text-[#425a75] hover:text-[#15385e]'
+                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      darkHeader
+                        ? isActive
+                          ? 'text-white'
+                          : 'text-[#b4bac6] hover:text-white'
+                        : isActive
+                          ? 'text-[#111419]'
+                          : 'text-[#4b5260] hover:text-[#111419]'
                     }`}
                   >
                     {link.label}
@@ -163,7 +151,9 @@ export default function V2App() {
                       <motion.span
                         layoutId="v2-nav-underline"
                         transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                        className="absolute inset-x-0 bottom-1.5 h-[2px] rounded-full bg-[#1d4ed8]"
+                        className={`absolute inset-x-0 bottom-1.5 h-[2px] ${
+                          darkHeader ? 'bg-[#60a5fa]' : 'bg-[#1d4ed8]'
+                        }`}
                       />
                     )}
                   </a>
@@ -175,7 +165,11 @@ export default function V2App() {
                   e.preventDefault()
                   navigate('home')
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1 border-l border-[#d5e2f0] pl-5 text-[13.5px] font-medium text-[#425a75] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[#15385e] hover:underline"
+                className={`inline-flex min-h-[44px] items-center gap-1 border-l pl-5 text-[13.5px] font-medium whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:underline ${
+                  darkHeader
+                    ? 'border-[#f4f3ef]/16 text-[#b4bac6] hover:text-white'
+                    : 'border-[#111419]/14 text-[#4b5260] hover:text-[#111419]'
+                }`}
               >
                 Original site
                 <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -186,7 +180,11 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback')}
-                className="hidden min-h-[44px] items-center rounded-[9px] bg-[#1d4ed8] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#15385e] md:inline-flex"
+                className={`hidden min-h-[44px] items-center rounded-[4px] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors md:inline-flex ${
+                  darkHeader
+                    ? 'bg-[#f4f3ef] text-[#0b0e13] hover:bg-white'
+                    : 'bg-[#111419] text-[#f4f3ef] hover:bg-[#1d4ed8]'
+                }`}
               >
                 Share feedback
               </button>
@@ -196,7 +194,11 @@ export default function V2App() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className="grid size-11 place-items-center rounded-[9px] border border-[#d5e2f0] text-[#15385e] md:hidden"
+                className={`grid size-11 place-items-center rounded-[4px] border md:hidden ${
+                  darkHeader
+                    ? 'border-[#f4f3ef]/22 text-[#f4f3ef]'
+                    : 'border-[#111419]/20 text-[#111419]'
+                }`}
               >
                 {menuOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
               </button>
@@ -209,11 +211,11 @@ export default function V2App() {
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.16 }}
                 aria-label="Mobile navigation"
-                className="v2-shell border-t border-[#d5e2f0] bg-[#f7fbff] py-3 md:hidden"
+                className="v2-shell border-t border-[#111419]/12 bg-[#f5f4f0] py-3 text-[#111419] md:hidden"
               >
-                <div className="flex flex-col divide-y divide-[#d5e2f0]">
+                <div className="flex flex-col divide-y divide-[#111419]/10">
                   {NAV_LINKS.map((link) => (
                     <a
                       key={link.id}
@@ -222,7 +224,7 @@ export default function V2App() {
                         e.preventDefault()
                         jumpTo(link.id)
                       }}
-                      className="flex min-h-[46px] items-center text-[15px] font-medium text-[#15385e]"
+                      className="flex min-h-[46px] items-center text-[15px] font-medium text-[#111419]"
                     >
                       {link.label}
                     </a>
@@ -233,7 +235,7 @@ export default function V2App() {
                       e.preventDefault()
                       jumpTo('v2-feedback')
                     }}
-                    className="flex min-h-[46px] items-center text-[15px] font-medium text-[#15385e]"
+                    className="flex min-h-[46px] items-center text-[15px] font-medium text-[#111419]"
                   >
                     FAQ &amp; team
                   </a>
@@ -244,15 +246,15 @@ export default function V2App() {
                       setMenuOpen(false)
                       navigate('home')
                     }}
-                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[#425a75]"
+                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[#4b5260]"
                   >
                     Original site
-                    <ArrowUpRight className="size-4 text-[#425a75]" strokeWidth={2} aria-hidden="true" />
+                    <ArrowUpRight className="size-4 text-[#4b5260]" strokeWidth={2} aria-hidden="true" />
                   </a>
                   <button
                     type="button"
                     onClick={() => jumpTo('v2-feedback')}
-                    className="mt-3 min-h-[46px] w-full rounded-[10px] bg-[#1d4ed8] px-4 py-2.5 text-[14.5px] font-medium text-white"
+                    className="mt-3 min-h-[46px] w-full rounded-[4px] bg-[#111419] px-4 py-2.5 text-[14.5px] font-medium text-white"
                   >
                     Share feedback
                   </button>
@@ -263,91 +265,81 @@ export default function V2App() {
         </header>
 
         <main id="v2-main" tabIndex={-1}>
-          <V2Hero onJump={jumpTo} riskBand={activeRiskBand} />
+          {/* 1. Matte Obsidian Full-Viewport Hardware Studio Hero */}
+          <V2Hero
+            riskBand={activeRiskBand}
+            riskIndex={activeRiskIndex}
+            onJumpFeedback={() => jumpTo('v2-feedback')}
+            onJumpLab={() => jumpTo('v2-simulator')}
+            onJumpHardware={() => jumpTo('v2-hardware')}
+            onJumpFilm={() => jumpTo('v2-film')}
+          />
+
+          {/* 2. Architectural Mineral Paper: Problem Truths + Live Psychrometric Risk Lab + 30-Day Log */}
+          <RiskSimulator
+            onBandChange={(band, idx) => {
+              setActiveRiskBand(band)
+              if (typeof idx === 'number') setActiveRiskIndex(idx)
+            }}
+          />
+
+          {/* 3. Matte Obsidian Cinema: 20s Hardware Film + 4-Stage Closed Loop Matrix */}
           <ProductFilm />
-          <RiskSimulator onBandChange={setActiveRiskBand} />
+
+          {/* 4. Gallery White & Mineral Stone: Daylight 3D Hardware Dissection & 12-Part Matrix */}
           <HardwareExplorer riskBand={activeRiskBand} />
+
+          {/* 5. Architectural Mineral Paper: Companion App + Placement */}
           <AppShowcase />
+
+          {/* 6. Comparison Blueprint + Room Fit Check + Obsidian Ownership Manifesto */}
           <ClosedLoopAndFit
-            onSendFitToFeedback={handleSendFitToFeedback}
+            onSendFitToFeedback={handleSendFit}
             onJumpFeedback={() => jumpTo('v2-feedback')}
           />
-          <FeedbackAndTeam about={feedbackMessage} onAboutChange={setFeedbackMessage} />
+
+          {/* 7. Searchable FAQ + Validated Feedback Form + Team */}
+          <FeedbackAndTeam
+            about={about}
+            onAboutChange={setAbout}
+          />
         </main>
 
-        <footer className="v2-dark bg-[#0f2747] py-12 text-[#cbd5e1]">
-          <div className="v2-shell">
-            <div className="flex flex-col gap-8 border-b border-[#eaf2fc]/14 pb-8 md:flex-row md:items-start md:justify-between">
-              <div className="max-w-[380px]">
-                <p className="inline-flex items-center gap-2 font-display text-[20px] font-bold text-white">
-                  <Logo className="size-6 text-[#93c5fd]" />
-                  MoldGuard
-                </p>
-                <p className="mt-3 text-[14px] leading-relaxed text-[#c3d3e7]">
-                  Quiet environmental sensing and automatic dehumidification for one small enclosed room.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#c3d3e7]">
-                  <a
-                    href={`mailto:${CONTACT.email}`}
-                    className="inline-flex min-h-[44px] items-center underline-offset-4 transition-colors hover:text-white hover:underline"
-                  >
-                    {CONTACT.email}
-                  </a>
-                  <span aria-hidden="true" className="text-[#b6c9e0]">·</span>
-                  <a
-                    href={`tel:${CONTACT.phoneHref}`}
-                    className="v2-tabular inline-flex min-h-[44px] items-center underline-offset-4 transition-colors hover:text-white hover:underline"
-                  >
-                    {CONTACT.phone}
-                  </a>
-                </div>
+        <footer className="border-t border-[#111419]/12 bg-[#eceae4] py-10">
+          <div className="v2-shell flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-display text-[17px] font-bold text-[#111419]">
+                <Logo className="size-5" />
+                <span>MoldGuard</span>
               </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[14px]">
-                {NAV_LINKS.map((link) => (
-                  <a
-                    key={link.id}
-                    href={`#${link.id}`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      jumpTo(link.id)
-                    }}
-                    className="inline-flex min-h-[44px] items-center text-[#c3d3e7] transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-                <a
-                  href="#v2-feedback"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    jumpTo('v2-feedback')
-                  }}
-                  className="inline-flex min-h-[44px] items-center text-[#c3d3e7] transition-colors hover:text-white"
-                >
-                  FAQ
-                </a>
-                <a
-                  href="/"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    navigate('home')
-                  }}
-                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-white underline-offset-4 hover:underline"
-                >
-                  Open original site
-                  <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                </a>
-              </div>
+              <p className="text-[13px] text-[#4b5260]">{CONTACT.disclaimer}</p>
             </div>
 
-            <div className="mt-6 flex flex-col gap-2 text-[12.5px] text-[#b6c9e0] sm:flex-row sm:items-center sm:justify-between">
-              <p>
-                © {CONTACT.year} MoldGuard
-                <span className="mx-2" aria-hidden="true">·</span>
-                {CONTACT.disclaimer}
-              </p>
-              <p>Redesign preview · /v2</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px] font-medium text-[#4b5260]">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    jumpTo(link.id)
+                  }}
+                  className="inline-flex min-h-[44px] items-center hover:text-[#111419]"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault()
+                  navigate('home')
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1 text-[#111419] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
+              >
+                Original site
+                <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              </a>
             </div>
           </div>
         </footer>

@@ -15,17 +15,20 @@ import {
   Sun,
   Wind,
 } from 'lucide-react'
+import { HERO, OFFER, type Band } from '../content'
+import { MODEL_SIZE } from '../components/parts'
+import { prefersReducedMotion } from '../lib/motion'
 import V2DeviceViewer from './V2DeviceViewer'
 import type { V2Backdrop, V2Finish, V2ViewerMode } from './V2DeviceScene'
-import { prefersReducedMotion } from '../lib/motion'
-import { HERO, OFFER, SAMPLE, type Band } from '../content'
 
 type Props = {
-  onJump: (sectionId: string) => void
   riskBand: Band
+  riskIndex: number
+  onJumpFeedback: () => void
+  onJumpLab: () => void
+  onJumpHardware: () => void
+  onJumpFilm: () => void
 }
-
-const EASE = [0.22, 1, 0.36, 1] as const
 
 const MODE_OPTIONS: { id: V2ViewerMode; label: string; Icon: typeof Eye }[] = [
   { id: 'tour', label: 'Assembled', Icon: Eye },
@@ -34,98 +37,107 @@ const MODE_OPTIONS: { id: V2ViewerMode; label: string; Icon: typeof Eye }[] = [
 ]
 
 const FINISH_SWATCHES: { id: V2Finish; label: string; swatch: string }[] = [
-  { id: 'arctic', label: 'Arctic finish', swatch: '#d5e0ec' },
-  { id: 'slate', label: 'Slate finish', swatch: '#2d3f56' },
-  { id: 'glacier', label: 'Glacier finish', swatch: '#8abae9' },
+  { id: 'arctic', label: 'Arctic finish', swatch: '#d8dee8' },
+  { id: 'slate', label: 'Slate finish', swatch: '#4a5568' },
+  { id: 'glacier', label: 'Glacier finish', swatch: '#9ec4ea' },
 ]
 
-const HERO_SPECS = [
-  {
-    n: '01',
-    value: `${SAMPLE.index} / 100 ${SAMPLE.band}`,
-    label: 'Sample Bedroom Risk Index · time-weighted scoring',
-  },
-  {
-    n: '02',
-    value: '1 L reservoir',
-    label: 'Removable bottom tank · fill-level monitored',
-  },
-  {
-    n: '03',
-    value: '318 × 255 × 159 mm',
-    label: 'One small enclosed room · 12 modular assemblies',
-  },
-  {
-    n: '04',
-    value: `${OFFER.price} once`,
-    label: 'Hardware & companion app · zero subscription fees',
-  },
-]
+const BAND_DOT_COLOR: Record<Band, string> = {
+  Safe: '#34d399',
+  Watch: '#f59e0b',
+  Act: '#f87171',
+}
 
-const clampZoom = (z: number) => Math.min(2.8, Math.max(0.68, z))
+const clampZoom = (v: number) => Math.max(0.75, Math.min(2.1, v))
+const mm = (n: number) => Math.round(n * 1000)
 
-export default function V2Hero({ onJump, riskBand }: Props) {
+export default function V2Hero({
+  riskBand,
+  riskIndex,
+  onJumpFeedback,
+  onJumpLab,
+  onJumpHardware,
+  onJumpFilm,
+}: Props) {
   const [heroMode, setHeroMode] = useState<V2ViewerMode>('tour')
   const [finish, setFinish] = useState<V2Finish>('arctic')
   const [backdrop, setBackdrop] = useState<V2Backdrop>('studio')
   const [showFlow, setShowFlow] = useState(false)
   const [zoom, setZoom] = useState(1)
-  const [resetKey, setResetKey] = useState(0)
   const [heroSpin, setHeroSpin] = useState(() => !prefersReducedMotion())
   const [dockOpen, setDockOpen] = useState(true)
+  const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
 
   const handleReset = () => {
+    setHeroMode('tour')
+    setShowFlow(false)
     setZoom(1)
     setResetKey((k) => k + 1)
   }
 
+  const specs = [
+    {
+      n: '01',
+      kicker: 'Time-weighted index',
+      value: `${riskIndex} / 100 · ${riskBand}`,
+      sub: 'Live Risk Lab LCD state',
+    },
+    {
+      n: '02',
+      kicker: 'Extraction reservoir',
+      value: '1 L removable tank',
+      sub: 'Fill-level monitored bottom tray',
+    },
+    {
+      n: '03',
+      kicker: 'Machined footprint',
+      value: `${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm`,
+      sub: '12 modular serviceable assemblies',
+    },
+    {
+      n: '04',
+      kicker: 'Outright ownership',
+      value: `${OFFER.price} once`,
+      sub: 'Hardware & app · zero subscription',
+    },
+  ]
+
   return (
     <section
       id="v2-top"
-      className="border-b border-[#d5e2f0] bg-[linear-gradient(180deg,#f7fbff_0%,#eef4fc_100%)]"
+      className="v2-dark relative border-b border-[#f4f3ef]/10 bg-[#0b0e13] text-[#f4f3ef]"
     >
-      <div className="v2-shell pt-7 pb-10 lg:pt-10 lg:pb-12">
-        {/* Monumental asymmetric editorial split (5 cols copy / 7 cols flagship 3D Studio Stage) */}
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-10">
-          {/* Left editorial column */}
-          <div className="flex flex-col justify-between py-1 lg:py-4">
+      <div className="v2-shell pt-8 pb-0 lg:pt-12">
+        {/* Asymmetric 12-Column Swiss Studio Split: 5-col Editorial Manifesto / 7-col Frameless 3D Hardware Plinth */}
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+          {/* Left 5 columns: Monumental editorial display + crisp single primary CTA */}
+          <div className="flex flex-col justify-between pb-4 lg:col-span-5 lg:py-4">
             <div>
-              <p className="text-[12.5px] font-medium text-[#364e68]">
-                One small enclosed room
-                <span className="mx-2 text-[#8ca3be]" aria-hidden="true">·</span>
-                Autonomous dehumidification
+              <p className="font-mono text-[12px] tracking-[0.02em] text-[#9ea6b5]">
+                <span>Fig. 01</span>
+                <span className="mx-2 text-[#4c5362]" aria-hidden="true">/</span>
+                <span>One small enclosed room</span>
+                <span className="mx-2 text-[#4c5362]" aria-hidden="true">/</span>
+                <span>Autonomous dehumidification</span>
               </p>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE }}
-                className="mt-4 max-w-[13ch] text-[clamp(2.35rem,4.1vw,3.65rem)] leading-[1.01] text-[#15385e]"
-              >
-                Keep one damp room under control.
-              </motion.h1>
+              <h1 className="mt-5 font-display text-[clamp(2.9rem,5.4vw,4.85rem)] leading-[0.98] font-bold tracking-[-0.042em] text-[#f4f3ef]">
+                {HERO.titleLines[0]}
+                <br />
+                {HERO.titleLines[1]}
+              </h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, delay: 0.06, ease: EASE }}
-                className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-[#364e68]"
-              >
+              <p className="mt-6 max-w-[40ch] text-[16.5px] leading-[1.6] text-[#b4bac6]">
                 {HERO.lede}
-              </motion.p>
+              </p>
 
-              {/* Single unmistakable primary action + quiet film jump */}
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.12, ease: EASE }}
-                className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3"
-              >
+              {/* Single high-conviction primary CTA + quiet film trigger */}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => onJump('v2-feedback')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] bg-[#1d4ed8] px-6 py-2.5 text-[14.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#15385e]"
+                  onClick={onJumpFeedback}
+                  className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[4px] bg-[#1d4ed8] px-6 py-3 text-[14.5px] font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#2563eb]"
                 >
                   {HERO.primary.label}
                   <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -133,53 +145,48 @@ export default function V2Hero({ onJump, riskBand }: Props) {
 
                 <button
                   type="button"
-                  onClick={() => onJump('v2-film')}
-                  className="inline-flex min-h-[44px] items-center gap-2 px-1 text-[14px] font-medium text-[#15385e] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[#1d4ed8] hover:underline"
+                  onClick={onJumpFilm}
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-[4px] border border-[#f4f3ef]/20 px-4 py-3 text-[14px] font-medium text-[#f4f3ef] whitespace-nowrap shrink-0 transition-colors hover:border-[#f4f3ef]/50 hover:bg-white/[0.04]"
                 >
-                  <Play className="size-3.5" fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
-                  Watch 20s film
+                  <Play className="size-3.5 fill-current" strokeWidth={2} aria-hidden="true" />
+                  <span>Watch 20s film</span>
                 </button>
-              </motion.div>
+              </div>
             </div>
 
-            {/* Quiet grounded distinction anchored cleanly to bottom of editorial column */}
-            <div className="mt-8 border-t border-[#15385e]/12 pt-5 lg:mt-10">
-              <p className="text-[13.5px] leading-[1.58] text-[#364e68]">{HERO.compare}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#425a75]">
+            {/* Quiet architectural note & direct interactive routes */}
+            <div className="mt-10 border-t border-[#f4f3ef]/12 pt-5">
+              <p className="max-w-[44ch] text-[13.5px] leading-relaxed text-[#9ea6b5]">
+                A basic dehumidifier dries only when you remember to switch it on. MoldGuard scores humidity, temperature, and hours held damp—then acts automatically.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[13px] font-medium">
                 <button
                   type="button"
-                  onClick={() => onJump('v2-simulator')}
-                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[#1d4ed8] underline-offset-4 hover:underline"
+                  onClick={onJumpLab}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[#f4f3ef] underline-offset-4 hover:text-[#60a5fa] hover:underline"
                 >
-                  Try the live Risk Lab
+                  <span>Test the Risk Lab</span>
                   <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 </button>
-                <span aria-hidden="true" className="text-[#8ca3be]">·</span>
                 <button
                   type="button"
-                  onClick={() => onJump('v2-hardware')}
-                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[#15385e] underline-offset-4 hover:text-[#1d4ed8] hover:underline"
+                  onClick={onJumpHardware}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[#b4bac6] underline-offset-4 hover:text-white hover:underline"
                 >
-                  Inspect all 12 parts
+                  <span>Dissect all 12 modules</span>
                   <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Right column: Full-height interactive 3D Studio Stage + Collapsible Zen Dock */}
-          <div
-            className={`flex flex-col overflow-hidden rounded-[22px] border ${
-              backdrop === 'daylight'
-                ? 'border-[#c5d7ec] bg-[#eef4fc]'
-                : 'v2-dark border-[#1d3a62]/70 bg-[#091729]'
-            }`}
-          >
+          {/* Right 7 columns: Frameless Obsidian Hardware Studio Plinth + Machined Instrument Rail */}
+          <div className="flex flex-col overflow-hidden border border-[#f4f3ef]/12 bg-[#0b0e13] lg:col-span-7">
             <div
               className={
                 fallback
                   ? `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative aspect-[16/11] w-full flex-1 overflow-hidden`
-                  : `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative min-h-[340px] w-full flex-1 overflow-hidden sm:min-h-[420px] lg:min-h-[480px]`
+                  : `${backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'} relative min-h-[360px] w-full flex-1 overflow-hidden sm:min-h-[450px] lg:min-h-[520px]`
               }
             >
               <V2DeviceViewer
@@ -212,16 +219,16 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                 onFallback={() => setFallback(true)}
               />
 
-              {/* Subtle top-right Zen toggle for unobstructed 3D inspection */}
+              {/* Subtle Zen toggle for unobstructed 3D inspection */}
               {!fallback && (
                 <button
                   type="button"
                   onClick={() => setDockOpen((v) => !v)}
                   aria-expanded={dockOpen}
-                  className={`absolute right-3 bottom-3 z-20 inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                  className={`absolute right-3 bottom-3 z-20 inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
                     backdrop === 'daylight'
-                      ? 'border-[#15385e]/20 bg-white/95 text-[#15385e] hover:border-[#1d4ed8]'
-                      : 'border-[#eaf2fc]/22 bg-[#091729]/92 text-[#dbeafe] hover:border-[#eaf2fc]/55 hover:text-white'
+                      ? 'border-[#111419]/24 bg-[#f5f4f0]/95 text-[#111419] hover:border-[#111419]'
+                      : 'border-[#f4f3ef]/20 bg-[#0b0e13]/92 text-[#d2d6de] hover:border-[#f4f3ef]/50 hover:text-white'
                   }`}
                 >
                   {dockOpen ? (
@@ -239,24 +246,23 @@ export default function V2Hero({ onJump, riskBand }: Props) {
               )}
             </div>
 
-            {/* Collapsible uncluttered bottom studio dock */}
+            {/* Machined Swiss Instrument Control Rail */}
             <AnimatePresence initial={false}>
               {dockOpen && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.16 }}
-                  className="v2-dark relative z-20 flex flex-wrap items-center justify-between gap-2 border-t border-[#eaf2fc]/14 bg-[#091729] px-3 py-2 sm:px-4"
+                  transition={{ duration: 0.15 }}
+                  className="v2-dark relative z-20 flex flex-wrap items-center justify-between gap-2 border-t border-[#f4f3ef]/12 bg-[#12161e] px-3 py-2 sm:px-4"
                 >
                   {!fallback ? (
                     <>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {/* Mode segmented control */}
                         <div
                           role="group"
                           aria-label="Hero model view mode"
-                          className="inline-flex rounded-[9px] bg-[#eaf2fc]/10 p-0.5"
+                          className="inline-flex rounded-[4px] border border-[#f4f3ef]/14 bg-[#0b0e13] p-0.5"
                         >
                           {MODE_OPTIONS.map(({ id, label, Icon }) => {
                             const active = heroMode === id
@@ -269,15 +275,15 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                                   if (id === 'explode') setHeroSpin(false)
                                 }}
                                 aria-pressed={active}
-                                className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-[7px] px-3 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                                  active ? 'text-[#0f2747]' : 'text-[#dbeafe] hover:text-white'
+                                className={`relative inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] px-3 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                                  active ? 'text-[#0b0e13]' : 'text-[#c4cad4] hover:text-white'
                                 }`}
                               >
                                 {active && (
                                   <motion.span
                                     layoutId="v2-hero-mode-pill"
-                                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                                    className="absolute inset-0 rounded-[7px] bg-white"
+                                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                    className="absolute inset-0 rounded-[3px] bg-[#f4f3ef]"
                                   />
                                 )}
                                 <Icon className="relative z-10 size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -287,7 +293,6 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                           })}
                         </div>
 
-                        {/* Airflow & condensation overlay */}
                         <button
                           type="button"
                           onClick={() =>
@@ -298,10 +303,10 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                             })
                           }
                           aria-pressed={showFlow}
-                          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
+                          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[4px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
                             showFlow
-                              ? 'border-[#67e8f9]/65 bg-[#0e7490]/40 text-white'
-                              : 'border-[#eaf2fc]/22 text-[#dbeafe] hover:border-[#eaf2fc]/50 hover:text-white'
+                              ? 'border-[#60a5fa] bg-[#1d4ed8]/30 text-white'
+                              : 'border-[#f4f3ef]/18 text-[#c4cad4] hover:border-[#f4f3ef]/45 hover:text-white'
                           }`}
                         >
                           <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -310,7 +315,6 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1">
-                        {/* Finish swatches */}
                         <div
                           role="group"
                           aria-label="Enclosure finish"
@@ -326,13 +330,13 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                                 aria-label={sw.label}
                                 aria-pressed={isOn}
                                 title={sw.label}
-                                className="grid size-[44px] place-items-center rounded-full transition-transform hover:scale-105"
+                                className="grid size-[44px] place-items-center transition-transform hover:scale-105"
                               >
                                 <span
-                                  className={`size-5 rounded-full border ${
+                                  className={`size-5 rounded-[3px] border ${
                                     isOn
-                                      ? 'border-[#93c5fd] ring-2 ring-[#60a5fa]/65'
-                                      : 'border-white/35'
+                                      ? 'border-white ring-2 ring-[#60a5fa]'
+                                      : 'border-white/30'
                                   }`}
                                   style={{ backgroundColor: sw.swatch }}
                                 />
@@ -341,13 +345,12 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                           })}
                         </div>
 
-                        {/* Zoom -/+ */}
-                        <div className="inline-flex items-center overflow-hidden rounded-[8px] border border-[#eaf2fc]/22">
+                        <div className="inline-flex items-center overflow-hidden rounded-[4px] border border-[#f4f3ef]/18">
                           <button
                             type="button"
                             onClick={() => setZoom((z) => clampZoom(z - 0.18))}
                             aria-label="Zoom out"
-                            className="grid size-[44px] place-items-center text-[#dbeafe] transition-colors hover:bg-white/10 hover:text-white"
+                            className="grid size-[44px] place-items-center text-[#c4cad4] transition-colors hover:bg-white/10 hover:text-white"
                           >
                             <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
                           </button>
@@ -355,13 +358,12 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                             type="button"
                             onClick={() => setZoom((z) => clampZoom(z + 0.18))}
                             aria-label="Zoom in"
-                            className="grid size-[44px] place-items-center border-l border-[#eaf2fc]/18 text-[#dbeafe] transition-colors hover:bg-white/10 hover:text-white"
+                            className="grid size-[44px] place-items-center border-l border-[#f4f3ef]/14 text-[#c4cad4] transition-colors hover:bg-white/10 hover:text-white"
                           >
                             <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
                           </button>
                         </div>
 
-                        {/* Studio/Daylight backdrop */}
                         <button
                           type="button"
                           onClick={() => setBackdrop((b) => (b === 'studio' ? 'daylight' : 'studio'))}
@@ -370,8 +372,8 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                               ? 'Switch to Daylight studio backdrop'
                               : 'Switch to Dark studio backdrop'
                           }
-                          title={backdrop === 'studio' ? 'Daylight backdrop' : 'Studio backdrop'}
-                          className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#dbeafe] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
+                          title={backdrop === 'studio' ? 'Daylight backdrop' : 'Obsidian backdrop'}
+                          className="grid size-[44px] place-items-center rounded-[4px] border border-[#f4f3ef]/18 text-[#c4cad4] transition-colors hover:border-[#f4f3ef]/45 hover:text-white"
                         >
                           {backdrop === 'studio' ? (
                             <Sun className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -380,20 +382,19 @@ export default function V2Hero({ onJump, riskBand }: Props) {
                           )}
                         </button>
 
-                        {/* Reset */}
                         <button
                           type="button"
                           onClick={handleReset}
                           aria-label="Reset camera view"
                           title="Reset camera view"
-                          className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#dbeafe] transition-colors hover:border-[#eaf2fc]/50 hover:text-white"
+                          className="grid size-[44px] place-items-center rounded-[4px] border border-[#f4f3ef]/18 text-[#c4cad4] transition-colors hover:border-[#f4f3ef]/45 hover:text-white"
                         >
                           <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
                     </>
                   ) : (
-                    <span className="py-2 text-[12.5px] text-[#dbeafe]">
+                    <span className="py-2 text-[12.5px] text-[#c4cad4]">
                       MoldGuard hardware assembly
                     </span>
                   )}
@@ -403,28 +404,37 @@ export default function V2Hero({ onJump, riskBand }: Props) {
           </div>
         </div>
 
-        {/* Full-width 4-column Architectural Spec & Proof Strip (replaces generic feature cards) */}
-        <dl className="mt-9 grid grid-cols-1 gap-6 border-t border-[#15385e]/12 pt-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-          {HERO_SPECS.map((spec, i) => (
+        {/* Full-Width 4-Cell Swiss Hairline Specification Strip (strict <dl> -> <div> -> <dt>/<dd>) */}
+        <dl className="mt-10 grid grid-cols-1 border-t border-[#f4f3ef]/14 sm:grid-cols-2 lg:grid-cols-4">
+          {specs.map((spec, i) => (
             <div
               key={spec.n}
-              className={
+              className={`py-6 ${
+                i > 0 ? 'border-t border-[#f4f3ef]/12 sm:border-t-0' : ''
+              } ${
                 i === 0
                   ? 'lg:pr-7'
-                  : i === HERO_SPECS.length - 1
-                    ? 'lg:border-l lg:border-[#15385e]/12 lg:pl-7'
-                    : 'lg:border-l lg:border-[#15385e]/12 lg:px-7'
-              }
+                  : i === specs.length - 1
+                    ? 'lg:border-l lg:border-[#f4f3ef]/12 lg:pl-7'
+                    : 'lg:border-l lg:border-[#f4f3ef]/12 lg:px-7'
+              }`}
             >
-              <dt className="flex items-center gap-2 font-mono text-[12px] text-[#425a75] v2-tabular">
-                <span className="font-medium text-[#1d4ed8]">{spec.n}</span>
-                <span>{spec.label.split(' · ')[1]}</span>
+              <dt className="flex items-center gap-2 font-mono text-[12px] text-[#9ea6b5] v2-tabular">
+                <span className="font-medium text-[#60a5fa]">{spec.n}</span>
+                <span>{spec.kicker}</span>
               </dt>
-              <dd className="mt-1.5 font-display text-[20px] leading-snug font-[650] text-[#15385e] v2-tabular">
-                {spec.value}
+              <dd className="mt-2 flex items-center gap-2 font-display text-[19px] leading-snug font-[650] text-[#f4f3ef] v2-tabular">
+                {i === 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: BAND_DOT_COLOR[riskBand] }}
+                  />
+                )}
+                <span>{spec.value}</span>
               </dd>
-              <dd className="mt-0.5 text-[13px] leading-snug text-[#425a75]">
-                {spec.label.split(' · ')[0]}
+              <dd className="mt-1 text-[13px] leading-snug text-[#9ea6b5]">
+                {spec.sub}
               </dd>
             </div>
           ))}

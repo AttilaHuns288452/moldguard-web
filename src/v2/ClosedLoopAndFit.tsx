@@ -25,9 +25,9 @@ const ROOM_OPTIONS: { id: RoomType; label: string }[] = [
 ]
 
 const VERDICT_META = {
-  remediate: { color: '#bf2d2a', Icon: AlertCircle },
-  outside: { color: '#9c6200', Icon: HelpCircle },
-  fit: { color: '#177069', Icon: CheckCircle2 },
+  remediate: { color: '#b91c1c', Icon: AlertCircle },
+  outside: { color: '#92400e', Icon: HelpCircle },
+  fit: { color: '#0f766e', Icon: CheckCircle2 },
 } as const
 
 export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }: Props) {
@@ -48,8 +48,11 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
 
   return (
     <>
-      {/* Band A: Honest Comparison + Compact Horizontal Room Fit Check (ZERO wasted whitespace) */}
-      <section id="v2-compare" className="border-b border-[#d5e2f0] bg-[#eaf2fc] py-14 lg:py-18">
+      {/* Band A: Gallery White Honest Comparison + Architectural Room Fit Check */}
+      <section
+        id="v2-compare"
+        className="border-b border-[#111419]/12 bg-white py-16 text-[#111419] lg:py-22"
+      >
         <div className="v2-shell">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -58,55 +61,63 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             transition={{ duration: 0.48, ease: EASE }}
             className="flex flex-wrap items-end justify-between gap-6"
           >
-            <h2 className="max-w-[560px] text-[clamp(1.9rem,3.4vw,2.85rem)] leading-[1.06] font-bold text-[#15385e]">
-              {COMPARISON.title}
-            </h2>
-            <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#425a75]">
+            <div>
+              <p className="font-mono text-[12px] tracking-[0.12em] uppercase text-[#4b5260]">
+                05 / Honest comparison &amp; room fit
+              </p>
+              <h2 className="mt-3 max-w-[560px] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[#111419]">
+                {COMPARISON.title}
+              </h2>
+            </div>
+            <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#4b5260]">
               {COMPARISON.lede}
             </p>
           </motion.div>
 
-          <p className="mt-8 text-[12.5px] font-medium text-[#425a75] md:hidden">
+          <p className="mt-8 font-mono text-[12px] text-[#4b5260] md:hidden">
             Swipe horizontally to compare all columns →
           </p>
           <div
             tabIndex={0}
             role="region"
             aria-label="MoldGuard comparison table"
-            className="mt-3 overflow-x-auto rounded-[20px] border border-[#d5e2f0] bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] md:mt-8"
+            className="mt-3 overflow-x-auto rounded-[4px] border border-[#111419]/16 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] md:mt-10"
           >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#e3ecf7] bg-[#f7fbff]">
+                <tr className="border-b border-[#111419]/14 bg-[#f5f4f0]">
                   {COMPARISON.columns.map((col) => (
                     <th
                       key={col}
                       scope="col"
-                      className="px-6 py-4 text-[12.5px] font-medium text-[#364e68]"
+                      className="px-6 py-4 font-mono text-[12px] font-medium tracking-[0.06em] uppercase text-[#4b5260]"
                     >
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#eaf2fc]">
+              <tbody className="divide-y divide-[#111419]/10">
                 {COMPARISON.rows.map((row) => (
-                  <tr key={row.option} className={row.ours ? 'bg-[#1d4ed8]/[0.045]' : 'bg-white'}>
-                    <td className="px-6 py-5 align-top text-[15.5px] font-medium text-[#15385e]">
+                  <tr
+                    key={row.option}
+                    className={row.ours ? 'bg-[#f5f4f0]/70' : 'bg-white'}
+                  >
+                    <td className="px-6 py-5 align-top text-[15.5px] font-medium text-[#111419]">
                       {row.option}
                       {row.ours && (
-                        <span className="mt-1 block text-[12.5px] font-medium text-[#1d4ed8] v2-tabular">
+                        <span className="v2-tabular mt-1 block font-mono text-[12px] font-medium text-[#1d4ed8]">
                           {OFFER.price} one-time · no subscription
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#425a75]">
+                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#4b5260]">
                       {row.does}
                     </td>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#425a75]">
+                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#4b5260]">
                       {row.cost}
                     </td>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#425a75]">
+                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[#4b5260]">
                       {row.drawbacks}
                     </td>
                   </tr>
@@ -115,28 +126,28 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </table>
           </div>
 
-          {/* Compact horizontal Room Fit Check — tight natural height, zero empty void */}
+          {/* Architectural horizontal Room Fit Check */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="mt-6 rounded-[20px] border border-[#d5e2f0] bg-white p-6 lg:p-7"
+            className="mt-8 rounded-[4px] border border-[#111419]/16 bg-[#f5f4f0] p-6 lg:p-7"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e3ecf7] pb-4">
-              <h3 className="text-[20px] leading-tight text-[#15385e]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#111419]/12 pb-4">
+              <h3 className="text-[20px] leading-tight font-bold text-[#111419]">
                 Quick room fit check
               </h3>
-              <p className="text-[13px] text-[#425a75]">
+              <p className="text-[13px] text-[#4b5260]">
                 Pick your room details to update the fit check live.
               </p>
             </div>
 
             <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)] lg:items-center lg:gap-8">
-              {/* Left: compact responsive controls */}
+              {/* Left: machined selector rows */}
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#4b5260] sm:w-[116px] sm:shrink-0">
                     Room type
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -146,10 +157,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         type="button"
                         aria-pressed={roomType === opt.id}
                         onClick={() => setRoomType(opt.id)}
-                        className={`min-h-[44px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                        className={`min-h-[44px] rounded-[4px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                           roomType === opt.id
-                            ? 'border-[#15385e] bg-[#15385e] text-white'
-                            : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
+                            ? 'border-[#111419] bg-[#111419] text-[#f4f3ef]'
+                            : 'border-[#111419]/16 bg-white text-[#4b5260] hover:border-[#111419] hover:text-[#111419]'
                         }`}
                       >
                         {opt.label}
@@ -160,8 +171,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
 
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0">
-                      Enclosure size
+                    <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#4b5260] sm:w-[116px] sm:shrink-0">
+                      Enclosure
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                       {[
@@ -173,10 +184,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           type="button"
                           aria-pressed={roomSize === opt.id}
                           onClick={() => setRoomSize(opt.id)}
-                          className={`min-h-[44px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                          className={`min-h-[44px] rounded-[4px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                             roomSize === opt.id
-                              ? 'border-[#15385e] bg-[#15385e] text-white'
-                              : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
+                              ? 'border-[#111419] bg-[#111419] text-[#f4f3ef]'
+                              : 'border-[#111419]/16 bg-white text-[#4b5260] hover:border-[#111419] hover:text-[#111419]'
                           }`}
                         >
                           {opt.label}
@@ -186,8 +197,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </div>
 
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[#15385e] sm:w-[104px] sm:shrink-0 xl:w-auto xl:mr-1">
-                      Visible mold?
+                    <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#4b5260] sm:w-[116px] sm:shrink-0 xl:w-auto xl:mr-1">
+                      Visible mold
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                       {[
@@ -200,10 +211,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           type="button"
                           aria-pressed={visibleMold === opt.id}
                           onClick={() => setVisibleMold(opt.id)}
-                          className={`min-h-[44px] min-w-[48px] rounded-[8px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                          className={`min-h-[44px] min-w-[48px] rounded-[4px] border px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors ${
                             visibleMold === opt.id
-                              ? 'border-[#15385e] bg-[#15385e] text-white'
-                              : 'border-[#d5e2f0] bg-[#f7fbff] text-[#425a75] hover:border-[#b5cae2] hover:text-[#15385e]'
+                              ? 'border-[#111419] bg-[#111419] text-[#f4f3ef]'
+                              : 'border-[#111419]/16 bg-white text-[#4b5260] hover:border-[#111419] hover:text-[#111419]'
                           }`}
                         >
                           {opt.label}
@@ -214,8 +225,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
               </div>
 
-              {/* Right: instant verdict on soft tinted surface + compact CTA */}
-              <div className="flex flex-col gap-3.5 rounded-[14px] p-4 transition-colors duration-200 lg:p-5" style={{ backgroundColor: `${verdict.color}10` }}>
+              {/* Right: instant verdict panel + action */}
+              <div className="flex flex-col gap-4 rounded-[4px] border border-[#111419]/14 bg-white p-5">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={verdict.key}
@@ -235,7 +246,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       <p className="text-[14.5px] font-medium" style={{ color: verdict.color }}>
                         {verdict.title}
                       </p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-[#364e68]">
+                      <p className="mt-1 text-[13px] leading-snug text-[#4b5260]">
                         {verdict.body}
                       </p>
                     </div>
@@ -245,7 +256,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <button
                   type="button"
                   onClick={sendProfile}
-                  className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[9px] bg-[#1d4ed8] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#15385e]"
+                  className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[4px] bg-[#1d4ed8] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#111419]"
                 >
                   Send room profile
                   <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -256,8 +267,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
         </div>
       </section>
 
-      {/* Band B: Full-Width Balanced Deep Navy Ownership & Scope Band (OWN) */}
-      <section id="v2-own" className="v2-dark bg-[#15385e] py-14 text-[#eaf2fc] lg:py-18">
+      {/* Band B: Matte Anodized Obsidian Ownership & Scope Manifesto (OWN) */}
+      <section id="v2-own" className="v2-dark bg-[#0b0e13] py-16 text-[#f4f3ef] lg:py-22">
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
             {/* Left column: price + narrative + terms + action */}
@@ -267,22 +278,27 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.48, ease: EASE }}
             >
-              <h2 className="max-w-[16ch] text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.05] font-bold text-white">
+              <p className="font-mono text-[12px] tracking-[0.12em] uppercase text-[#a6adbb]">
+                06 / Ownership &amp; scope
+              </p>
+              <h2 className="mt-3 max-w-[16ch] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[#f4f3ef]">
                 {OWN.title}
               </h2>
-              <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.62] text-[#c3d3e7]">
+              <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.64] text-[#b4bac6]">
                 {OWN.lede}
               </p>
 
-              <div className="mt-8 border-t border-[#eaf2fc]/16 pt-6">
-                <p className="text-[12.5px] font-medium text-[#93c5fd]">{OWN.price.label}</p>
-                <p className="mt-1 v2-tabular font-display text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none font-bold text-white">
+              <div className="mt-8 border-t border-[#f4f3ef]/14 pt-6">
+                <p className="font-mono text-[12px] tracking-[0.08em] uppercase text-[#a6adbb]">
+                  {OWN.price.label}
+                </p>
+                <p className="v2-tabular mt-2 font-display text-[clamp(2.9rem,4.8vw,4rem)] leading-none font-bold text-[#f4f3ef]">
                   {OWN.price.figure}
                 </p>
-                <p className="mt-2.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#eaf2fc]">
+                <p className="mt-3 max-w-[44ch] text-[14.5px] leading-relaxed text-[#f4f3ef]">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2 text-[12.5px] text-[#c3d3e7]">
+                <p className="mt-2 font-mono text-[12px] text-[#a6adbb]">
                   {OWN.price.terms}
                 </p>
               </div>
@@ -292,7 +308,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 whileTap={{ scale: 0.985 }}
                 type="button"
                 onClick={onJumpFeedback}
-                className="mt-7 inline-flex min-h-[48px] items-center gap-2 rounded-[10px] bg-white px-6 py-3 text-[14.5px] font-medium text-[#15385e] whitespace-nowrap transition-colors hover:bg-[#eaf2fc]"
+                className="mt-8 inline-flex min-h-[48px] items-center gap-2 rounded-[4px] bg-[#f4f3ef] px-6 py-3 text-[14.5px] font-medium text-[#0b0e13] whitespace-nowrap transition-colors hover:bg-white"
               >
                 {OFFER.cta.label}
                 <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -305,21 +321,23 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.48, delay: 0.06, ease: EASE }}
-              className="space-y-8"
+              className="space-y-9"
             >
               <div>
-                <h3 className="text-[16px] font-medium text-white">{OWN.includesTitle}</h3>
-                <ul className="mt-3 divide-y divide-[#eaf2fc]/14 border-t border-b border-[#eaf2fc]/14">
+                <h3 className="font-mono text-[12px] tracking-[0.1em] uppercase text-[#a6adbb]">
+                  {OWN.includesTitle}
+                </h3>
+                <ul className="mt-3 divide-y divide-[#f4f3ef]/12 border-t border-b border-[#f4f3ef]/12">
                   {OWN.includes.map((inc) => (
-                    <li key={inc.title} className="flex gap-3 py-3.5">
+                    <li key={inc.title} className="flex gap-3 py-4">
                       <Check
-                        className="mt-0.5 size-4 shrink-0 text-[#8ee3dc]"
+                        className="mt-0.5 size-4 shrink-0 text-[#34d399]"
                         strokeWidth={2.2}
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-[14.5px] font-medium text-white">{inc.title}</p>
-                        <p className="mt-0.5 text-[13px] leading-relaxed text-[#c3d3e7]">
+                        <p className="text-[14.5px] font-medium text-[#f4f3ef]">{inc.title}</p>
+                        <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#b4bac6]">
                           {inc.body}
                         </p>
                       </div>
@@ -330,12 +348,14 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
 
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="text-[13px] font-medium text-[#8ee3dc]">{OWN.fitYesTitle}</p>
-                  <ul className="mt-2.5 space-y-2 text-[13px] leading-relaxed text-[#eaf2fc]">
+                  <p className="font-mono text-[12px] tracking-[0.08em] uppercase text-[#34d399]">
+                    {OWN.fitYesTitle}
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#f4f3ef]">
                     {OWN.fitYes.map((line) => (
                       <li key={line} className="flex gap-2">
                         <Check
-                          className="mt-0.5 size-3.5 shrink-0 text-[#8ee3dc]"
+                          className="mt-0.5 size-3.5 shrink-0 text-[#34d399]"
                           strokeWidth={2.4}
                           aria-hidden="true"
                         />
@@ -345,12 +365,14 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </ul>
                 </div>
                 <div>
-                  <p className="text-[13px] font-medium text-[#a8bcd4]">{OWN.fitNoTitle}</p>
-                  <ul className="mt-2.5 space-y-2 text-[13px] leading-relaxed text-[#c3d3e7]">
+                  <p className="font-mono text-[12px] tracking-[0.08em] uppercase text-[#a6adbb]">
+                    {OWN.fitNoTitle}
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#b4bac6]">
                     {OWN.fitNo.map((line) => (
                       <li key={line} className="flex gap-2">
                         <X
-                          className="mt-0.5 size-3.5 shrink-0 text-[#a8bcd4]"
+                          className="mt-0.5 size-3.5 shrink-0 text-[#a6adbb]"
                           strokeWidth={2.4}
                           aria-hidden="true"
                         />
