@@ -1,10 +1,13 @@
-/* Isolated /v2 MoldGuard Architectural Design System
-   Light-first luminous MoldGuard palette (#F6FAFF / #FFFFFF / #EDF4FC / #123052 / #1D4ED8)
+/* Isolated /v2 MoldGuard Design System
+   Light-first MoldGuard palette (#F6FAFF / #FFFFFF / #EDF4FC / #123052 / #1D4ED8)
    with full Nocturne Marine Dark Mode ([data-theme="dark"]).
    Strictly scoped to .mg-v2 so zero styling ever leaks onto the original site (/). */
 
 .mg-v2 {
-  /* Light Mode (Default — bright, airy, calm architectural hardware studio) */
+  --v2-header-h: 67px;
+
+  /* Light Mode (Default: bright, calm hardware utility) */
+  color-scheme: light;
   --v2-bg: #ffffff;
   --v2-bg-hero: #f6faff;
   --v2-bg-alt: #edf4fc;
@@ -17,7 +20,7 @@
 
   --v2-ink: #123052;
   --v2-ink-2: #435c78;
-  --v2-ink-3: #516b88;
+  --v2-ink-3: #4c6683;
 
   --v2-accent: #1d4ed8;
   --v2-accent-btn: #1d4ed8;
@@ -32,7 +35,7 @@
   --v2-watch: #965c00;
   --v2-act: #b92927;
 
-  /* Ownership climax anchor band */
+  /* Ownership anchor band */
   --v2-anchor-bg: #133154;
   --v2-anchor-ink: #f0f6fe;
   --v2-anchor-ink-2: #c4d5e8;
@@ -40,12 +43,12 @@
   --v2-anchor-line: rgba(234, 242, 252, 0.16);
   --v2-anchor-check: #7de2d8;
 
-  /* Slider & subtle shadows */
+  /* Sliders & restrained elevation */
   --v2-slider-track: #cbdaec;
   --v2-slider-thumb-bg: #123052;
   --v2-slider-thumb-border: #ffffff;
-  --v2-elev: 0 2px 4px rgba(18, 48, 82, 0.03), 0 24px 54px -30px rgba(18, 48, 82, 0.22);
-  --v2-elev-soft: 0 1px 2px rgba(18, 48, 82, 0.03), 0 14px 32px -24px rgba(18, 48, 82, 0.14);
+  --v2-elev: 0 2px 4px rgba(18, 48, 82, 0.03), 0 20px 44px -28px rgba(18, 48, 82, 0.2);
+  --v2-elev-soft: 0 1px 2px rgba(18, 48, 82, 0.03), 0 12px 26px -22px rgba(18, 48, 82, 0.12);
 
   background: var(--v2-bg-hero);
   color: var(--v2-ink);
@@ -54,6 +57,50 @@
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+}
+
+.mg-v2[data-theme='dark'] {
+  /* Dark Mode: Nocturne Marine */
+  color-scheme: dark;
+  --v2-bg: #0c1a2e;
+  --v2-bg-hero: #0e1f36;
+  --v2-bg-alt: #11243e;
+  --v2-header-bg: rgba(14, 31, 54, 0.94);
+  --v2-surface: #152b49;
+  --v2-surface-strong: #1c3659;
+  --v2-card: #122640;
+  --v2-line: rgba(216, 232, 249, 0.14);
+  --v2-line-hi: rgba(216, 232, 249, 0.3);
+
+  --v2-ink: #f1f6fd;
+  --v2-ink-2: #c2d4e7;
+  --v2-ink-3: #9cb5d0;
+
+  --v2-accent: #60a5fa;
+  --v2-accent-btn: #2563eb;
+  --v2-accent-btn-hover: #3b82f6;
+  --v2-accent-soft: rgba(96, 165, 250, 0.14);
+
+  --v2-inv-bg: #f1f6fd;
+  --v2-inv-ink: #0c1a2e;
+  --v2-inv-muted: #1d4ed8;
+
+  --v2-safe: #5eead4;
+  --v2-watch: #fbbf24;
+  --v2-act: #f87171;
+
+  --v2-anchor-bg: #081425;
+  --v2-anchor-ink: #f1f6fd;
+  --v2-anchor-ink-2: #c2d4e7;
+  --v2-anchor-ink-3: #9cb5d0;
+  --v2-anchor-line: rgba(216, 232, 249, 0.16);
+  --v2-anchor-check: #5eead4;
+
+  --v2-slider-track: rgba(216, 232, 249, 0.22);
+  --v2-slider-thumb-bg: #f1f6fd;
+  --v2-slider-thumb-border: #0e1f36;
+  --v2-elev: 0 2px 6px rgba(4, 10, 20, 0.35), 0 20px 44px -28px rgba(3, 8, 18, 0.72);
+  --v2-elev-soft: 0 1px 4px rgba(4, 10, 20, 0.28), 0 12px 26px -22px rgba(3, 8, 18, 0.55);
 }
 
 /* Native GPU-composited circular iris reveal for Light <-> Dark theme toggle */
@@ -74,7 +121,7 @@
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: v2-theme-iris 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: v2-theme-iris 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes v2-theme-iris {
@@ -86,60 +133,14 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) {
-    animation: none;
-  }
+.mg-v2 section[id],
+.mg-v2 [id='v2-feedback-form'],
+.mg-v2 [id='v2-fit-check'],
+.mg-v2 [id='v2-faq'] {
+  scroll-margin-top: calc(var(--v2-header-h) + 12px);
 }
 
-.mg-v2[data-theme='dark'] {
-  /* Dark Mode — Serene Nocturne Marine (refined depth, zero harsh black/neon) */
-  --v2-bg: #0c1a2e;
-  --v2-bg-hero: #0e1f36;
-  --v2-bg-alt: #11243e;
-  --v2-header-bg: rgba(14, 31, 54, 0.92);
-  --v2-surface: #152b49;
-  --v2-surface-strong: #1c3659;
-  --v2-card: #122640;
-  --v2-line: rgba(216, 232, 249, 0.14);
-  --v2-line-hi: rgba(216, 232, 249, 0.3);
-
-  --v2-ink: #f1f6fd;
-  --v2-ink-2: #b9cde3;
-  --v2-ink-3: #93aecb;
-
-  --v2-accent: #60a5fa;
-  --v2-accent-btn: #2563eb;
-  --v2-accent-btn-hover: #3b82f6;
-  --v2-accent-soft: rgba(96, 165, 250, 0.14);
-
-  --v2-inv-bg: #f1f6fd;
-  --v2-inv-ink: #0c1a2e;
-  --v2-inv-muted: #1d4ed8;
-
-  --v2-safe: #5eead4;
-  --v2-watch: #fbbf24;
-  --v2-act: #f87171;
-
-  --v2-anchor-bg: #081425;
-  --v2-anchor-ink: #f1f6fd;
-  --v2-anchor-ink-2: #b9cde3;
-  --v2-anchor-ink-3: #93aecb;
-  --v2-anchor-line: rgba(216, 232, 249, 0.16);
-  --v2-anchor-check: #5eead4;
-
-  --v2-slider-track: rgba(216, 232, 249, 0.2);
-  --v2-slider-thumb-bg: #f1f6fd;
-  --v2-slider-thumb-border: #0e1f36;
-  --v2-elev: 0 2px 6px rgba(4, 10, 20, 0.35), 0 24px 48px -28px rgba(3, 8, 18, 0.72);
-  --v2-elev-soft: 0 1px 4px rgba(4, 10, 20, 0.28), 0 14px 32px -22px rgba(3, 8, 18, 0.55);
-}
-
-.mg-v2 section[id] {
-  scroll-margin-top: 68px;
-}
-
-/* Shipped Bricolage Grotesque weights (500 / 650 / 700) — majestic architectural tracking */
+/* Typography & vertical rhythm tokens */
 .mg-v2 h1,
 .mg-v2 h2 {
   font-family: var(--font-display);
@@ -158,9 +159,15 @@
   text-wrap: balance;
 }
 
-.mg-v2[data-theme='dark'] p,
-.mg-v2[data-theme='dark'] li {
-  letter-spacing: 0.005em;
+.mg-v2 .v2-h2 {
+  font-size: clamp(1.95rem, 3.6vw, 3.05rem);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+  font-weight: 700;
+}
+
+.mg-v2 .v2-section {
+  padding-block: clamp(56px, 6.5vw, 96px);
 }
 
 .mg-v2 .v2-dark h1,
@@ -174,28 +181,42 @@
   width: 100%;
   max-width: 1248px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4.4vw, 52px);
+  padding-inline: clamp(16px, 4.2vw, 52px);
 }
 
 .mg-v2 .v2-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Airy Sunlit Daylight Studio Cyclorama (Default Light Hero & Hardware Stage) */
+.mg-v2 .v2-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mg-v2 .v2-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide native search cancel button where custom clear button is rendered */
+.mg-v2 input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Airy daylight and marine dark 3D studio backdrops */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(62% 52% at 50% 42%, #f4f8fe 0%, rgba(226, 237, 250, 0.94) 58%, rgba(206, 223, 243, 0.92) 100%),
+    radial-gradient(64% 54% at 50% 42%, #f4f8fe 0%, rgba(226, 237, 250, 0.94) 58%, rgba(206, 223, 243, 0.92) 100%),
     linear-gradient(180deg, #e7f0fb 0%, #eff5fd 52%, #d3e2f4 100%);
 }
 
-/* Serene Nocturne Marine Studio Cyclorama (Dark Mode & Studio Toggle) */
 .mg-v2 .v2-studio-stage {
   background:
-    radial-gradient(64% 52% at 50% 44%, rgba(234, 242, 252, 0.11) 0%, rgba(147, 197, 253, 0.03) 54%, transparent 80%),
+    radial-gradient(64% 52% at 50% 44%, rgba(234, 242, 252, 0.1) 0%, rgba(147, 197, 253, 0.03) 54%, transparent 80%),
     linear-gradient(180deg, #0d213c 0%, #15365c 54%, #0b1b33 100%);
 }
 
-/* Subtle architectural surface card — single elevation */
 .mg-v2 .v2-surface-card {
   background: var(--v2-card);
   border: 1px solid var(--v2-line);
@@ -209,7 +230,7 @@
   touch-action: inherit;
 }
 
-/* Precision numbered 3D hotspot pins — 44px hit target, zero backdrop-blur over WebGL */
+/* Numbered 3D hotspot pins: 44px hit target, zero backdrop-blur over WebGL */
 .mg-v2 .v2-hotspot-btn {
   position: relative;
   display: grid;
@@ -250,14 +271,14 @@
 
 .mg-v2 .v2-hotspot-btn:hover .v2-hotspot-pin,
 .mg-v2 .v2-hotspot-btn:focus-visible .v2-hotspot-pin {
-  transform: scale(1.12);
+  transform: scale(1.1);
   background: #1d4ed8;
   color: #ffffff;
   border-color: #1d4ed8;
 }
 
 .mg-v2 .v2-hotspot-pin[data-open='true'] {
-  transform: scale(1.16);
+  transform: scale(1.14);
   background: #1d4ed8;
   color: #ffffff;
   border-color: #ffffff;
@@ -304,11 +325,11 @@
 }
 
 .mg-v2 .v2-hotspot-btn:focus-visible .v2-hotspot-pin {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--v2-accent);
   outline-offset: 2px;
 }
 
-/* Tactile linear fader slider: 44px accessible touch target with crisp 4px track */
+/* Tactile linear fader slider: 44px touch target with crisp 4px track */
 .mg-v2 input[type='range'].v2-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -376,11 +397,56 @@
 }
 
 .mg-v2 input[type='range'].v2-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35), 0 2px 8px rgba(15, 39, 71, 0.28);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.38), 0 2px 8px rgba(15, 39, 71, 0.28);
 }
 
 .mg-v2 input[type='range'].v2-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.35), 0 2px 8px rgba(15, 39, 71, 0.28);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.38), 0 2px 8px rgba(15, 39, 71, 0.28);
+}
+
+/* Film scrubber focus-visible & 44px hit height */
+.mg-v2 input[type='range'].v2-film-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mg-v2 input[type='range'].v2-film-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.mg-v2 input[type='range'].v2-film-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #1d4ed8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.mg-v2 input[type='range'].v2-film-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.mg-v2 input[type='range'].v2-film-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #1d4ed8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* Crisp light focus ring on dark surfaces and dark theme */
@@ -391,80 +457,30 @@
   box-shadow: 0 0 0 4px rgba(12, 26, 46, 0.85);
 }
 
-/* Soft studio pedestal halo behind the companion app mockup */
-.mg-v2 .v2-phone-aura {
-  background: radial-gradient(50% 50% at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(213, 229, 248, 0.34) 52%, transparent 76%);
-}
-
-.mg-v2[data-theme='dark'] .v2-phone-aura {
-  background: radial-gradient(50% 50% at 50% 48%, rgba(96, 165, 250, 0.14) 0%, rgba(29, 78, 216, 0.05) 50%, transparent 76%);
-}
-
-/* Machined phone pedestal sized cleanly for authentic mobile app legibility */
+/* Clean, restrained phone frame (zero fake hardware buttons, zero glare sheen, zero aura glow) */
 .mg-v2 .v2-phone-stage {
   position: relative;
   width: min(100%, 336px);
-  height: 676px;
-  border-radius: 44px;
-  background: linear-gradient(155deg, #275485 0%, #112948 48%, #0b1c33 100%);
-  padding: 12px;
-  box-shadow:
-    0 34px 66px -22px rgba(12, 26, 46, 0.46),
-    0 10px 24px -10px rgba(12, 26, 46, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 2px rgba(5, 12, 24, 0.48);
+  height: 648px;
+  border-radius: 40px;
+  background: #132944;
+  padding: 10px;
+  border: 1px solid rgba(18, 48, 82, 0.22);
+  box-shadow: var(--v2-elev);
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-stage {
-  background: linear-gradient(155deg, #32649a 0%, #163052 50%, #0d1f37 100%);
-  box-shadow:
-    0 38px 74px -20px rgba(2, 6, 15, 0.84),
-    0 0 0 1px rgba(216, 232, 249, 0.18),
-    inset 0 1px 1px rgba(234, 242, 252, 0.38),
-    inset 0 -1px 2px rgba(3, 8, 18, 0.62);
-}
-
-.mg-v2 .v2-phone-bezel-btn {
-  position: absolute;
-  width: 3px;
-  background: linear-gradient(180deg, #3b6a9d 0%, #163252 100%);
-  box-shadow: 0 1px 2px rgba(5, 12, 24, 0.42);
-  pointer-events: none;
-}
-
-.mg-v2 .v2-phone-earpiece {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(5, 12, 24, 0.56);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  z-index: 20;
+  background: #1a3454;
+  border-color: rgba(216, 232, 249, 0.22);
 }
 
 .mg-v2 .v2-phone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 32px;
+  border-radius: 30px;
   overflow: hidden;
   background: #edf4f9;
-  box-shadow: inset 0 0 0 1px rgba(12, 26, 46, 0.24);
-}
-
-.mg-v2 .v2-phone-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 28%);
-  z-index: 30;
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-screen {
@@ -473,13 +489,13 @@
 
 @media (max-width: 420px) {
   .mg-v2 .v2-phone-stage {
-    width: min(100%, 312px);
-    height: 644px;
-    border-radius: 36px;
-    padding: 9px;
+    width: min(100%, 288px);
+    height: 620px;
+    border-radius: 34px;
+    padding: 8px;
   }
   .mg-v2 .v2-phone-screen {
-    border-radius: 27px;
+    border-radius: 26px;
   }
 }
 
@@ -508,78 +524,94 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 22px rgba(18, 48, 82, 0.14);
+  box-shadow: inset 0 0 18px rgba(18, 48, 82, 0.12);
 }
 
 .mg-v2[data-theme='dark'] .v2-portrait-frame img {
-  filter: brightness(0.9) contrast(1.04) saturate(0.92);
+  filter: brightness(0.92) contrast(1.03) saturate(0.94);
 }
 
 .mg-v2[data-theme='dark'] .v2-portrait-frame::after {
-  box-shadow: inset 0 0 28px rgba(8, 20, 37, 0.42);
+  box-shadow: inset 0 0 24px rgba(8, 20, 37, 0.36);
 }
 
-/* Deep Marine Dark-Room Theater Band for the unified Act 3 Hardware + Film Studio */
-.mg-v2 .v2-theater-band {
-  background:
-    radial-gradient(58% 48% at 50% 0%, rgba(37, 99, 235, 0.14) 0%, rgba(14, 31, 54, 0) 70%),
-    #0b1b30;
-  border-block: 1px solid rgba(216, 232, 249, 0.14);
-  color: #f1f6fd;
+/* System accessibility preferences (Apple HIG Principle 14 + WCAG 2.2 AA) */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  .mg-v2,
+  .mg-v2 * {
+    scroll-behavior: auto !important;
+  }
 }
 
-.mg-v2[data-theme='dark'] .v2-theater-band {
-  background:
-    radial-gradient(58% 48% at 50% 0%, rgba(96, 165, 250, 0.12) 0%, rgba(8, 20, 37, 0) 70%),
-    #081425;
-  border-block: 1px solid rgba(216, 232, 249, 0.18);
+@media (prefers-reduced-transparency: reduce) {
+  .mg-v2 header {
+    background: var(--v2-bg-hero) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .mg-v2 [style*='backdrop-filter'],
+  .mg-v2 .backdrop-blur-md,
+  .mg-v2 .backdrop-blur-sm {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
-/* Architectural frosted floating context bar (desktop only) */
-.mg-v2 .v2-float-bar {
-  background: var(--v2-header-bg);
-  border: 1px solid var(--v2-line-hi);
-  box-shadow: var(--v2-elev);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+@media (prefers-contrast: more) {
+  .mg-v2 {
+    --v2-line: #8ba8c7;
+    --v2-line-hi: #3b5f85;
+    --v2-ink-2: #1f3c5c;
+    --v2-ink-3: #2a4768;
+  }
+  .mg-v2[data-theme='dark'] {
+    --v2-line: rgba(216, 232, 249, 0.38);
+    --v2-line-hi: rgba(216, 232, 249, 0.65);
+    --v2-ink-2: #e2edf9;
+    --v2-ink-3: #c7d9ed;
+  }
 }
 
-/* Architectural blueprint registration crosshair corners */
-.mg-v2 .v2-corner-mark {
-  position: relative;
+@media (forced-colors: active) {
+  .mg-v2 button[aria-pressed='true'],
+  .mg-v2 button[aria-selected='true'],
+  .mg-v2 [role='switch'] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  .mg-v2 input[type='range'].v2-slider::-webkit-slider-runnable-track,
+  .mg-v2 input[type='range'].v2-slider::-moz-range-track {
+    border: 1px solid CanvasText;
+  }
 }
 
-.mg-v2 .v2-corner-mark::before,
-.mg-v2 .v2-corner-mark::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  z-index: 15;
-  opacity: 0.42;
-}
-
-.mg-v2 .v2-corner-mark::before {
-  top: 10px;
-  left: 10px;
-  border-top: 1px solid currentColor;
-  border-left: 1px solid currentColor;
-}
-
-.mg-v2 .v2-corner-mark::after {
-  bottom: 10px;
-  right: 10px;
-  border-bottom: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-}
-
-.mg-v2 .device-silhouette {
-  width: 44% !important;
-  height: 46% !important;
-  min-width: 140px !important;
-  min-height: 120px !important;
-  border-radius: 10px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(213, 226, 240, 0.72) 100%) !important;
-  border-color: rgba(18, 48, 82, 0.16) !important;
+/* Readable print handouts */
+@media print {
+  .mg-v2 header {
+    position: static !important;
+  }
+  .mg-v2 [data-device-canvas] canvas {
+    display: none !important;
+  }
+  .mg-v2 [data-print-still] {
+    display: block !important;
+    position: static !important;
+    opacity: 1 !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+  .mg-v2 #v2-own {
+    background: #ffffff !important;
+    color: #123052 !important;
+    border-color: #cbd5e1 !important;
+  }
+  .mg-v2 #v2-own h2,
+  .mg-v2 #v2-own h3,
+  .mg-v2 #v2-own p,
+  .mg-v2 #v2-own li {
+    color: #123052 !important;
+  }
 }

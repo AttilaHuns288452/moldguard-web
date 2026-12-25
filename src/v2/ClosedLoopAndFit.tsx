@@ -50,20 +50,19 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
 
   return (
     <>
-      {/* Band A: Honest Comparison + Architectural Room Fit Check */}
       <section
         id="v2-compare"
-        className="bg-[var(--v2-bg)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
+        className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
       >
         <div className="v2-shell">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE }}
             className="flex flex-wrap items-end justify-between gap-6"
           >
-            <h2 className="max-w-[560px] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
+            <h2 className="v2-h2 max-w-[540px] text-[var(--v2-ink)]">
               {COMPARISON.title}
             </h2>
             <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
@@ -71,7 +70,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </p>
           </motion.div>
 
-          {/* Mobile stacked comparison cards (zero horizontal scroll or mid-word clipping) */}
+          {/* Mobile stacked comparison cards */}
           <div className="mt-8 space-y-3 md:hidden" aria-label="MoldGuard comparison cards">
             {COMPARISON.rows.map((row) => (
               <article
@@ -85,7 +84,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-3">
                   <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
                   {row.ours && (
-                    <span className="v2-tabular text-[12.5px] font-semibold text-[var(--v2-accent)]">
+                    <span className="v2-tabular text-[12px] font-semibold text-[var(--v2-accent)]">
                       {OFFER.price} once
                     </span>
                   )}
@@ -113,7 +112,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             tabIndex={0}
             role="region"
             aria-label="MoldGuard comparison table"
-            className="v2-surface-card mt-10 hidden overflow-x-auto rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] md:block"
+            className="v2-surface-card mt-10 hidden overflow-x-auto rounded-[16px] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 md:block"
           >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
@@ -137,14 +136,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     key={row.option}
                     className={row.ours ? 'bg-[var(--v2-accent-soft)]' : 'bg-[var(--v2-card)]'}
                   >
-                    <td className="px-6 py-5 align-top text-[15.5px] font-medium text-[var(--v2-ink)]">
+                    <th
+                      scope="row"
+                      className="px-6 py-5 align-top text-[15.5px] font-medium text-[var(--v2-ink)]"
+                    >
                       {row.option}
                       {row.ours && (
-                        <span className="v2-tabular mt-1 block text-[12.5px] font-medium text-[var(--v2-accent)]">
+                        <span className="v2-tabular mt-1 block text-[12px] font-medium text-[var(--v2-accent)]">
                           {OFFER.price} one-time · no subscription
                         </span>
                       )}
-                    </td>
+                    </th>
                     <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
                       {row.does}
                     </td>
@@ -160,78 +162,40 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </table>
           </div>
 
-          {/* Single-elevation architectural Room Fit Check */}
+          {/* Room Fit Check */}
           <motion.div
             id="v2-fit-check"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="v2-surface-card mt-12 scroll-mt-24 overflow-hidden rounded-[20px]"
+            className="v2-surface-card mt-12 scroll-mt-[84px] overflow-hidden rounded-[20px]"
           >
             <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
-              {/* Left: calm selector rows on pure card surface */}
               <div className="bg-[var(--v2-card)] p-6 lg:p-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5">
+                <div className="pb-5">
                   <h3 className="text-[20px] leading-tight font-bold text-[var(--v2-ink)]">
-                    Quick room fit check
+                    Room fit check
                   </h3>
-                  <p className="text-[13px] text-[var(--v2-ink-2)]">
-                    Pick your room details to update the verdict live.
+                  <p className="mt-1 text-[13.5px] text-[var(--v2-ink-2)]">
+                    Select your room details to see if a single pod fits.
                   </p>
                 </div>
 
                 <div className="space-y-4 border-t border-[var(--v2-line)] pt-5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
-                    Room type
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {ROOM_OPTIONS.map((opt) => {
-                      const active = roomType === opt.id
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setRoomType(opt.id)}
-                          className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
-                            active
-                              ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                              : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="v2-fit-room"
-                              transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                              className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
-                            />
-                          )}
-                          <span className="relative z-10">{opt.label}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
-                      Enclosure
-                    </span>
+                  <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0">
+                      Room type
+                    </legend>
                     <div className="flex flex-wrap items-center gap-2">
-                      {[
-                        { id: 'small' as const, label: 'Small enclosed' },
-                        { id: 'large' as const, label: 'Large / open' },
-                      ].map((opt) => {
-                        const active = roomSize === opt.id
+                      {ROOM_OPTIONS.map((opt) => {
+                        const active = roomType === opt.id
                         return (
                           <button
                             key={opt.id}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => setRoomSize(opt.id)}
+                            onClick={() => setRoomType(opt.id)}
                             className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
                                 ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
@@ -240,7 +204,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           >
                             {active && (
                               <motion.span
-                                layoutId="v2-fit-size"
+                                layoutId="v2-fit-room"
                                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                                 className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
                               />
@@ -250,54 +214,89 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         )
                       })}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0 xl:mr-1 xl:w-auto">
-                      Visible mold
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {[
-                        { id: 'no' as const, label: 'No' },
-                        { id: 'unsure' as const, label: 'Unsure' },
-                        { id: 'yes' as const, label: 'Yes' },
-                      ].map((opt) => {
-                        const active = visibleMold === opt.id
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setVisibleMold(opt.id)}
-                            className={`relative min-h-[44px] min-w-[48px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
-                              active
-                                ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
-                            }`}
-                          >
-                            {active && (
-                              <motion.span
-                                layoutId="v2-fit-mold"
-                                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
-                              />
-                            )}
-                            <span className="relative z-10">{opt.label}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
+                  <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
+                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0">
+                        Enclosure
+                      </legend>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { id: 'small' as const, label: 'Small enclosed' },
+                          { id: 'large' as const, label: 'Large / open' },
+                        ].map((opt) => {
+                          const active = roomSize === opt.id
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setRoomSize(opt.id)}
+                              className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                                active
+                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="v2-fit-size"
+                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                />
+                              )}
+                              <span className="relative z-10">{opt.label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0 xl:mr-2 xl:w-auto">
+                        Visible mold
+                      </legend>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { id: 'no' as const, label: 'No' },
+                          { id: 'unsure' as const, label: 'Unsure' },
+                          { id: 'yes' as const, label: 'Yes' },
+                        ].map((opt) => {
+                          const active = visibleMold === opt.id
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setVisibleMold(opt.id)}
+                              className={`relative min-h-[44px] min-w-[48px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                                active
+                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="v2-fit-mold"
+                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                />
+                              )}
+                              <span className="relative z-10">{opt.label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </fieldset>
                   </div>
-                </div>
                 </div>
               </div>
 
-              {/* Right: unboxed instant verdict pane on subtle tinted surface */}
               <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
                 <div>
-                  <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Live fit verdict</p>
+                  <p className="text-[12px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
                   <div
-                    key={verdict.key}
                     role="status"
                     aria-live="polite"
                     className="mt-3 flex items-start gap-2.5"
@@ -352,21 +351,20 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
         </div>
       </section>
 
-      {/* Band B: Majestic Deep Navy Ownership & Scope Climax (OWN) */}
+      {/* Deep Navy Ownership & Scope Band */}
       <section
         id="v2-own"
-        className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] py-14 text-[var(--v2-anchor-ink)] lg:py-22"
+        className="v2-dark v2-section border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] text-[var(--v2-anchor-ink)]"
       >
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
-            {/* Left column: price + narrative + terms + action */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.48, ease: EASE }}
+              transition={{ duration: 0.45, ease: EASE }}
             >
-              <h2 className="max-w-[16ch] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-white">
+              <h2 className="v2-h2 max-w-[16ch] text-white">
                 {OWN.title}
               </h2>
               <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.64] text-[var(--v2-anchor-ink-2)]">
@@ -377,7 +375,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <p className="text-[13px] font-medium text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.label}
                 </p>
-                <p className="v2-tabular mt-2 font-display text-[clamp(2.9rem,4.8vw,4rem)] leading-none font-bold text-white">
+                <p className="v2-tabular mt-2 font-display text-[clamp(2.8rem,4.6vw,3.9rem)] leading-none font-bold text-white">
                   {OWN.price.figure}
                 </p>
                 <p className="mt-3 max-w-[44ch] text-[14.5px] leading-relaxed text-[var(--v2-anchor-ink)]">
@@ -400,12 +398,11 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               </motion.button>
             </motion.div>
 
-            {/* Right column: What it consists of + Good fit / Not built for */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.48, delay: 0.06, ease: EASE }}
+              transition={{ duration: 0.45, delay: 0.06, ease: EASE }}
               className="space-y-9"
             >
               <div>

@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import HtmlOverlay from '../components/HtmlOverlay'
 import { PARTS, PART_NO, type PartId } from '../components/parts'
+import { V2_PARTS_META } from './v2Parts'
 import type { Band } from '../content'
 import { prefersReducedMotion } from '../lib/motion'
 
@@ -1262,6 +1263,11 @@ function StudioHotspot({
 }) {
   const pin = part.pin ?? part.at
   const offset = HOTSPOT_OFFSETS[part.id]
+  const label = V2_PARTS_META[part.id].name
+  const ox = offset?.[0] ?? 0
+  const oy = offset?.[1] ?? 0
+  const oz = offset?.[2] ?? 0
+  const linePositions = useMemo(() => new Float32Array([0, 0, 0, ox, oy, oz]), [ox, oy, oz])
   return (
     <group position={pin as unknown as THREE.Vector3Tuple}>
       {offset && (
@@ -1269,9 +1275,9 @@ function StudioHotspot({
           <bufferGeometry>
             <bufferAttribute
               attach="attributes-position"
-              args={[new Float32Array([0, 0, 0, ...offset]), 3]}
+              args={[linePositions, 3]}
               count={2}
-              array={new Float32Array([0, 0, 0, ...offset])}
+              array={linePositions}
               itemSize={3}
             />
           </bufferGeometry>
@@ -1307,9 +1313,9 @@ function StudioHotspot({
             >
               {PART_NO[part.id]}
             </span>
-            <span className="sr-only"> {part.name}</span>
+            <span className="sr-only"> {label}</span>
             <span className="v2-hotspot-tip" data-backdrop={backdrop} aria-hidden="true">
-              {part.name}
+              {label}
             </span>
           </button>
         </HtmlOverlay>

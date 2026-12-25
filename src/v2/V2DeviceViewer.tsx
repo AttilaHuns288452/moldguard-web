@@ -90,7 +90,7 @@ type Props = {
   onFallback?: () => void
 }
 
-const clampZoom = (z: number) => Math.min(2.8, Math.max(0.68, z))
+import { clampZoom } from './v2ViewerConfig'
 
 export default function V2DeviceViewer({
   active,
@@ -288,7 +288,6 @@ export default function V2DeviceViewer({
         pinchStartDist = Math.max(touchDist(e.touches), 1)
         pinchStartZoom = zoomRef.current
         setPinching(true)
-        setArmed(true)
         return
       }
       if (e.touches.length === 1) {
@@ -464,17 +463,18 @@ export default function V2DeviceViewer({
         onKeyDown={handleKeyDown}
         data-model-loaded={loaded ? 'true' : 'false'}
         data-zoom={Math.round(zoom * 100)}
-        className={`relative h-full w-full overflow-hidden cursor-grab select-none transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60a5fa] active:cursor-grabbing ${
+        className={`relative h-full w-full overflow-hidden cursor-grab select-none transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--v2-accent)] active:cursor-grabbing ${
           loaded || failed ? 'opacity-100' : 'opacity-0'
-        } ${armed || pinching ? 'touch-none' : 'touch-pan-y'}`}
-        onClick={() => {
-          if (!armed) setArmed(true)
+        } ${pinching ? 'touch-none' : 'touch-pan-y'}`}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && !armed) setArmed(true)
         }}
-        role={failed ? undefined : 'application'}
+        role={failed ? undefined : 'region'}
+        aria-roledescription={failed ? undefined : '3D hardware viewer'}
         aria-label={
           failed
             ? undefined
-            : 'Interactive 3D studio model of MoldGuard. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.'
+            : 'Interactive 3D model of MoldGuard. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.'
         }
       >
         {mounted && !failed ? (
@@ -517,11 +517,11 @@ export default function V2DeviceViewer({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular ${
-              isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
-            }`}
+              showFlow ? 'hidden sm:flex' : 'flex'
+            } ${isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'}`}
           >
             <span>
-              {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
+              Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
             </span>
             <span className={isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'}>
               1 L removable tank
@@ -529,60 +529,42 @@ export default function V2DeviceViewer({
           </div>
         )}
 
-        {/* Quiet legend when airflow overlay is active */}
-        {!failed && showFlow && (
+        {/* Single stacked top-right group so Airflow legend and Zoom % never collide */}
+        {!failed && (showFlow || (loaded && Math.abs(zoom - 1) > 0.04)) && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-3.5 right-4 z-10 flex items-center gap-3 text-[12px] font-medium ${
+            className={`pointer-events-none absolute top-3.5 right-4 z-10 flex flex-col items-end gap-1 text-[12px] font-medium ${
               isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
             }`}
           >
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: isDaylight ? '#1d4ed8' : '#60a5fa' }}
-              />
-              Airflow
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: isDaylight ? '#177069' : '#5eead4' }}
-              />
-              Condensate
-            </span>
+            {showFlow && (
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: isDaylight ? '#1d4ed8' : '#60a5fa' }}
+                  />
+                  Airflow
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: isDaylight ? '#177069' : '#5eead4' }}
+                  />
+                  Condensate
+                </span>
+              </div>
+            )}
+            {loaded && Math.abs(zoom - 1) > 0.04 && (
+              <span className="font-mono v2-tabular">{Math.round(zoom * 100)}%</span>
+            )}
           </div>
-        )}
-
-        {/* Live zoom % indicator when zoomed away from default 100% */}
-        {!failed && loaded && Math.abs(zoom - 1) > 0.04 && (
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute right-4 z-10 font-mono text-[12px] font-medium v2-tabular ${
-              showFlow ? 'top-10' : 'top-3.5'
-            } ${isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'}`}
-          >
-            {Math.round(zoom * 100)}%
-          </div>
-        )}
-
-        {!loaded && !failed && visible && (
-          <span
-            aria-live="polite"
-            className={`pointer-events-none absolute bottom-3.5 left-1/2 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap ${
-              isDaylight
-                ? 'border-[#d7e4f2] bg-white/95 text-[#123052]'
-                : 'border-[#eaf2fc]/22 bg-[#0f2747]/92 text-[#eaf2fc]'
-            }`}
-          >
-            Loading interactive 3D…
-          </span>
         )}
 
         {loaded && !failed && !isSoftwareGl && (
           <p
             aria-hidden="true"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 text-[12px] whitespace-nowrap transition-opacity duration-200 ${
+            className={`pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-[12px] whitespace-nowrap transition-opacity duration-200 md:block ${
               isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'
             }`}
           >
@@ -592,6 +574,21 @@ export default function V2DeviceViewer({
           </p>
         )}
       </div>
+
+      {/* Sibling loading pill OUTSIDE opacity-0 hostRef so users actually see loading status */}
+      {!loaded && !failed && visible && (
+        <span
+          role="status"
+          aria-live="polite"
+          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap ${
+            isDaylight
+              ? 'border-[#d7e4f2] bg-white/95 text-[#123052]'
+              : 'border-[#eaf2fc]/22 bg-[#0f2747]/92 text-[#eaf2fc]'
+          }`}
+        >
+          Loading interactive 3D...
+        </span>
+      )}
     </div>
   )
 }

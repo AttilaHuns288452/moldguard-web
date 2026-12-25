@@ -4,9 +4,9 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'mot
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { Logo } from '../components/Marks'
 import type { PartId } from '../components/parts'
-import { CONTACT, type Band } from '../content'
+import { CONTACT, OFFER, type Band } from '../content'
 import { navigate } from '../lib/route'
-import { prefersReducedMotion } from '../lib/motion'
+import { prefersReducedMotion, useReducedMotion } from '../lib/motion'
 import { simulateRoomRisk } from './riskModel'
 import V2Hero from './V2Hero'
 import RiskSimulator from './RiskSimulator'
@@ -74,7 +74,10 @@ export default function V2App() {
   const [about, setAbout] = useState('')
   const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
   const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
+  const [feedbackResetSeq, setFeedbackResetSeq] = useState(0)
   const menuBtnRef = useRef<HTMLButtonElement | null>(null)
+  const scrollLockUntilRef = useRef(0)
+  const reducedMotion = useReducedMotion()
 
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 34, restDelta: 0.001 })
@@ -114,6 +117,7 @@ export default function V2App() {
     ]
 
     const syncScrollState = () => {
+      if (Date.now() < scrollLockUntilRef.current) return
       if (window.scrollY < 120) {
         setActiveNav('')
       } else {
@@ -173,6 +177,10 @@ export default function V2App() {
 
   const jumpTo = (id: string) => {
     setMenuOpen(false)
+    if (NAV_LINKS.some((l) => l.id === id)) {
+      setActiveNav(id)
+      scrollLockUntilRef.current = Date.now() + 650
+    }
     const el = document.getElementById(id)
     if (!el) return
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
@@ -189,7 +197,8 @@ export default function V2App() {
 
   const handleSendFit = (summary: string) => {
     setAbout(summary)
-    jumpTo('v2-feedback')
+    setFeedbackResetSeq((n) => n + 1)
+    jumpTo('v2-feedback-form')
     window.setTimeout(() => {
       const box = document.getElementById('v2-about') as HTMLTextAreaElement | null
       box?.focus()
@@ -200,7 +209,7 @@ export default function V2App() {
     <MotionConfig reducedMotion="user">
       <div className="mg-v2" data-theme={theme}>
         <a
-          href="#v2-main"
+          href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:bg-[var(--v2-inv-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--v2-inv-ink)]"
         >
           Skip to content
@@ -209,7 +218,7 @@ export default function V2App() {
         {/* Hairline scroll progress rule */}
         <motion.div
           aria-hidden="true"
-          style={{ scaleX }}
+          style={{ scaleX: reducedMotion ? scrollYProgress : scaleX }}
           className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--v2-accent)]"
         />
 
@@ -242,7 +251,7 @@ export default function V2App() {
                       setActiveNav(link.id)
                       jumpTo(link.id)
                     }}
-                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isActive
                         ? 'text-[var(--v2-ink)]'
                         : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -290,10 +299,10 @@ export default function V2App() {
 
               <button
                 type="button"
-                onClick={() => jumpTo('v2-feedback')}
+                onClick={() => jumpTo('v2-feedback-form')}
                 className="hidden min-h-[44px] items-center rounded-[10px] bg-[var(--v2-inv-bg)] px-4 py-2 text-[13.5px] font-medium text-[var(--v2-inv-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn)] hover:text-white lg:inline-flex"
               >
-                Share feedback
+                {OFFER.cta.label}
               </button>
 
               <button
@@ -301,6 +310,7 @@ export default function V2App() {
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
+                aria-controls="v2-mobile-nav"
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] lg:hidden"
               >
@@ -311,62 +321,76 @@ export default function V2App() {
 
           <AnimatePresence>
             {menuOpen && (
-              <motion.nav
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.16 }}
-                aria-label="Mobile navigation"
-                className="v2-shell border-t border-[var(--v2-line)] bg-[var(--v2-bg-hero)] py-3 text-[var(--v2-ink)] lg:hidden"
-              >
-                <div className="flex flex-col divide-y divide-[var(--v2-line)]">
-                  {NAV_LINKS.map((link) => (
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setMenuOpen(false)}
+                  className="fixed inset-x-0 top-[67px] bottom-0 z-30 bg-[#0c1a2e]/25 lg:hidden"
+                />
+                <motion.nav
+                  id="v2-mobile-nav"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  aria-label="Mobile navigation"
+                  className="v2-shell relative z-40 border-t border-[var(--v2-line)] bg-[var(--v2-bg-hero)] py-3 text-[var(--v2-ink)] lg:hidden"
+                >
+                  <div className="flex flex-col divide-y divide-[var(--v2-line)]">
+                    {NAV_LINKS.map((link) => {
+                      const isActive = activeNav === link.id
+                      return (
+                        <a
+                          key={link.id}
+                          href={`#${link.id}`}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            jumpTo(link.id)
+                          }}
+                          className={`flex min-h-[46px] items-center text-[15px] ${
+                            isActive ? 'font-semibold text-[var(--v2-accent)]' : 'font-medium text-[var(--v2-ink)]'
+                          }`}
+                        >
+                          {link.label}
+                        </a>
+                      )
+                    })}
                     <a
-                      key={link.id}
-                      href={`#${link.id}`}
+                      href="/"
                       onClick={(e) => {
                         e.preventDefault()
-                        jumpTo(link.id)
+                        setMenuOpen(false)
+                        navigate('home')
                       }}
-                      className="flex min-h-[46px] items-center text-[15px] font-medium text-[var(--v2-ink)]"
+                      className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[var(--v2-ink-2)]"
                     >
-                      {link.label}
+                      Original site
+                      <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden="true" />
                     </a>
-                  ))}
-                  <a
-                    href="/"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setMenuOpen(false)
-                      navigate('home')
-                    }}
-                    className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[var(--v2-ink-2)]"
-                  >
-                    Original site
-                    <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden="true" />
-                  </a>
-                  <div className="pt-3 pb-1">
-                    <button
-                      type="button"
-                      onClick={() => jumpTo('v2-feedback')}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-[var(--v2-accent-btn)] px-4 text-[14.5px] font-medium text-white"
-                    >
-                      Share feedback
-                    </button>
+                    <div className="pt-3 pb-1">
+                      <button
+                        type="button"
+                        onClick={() => jumpTo('v2-feedback-form')}
+                        className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-[var(--v2-accent-btn)] px-4 text-[14.5px] font-medium text-white"
+                      >
+                        {OFFER.cta.label}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </motion.nav>
+                </motion.nav>
+              </>
             )}
           </AnimatePresence>
         </header>
 
-        <main id="v2-main" tabIndex={-1}>
+        <main id="main" tabIndex={-1}>
           {/* 1. Luminous 2-column split architectural hero */}
           <V2Hero
             theme={theme}
             riskBand={telemetry.riskBand}
             riskIndex={telemetry.riskIndex}
-            onJumpFeedback={() => jumpTo('v2-feedback')}
+            onJumpFeedback={() => jumpTo('v2-feedback-form')}
             onJumpFilm={() => jumpTo('v2-film')}
             onJumpSection={jumpTo}
           />
@@ -387,12 +411,16 @@ export default function V2App() {
           {/* 5. Theme-Aware Real Mobile App Showcase & Placement */}
           <AppShowcase telemetry={telemetry} theme={theme} />
 
-          {/* 6. Comparison, Room Fit, Ownership Climax, FAQ, Feedback & Team */}
+          {/* 6. Comparison, Room Fit, Ownership, FAQ, Feedback & Team */}
           <ClosedLoopAndFit
             onSendFitToFeedback={handleSendFit}
-            onJumpFeedback={() => jumpTo('v2-feedback')}
+            onJumpFeedback={() => jumpTo('v2-feedback-form')}
           />
-          <FeedbackAndTeam about={about} onAboutChange={setAbout} />
+          <FeedbackAndTeam
+            about={about}
+            onAboutChange={setAbout}
+            resetSeq={feedbackResetSeq}
+          />
         </main>
 
         <footer className="border-t border-[var(--v2-line)] bg-[var(--v2-bg-alt)] py-12 lg:py-14">
@@ -424,7 +452,7 @@ export default function V2App() {
                     e.preventDefault()
                     jumpTo(link.id)
                   }}
-                  className="inline-flex min-h-[44px] items-center transition-colors hover:text-[var(--v2-ink)]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition-colors hover:text-[var(--v2-ink)]"
                 >
                   {link.label}
                 </a>
