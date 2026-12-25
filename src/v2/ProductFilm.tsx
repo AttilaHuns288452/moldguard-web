@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Box, Gauge, Maximize2, Pause, Play, RefreshCw, RotateCcw } from 'lucide-react'
+import {
+  Box,
+  Gauge,
+  Maximize2,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import type { PartId } from '../components/parts'
 import { useReducedMotion } from '../lib/motion'
 
@@ -90,6 +100,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(true)
   const [buffering, setBuffering] = useState(false)
   const [duration, setDuration] = useState(20)
   const [currentTime, setCurrentTime] = useState(0)
@@ -117,7 +128,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
     )
   }, [retryKey])
 
-  // Auto-play silently when in view (respects reduced motion)
+  // Auto-play muted when in view so browsers permit autoplay (respects reduced motion)
   useEffect(() => {
     const el = containerRef.current
     const vid = videoRef.current
@@ -166,6 +177,14 @@ export default function ProductFilm({ onInspectHardware }: Props) {
     }
   }
 
+  const toggleMute = () => {
+    setMuted((prev) => {
+      const next = !prev
+      if (videoRef.current) videoRef.current.muted = next
+      return next
+    })
+  }
+
   const cycleSpeed = () => {
     const next = playbackRate === 1 ? 0.5 : 1
     setPlaybackRate(next)
@@ -199,6 +218,9 @@ export default function ProductFilm({ onInspectHardware }: Props) {
     } else if (e.key === 'ArrowRight') {
       e.preventDefault()
       seek(currentTime + 2)
+    } else if (e.key.toLowerCase() === 'm') {
+      e.preventDefault()
+      toggleMute()
     } else if (e.key.toLowerCase() === 'f') {
       e.preventDefault()
       openFullscreen()
@@ -218,7 +240,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
         <div className="grid gap-5 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="text-[13px] font-medium text-[var(--v2-ink-2)]">
-              Silent product film · 20 seconds
+              Product film · 20 seconds
             </p>
             <h2 className="v2-h2 mt-2">See the unit in motion.</h2>
           </div>
@@ -237,7 +259,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
         <div
           tabIndex={0}
           role="region"
-          aria-label="Product film player. Space or K to play or pause, Left or Right arrows to seek."
+          aria-label="Product film player. Space or K to play or pause, M to mute or unmute, Left or Right arrows to seek."
           className="v2-dark mt-8 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[#0c1d34] shadow-[var(--v2-elev)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
           onKeyDown={handleStageKeyDown}
         >
@@ -271,7 +293,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   ref={videoRef}
                   src="/moldguard-teaser.mp4"
                   poster="/moldguard-teaser-poster.jpg"
-                  muted
+                  muted={muted}
                   loop
                   playsInline
                   preload="metadata"
@@ -280,6 +302,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                     const v = e.currentTarget
                     if (Number.isFinite(v.duration) && v.duration > 0) setDuration(v.duration)
                     v.playbackRate = playbackRate
+                    v.muted = muted
                   }}
                   onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                   onWaiting={() => setBuffering(true)}
@@ -293,7 +316,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                     setBuffering(false)
                     setFailed(true)
                   }}
-                  aria-label="Silent 20-second MoldGuard hardware film showing the front status display, internal cooling stack, 1 L removable tank, and controller assembly"
+                  aria-label="20-second MoldGuard hardware film showing the front status display, internal cooling stack, 1 L removable tank, and controller assembly"
                   className="h-full w-full cursor-pointer object-contain"
                 />
 
@@ -433,6 +456,20 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                     <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   )}
                   <span>{playing ? 'Pause' : 'Play'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={failed}
+                  aria-pressed={!muted}
+                  onClick={toggleMute}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 px-3 text-[12.5px] font-medium text-[#eaf2fc] hover:border-white disabled:opacity-40"
+                >
+                  {muted ? (
+                    <VolumeX className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  )}
+                  <span>{muted ? 'Unmute' : 'Mute'}</span>
                 </button>
                 <button
                   type="button"
