@@ -8,7 +8,7 @@
   --v2-bg: #ffffff;
   --v2-bg-hero: #f6faff;
   --v2-bg-alt: #edf4fc;
-  --v2-header-bg: rgba(246, 250, 255, 0.86);
+  --v2-header-bg: rgba(246, 250, 255, 0.94);
   --v2-surface: #f7fbff;
   --v2-surface-strong: #e3eefb;
   --v2-card: #ffffff;
@@ -97,7 +97,7 @@
   --v2-bg: #0c1a2e;
   --v2-bg-hero: #0e1f36;
   --v2-bg-alt: #11243e;
-  --v2-header-bg: rgba(14, 31, 54, 0.84);
+  --v2-header-bg: rgba(14, 31, 54, 0.92);
   --v2-surface: #152b49;
   --v2-surface-strong: #1c3659;
   --v2-card: #122640;
@@ -121,7 +121,7 @@
   --v2-watch: #fbbf24;
   --v2-act: #f87171;
 
-  --v2-anchor-bg: #132a47;
+  --v2-anchor-bg: #081425;
   --v2-anchor-ink: #f1f6fd;
   --v2-anchor-ink-2: #b9cde3;
   --v2-anchor-ink-3: #93aecb;
@@ -404,14 +404,7 @@
   height: 584px;
   border-radius: 27px;
   overflow: hidden;
-  background: #ffffff;
-}
-
-.mg-v2 .v2-phone-scaler {
-  width: 390px;
-  height: 844px;
-  transform-origin: top left;
-  transform: scale(0.692308);
+  background: var(--v2-card);
 }
 
 @media (max-width: 420px) {
@@ -426,9 +419,42 @@
     height: 532px;
     border-radius: 23px;
   }
-  .mg-v2 .v2-phone-scaler {
-    transform: scale(0.630769);
-  }
+}
+
+/* Remove native browser dropdown arrow so only our custom Lucide chevron renders */
+.mg-v2 select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+.mg-v2 select::-ms-expand {
+  display: none;
+}
+
+/* Subtle studio portrait framing so white ID backgrounds sit naturally in Light and Dark themes */
+.mg-v2 .v2-portrait-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--v2-surface-strong);
+}
+
+.mg-v2 .v2-portrait-frame::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgba(18, 48, 82, 0.14);
+}
+
+.mg-v2[data-theme='dark'] .v2-portrait-frame img {
+  filter: brightness(0.9) contrast(1.04) saturate(0.92);
+}
+
+.mg-v2[data-theme='dark'] .v2-portrait-frame::after {
+  box-shadow: inset 0 0 28px rgba(8, 20, 37, 0.42);
 }
 
 .mg-v2 .device-silhouette {

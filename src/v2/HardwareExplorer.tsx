@@ -9,6 +9,7 @@ import {
   Compass,
   Eye,
   Layers,
+  MapPin,
   Minus,
   Moon,
   Plus,
@@ -65,10 +66,10 @@ const MODE_OPTIONS: { id: V2ViewerMode; label: string; Icon: typeof Eye }[] = [
   { id: 'explode', label: 'Exploded', Icon: Layers },
 ]
 
-const FINISH_SWATCHES: { id: V2Finish; label: string; swatch: string }[] = [
-  { id: 'arctic', label: 'Arctic finish', swatch: '#d8dee8' },
-  { id: 'slate', label: 'Slate finish', swatch: '#4a5568' },
-  { id: 'glacier', label: 'Glacier finish', swatch: '#9ec4ea' },
+const FINISH_SWATCHES: { id: V2Finish; label: string; short: string; swatch: string }[] = [
+  { id: 'arctic', label: 'Arctic finish', short: 'Arctic', swatch: '#d8dee8' },
+  { id: 'slate', label: 'Slate finish', short: 'Slate', swatch: '#4a5568' },
+  { id: 'glacier', label: 'Glacier finish', short: 'Glacier', swatch: '#9ec4ea' },
 ]
 
 type StoryStep = {
@@ -101,7 +102,7 @@ const STORY_STEPS: StoryStep[] = [
     id: 'sensing',
     n: '02',
     kicker: 'Continuous sensing',
-    title: 'Humidity, temperature, and tank level — read around the clock.',
+    title: 'Humidity, temperature, and tank level, read around the clock.',
     body: 'Ambient sensors sit right behind the grille to sample room air continuously, while a time-of-flight laser watches the 1 L reservoir so you are alerted before it fills.',
     mode: 'cutaway',
     active: 'sensor',
@@ -126,7 +127,7 @@ const STORY_STEPS: StoryStep[] = [
     n: '04',
     kicker: 'Cooling stack & airflow',
     title: 'Dual fans drive moist air across chilled fins.',
-    body: 'Two 80 mm axial fans pull room air over extruded aluminium heatsinks bonded to thermoelectric Peltier modules—condensing excess moisture right inside the chassis.',
+    body: 'Two 80 mm axial fans pull room air over extruded aluminium heatsinks bonded to thermoelectric Peltier modules, condensing excess moisture right inside the chassis.',
     mode: 'cutaway',
     active: 'fan',
     flow: true,
@@ -138,7 +139,7 @@ const STORY_STEPS: StoryStep[] = [
     n: '05',
     kicker: 'Exploded assembly',
     title: '12 off-the-shelf modules. Zero proprietary black boxes.',
-    body: 'Every board, sensor, fan, and panel is modular and plain-English documented—serviceable without custom glue or locked subscriptions.',
+    body: 'Every board, sensor, fan, and panel is modular and plain-English documented, serviceable without custom glue or locked subscriptions.',
     mode: 'explode',
     active: null,
     flow: true,
@@ -170,6 +171,7 @@ export default function HardwareExplorer({
   const [finish, setFinish] = useState<V2Finish>('arctic')
   const [backdrop, setBackdrop] = useState<V2Backdrop>(theme === 'dark' ? 'studio' : 'daylight')
   const [showFlow, setShowFlow] = useState(false)
+  const [showPins, setShowPins] = useState(true)
   const [zoom, setZoom] = useState(1)
   const [autoSpin, setAutoSpin] = useState(() => !prefersReducedMotion())
   const [dockOpen, setDockOpen] = useState(true)
@@ -321,7 +323,7 @@ export default function HardwareExplorer({
   return (
     <section
       id="v2-hardware"
-      className="scroll-mt-16 bg-[var(--v2-bg)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+      className="scroll-mt-16 bg-[var(--v2-bg)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
     >
       <div className="v2-shell">
         <motion.div
@@ -437,7 +439,14 @@ export default function HardwareExplorer({
                 onToggleDock={() => setDockOpen((v) => !v)}
                 onRequestReset={handleReset}
                 resetKey={resetKey}
-                hotspots={true}
+                hotspots={showPins}
+                visibleHotspots={
+                  showPins
+                    ? panelMode === 'story'
+                      ? currentStep.related
+                      : undefined
+                    : []
+                }
                 onFallback={() => setFallback(true)}
               />
 
@@ -511,6 +520,9 @@ export default function HardwareExplorer({
                       aria-label="Enclosure finish"
                       className="inline-flex items-center"
                     >
+                      <span className="mr-1.5 hidden text-[12px] font-medium text-[var(--v2-ink-3)] sm:inline">
+                        {FINISH_SWATCHES.find((s) => s.id === finish)?.short ?? 'Arctic'}
+                      </span>
                       {FINISH_SWATCHES.map((sw) => {
                         const isOn = finish === sw.id
                         return (
@@ -535,6 +547,21 @@ export default function HardwareExplorer({
                         )
                       })}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPins((v) => !v)}
+                      aria-pressed={showPins}
+                      title={showPins ? 'Hide part pins' : 'Show part pins'}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                        showPins
+                          ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                          : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
+                      }`}
+                    >
+                      <MapPin className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                      <span>Pins</span>
+                    </button>
 
                     <button
                       type="button"

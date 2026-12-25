@@ -40,6 +40,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
   const verdict = { ...evaluated, ...meta }
   const VerdictIcon = verdict.Icon
   const roomLabel = ROOM_OPTIONS.find((r) => r.id === roomType)?.label ?? 'Room'
+  const dualDisqualifier =
+    visibleMold === 'yes' && (roomType === 'open-plan' || roomSize === 'large')
 
   const sendProfile = () => {
     const text = `Room fit check: ${roomLabel} (${roomSize === 'small' ? 'small enclosed' : 'larger / open'}), visible mold: ${visibleMold}. Verdict: ${verdict.title}.\n\nMy question or feedback: `
@@ -51,7 +53,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       {/* Band A: Honest Comparison + Architectural Room Fit Check */}
       <section
         id="v2-compare"
-        className="bg-[var(--v2-bg)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+        className="bg-[var(--v2-bg)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
       >
         <div className="v2-shell">
           <motion.div
@@ -74,23 +76,60 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </p>
           </motion.div>
 
-          <p className="mt-8 text-[12.5px] text-[var(--v2-ink-3)] md:hidden">
-            Swipe horizontally to compare all columns →
-          </p>
+          {/* Mobile stacked comparison cards (zero horizontal scroll or mid-word clipping) */}
+          <div className="mt-8 space-y-3 md:hidden" aria-label="MoldGuard comparison cards">
+            {COMPARISON.rows.map((row) => (
+              <article
+                key={row.option}
+                className={`rounded-[16px] border p-5 ${
+                  row.ours
+                    ? 'border-[var(--v2-accent)]/50 bg-[var(--v2-accent-soft)]'
+                    : 'border-[var(--v2-line)] bg-[var(--v2-card)]'
+                }`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-3">
+                  <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
+                  {row.ours && (
+                    <span className="v2-tabular text-[12.5px] font-semibold text-[var(--v2-accent)]">
+                      {OFFER.price} once
+                    </span>
+                  )}
+                </div>
+                <dl className="mt-3 space-y-3 text-[14px]">
+                  <div>
+                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
+                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
+                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
+                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+
+          {/* Desktop comparison table */}
           <div
             tabIndex={0}
             role="region"
             aria-label="MoldGuard comparison table"
-            className="v2-surface-card mt-3 overflow-x-auto rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] md:mt-10"
+            className="v2-surface-card mt-10 hidden overflow-x-auto rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] md:block"
           >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[var(--v2-line)] bg-[var(--v2-surface)]">
-                  {COMPARISON.columns.map((col) => (
+                  {COMPARISON.columns.map((col, i) => (
                     <th
                       key={col}
                       scope="col"
-                      className="px-6 py-4 text-[13px] font-medium text-[var(--v2-ink-2)]"
+                      className={`px-6 py-4 text-[13px] font-medium text-[var(--v2-ink-2)] ${
+                        i === 0 ? 'min-w-[220px]' : ''
+                      }`}
                     >
                       {col}
                     </th>
@@ -106,7 +145,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     <td className="px-6 py-5 align-top text-[15.5px] font-medium text-[var(--v2-ink)]">
                       {row.option}
                       {row.ours && (
-                        <span className="v2-tabular mt-1 block font-mono text-[12px] font-medium text-[var(--v2-accent)]">
+                        <span className="v2-tabular mt-1 block text-[12.5px] font-medium text-[var(--v2-accent)]">
                           {OFFER.price} one-time · no subscription
                         </span>
                       )}
@@ -126,13 +165,14 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </table>
           </div>
 
-          {/* Single-elevation architectural Room Fit Check — zero nested boxes */}
+          {/* Single-elevation architectural Room Fit Check */}
           <motion.div
+            id="v2-fit-check"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="v2-surface-card mt-12 overflow-hidden rounded-[20px]"
+            className="v2-surface-card mt-12 scroll-mt-24 overflow-hidden rounded-[20px]"
           >
             <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
               {/* Left: calm selector rows on pure card surface */}
@@ -280,9 +320,22 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         <p className="text-[15.5px] leading-snug font-semibold" style={{ color: verdict.color }}>
                           {verdict.title}
                         </p>
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
-                          {verdict.body}
-                        </p>
+                        {dualDisqualifier ? (
+                          <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                            <li className="flex gap-2">
+                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
+                              <span>Remediate existing visible mold first before relying on prevention.</span>
+                            </li>
+                            <li className="flex gap-2">
+                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
+                              <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
+                            </li>
+                          </ul>
+                        ) : (
+                          <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                            {verdict.body}
+                          </p>
+                        )}
                       </div>
                     </motion.div>
                   </AnimatePresence>
@@ -311,7 +364,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       {/* Band B: Majestic Deep Navy Ownership & Scope Climax (OWN) */}
       <section
         id="v2-own"
-        className="v2-dark bg-[var(--v2-anchor-bg)] py-24 text-[var(--v2-anchor-ink)] lg:py-32"
+        className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] py-16 text-[var(--v2-anchor-ink)] lg:py-24"
       >
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">

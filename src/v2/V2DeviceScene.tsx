@@ -378,6 +378,7 @@ type Props = {
   explodeAmount?: number
   riskBand?: Band
   hotspots?: boolean
+  visibleHotspots?: PartId[]
   visible?: boolean
   portal?: RefObject<HTMLElement>
   isSoftwareGl?: boolean
@@ -1368,7 +1369,10 @@ export default function V2DeviceScene(props: Props) {
       <StudioRig {...props} />
 
       {props.hotspots !== false &&
-        PARTS.map((p) => (
+        (props.visibleHotspots
+          ? PARTS.filter((p) => props.visibleHotspots!.includes(p.id))
+          : PARTS
+        ).map((p) => (
           <StudioHotspot
             key={p.id}
             part={p}

@@ -18,6 +18,30 @@ import './v2.css'
 
 export type V2Theme = 'light' | 'dark'
 
+export type V2LiveTelemetry = {
+  rh: number
+  tempC: number
+  hours: number
+  riskIndex: number
+  riskBand: Band
+  dewPointC: number
+  dewMarginC: number
+  dehumidifierState: string
+  presetLabel: string
+}
+
+const DEFAULT_TELEMETRY: V2LiveTelemetry = {
+  rh: 55,
+  tempC: 28,
+  hours: 2,
+  riskIndex: 38,
+  riskBand: 'Safe',
+  dewPointC: 18.1,
+  dewMarginC: 4.1,
+  dehumidifierState: 'Standby',
+  presetLabel: 'Bedroom',
+}
+
 const THEME_STORAGE_KEY = 'mg-v2-theme'
 
 const NAV_LINKS = [
@@ -44,8 +68,7 @@ export default function V2App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeNav, setActiveNav] = useState<string>('')
   const [about, setAbout] = useState('')
-  const [activeRiskBand, setActiveRiskBand] = useState<Band>('Safe')
-  const [activeRiskIndex, setActiveRiskIndex] = useState<number>(38)
+  const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
   const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
 
   const { scrollYProgress } = useScroll()
@@ -167,9 +190,9 @@ export default function V2App() {
           className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[var(--v2-accent)]"
         />
 
-        {/* Strict 3-Zone Top Bar — Soft frosted translucency, luminous in Light Mode, serene marine in Dark Mode */}
+        {/* Strict 3-Zone Top Bar: soft frosted translucency, luminous in Light Mode, serene marine in Dark Mode */}
         <header className="sticky top-0 z-40 border-b border-[var(--v2-line)] bg-[var(--v2-header-bg)] text-[var(--v2-ink)] backdrop-blur-md transition-colors duration-200">
-          <div className="v2-shell flex h-[68px] items-center justify-between gap-8">
+          <div className="v2-shell flex h-[68px] items-center justify-between gap-4 lg:gap-6">
             <a
               href="#v2-top"
               onClick={(e) => {
@@ -183,7 +206,7 @@ export default function V2App() {
               MoldGuard
             </a>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-4 lg:flex xl:gap-6">
               {NAV_LINKS.map((link) => {
                 const isActive = activeNav === link.id
                 return (
@@ -256,7 +279,7 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback')}
-                className="hidden min-h-[44px] items-center rounded-[10px] bg-[var(--v2-inv-bg)] px-4 py-2 text-[13.5px] font-medium text-[var(--v2-inv-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn)] hover:text-white md:inline-flex"
+                className="hidden min-h-[44px] items-center rounded-[10px] bg-[var(--v2-inv-bg)] px-4 py-2 text-[13.5px] font-medium text-[var(--v2-inv-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn)] hover:text-white lg:inline-flex"
               >
                 Share feedback
               </button>
@@ -266,7 +289,7 @@ export default function V2App() {
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-expanded={menuOpen}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] md:hidden"
+                className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] lg:hidden"
               >
                 {menuOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
               </button>
@@ -281,7 +304,7 @@ export default function V2App() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.16 }}
                 aria-label="Mobile navigation"
-                className="v2-shell border-t border-[var(--v2-line)] bg-[var(--v2-bg-hero)] py-3 text-[var(--v2-ink)] md:hidden"
+                className="v2-shell border-t border-[var(--v2-line)] bg-[var(--v2-bg-hero)] py-3 text-[var(--v2-ink)] lg:hidden"
               >
                 <div className="flex flex-col divide-y divide-[var(--v2-line)]">
                   {NAV_LINKS.map((link) => (
@@ -328,19 +351,17 @@ export default function V2App() {
           {/* 1. Luminous Light-First Architectural Hero (adapts seamlessly to Dark Mode) */}
           <V2Hero
             theme={theme}
-            riskBand={activeRiskBand}
-            riskIndex={activeRiskIndex}
+            riskBand={telemetry.riskBand}
+            riskIndex={telemetry.riskIndex}
             onJumpFeedback={() => jumpTo('v2-feedback')}
             onJumpFilm={() => jumpTo('v2-film')}
+            onJumpSection={jumpTo}
           />
 
           {/* 2. Pure Gallery White: Live Psychrometric Risk Lab + 30-Day Log + Problem Truths */}
           <RiskSimulator
             theme={theme}
-            onBandChange={(band, idx) => {
-              setActiveRiskBand(band)
-              if (typeof idx === 'number') setActiveRiskIndex(idx)
-            }}
+            onTelemetryChange={setTelemetry}
           />
 
           {/* 3. Ice-Blue Gallery Cinema: Upgraded 20s Film + 4-Stage Closed Loop */}
@@ -349,12 +370,12 @@ export default function V2App() {
           {/* 4. Pure Gallery White: 3D Hardware Dissection & 12-Part Matrix */}
           <HardwareExplorer
             theme={theme}
-            riskBand={activeRiskBand}
+            riskBand={telemetry.riskBand}
             externalFocus={hardwareFocus}
           />
 
           {/* 5. Ice-Blue Paper: Companion App + Placement */}
-          <AppShowcase />
+          <AppShowcase telemetry={telemetry} />
 
           {/* 6. Gallery White Comparison & Room Fit + Deep Navy Ownership Climax */}
           <ClosedLoopAndFit

@@ -79,7 +79,7 @@ const CHAPTERS: Chapter[] = [
     end: 20.0,
     stamp: '0:18',
     label: 'Summary',
-    detail: 'One compact enclosure built for one small enclosed room — owned outright with no subscription.',
+    detail: 'One compact enclosure built for one small enclosed room, owned outright with no subscription.',
     specTag: '318 × 255 × 159 mm · ₱9,994 once',
     hardwareStep: 4,
     hardwarePart: null,
@@ -202,7 +202,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
     <section
       id="v2-film"
       ref={sectionRef}
-      className="bg-[var(--v2-bg-alt)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+      className="bg-[var(--v2-bg-alt)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
     >
       <div className="v2-shell">
         {/* Clean Editorial Header — bright, breathable, zero mechanical prefixes */}
@@ -289,6 +289,17 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                 onError={() => setVideoFailed(true)}
                 aria-label="20 second MoldGuard hardware film showing the white enclosure and green LCD, a sample Mold Risk Index reading of 38 out of 100 Safe, the exploded 12-module hardware stack with twin fans and heatsink, the 1-litre removable reservoir, and the four-step loop."
               />
+            )}
+
+            {!videoFailed && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-2 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0b1b30]/80 px-2.5 py-1.5 font-mono text-[11.5px] font-medium text-[#eaf2fc] backdrop-blur-sm"
+              >
+                <span className="text-[#93c5fd]">0{activeChapterIdx + 1} / 0{CHAPTERS.length}</span>
+                <span className="h-3 w-px bg-[#eaf2fc]/25" />
+                <span className="font-sans">{activeChapterObj.label}</span>
+              </div>
             )}
 
             {!playing && !videoFailed && (
@@ -443,8 +454,8 @@ export default function ProductFilm({ onInspectHardware }: Props) {
             </div>
 
             {!videoFailed && (
-              <div className="flex items-center gap-1.5">
-                <span className="mr-1.5 font-mono text-[12px] text-[#c3d3e7] v2-tabular">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1.5 font-mono text-[12px] text-[#c3d3e7] v2-tabular whitespace-nowrap">
                   {formatTime(time)} / {formatTime(duration)}
                 </span>
 
@@ -452,7 +463,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   type="button"
                   onClick={() => setSlowMo((s) => !s)}
                   aria-pressed={slowMo}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[12px] font-medium whitespace-nowrap transition-colors ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[12px] font-medium whitespace-nowrap transition-colors ${
                     slowMo
                       ? 'border-[#93c5fd] bg-[#2563eb] text-white'
                       : 'border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-[#eaf2fc]/55 hover:bg-[#173860]'
@@ -466,7 +477,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   type="button"
                   onClick={togglePlay}
                   aria-label={playing ? 'Pause film' : 'Play film'}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/22 px-3 text-[12.5px] font-medium text-white whitespace-nowrap transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/22 px-3 text-[12.5px] font-medium text-white whitespace-nowrap transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   {playing ? (
                     <>
@@ -486,7 +497,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   onClick={() => jumpToChapter(0)}
                   aria-label="Replay film from start"
                   title="Replay"
-                  className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
+                  className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -496,7 +507,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
                   onClick={openFullscreen}
                   aria-label="Fullscreen film"
                   title="Fullscreen"
-                  className="grid size-[44px] place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
+                  className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] transition-colors hover:border-[#eaf2fc]/55 hover:bg-[#173860]"
                 >
                   <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -506,7 +517,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
         </motion.div>
 
         {/* Airy Adaptive 4-Stage Closed-Loop Architecture */}
-        <div id="v2-loop" className="mt-20 border-t border-[var(--v2-line)] pt-14 lg:mt-24 lg:pt-16">
+        <div id="v2-loop" className="mt-14 border-t border-[var(--v2-line)] pt-12 lg:mt-16 lg:pt-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">

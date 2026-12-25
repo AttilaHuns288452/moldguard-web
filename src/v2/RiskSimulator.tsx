@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Flame, RotateCcw } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, Droplets, Flame, RotateCcw } from 'lucide-react'
 import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
 import {
   LAB_PRESETS,
@@ -9,11 +9,11 @@ import {
   build48HourCurve,
   simulateRoomRisk,
 } from './riskModel'
-import type { V2Theme } from './V2App'
+import type { V2LiveTelemetry, V2Theme } from './V2App'
 
 type Props = {
   theme: V2Theme
-  onBandChange?: (band: Band, index: number) => void
+  onTelemetryChange?: (telemetry: V2LiveTelemetry) => void
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -74,7 +74,7 @@ function AnimatedScore({ value }: { value: number }) {
   return <motion.span>{rounded}</motion.span>
 }
 
-export default function RiskSimulator({ theme, onBandChange }: Props) {
+export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const [rh, setRh] = useState(RISK_SCENARIOS[0].rh)
   const [temp, setTemp] = useState(RISK_SCENARIOS[0].temp)
   const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
@@ -94,8 +94,18 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
   const moldGuardOn = result.dehumidifier === 'Active drying'
 
   useEffect(() => {
-    onBandChange?.(result.band, result.index)
-  }, [result.band, result.index, onBandChange])
+    onTelemetryChange?.({
+      rh,
+      tempC: temp,
+      hours,
+      riskIndex: result.index,
+      riskBand: result.band,
+      dewPointC: result.dewPointC,
+      dewMarginC: result.dewMargin,
+      dehumidifierState: result.dehumidifier,
+      presetLabel: matchedPreset?.label ?? 'Bedroom',
+    })
+  }, [rh, temp, hours, result, matchedPreset, onTelemetryChange])
 
   const palette = BAND_COLORS[theme]
   const activeColor = palette[result.band]
@@ -155,7 +165,7 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
   return (
     <section
       id="v2-simulator"
-      className="bg-[var(--v2-bg)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+      className="bg-[var(--v2-bg)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
     >
       <div className="v2-shell">
         {/* Clean Editorial Intro */}
@@ -225,14 +235,12 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                     type="button"
                     aria-selected={active}
                     onClick={() => applyPreset(s.label)}
-                    className={`relative min-h-[44px] rounded-[10px] px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isSpike ? 'col-span-2 sm:col-span-1' : ''
                     } ${
                       active
                         ? 'text-[var(--v2-inv-ink)]'
-                        : isSpike
-                          ? 'border border-[var(--v2-accent)]/40 bg-[var(--v2-card)] text-[var(--v2-accent)] hover:border-[var(--v2-accent)]'
-                          : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-card)] hover:text-[var(--v2-ink)]'
+                        : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-card)] hover:text-[var(--v2-ink)]'
                     }`}
                   >
                     {active && (
@@ -240,6 +248,13 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                         layoutId="v2-risk-preset-pill"
                         transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                         className="absolute inset-0 rounded-[10px] bg-[var(--v2-inv-bg)]"
+                      />
+                    )}
+                    {isSpike && (
+                      <Droplets
+                        className={`relative z-10 size-3.5 ${active ? 'text-[var(--v2-inv-muted)]' : 'text-[var(--v2-accent)]'}`}
+                        strokeWidth={2}
+                        aria-hidden="true"
                       />
                     )}
                     <span className="relative z-10">{s.label}</span>
@@ -260,6 +275,32 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
             >
               {showCompare ? 'Comparing 65% switch' : 'Compare 65% switch'}
             </button>
+          </div>
+
+          {/* Mobile live readout strip so sliders react visibly without scrolling */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-5 py-3 lg:hidden">
+            <div className="flex items-center gap-2.5">
+              <span className="v2-tabular font-mono text-[20px] font-bold text-[var(--v2-ink)]">
+                {result.index}
+                <span className="ml-0.5 text-[12px] font-normal text-[var(--v2-ink-3)]">/100</span>
+              </span>
+              <span
+                className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-2.5 py-1 text-[12px] font-semibold"
+                style={{ color: activeColor }}
+              >
+                <BandIcon className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                {result.band}
+              </span>
+            </div>
+            <div className="text-right text-[12px] leading-tight">
+              <p className="font-semibold" style={{ color: activeColor }}>
+                {result.dehumidifier}
+              </p>
+              <p className="v2-tabular font-mono text-[var(--v2-ink-3)]">
+                Margin {result.dewMargin >= 0 ? '+' : ''}
+                {result.dewMargin.toFixed(1)}°C
+              </p>
+            </div>
           </div>
 
           {/* Main Split: Left Faders / Right Live Readout & 48h Trajectory */}
@@ -412,7 +453,7 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                     {result.basicSwitchOn && !moldGuardOn
                       ? 'a basic 65% switch triggers on brief moisture; MoldGuard waits until dampness persists.'
                       : moldGuardOn
-                        ? 'sustained warm dampness crosses the risk band — MoldGuard runs the dehumidifier automatically.'
+                        ? 'sustained warm dampness crosses the risk band, so MoldGuard runs the dehumidifier automatically.'
                         : 'both remain in standby while room air sits outside the mold window.'}
                   </p>
                 </div>
@@ -622,6 +663,13 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                     {result.dewMargin >= 0 ? '+' : ''}
                     {result.dewMargin.toFixed(1)}°C
                   </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--v2-ink-3)]">
+                    {result.dewMargin < 0
+                      ? 'Condensation likely'
+                      : result.dewMargin < 3
+                        ? 'Near dew point'
+                        : 'Well above dew'}
+                  </p>
                 </div>
                 <div className="sm:border-l sm:border-[var(--v2-line)] sm:pl-3">
                   <p className="text-[12px] text-[var(--v2-ink-3)]">Dehumidifier</p>
@@ -678,6 +726,16 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                   stroke={isDark ? 'rgba(248, 113, 113, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
                   strokeDasharray="3 4"
                 />
+                <text
+                  x={TW - 20}
+                  y={tyFor(75) - 4}
+                  textAnchor="end"
+                  fill={palette.Act}
+                  fontSize="11"
+                  fontFamily="var(--font-mono)"
+                >
+                  Act 75
+                </text>
                 <line
                   x1={18}
                   x2={TW - 18}
@@ -686,6 +744,16 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
                   stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(150, 92, 0, 0.3)'}
                   strokeDasharray="3 4"
                 />
+                <text
+                  x={TW - 20}
+                  y={tyFor(50) + 12}
+                  textAnchor="end"
+                  fill={palette.Watch}
+                  fontSize="11"
+                  fontFamily="var(--font-mono)"
+                >
+                  Watch 50
+                </text>
                 <path d={trendArea} fill={isDark ? '#60a5fa' : '#1d4ed8'} fillOpacity="0.1" />
                 <path
                   d={trendPath}
@@ -737,9 +805,13 @@ export default function RiskSimulator({ theme, onBandChange }: Props) {
               </svg>
               <div className="mt-2 flex items-center justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                 <span>Day 1</span>
-                <span>Day {activeTrend.day}: {activeTrend.rh}% RH</span>
+                <span>Day 10</span>
+                <span>Day 20</span>
                 <span>Day 30</span>
               </div>
+              <p className="mt-1.5 text-center font-mono text-[12px] text-[var(--v2-ink-2)] v2-tabular">
+                Selected: Day {activeTrend.day} · {activeTrend.rh}% RH · {activeTrend.risk}/100 {activeTrendBand}
+              </p>
             </div>
           </div>
 

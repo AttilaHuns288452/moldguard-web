@@ -1,10 +1,15 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, QrCode, Smartphone } from 'lucide-react'
-import { FrameAnalytics, FrameControl, FrameDetail, FrameHome } from '../figma/PhoneFrames'
+import V2PhonePreview, { type PhoneScreenId } from './V2PhonePreview'
 import { PLACEMENT, SETUP } from '../content'
+import type { V2LiveTelemetry } from './V2App'
 
-type ScreenId = 'home' | 'detail' | 'control' | 'analytics'
+type ScreenId = PhoneScreenId
+
+type Props = {
+  telemetry: V2LiveTelemetry
+}
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -15,7 +20,6 @@ const SCREENS: {
   headline: string
   summary: string
   points: string[]
-  Frame: () => React.JSX.Element
 }[] = [
   {
     id: 'home',
@@ -23,13 +27,12 @@ const SCREENS: {
     label: 'Home',
     headline: 'One calm reading for the whole room.',
     summary:
-      'Open the companion app and immediately see whether conditions are Safe, Watch, or Act—without parsing raw sensor tables.',
+      'Open the companion app and immediately see whether conditions are Safe, Watch, or Act without parsing raw sensor tables.',
     points: [
       'Current Mold Risk Index paired with plain-language band',
       'Dehumidifier state showing Standby or Active drying',
       'Single-room layout matched directly to the hardware',
     ],
-    Frame: FrameHome,
   },
   {
     id: 'detail',
@@ -43,7 +46,6 @@ const SCREENS: {
       'Dew-point margin for cold-surface condensation risk',
       'Duration context separating spikes from lingering damp',
     ],
-    Frame: FrameDetail,
   },
   {
     id: 'control',
@@ -57,7 +59,6 @@ const SCREENS: {
       'Direct manual override toggle from your phone',
       'Fill-level reminder before the 1 L tank is full',
     ],
-    Frame: FrameControl,
   },
   {
     id: 'analytics',
@@ -71,11 +72,10 @@ const SCREENS: {
       'Clear contrast between short spikes and sustained waves',
       'Grounded single-room history without account bloat',
     ],
-    Frame: FrameAnalytics,
   },
 ]
 
-export default function AppShowcase() {
+export default function AppShowcase({ telemetry }: Props) {
   const [activeId, setActiveId] = useState<ScreenId>('home')
   const [showQr, setShowQr] = useState(false)
   const [qrBroken, setQrBroken] = useState(false)
@@ -84,7 +84,6 @@ export default function AppShowcase() {
 
   const currentIdx = Math.max(0, SCREENS.findIndex((s) => s.id === activeId))
   const current = SCREENS[currentIdx]
-  const CurrentFrame = current.Frame
 
   const stepScreen = (dir: 1 | -1) => {
     setShowQr(false)
@@ -109,7 +108,7 @@ export default function AppShowcase() {
   return (
     <section
       id="v2-app"
-      className="bg-[var(--v2-bg-alt)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+      className="bg-[var(--v2-bg-alt)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
     >
       <div className="v2-shell">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
@@ -211,11 +210,8 @@ export default function AppShowcase() {
 
                     <ul className="mt-7 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
                       {current.points.map((pt, i) => (
-                        <motion.li
+                        <li
                           key={pt}
-                          initial={{ opacity: 0, x: -6 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.24, delay: i * 0.04, ease: EASE }}
                           className="flex items-baseline gap-4 py-3.5"
                         >
                           <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
@@ -224,7 +220,7 @@ export default function AppShowcase() {
                           <span className="text-[14.5px] leading-snug text-[var(--v2-ink)]">
                             {pt}
                           </span>
-                        </motion.li>
+                        </li>
                       ))}
                     </ul>
                   </motion.div>
@@ -302,20 +298,14 @@ export default function AppShowcase() {
                       aria-label={`${current.label} companion app screen`}
                     >
                       <div className="v2-phone-screen">
-                        <div className="v2-phone-scaler">
-                          <AnimatePresence mode="wait">
-                            <motion.div
-                              key={current.id}
-                              initial={{ opacity: 0, y: 12 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -12 }}
-                              transition={{ duration: 0.22, ease: EASE }}
-                              className="h-full w-full"
-                            >
-                              <CurrentFrame />
-                            </motion.div>
-                          </AnimatePresence>
-                        </div>
+                        <V2PhonePreview
+                          screen={activeId}
+                          telemetry={telemetry}
+                          onNavigateScreen={(s) => {
+                            setShowQr(false)
+                            setActiveId(s)
+                          }}
+                        />
                       </div>
                     </div>
                   </motion.div>
@@ -367,6 +357,9 @@ export default function AppShowcase() {
                   )}
                 </button>
               </div>
+              <p className="mt-3 max-w-[290px] text-center text-[12px] leading-snug text-[var(--v2-ink-3)]">
+                Synced with Risk Lab ({telemetry.riskIndex}/100 · {telemetry.riskBand}). Tap tabs or controls inside the phone.
+              </p>
             </div>
           </motion.div>
         </div>
@@ -377,7 +370,7 @@ export default function AppShowcase() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-20 grid gap-10 border-t border-[var(--v2-line)] pt-16 lg:mt-26 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-20"
+          className="mt-14 grid gap-10 border-t border-[var(--v2-line)] pt-12 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-16"
         >
           <div>
             <h3 className="text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.08] font-bold text-[var(--v2-ink)]">

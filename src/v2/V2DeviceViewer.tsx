@@ -86,6 +86,7 @@ type Props = {
   onRequestReset?: () => void
   resetKey?: number
   hotspots?: boolean
+  visibleHotspots?: PartId[]
   onFallback?: () => void
 }
 
@@ -111,6 +112,7 @@ export default function V2DeviceViewer({
   onRequestReset,
   resetKey = 0,
   hotspots = false,
+  visibleHotspots,
   onFallback,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -501,6 +503,7 @@ export default function V2DeviceViewer({
                 onHoverHotspot={handleHover}
                 onContextLost={handleError}
                 hotspots={hotspots}
+                visibleHotspots={visibleHotspots}
                 portal={hostRef as RefObject<HTMLElement>}
                 visible={visible}
                 isSoftwareGl={isSoftwareGl}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, CheckCircle2, ChevronDown, Mail, Phone, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Mail, Phone, Search, X } from 'lucide-react'
 import { CONTACT, CONTACT_PAGE, FAQ, TEAM, type TeamMember } from '../content'
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
 const EASE = [0.22, 1, 0.36, 1] as const
 const ROLES = ['Select one (optional)', 'Homeowner', 'Renter', 'Building manager', 'Student / researcher', 'Other']
 
+const FAQ_CHIPS = ['Price', 'Room', 'Wi-Fi', 'Tank', 'App'] as const
+
 const QUICK_TOPICS: { label: string; starter: string }[] = [
   {
     label: 'Ask about my room fit',
@@ -18,7 +20,7 @@ const QUICK_TOPICS: { label: string; starter: string }[] = [
   },
   {
     label: 'Pricing & availability',
-    starter: 'I am interested in MoldGuard at ₱9,994 — could you share expected availability and ',
+    starter: 'I am interested in MoldGuard at ₱9,994: could you share expected availability and ',
   },
   {
     label: 'Hardware / app feedback',
@@ -26,28 +28,44 @@ const QUICK_TOPICS: { label: string; starter: string }[] = [
   },
 ]
 
-function Portrait({ member, active }: { member: TeamMember; active: boolean }) {
+function Portrait({
+  member,
+  active,
+  size = 'thumb',
+}: {
+  member: TeamMember
+  active: boolean
+  size?: 'thumb' | 'spotlight'
+}) {
   const [failed, setFailed] = useState(false)
   if (failed) {
     return (
-      <div className="grid aspect-[4/5] w-full place-items-center bg-[var(--v2-surface-strong)] text-[18px] font-medium text-[var(--v2-ink)]">
+      <div
+        className={`grid aspect-[4/5] w-full place-items-center bg-[var(--v2-surface-strong)] font-semibold text-[var(--v2-ink)] ${
+          size === 'spotlight' ? 'text-[28px]' : 'text-[18px]'
+        }`}
+      >
         {member.initials}
       </div>
     )
   }
   return (
-    <img
-      src={member.photo}
-      alt={member.name}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      loading="lazy"
-      className={`aspect-[4/5] w-full object-cover object-top transition duration-300 ${
-        active
-          ? 'scale-[1.03] grayscale-0'
-          : 'grayscale-[40%] group-hover:scale-[1.03] group-hover:grayscale-0'
-      }`}
-    />
+    <div className="v2-portrait-frame aspect-[4/5] w-full">
+      <img
+        src={member.photo}
+        alt={member.name}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        loading="lazy"
+        className={`h-full w-full object-cover object-top transition duration-300 ${
+          size === 'spotlight'
+            ? 'grayscale-0'
+            : active
+              ? 'scale-[1.03] grayscale-0'
+              : 'grayscale-[32%] group-hover:scale-[1.03] group-hover:grayscale-0'
+        }`}
+      />
+    </div>
   )
 }
 
@@ -97,8 +115,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   const valid = !nameErr && !emailErr && !aboutErr
 
   const mailto =
-    `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard feedback — ${name || 'website'}`)}` +
-    `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || '—'}\nI am a: ${role}\n\n${about}`)}`
+    `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard feedback: ${name || 'website'}`)}` +
+    `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}\nI am a: ${role}\n\n${about}`)}`
 
   const applyStarter = (starter: string) => {
     onAboutChange(starter)
@@ -142,13 +160,18 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
     }
   }
 
-  const activeMember = TEAM.find((m) => m.id === selectedId) ?? TEAM[0]
+  const activeMemberIdx = Math.max(0, TEAM.findIndex((m) => m.id === selectedId))
+  const activeMember = TEAM[activeMemberIdx] ?? TEAM[0]
+  const stepMember = (dir: 1 | -1) => {
+    const next = (activeMemberIdx + dir + TEAM.length) % TEAM.length
+    setSelectedId(TEAM[next].id)
+  }
   const hasHiddenFaqs = !query.trim() && FAQ.items.length > 6
 
   return (
     <section
       id="v2-feedback"
-      className="bg-[var(--v2-bg-hero)] py-24 text-[var(--v2-ink)] transition-colors duration-200 lg:py-28"
+      className="bg-[var(--v2-bg-hero)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
     >
       <div className="v2-shell">
         {/* Searchable FAQ */}
@@ -157,7 +180,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="grid gap-10 border-b border-[var(--v2-line)] pb-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-24"
+          className="grid gap-10 border-b border-[var(--v2-line)] pb-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-20"
         >
           <div>
             <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
@@ -191,6 +214,26 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   <X className="size-4" strokeWidth={2} />
                 </button>
               )}
+            </div>
+            <div className="mt-3 flex max-w-[340px] flex-wrap items-center gap-1.5" aria-label="Quick FAQ topic filters">
+              {FAQ_CHIPS.map((chip) => {
+                const isOn = query.trim().toLowerCase() === chip.toLowerCase()
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={isOn}
+                    onClick={() => setQuery(isOn ? '' : chip)}
+                    className={`min-h-[36px] rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
+                      isOn
+                        ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                        : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                )
+              })}
             </div>
             <p className="v2-tabular mt-2.5 text-[12.5px] text-[var(--v2-ink-3)]">
               {query.trim()
@@ -551,83 +594,118 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Monochrome-to-Color Editorial Team Strip */}
+        {/* Editorial Master-Detail Team Showcase */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="mt-20 border-t border-[var(--v2-line)] pt-16 lg:mt-24 lg:pt-20"
+          className="mt-16 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:pt-16"
         >
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h3 className="text-[26px] font-bold text-[var(--v2-ink)]">
-              {CONTACT_PAGE.teamTitle}
-            </h3>
-            <div className="min-h-[64px] max-w-[480px] text-left lg:text-right">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeMember.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                >
-                  <p className="text-[15px] font-medium text-[var(--v2-ink)]">
-                    {activeMember.name}
-                    <span className="mx-2 font-normal text-[var(--v2-ink-3)]" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="font-normal text-[var(--v2-ink-2)]">{activeMember.role}</span>
-                  </p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
-                    {activeMember.bio}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
+                The team
+              </p>
+              <h3 className="mt-1.5 text-[26px] font-bold text-[var(--v2-ink)] sm:text-[30px]">
+                {CONTACT_PAGE.teamTitle}
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous team member"
+                onClick={() => stepMember(-1)}
+                className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+              >
+                <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
+              </button>
+              <span className="v2-tabular min-w-[52px] text-center font-mono text-[12.5px] text-[var(--v2-ink-2)]">
+                0{activeMemberIdx + 1} / 0{TEAM.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Next team member"
+                onClick={() => stepMember(1)}
+                className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+              >
+                <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+              </button>
             </div>
           </div>
 
+          {/* Featured Member Spotlight */}
+          <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeMember.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: EASE }}
+                className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+              >
+                <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
+                  <Portrait member={activeMember} active={true} size="spotlight" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                      {activeMember.name}
+                    </h4>
+                    <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
+                      {activeMember.role}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
+                    {activeMember.bio}
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* 8-Member Selector Strip with Names and Role Subtitles */}
           <div
-            className="mt-9 grid grid-cols-4 gap-3.5 sm:grid-cols-8 sm:gap-4"
+            className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8"
             onKeyDown={(e) => {
-              const idx = TEAM.findIndex((m) => m.id === activeMember.id)
               if (e.key === 'ArrowRight') {
                 e.preventDefault()
-                setSelectedId(TEAM[(idx + 1) % TEAM.length].id)
+                stepMember(1)
               } else if (e.key === 'ArrowLeft') {
                 e.preventDefault()
-                setSelectedId(TEAM[(idx - 1 + TEAM.length) % TEAM.length].id)
+                stepMember(-1)
               }
             }}
           >
             {TEAM.map((member) => {
               const active = member.id === activeMember.id
               return (
-                <motion.button
+                <button
                   key={member.id}
                   type="button"
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ duration: 0.18, ease: EASE }}
                   aria-pressed={active}
                   onClick={() => setSelectedId(member.id)}
                   className="group relative rounded-[14px] pb-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] focus-visible:ring-offset-2"
                 >
                   <div
-                    className={`overflow-hidden rounded-[14px] border bg-[var(--v2-surface)] transition-all ${
+                    className={`overflow-hidden rounded-[12px] border transition-all ${
                       active
-                        ? 'border-[var(--v2-accent)] ring-2 ring-[var(--v2-accent)]/25 opacity-100'
+                        ? 'border-[var(--v2-accent)] opacity-100 ring-2 ring-[var(--v2-accent)]/25'
                         : 'border-[var(--v2-line)] opacity-85 group-hover:border-[var(--v2-line-hi)] group-hover:opacity-100'
                     }`}
                   >
-                    <Portrait member={member} active={active} />
+                    <Portrait member={member} active={active} size="thumb" />
                   </div>
                   <p
-                    className={`mt-2.5 truncate text-[12.5px] ${
-                      active ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
+                    className={`mt-2 truncate text-[13px] ${
+                      active ? 'font-semibold text-[var(--v2-ink)]' : 'font-medium text-[var(--v2-ink-2)]'
                     }`}
                   >
                     {member.firstName}
+                  </p>
+                  <p className="truncate text-[11.5px] text-[var(--v2-ink-3)]">
+                    {member.role.startsWith('UI / UX') ? 'UI / UX' : member.role.split('/')[0].trim()}
                   </p>
                   {active && (
                     <motion.span
@@ -636,7 +714,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--v2-accent)]"
                     />
                   )}
-                </motion.button>
+                </button>
               )
             })}
           </div>
