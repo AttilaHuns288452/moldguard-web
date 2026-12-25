@@ -44,7 +44,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
     visibleMold === 'yes' && (roomType === 'open-plan' || roomSize === 'large')
 
   const sendProfile = () => {
-    const text = `Room fit check: ${roomLabel} (${roomSize === 'small' ? 'small enclosed' : 'larger / open'}), visible mold: ${visibleMold}. Verdict: ${verdict.title}.\n\nMy question or feedback: `
+    const verdictSummary = dualDisqualifier
+      ? 'Remediate existing visible mold first; space also exceeds single-unit scope.'
+      : `${verdict.title}.`
+    const text = `Room fit check: ${roomLabel} (${roomSize === 'small' ? 'small enclosed' : 'larger / open'}), visible mold: ${visibleMold}. Verdict: ${verdictSummary}`
     onSendFitToFeedback(text)
   }
 
@@ -86,7 +89,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
                   {row.ours && (
                     <span className="v2-tabular text-[12.5px] font-semibold text-[var(--v2-accent)]">
-                      {OFFER.price} once
+                      {OFFER.price} one-time · no subscription
                     </span>
                   )}
                 </div>
@@ -182,56 +185,19 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
 
                 <div className="space-y-4 border-t border-[var(--v2-line)] pt-5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
-                    Room type
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {ROOM_OPTIONS.map((opt) => {
-                      const active = roomType === opt.id
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setRoomType(opt.id)}
-                          className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
-                            active
-                              ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                              : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="v2-fit-room"
-                              transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                              className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
-                            />
-                          )}
-                          <span className="relative z-10">{opt.label}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
-                      Enclosure
-                    </span>
+                  <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <legend className="float-left text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
+                      Room type
+                    </legend>
                     <div className="flex flex-wrap items-center gap-2">
-                      {[
-                        { id: 'small' as const, label: 'Small enclosed' },
-                        { id: 'large' as const, label: 'Large / open' },
-                      ].map((opt) => {
-                        const active = roomSize === opt.id
+                      {ROOM_OPTIONS.map((opt) => {
+                        const active = roomType === opt.id
                         return (
                           <button
                             key={opt.id}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => setRoomSize(opt.id)}
+                            onClick={() => setRoomType(opt.id)}
                             className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
                                 ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
@@ -240,7 +206,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           >
                             {active && (
                               <motion.span
-                                layoutId="v2-fit-size"
+                                layoutId="v2-fit-room"
                                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                                 className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
                               />
@@ -250,50 +216,90 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         )
                       })}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0 xl:mr-1 xl:w-auto">
-                      Visible mold
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {[
-                        { id: 'no' as const, label: 'No' },
-                        { id: 'unsure' as const, label: 'Unsure' },
-                        { id: 'yes' as const, label: 'Yes' },
-                      ].map((opt) => {
-                        const active = visibleMold === opt.id
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setVisibleMold(opt.id)}
-                            className={`relative min-h-[44px] min-w-[48px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
-                              active
-                                ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
-                            }`}
-                          >
-                            {active && (
-                              <motion.span
-                                layoutId="v2-fit-mold"
-                                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
-                              />
-                            )}
-                            <span className="relative z-10">{opt.label}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
+                  <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
+                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <legend className="float-left text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0">
+                        Enclosure
+                      </legend>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { id: 'small' as const, label: 'Small enclosed' },
+                          { id: 'large' as const, label: 'Large / open' },
+                        ].map((opt) => {
+                          const active = roomSize === opt.id
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setRoomSize(opt.id)}
+                              className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                                active
+                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="v2-fit-size"
+                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                />
+                              )}
+                              <span className="relative z-10">{opt.label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <legend className="float-left text-[13px] font-medium text-[var(--v2-ink-2)] sm:w-[116px] sm:shrink-0 xl:mr-1 xl:w-auto">
+                        Visible mold
+                      </legend>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { id: 'no' as const, label: 'No' },
+                          { id: 'unsure' as const, label: 'Unsure' },
+                          { id: 'yes' as const, label: 'Yes' },
+                        ].map((opt) => {
+                          const active = visibleMold === opt.id
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setVisibleMold(opt.id)}
+                              className={`relative min-h-[44px] min-w-[48px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                                active
+                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="v2-fit-mold"
+                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                />
+                              )}
+                              <span className="relative z-10">{opt.label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </fieldset>
                   </div>
-                </div>
                 </div>
               </div>
 
               {/* Right: unboxed instant verdict pane on subtle tinted surface */}
-              <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
+              <div
+                aria-live="polite"
+                className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8"
+              >
                 <div>
                   <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Live fit verdict</p>
                   <AnimatePresence mode="wait">
@@ -343,7 +349,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   onClick={sendProfile}
                   className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
                 >
-                  Send room profile
+                  Add room profile to form
                   <ArrowRight
                     className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                     strokeWidth={2}

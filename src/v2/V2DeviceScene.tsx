@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import HtmlOverlay from '../components/HtmlOverlay'
 import { PARTS, PART_NO, type PartId } from '../components/parts'
-import type { Band } from '../content'
+import { V2_PARTS_META } from './v2Parts'
 import { prefersReducedMotion } from '../lib/motion'
 
 const extendLoader = (loader: { setMeshoptDecoder?: (d: unknown) => void }) => {
@@ -15,7 +15,6 @@ const extendLoader = (loader: { setMeshoptDecoder?: (d: unknown) => void }) => {
 
 export type V2ViewerMode = 'tour' | 'cutaway' | 'explode'
 export type V2CameraPreset = 'hero' | 'front' | 'top'
-export type V2Finish = 'arctic' | 'slate' | 'glacier'
 export type V2Backdrop = 'studio' | 'daylight'
 
 export type V2OrbitNudge = {
@@ -36,32 +35,13 @@ const PRESET_ANGLES: Record<V2CameraPreset, { yaw: number; pitch: number; spinAm
   top: { yaw: -0.44, pitch: 0.5, spinAmp: 0.1 },
 }
 
-const FINISH_PALETTE: Record<
-  V2Finish,
-  { shell: string; metalness: number; roughness: number; edgeDark: string; edgeLight: string }
-> = {
-  arctic: {
-    shell: '#cdd8e6',
-    metalness: 0.06,
-    roughness: 0.48,
-    edgeDark: '#7ea6d6',
-    edgeLight: '#6b85a4',
-  },
-  slate: {
-    shell: '#2d3f56',
-    metalness: 0.24,
-    roughness: 0.4,
-    edgeDark: '#93c5fd',
-    edgeLight: '#152942',
-  },
-  glacier: {
-    shell: '#9ec4ea',
-    metalness: 0.09,
-    roughness: 0.36,
-    edgeDark: '#dbeafe',
-    edgeLight: '#4973a1',
-  },
-}
+const PROTOTYPE_SHELL = {
+  shell: '#d4dde8',
+  metalness: 0.05,
+  roughness: 0.48,
+  edgeDark: '#7ea6d6',
+  edgeLight: '#6b85a4',
+} as const
 
 const PART_NODE_MATCHERS: Partial<Record<PartId, RegExp>> = {
   sensor: /dht11|vl53l0x|sht41|sensor/i,
@@ -80,11 +60,11 @@ const PART_NODE_MATCHERS: Partial<Record<PartId, RegExp>> = {
 const HIGHLIGHT = new THREE.Color('#60a5fa')
 const EXPLODE_WORLD = 0.048
 
-const LCD_BAND_COLORS: Record<Band, { albedo: string; emissive: string; intensity: number }> = {
-  Safe: { albedo: '#1f7d64', emissive: '#1aa37e', intensity: 0.6 },
-  Watch: { albedo: '#8c5a12', emissive: '#d97706', intensity: 0.68 },
-  Act: { albedo: '#8c2224', emissive: '#dc2626', intensity: 0.78 },
-}
+const LCD_GREEN = {
+  albedo: '#1f7d64',
+  emissive: '#1aa37e',
+  intensity: 0.52,
+} as const
 
 // Pre-allocated scratch helpers (zero per-frame GC)
 const _goal = new THREE.Vector3()
@@ -146,66 +126,6 @@ function makeShadowTexture(daylight: boolean): THREE.CanvasTexture {
   }
   g.fillStyle = grad
   g.fillRect(0, 0, s, s)
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  return tex
-}
-
-/** Minimal architectural measurement hairline reticle (replaces clunky cylinder slab). */
-function makeReticleTexture(daylight: boolean): THREE.CanvasTexture {
-  const s = 512
-  const c = document.createElement('canvas')
-  c.width = c.height = s
-  const g = c.getContext('2d')!
-  const cx = s / 2
-  const cy = s / 2
-
-  const glow = g.createRadialGradient(cx, cy, s * 0.04, cx, cy, s * 0.48)
-  if (daylight) {
-    glow.addColorStop(0, 'rgba(17, 20, 25, 0.04)')
-    glow.addColorStop(0.55, 'rgba(17, 20, 25, 0.015)')
-    glow.addColorStop(1, 'rgba(17, 20, 25, 0)')
-  } else {
-    glow.addColorStop(0, 'rgba(244, 243, 239, 0.08)')
-    glow.addColorStop(0.5, 'rgba(244, 243, 239, 0.02)')
-    glow.addColorStop(1, 'rgba(244, 243, 239, 0)')
-  }
-  g.fillStyle = glow
-  g.beginPath()
-  g.arc(cx, cy, s * 0.48, 0, Math.PI * 2)
-  g.fill()
-
-  const lineHi = daylight ? 'rgba(17, 20, 25, 0.18)' : 'rgba(244, 243, 239, 0.22)'
-  const lineLo = daylight ? 'rgba(17, 20, 25, 0.09)' : 'rgba(244, 243, 239, 0.11)'
-  const tickCol = daylight ? 'rgba(17, 20, 25, 0.22)' : 'rgba(244, 243, 239, 0.24)'
-
-  g.strokeStyle = lineHi
-  g.lineWidth = 1.25
-  g.beginPath()
-  g.arc(cx, cy, s * 0.44, 0, Math.PI * 2)
-  g.stroke()
-
-  g.strokeStyle = lineLo
-  g.lineWidth = 1
-  g.beginPath()
-  g.arc(cx, cy, s * 0.34, 0, Math.PI * 2)
-  g.stroke()
-
-  // Cardinal hairline cross-ticks
-  g.strokeStyle = tickCol
-  for (let i = 0; i < 64; i++) {
-    const ang = (i / 64) * Math.PI * 2
-    const cardinal = i % 16 === 0
-    const major = i % 8 === 0
-    const r0 = s * (cardinal ? 0.395 : major ? 0.415 : 0.428)
-    const r1 = s * 0.448
-    g.lineWidth = cardinal ? 1.8 : major ? 1.3 : 0.85
-    g.beginPath()
-    g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0)
-    g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1)
-    g.stroke()
-  }
-
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   return tex
@@ -364,7 +284,6 @@ type Props = {
   onSelect: (id: PartId | null) => void
   mode: V2ViewerMode
   cameraPreset: V2CameraPreset
-  finish: V2Finish
   backdrop: V2Backdrop
   showFlow: boolean
   autoSpin: boolean
@@ -376,7 +295,6 @@ type Props = {
   onHoverHotspot: () => void
   zoom: number
   explodeAmount?: number
-  riskBand?: Band
   hotspots?: boolean
   visibleHotspots?: PartId[]
   visible?: boolean
@@ -389,7 +307,6 @@ function StudioRig({
   active,
   mode,
   cameraPreset,
-  finish,
   backdrop,
   showFlow,
   autoSpin,
@@ -399,7 +316,6 @@ function StudioRig({
   onLoaded,
   zoom,
   explodeAmount,
-  riskBand = 'Safe',
   onSelect,
   hotspots,
 }: Props) {
@@ -420,10 +336,9 @@ function StudioRig({
     return c
   }, [cached])
 
-  // Grounding studio reticle & contact shadow anchored dynamically at measured model base
+  // Grounding studio contact shadow anchored dynamically at measured model base
   const plinthRef = useRef<THREE.Group>(null)
   const shadowMatRef = useRef<THREE.MeshBasicMaterial>(null)
-  const reticleMatRef = useRef<THREE.MeshBasicMaterial>(null)
   const shellEdgesRef = useRef<THREE.LineSegments[]>([])
   const waterBoxRef = useRef<THREE.Mesh>(null)
 
@@ -455,17 +370,15 @@ function StudioRig({
   }, [model])
 
   const shadowTex = useMemo(() => makeShadowTexture(backdrop === 'daylight'), [backdrop])
-  const reticleTex = useMemo(() => makeReticleTexture(backdrop === 'daylight'), [backdrop])
   const microMatteTex = useMemo(() => makeMicroMatteTexture(), [])
   const lcdMatsRef = useRef<THREE.MeshStandardMaterial[]>([])
 
   useEffect(() => {
     return () => {
       shadowTex.dispose()
-      reticleTex.dispose()
       microMatteTex.dispose()
     }
-  }, [shadowTex, reticleTex, microMatteTex])
+  }, [shadowTex, microMatteTex])
 
   // Update exposure smoothly whenever backdrop switches
   useEffect(() => {
@@ -561,7 +474,7 @@ function StudioRig({
 
       const isShell = /^mesh_\d+_ROOT_Layer0/i.test(name)
       // ONLY mesh_6, mesh_8, mesh_9, mesh_10 are the tiny 3 mm LED indicators!
-      // mesh_7 is the giant front outer enclosure wall — it MUST be classified as shell!
+      // mesh_7 is the giant front outer enclosure wall: MUST be classified as shell.
       const isFrontIndicator = /^mesh_(6|8|9|10)_ROOT_Layer0_/i.test(name)
       const isMetal = /aluminium_extruded_heatsink|usb_micro_port/i.test(name)
       const isFan = /generic_80mm_computer_fan/i.test(name)
@@ -588,9 +501,9 @@ function StudioRig({
           m.userData.isShell = false
           m.userData.isIndicator = true
         } else if (isShell) {
-          mat.color.set(FINISH_PALETTE.arctic.shell)
-          mat.metalness = FINISH_PALETTE.arctic.metalness
-          mat.roughness = FINISH_PALETTE.arctic.roughness
+          mat.color.set(PROTOTYPE_SHELL.shell)
+          mat.metalness = PROTOTYPE_SHELL.metalness
+          mat.roughness = PROTOTYPE_SHELL.roughness
           mat.bumpMap = microMatteTex
           mat.bumpScale = 0.00055
           mat.transparent = false
@@ -619,14 +532,14 @@ function StudioRig({
             mat.roughness = 0.35
           }
         } else if (isDisplay) {
-          // High-contrast backlit 16x2 LCD glass synced to room risk band
+          // Consistent green backlit 16x2 LCD glass matching the prototype render
           mat.metalness = 0.1
           mat.roughness = 0.14
           if (mat.color && mat.color.g > mat.color.r * 1.12) {
-            mat.color.set(LCD_BAND_COLORS.Safe.albedo)
+            mat.color.set(LCD_GREEN.albedo)
             if (mat.emissive) {
-              mat.emissive.set(LCD_BAND_COLORS.Safe.emissive)
-              mat.emissiveIntensity = LCD_BAND_COLORS.Safe.intensity
+              mat.emissive.set(LCD_GREEN.emissive)
+              mat.emissiveIntensity = LCD_GREEN.intensity
             }
             lcdMatsRef.current.push(mat)
           } else if (mat.color && mat.color.r + mat.color.g + mat.color.b > 2.4) {
@@ -664,7 +577,7 @@ function StudioRig({
           mat.depthWrite = true
           m.userData.isTank = true
         } else {
-          // Interior brackets / funnels / structure — subtle cool slate-silver
+          // Interior brackets / funnels / structure: subtle cool slate-silver
           if (mat.color && mat.color.r + mat.color.g + mat.color.b > 2.7) {
             mat.color.set('#96adc7')
           }
@@ -678,7 +591,7 @@ function StudioRig({
         // Subtle CAD crease outline lines for razor-sharp bevel definition
         const edgesGeo = new THREE.EdgesGeometry(m.geometry, 26)
         const edgesMat = new THREE.LineBasicMaterial({
-          color: FINISH_PALETTE.arctic.edgeDark,
+          color: PROTOTYPE_SHELL.edgeDark,
           transparent: true,
           opacity: 0.18,
           depthWrite: false,
@@ -793,30 +706,28 @@ function StudioRig({
     onLoaded()
   }, [model, scene, onLoaded, microMatteTex])
 
-  // Sync live backlit 16x2 LCD screen tint with active Risk Lab band
+  // Keep realistic consistent green 16x2 LCD backlight matching the prototype render
   useEffect(() => {
-    const palette = LCD_BAND_COLORS[riskBand]
     for (const mat of lcdMatsRef.current) {
-      mat.color.set(palette.albedo)
+      mat.color.set(LCD_GREEN.albedo)
       if (mat.emissive) {
-        _lcdColor.set(palette.emissive)
+        _lcdColor.set(LCD_GREEN.emissive)
         mat.userData.baseEmissive = _lcdColor.clone()
-        mat.userData.baseEmissiveI = palette.intensity
+        mat.userData.baseEmissiveI = LCD_GREEN.intensity
       }
     }
-  }, [riskBand])
+  }, [])
 
-  // Apply finish swatch live to enclosure shell + CAD crease lines
+  // Apply single truthful matte white prototype shell + subtle crease edges
   useEffect(() => {
-    const pal = FINISH_PALETTE[finish]
-    const edgeColor = backdrop === 'daylight' ? pal.edgeLight : pal.edgeDark
+    const edgeColor = backdrop === 'daylight' ? PROTOTYPE_SHELL.edgeLight : PROTOTYPE_SHELL.edgeDark
     for (const m of shellMeshesRef.current) {
       const mats = m.userData.mats as THREE.MeshStandardMaterial[] | undefined
       if (!mats) continue
       for (const mat of mats) {
-        mat.color.set(pal.shell)
-        mat.metalness = pal.metalness
-        mat.roughness = pal.roughness
+        mat.color.set(PROTOTYPE_SHELL.shell)
+        mat.metalness = PROTOTYPE_SHELL.metalness
+        mat.roughness = PROTOTYPE_SHELL.roughness
         mat.needsUpdate = false
       }
     }
@@ -824,7 +735,7 @@ function StudioRig({
       const mat = edge.material as THREE.LineBasicMaterial
       mat.color.set(edgeColor)
     }
-  }, [finish, backdrop])
+  }, [backdrop])
 
   // Smooth camera preset transitions & reset
   useEffect(() => {
@@ -963,14 +874,10 @@ function StudioRig({
     const keep = group && group.length ? new Set(group) : null
     const worldPerLocal = worldPerLocalRef.current
 
-    // Gently fade floor reticle & shadow when exploding so parts never look trapped
+    // Gently fade floor contact shadow when exploding so parts never look trapped
     if (shadowMatRef.current) {
       const targetShadowOp = explode ? 0.34 : 1
       shadowMatRef.current.opacity += (targetShadowOp - shadowMatRef.current.opacity) * k
-    }
-    if (reticleMatRef.current) {
-      const targetRetOp = explode ? 0.45 : backdrop === 'daylight' ? 0.86 : 0.92
-      reticleMatRef.current.opacity += (targetRetOp - reticleMatRef.current.opacity) * k
     }
 
     // Subtle water volume inside the 1L tank visible when cutaway or exploded
@@ -998,9 +905,7 @@ function StudioRig({
           ? 0.32
           : isExploding
             ? 0.22
-            : finish === 'slate'
-              ? 0.28
-              : 0.2
+            : 0.2
       em.opacity += (wantEdge - em.opacity) * k
     }
 
@@ -1197,17 +1102,6 @@ function StudioRig({
           <planeGeometry args={[0.48, 0.36]} />
           <meshBasicMaterial ref={shadowMatRef} transparent depthWrite={false} map={shadowTex} />
         </mesh>
-        {/* Ultra-thin precision measurement hairline reticle (no clunky cylinder slab!) */}
-        <mesh position={[0, 0.0006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.56, 0.56]} />
-          <meshBasicMaterial
-            ref={reticleMatRef}
-            transparent
-            depthWrite={false}
-            opacity={backdrop === 'daylight' ? 0.86 : 0.92}
-            map={reticleTex}
-          />
-        </mesh>
       </group>
 
       {/* Subtle aqua water fill meniscus inside the 1L tank in Cutaway & Exploded views */}
@@ -1307,9 +1201,9 @@ function StudioHotspot({
             >
               {PART_NO[part.id]}
             </span>
-            <span className="sr-only"> {part.name}</span>
+            <span className="sr-only"> {V2_PARTS_META[part.id].name}</span>
             <span className="v2-hotspot-tip" data-backdrop={backdrop} aria-hidden="true">
-              {part.name}
+              {V2_PARTS_META[part.id].name}
             </span>
           </button>
         </HtmlOverlay>

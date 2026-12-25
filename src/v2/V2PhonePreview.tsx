@@ -7,9 +7,9 @@ import {
   Power,
   SlidersHorizontal,
   Thermometer,
-  Wifi,
 } from 'lucide-react'
 import type { Band } from '../content'
+import { bandForScore } from './riskModel'
 import type { V2LiveTelemetry } from './V2App'
 
 export type PhoneScreenId = 'home' | 'detail' | 'control' | 'analytics'
@@ -33,15 +33,15 @@ function bandHeadline(band: Band): string {
 }
 
 function bandSummary(band: Band): string {
-  if (band === 'Act') return 'Sustained dampness detected. Automatic drying engaged.'
-  if (band === 'Watch') return 'Risk is climbing. Monitoring closely before acting.'
-  return 'No action needed. Room stays inside the safe range.'
+  if (band === 'Act') return 'Sustained dampness. Drying active.'
+  if (band === 'Watch') return 'Risk climbing. Monitoring closely.'
+  return 'Room sits in the safe range.'
 }
 
 function RingGauge({
   value,
   band,
-  size = 112,
+  size = 104,
   stroke = 9,
 }: {
   value: number
@@ -81,14 +81,10 @@ function RingGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="v2-tabular font-display text-[24px] leading-none font-bold text-[var(--v2-ink)]">
+        <span className="v2-tabular font-display text-[22px] leading-none font-bold text-[var(--v2-ink)]">
           {clamped}
         </span>
-        <span className="mt-0.5 text-[10px] font-medium text-[var(--v2-ink-3)]">/ 100</span>
-        <span
-          className="mt-1 text-[10.5px] font-semibold tracking-wide uppercase"
-          style={{ color }}
-        >
+        <span className="mt-0.5 text-[12px] font-semibold" style={{ color }}>
           {band}
         </span>
       </div>
@@ -103,209 +99,187 @@ const NAV_ITEMS: { id: PhoneScreenId; label: string; Icon: typeof Home }[] = [
   { id: 'analytics', label: 'History', Icon: BarChart3 },
 ]
 
+// Frozen 6-day historical illustrative sample; only Day 7 ("Now") follows the Risk Simulator
+const HIST_RH = [52, 55, 62, 68, 63, 58]
+const HIST_RISK = [33, 38, 46, 56, 48, 41]
+
 export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: Props) {
   const [controlMode, setControlMode] = useState<'auto' | 'manual'>('auto')
   const [manualOn, setManualOn] = useState(false)
 
   const color = bandColor(telemetry.riskBand)
   const effectiveDehumidifier =
-    controlMode === 'manual' ? (manualOn ? 'Manual drying' : 'Paused manually') : telemetry.dehumidifierState
+    controlMode === 'manual'
+      ? manualOn
+        ? 'Manual drying'
+        : 'Paused manually'
+      : telemetry.dehumidifierState
   const isDrying =
     controlMode === 'manual' ? manualOn : telemetry.dehumidifierState === 'Active drying'
+  const effectiveStatusColor =
+    controlMode === 'manual'
+      ? manualOn
+        ? 'var(--v2-accent)'
+        : 'var(--v2-ink-2)'
+      : color
+  const hourUnit = telemetry.hours === 1 ? 'hr' : 'hrs'
 
-  // 7-day illustrative trend curve scaled softly to current live reading
-  const lastRh = telemetry.rh
-  const lastRisk = telemetry.riskIndex
-  const rhPoints = [
-    Math.max(38, lastRh - 6),
-    Math.max(40, lastRh - 2),
-    Math.min(90, lastRh + 7),
-    Math.min(92, lastRh + 10),
-    Math.min(90, lastRh + 5),
-    Math.max(40, lastRh + 1),
-    lastRh,
-  ]
-  const riskPoints = [
-    Math.max(12, lastRisk - 9),
-    Math.max(14, lastRisk - 4),
-    Math.min(96, lastRisk + 12),
-    Math.min(98, lastRisk + 18),
-    Math.min(96, lastRisk + 10),
-    Math.max(16, lastRisk + 3),
-    lastRisk,
-  ]
+  const rhPoints = [...HIST_RH, telemetry.rh]
+  const riskPoints = [...HIST_RISK, telemetry.riskIndex]
   const avgRh = Math.round(rhPoints.reduce((a, b) => a + b, 0) / rhPoints.length)
   const peakRisk = Math.max(...riskPoints)
+  const peakBand = bandForScore(peakRisk)
 
-  const toPoly = (vals: number[], min: number, max: number) =>
+  const toPoly = (vals: number[]) =>
     vals
       .map((v, i) => {
-        const x = 14 + (i / 6) * 204
-        const y = 12 + (1 - (v - min) / Math.max(1, max - min)) * 84
+        const x = 30 + (i / 6) * 214
+        const y = 12 + (1 - v / 100) * 92
         return `${x.toFixed(1)},${y.toFixed(1)}`
       })
       .join(' ')
 
   return (
     <div className="flex h-full w-full flex-col bg-[var(--v2-bg-hero)] text-[var(--v2-ink)]">
-      {/* Compact iOS-style status bar with clean dynamic island notch */}
-      <div className="flex h-[26px] shrink-0 items-center justify-between bg-[var(--v2-card)] px-4 text-[10px] font-semibold text-[var(--v2-ink-2)]">
-        <span className="v2-tabular">9:41</span>
-        <span aria-hidden="true" className="h-[11px] w-[54px] rounded-full bg-[var(--v2-ink)]/15" />
-        <Wifi className="size-3 text-[var(--v2-ink-2)]" strokeWidth={2.2} aria-hidden="true" />
-      </div>
-
-      {/* App Header */}
-      <div className="flex h-[44px] shrink-0 items-center justify-between border-b border-[var(--v2-line)] bg-[var(--v2-card)] px-3.5">
+      {/* Clean App Header (no fake 9:41 timestamp, Dynamic Island, or Wi-Fi bars) */}
+      <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[var(--v2-line)] bg-[var(--v2-card)] px-3.5">
         <div className="min-w-0">
-          <p className="truncate font-display text-[13.5px] leading-tight font-bold text-[var(--v2-ink)]">
-            {telemetry.presetLabel}
+          <p className="truncate font-display text-[15px] leading-tight font-bold text-[var(--v2-ink)]">
+            {telemetry.roomName}
           </p>
-          <p className="flex items-center gap-1.5 text-[10.5px] leading-tight text-[var(--v2-ink-3)]">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full"
-              style={{ backgroundColor: 'var(--v2-safe)' }}
-            />
-            Device online
+          <p className="text-[12px] leading-tight text-[var(--v2-ink-3)]">
+            Illustrative preview
           </p>
         </div>
         <span
-          className="rounded-[7px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-2 py-0.5 font-mono text-[10.5px] font-semibold v2-tabular"
+          className="rounded-[7px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-2.5 py-0.5 text-[12px] font-semibold"
           style={{ color }}
         >
           {telemetry.riskBand}
         </span>
       </div>
 
-      {/* Full-height balanced screen content (zero dead void, zero internal scroll clipping) */}
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-1.5 overflow-y-auto p-2.5">
+      {/* Screen Content (12px+ readable typography, zero overflow clipping) */}
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto p-3">
         {screen === 'home' && (
           <>
-            <div className="flex items-center justify-between gap-2 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2">
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-[9.5px] font-medium text-[var(--v2-ink-3)]">Mold Risk Index</p>
-                <p className="font-display text-[13.5px] leading-tight font-bold text-[var(--v2-ink)]">
+            <div className="flex items-center justify-between gap-2 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
+              <div className="min-w-0 space-y-1">
+                <p className="text-[12px] font-medium text-[var(--v2-ink-3)]">Mold Risk Index</p>
+                <p className="font-display text-[15px] leading-tight font-bold text-[var(--v2-ink)]">
                   {bandHeadline(telemetry.riskBand)}
                 </p>
-                <p className="text-[9.5px] leading-snug text-[var(--v2-ink-2)]">
+                <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
                   {bandSummary(telemetry.riskBand)}
                 </p>
               </div>
               <div className="shrink-0">
-                <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={78} stroke={7} />
+                <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={86} stroke={8} />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
                 <div className="flex items-center justify-between text-[var(--v2-ink-3)]">
-                  <span className="text-[9.5px] font-medium">Humidity</span>
-                  <Droplets className="size-3 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
+                  <span className="text-[12px] font-medium">Humidity</span>
+                  <Droplets className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
                 </div>
-                <p className="v2-tabular mt-1 font-display text-[16px] leading-none font-bold text-[var(--v2-ink)]">
+                <p className="v2-tabular mt-1.5 font-display text-[19px] leading-none font-bold text-[var(--v2-ink)]">
                   {telemetry.rh}%
                 </p>
-                <p className="mt-0.5 text-[9.5px] text-[var(--v2-ink-3)]">Relative humidity</p>
               </div>
 
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2">
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
                 <div className="flex items-center justify-between text-[var(--v2-ink-3)]">
-                  <span className="text-[9.5px] font-medium">Temperature</span>
-                  <Thermometer className="size-3 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
+                  <span className="text-[12px] font-medium">Temp</span>
+                  <Thermometer className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
                 </div>
-                <p className="v2-tabular mt-1 font-display text-[16px] leading-none font-bold text-[var(--v2-ink)]">
+                <p className="v2-tabular mt-1.5 font-display text-[19px] leading-none font-bold text-[var(--v2-ink)]">
                   {telemetry.tempC}°C
                 </p>
-                <p className="mt-0.5 text-[9.5px] text-[var(--v2-ink-3)]">Ambient room air</p>
               </div>
             </div>
 
-            <div className="space-y-1 rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2">
+            <div className="space-y-1.5 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold text-[var(--v2-ink)]">Automatic response</span>
+                <span className="text-[12px] font-semibold text-[var(--v2-ink)]">Dehumidifier</span>
                 <span
-                  className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 text-[9.5px] font-semibold"
-                  style={{ color }}
+                  className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 text-[12px] font-semibold"
+                  style={{ color: effectiveStatusColor }}
                 >
-                  {telemetry.dehumidifierState}
+                  {effectiveDehumidifier}
                 </span>
               </div>
-              <p className="text-[9.5px] leading-snug text-[var(--v2-ink-2)]">
-                Acts on sustained risk, not brief spikes.
-              </p>
-              <p className="border-t border-[var(--v2-line)] pt-1 text-[9.5px] font-medium text-[var(--v2-ink-3)]">
-                Held damp: <span className="font-mono text-[var(--v2-ink)] v2-tabular">{telemetry.hours}h</span> · {telemetry.riskBand} band
+              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
+                Duration: <span className="font-mono text-[var(--v2-ink)] v2-tabular">{telemetry.hours} {hourUnit}</span>
+                {' · '}
+                {controlMode === 'manual' ? 'Manual override' : 'Automatic mode'}
               </p>
             </div>
 
-            <div className="space-y-1 rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2">
-              <div className="flex items-center justify-between text-[10px]">
+            <div className="space-y-2 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
+              <div className="flex items-center justify-between text-[12px]">
                 <span className="font-semibold text-[var(--v2-ink)]">1 L water tank</span>
-                <span className="font-mono text-[9.5px] font-medium text-[var(--v2-safe)] v2-tabular">
-                  {isDrying ? '38%' : '24%'} · Ready
-                </span>
+                <span className="font-medium text-[var(--v2-safe)]">Monitored</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
-                <div
-                  className="h-full rounded-full bg-[var(--v2-accent)]"
-                  style={{ width: isDrying ? '38%' : '24%' }}
-                />
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
+                <div className="h-full w-1/4 rounded-full bg-[var(--v2-accent)]" />
               </div>
-              <p className="text-[9.5px] text-[var(--v2-ink-3)]">Removable level-monitored reservoir</p>
+              <p className="text-[12px] leading-snug text-[var(--v2-ink-3)]">
+                Sample level · alerts before full
+              </p>
             </div>
           </>
         )}
 
         {screen === 'detail' && (
           <>
-            <div className="flex flex-col items-center rounded-[14px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-4 text-center">
-              <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={124} stroke={10} />
-              <p className="mt-2.5 font-display text-[13.5px] font-bold text-[var(--v2-ink)]">
+            <div className="flex flex-col items-center rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-3.5 text-center">
+              <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={112} stroke={10} />
+              <p className="mt-2 font-display text-[15px] font-bold text-[var(--v2-ink)]">
                 {bandHeadline(telemetry.riskBand)}
               </p>
-              <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--v2-ink-2)]">
+              <p className="mt-0.5 text-[12px] leading-snug text-[var(--v2-ink-2)]">
                 {bandSummary(telemetry.riskBand)}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[10px] text-[var(--v2-ink-3)]">Humidity</p>
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Humidity</p>
                 <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
                   {telemetry.rh}% RH
                 </p>
               </div>
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[10px] text-[var(--v2-ink-3)]">Temperature</p>
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Temp</p>
                 <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
                   {telemetry.tempC}°C
                 </p>
               </div>
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[10px] text-[var(--v2-ink-3)]">Dew point</p>
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Dew point</p>
                 <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
                   {telemetry.dewPointC.toFixed(1)}°C
                 </p>
               </div>
-              <div className="rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[10px] text-[var(--v2-ink-3)]">Dew margin</p>
+              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Spread</p>
                 <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
-                  {telemetry.dewMarginC >= 0 ? '+' : ''}
-                  {telemetry.dewMarginC.toFixed(1)}°C
+                  +{telemetry.dewSpreadC.toFixed(1)}°C
                 </p>
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-[var(--v2-ink)]">Exposure window</span>
-                <span className="font-mono text-[11px] font-semibold text-[var(--v2-accent)] v2-tabular">
-                  {telemetry.hours} hrs
+            <div className="space-y-1 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-semibold text-[var(--v2-ink)]">Exposure</span>
+                <span className="font-mono font-semibold text-[var(--v2-accent)] v2-tabular">
+                  {telemetry.hours} {hourUnit}
                 </span>
               </div>
-              <p className="text-[10.5px] leading-snug text-[var(--v2-ink-2)]">
-                Duration separates short shower spikes from sustained dampness that encourages mold growth.
+              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
+                Duration separates short spikes from lingering dampness.
               </p>
             </div>
           </>
@@ -313,11 +287,16 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
 
         {screen === 'control' && (
           <>
-            <div className="grid grid-cols-2 gap-1 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-1">
+            <div
+              role="group"
+              aria-label="Preview control mode"
+              className="grid grid-cols-2 gap-1 rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-1"
+            >
               <button
                 type="button"
+                aria-pressed={controlMode === 'auto'}
                 onClick={() => setControlMode('auto')}
-                className={`rounded-[7px] py-2 text-[11px] font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-[8px] text-[13px] font-semibold transition-colors ${
                   controlMode === 'auto'
                     ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                     : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -327,8 +306,9 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
               </button>
               <button
                 type="button"
+                aria-pressed={controlMode === 'manual'}
                 onClick={() => setControlMode('manual')}
-                className={`rounded-[7px] py-2 text-[11px] font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-[8px] text-[13px] font-semibold transition-colors ${
                   controlMode === 'manual'
                     ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                     : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -338,11 +318,13 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
               </button>
             </div>
 
-            <div className="space-y-3 rounded-[14px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
+            <div className="space-y-3 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[12px] font-semibold text-[var(--v2-ink)]">Built-in dehumidifier</p>
-                  <p className="text-[10.5px] text-[var(--v2-ink-3)]">{effectiveDehumidifier}</p>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-[var(--v2-ink)]">Dehumidifier</p>
+                  <p className="text-[12px] font-medium" style={{ color: effectiveStatusColor }}>
+                    {effectiveDehumidifier}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -351,8 +333,8 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
                     setManualOn((v) => !v)
                   }}
                   aria-pressed={isDrying}
-                  aria-label={isDrying ? 'Turn dehumidifier off' : 'Turn dehumidifier on'}
-                  className={`grid size-9 shrink-0 place-items-center rounded-[9px] border transition-colors ${
+                  aria-label={isDrying ? 'Turn preview dehumidifier off' : 'Turn preview dehumidifier on'}
+                  className={`grid size-11 shrink-0 place-items-center rounded-[10px] border transition-colors ${
                     isDrying
                       ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
                       : 'border-[var(--v2-line-hi)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)]'
@@ -361,39 +343,33 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
                   <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
                 </button>
               </div>
-              <div className="border-t border-[var(--v2-line)] pt-2.5 text-[10.5px] leading-snug text-[var(--v2-ink-2)]">
+              <p className="border-t border-[var(--v2-line)] pt-2.5 text-[12px] leading-snug text-[var(--v2-ink-2)]">
                 {controlMode === 'auto'
-                  ? 'Automatic rule active: runs when the Mold Risk Index stays elevated.'
-                  : 'Manual override active inside this preview. Tap Automatic to return control.'}
-              </div>
-            </div>
-
-            <div className="space-y-2 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-[var(--v2-ink)]">Water tank level</span>
-                <span className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--v2-safe)]">
-                  Ready
-                </span>
-              </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
-                <div className="h-full rounded-full bg-[var(--v2-accent)]" style={{ width: isDrying ? '38%' : '24%' }} />
-              </div>
-              <p className="text-[10px] text-[var(--v2-ink-3)]">
-                1 L removable tank. You get an alert before it fills.
+                  ? 'Automatic rule runs when risk stays high.'
+                  : 'Manual override active in this preview only.'}
               </p>
             </div>
 
-            <div className="divide-y divide-[var(--v2-line)] rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3">
-              <div className="flex items-center justify-between py-2.5 text-[11px]">
-                <span className="text-[var(--v2-ink-2)]">Room status</span>
-                <span className="font-semibold" style={{ color }}>
-                  {telemetry.riskIndex}/100 · {telemetry.riskBand}
+            <div className="space-y-2 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-semibold text-[var(--v2-ink)]">1 L water tank</span>
+                <span className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 font-semibold text-[var(--v2-safe)]">
+                  Sample
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2.5 text-[11px]">
-                <span className="text-[var(--v2-ink-2)]">Connection</span>
-                <span className="font-medium text-[var(--v2-ink)]">App connected</span>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
+                <div className="h-full w-1/4 rounded-full bg-[var(--v2-accent)]" />
               </div>
+              <p className="text-[12px] leading-snug text-[var(--v2-ink-3)]">
+                Alerts before the removable tank is full.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3.5 py-3 text-[12px]">
+              <span className="text-[var(--v2-ink-2)]">Room status</span>
+              <span className="font-semibold v2-tabular" style={{ color }}>
+                {telemetry.riskIndex}/100 · {telemetry.riskBand}
+              </span>
             </div>
           </>
         )}
@@ -402,55 +378,79 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
           <>
             <div className="grid grid-cols-3 gap-1.5">
               <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[9.5px] text-[var(--v2-ink-3)]">Current</p>
-                <p className="v2-tabular mt-0.5 font-mono text-[13px] font-bold text-[var(--v2-ink)]">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Now</p>
+                <p className="v2-tabular mt-0.5 font-mono text-[14px] font-bold text-[var(--v2-ink)]">
                   {telemetry.rh}%
                 </p>
               </div>
               <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[9.5px] text-[var(--v2-ink-3)]">7d avg</p>
-                <p className="v2-tabular mt-0.5 font-mono text-[13px] font-bold text-[var(--v2-ink)]">
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Avg</p>
+                <p className="v2-tabular mt-0.5 font-mono text-[14px] font-bold text-[var(--v2-ink)]">
                   {avgRh}%
                 </p>
               </div>
               <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[9.5px] text-[var(--v2-ink-3)]">Peak risk</p>
-                <p className="v2-tabular mt-0.5 font-mono text-[13px] font-bold" style={{ color }}>
+                <p className="text-[12px] text-[var(--v2-ink-3)]">Peak</p>
+                <p
+                  className="v2-tabular mt-0.5 font-mono text-[14px] font-bold"
+                  style={{ color: bandColor(peakBand) }}
+                >
                   {peakRisk}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-[14px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold text-[var(--v2-ink)]">7-day trend</p>
-                <div className="flex items-center gap-2 text-[9.5px] text-[var(--v2-ink-3)]">
+            <div className="space-y-2 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <p className="text-[12px] font-semibold text-[var(--v2-ink)]">7-day sample</p>
+                <div className="flex items-center gap-2.5 text-[12px] text-[var(--v2-ink-3)]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-[2px] w-2.5 bg-[var(--v2-ink)]" />
                     RH
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="h-[2px] w-2.5 border-t border-dashed border-[var(--v2-accent)]" />
+                    <span className="h-[2px] w-2.5 border-t-2 border-dashed border-[var(--v2-accent)]" />
                     Risk
                   </span>
                 </div>
               </div>
 
-              <svg viewBox="0 0 232 108" className="h-[138px] w-full" aria-label="7-day humidity and risk trend">
-                {[18, 44, 70, 96].map((y) => (
-                  <line key={y} x1={12} x2={220} y1={y} y2={y} stroke="var(--v2-line)" strokeWidth="1" />
+              <svg
+                viewBox="0 0 256 116"
+                className="h-[150px] w-full"
+                role="img"
+                aria-label={`Illustrative 7-day sample chart on a 0 to 100 scale. Current humidity ${telemetry.rh}%, 7-day average ${avgRh}%, peak sample risk score ${peakRisk} (${peakBand}).`}
+              >
+                {[
+                  { y: 12, label: '100' },
+                  { y: 58, label: '50' },
+                  { y: 104, label: '0' },
+                ].map((tick) => (
+                  <g key={tick.label}>
+                    <line x1={30} x2={244} y1={tick.y} y2={tick.y} stroke="var(--v2-line)" strokeWidth="1" />
+                    <text
+                      x={24}
+                      y={tick.y + 4}
+                      textAnchor="end"
+                      fontSize="12"
+                      fill="var(--v2-ink-3)"
+                      fontFamily="var(--font-mono)"
+                    >
+                      {tick.label}
+                    </text>
+                  </g>
                 ))}
                 <polyline
-                  points={toPoly(riskPoints, 0, 100)}
+                  points={toPoly(riskPoints)}
                   fill="none"
                   stroke="var(--v2-accent)"
-                  strokeWidth="2"
+                  strokeWidth="2.2"
                   strokeDasharray="4 3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 <polyline
-                  points={toPoly(rhPoints, 30, 98)}
+                  points={toPoly(rhPoints)}
                   fill="none"
                   stroke="var(--v2-ink)"
                   strokeWidth="2.2"
@@ -458,35 +458,36 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
                   strokeLinejoin="round"
                 />
                 <circle
-                  cx="218"
-                  cy={12 + (1 - (lastRh - 30) / 68) * 84}
-                  r="3.2"
+                  cx={244}
+                  cy={12 + (1 - telemetry.rh / 100) * 92}
+                  r="3.5"
                   fill="var(--v2-ink)"
                 />
               </svg>
 
-              <div className="flex justify-between px-1 font-mono text-[9.5px] text-[var(--v2-ink-3)]">
-                <span>Mon</span>
-                <span>Wed</span>
-                <span>Fri</span>
-                <span>Today</span>
+              <div className="flex justify-between pl-6 pr-1 text-[12px] text-[var(--v2-ink-3)]">
+                <span>D1</span>
+                <span>D3</span>
+                <span>D5</span>
+                <span>Now</span>
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <p className="text-[11px] font-semibold text-[var(--v2-ink)]">Weekly summary</p>
-              <p className="text-[10.5px] leading-snug text-[var(--v2-ink-2)]">
-                Single-room history shows when humidity lingers instead of reacting to short spikes.
+            <div className="space-y-1 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
+              <p className="text-[12px] font-semibold text-[var(--v2-ink)]">Shared 0 to 100 scale</p>
+              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
+                Days 1 to 6 are fixed sample history; Now reflects the simulator.
               </p>
             </div>
           </>
         )}
       </div>
 
-      {/* Interactive 4-Tab Bottom Navigation Bar */}
-      <nav
-        aria-label="Preview app navigation"
-        className="grid h-[54px] shrink-0 grid-cols-4 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-1"
+      {/* Bottom Tab Bar (48px tall targets, semantic aria-pressed buttons) */}
+      <div
+        role="group"
+        aria-label="Preview app screens"
+        className="grid h-[56px] shrink-0 grid-cols-4 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-1"
       >
         {NAV_ITEMS.map(({ id, label, Icon }) => {
           const active = screen === id
@@ -495,8 +496,8 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
               key={id}
               type="button"
               onClick={() => onNavigateScreen(id)}
-              aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-[8px] text-[10px] font-medium transition-colors ${
+              aria-pressed={active}
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[8px] text-[12px] font-medium transition-colors ${
                 active ? 'text-[var(--v2-accent)]' : 'text-[var(--v2-ink-3)] hover:text-[var(--v2-ink)]'
               }`}
             >
@@ -505,7 +506,7 @@ export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: 
             </button>
           )
         })}
-      </nav>
+      </div>
     </div>
   )
 }

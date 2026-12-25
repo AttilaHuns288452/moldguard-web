@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, QrCode, Smartphone } from 'lucide-react'
 import V2PhonePreview, { type PhoneScreenId } from './V2PhonePreview'
 import { PLACEMENT, SETUP } from '../content'
+import { navigate } from '../lib/route'
 import type { V2LiveTelemetry } from './V2App'
 
 type ScreenId = PhoneScreenId
@@ -25,25 +26,25 @@ const SCREENS: {
     id: 'home',
     code: '01',
     label: 'Home',
-    headline: 'One calm reading for the whole room.',
+    headline: 'One risk reading for the room.',
     summary:
       'Open the companion app and immediately see whether conditions are Safe, Watch, or Act without parsing raw sensor tables.',
     points: [
       'Current Mold Risk Index paired with plain-language band',
-      'Dehumidifier state showing Standby or Active drying',
+      'Dehumidifier state showing Standby, Monitoring, or Active drying',
       'Single-room layout matched directly to the hardware',
     ],
   },
   {
     id: 'detail',
     code: '02',
-    label: 'Room detail',
+    label: 'Detail',
     headline: 'Every variable driving the score.',
     summary:
-      'Check humidity, temperature, and estimated dew-point margin side by side to understand what pushed risk up.',
+      'Check humidity, temperature, and air-to-dew-point spread side by side to understand what pushed risk up.',
     points: [
       'Continuous relative humidity and ambient temperature',
-      'Dew-point margin for cold-surface condensation risk',
+      'Air-to-dew-point spread showing condensation margin',
       'Duration context separating spikes from lingering damp',
     ],
   },
@@ -51,9 +52,9 @@ const SCREENS: {
     id: 'control',
     code: '03',
     label: 'Control',
-    headline: 'Hands-free by default. Yours on demand.',
+    headline: 'Runs automatically, with manual override.',
     summary:
-      'Let the visible automation rule run quietly, or override the dehumidifier directly whenever the unit is online.',
+      'Leave the unit in automatic mode, or switch the dehumidifier on or off yourself while the device is online.',
     points: [
       'Plain-English rule explaining automatic activation',
       'Direct manual override toggle from your phone',
@@ -63,17 +64,21 @@ const SCREENS: {
   {
     id: 'analytics',
     code: '04',
-    label: 'Analytics',
-    headline: 'Look back at which week turned damp.',
+    label: 'History',
+    headline: 'Review recent humidity and risk trends.',
     summary:
-      'Review historical humidity and risk patterns so you can verify ventilation changes instead of guessing from memory.',
+      'Review historical humidity and risk patterns so you can check ventilation changes instead of guessing from memory.',
     points: [
-      'Multi-day trends for humidity, temperature, and risk',
+      'Seven-day sample trends for humidity and risk',
       'Clear contrast between short spikes and sustained waves',
-      'Grounded single-room history without account bloat',
+      'History for one room tied to one device',
     ],
   },
 ]
+
+const V2_SETUP_STEPS = SETUP.steps.map((step, i) =>
+  i === 2 ? { ...step, title: 'Let it run automatically' } : step,
+)
 
 export default function AppShowcase({ telemetry }: Props) {
   const [activeId, setActiveId] = useState<ScreenId>('home')
@@ -112,15 +117,14 @@ export default function AppShowcase({ telemetry }: Props) {
     >
       <div className="v2-shell">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
-          {/* Left editorial switcher (zero eyebrow kicker) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, ease: EASE }}
           >
-            <h2 className="max-w-[15ch] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
-              Quiet control from anywhere.
+            <h2 className="max-w-[16ch] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
+              Check the room and control it from your phone.
             </h2>
 
             <div
@@ -131,16 +135,19 @@ export default function AppShowcase({ telemetry }: Props) {
             >
               {SCREENS.map((screen, idx) => {
                 const selected = !showQr && screen.id === activeId
+                const focusable = screen.id === activeId
                 return (
                   <button
                     key={screen.id}
                     ref={(el) => {
                       tabRefs.current[idx] = el
                     }}
+                    id={`v2-app-tab-${screen.id}`}
                     type="button"
                     role="tab"
-                    tabIndex={selected ? 0 : -1}
+                    tabIndex={focusable ? 0 : -1}
                     aria-selected={selected}
+                    aria-controls={`v2-app-panel-${screen.id}`}
                     onClick={() => {
                       setShowQr(false)
                       setActiveId(screen.id)
@@ -179,15 +186,29 @@ export default function AppShowcase({ telemetry }: Props) {
                     className="mt-8 max-w-[500px]"
                   >
                     <h3 className="text-[24px] leading-[1.2] font-bold text-[var(--v2-ink)]">
-                      Open this preview on your phone.
+                      Open the app preview on your phone.
                     </h3>
                     <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
-                      Scan the code to view the MoldGuard preview directly on mobile. The companion app ships with the hardware; there is no public store listing yet.
+                      The QR code opens{' '}
+                      <a
+                        href="/download"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          navigate('download')
+                        }}
+                        className="font-medium text-[var(--v2-accent)] underline underline-offset-4"
+                      >
+                        moldguard-web.vercel.app/download
+                      </a>
+                      . The companion app ships with the hardware; there is no public app store listing yet.
                     </p>
                   </motion.div>
                 ) : (
                   <motion.div
                     key={current.id}
+                    id={`v2-app-panel-${current.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`v2-app-tab-${current.id}`}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
@@ -206,10 +227,7 @@ export default function AppShowcase({ telemetry }: Props) {
 
                     <ul className="mt-7 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
                       {current.points.map((pt, i) => (
-                        <li
-                          key={pt}
-                          className="flex items-baseline gap-4 py-3.5"
-                        >
+                        <li key={pt} className="flex items-baseline gap-4 py-3.5">
                           <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
                             0{i + 1}
                           </span>
@@ -227,25 +245,21 @@ export default function AppShowcase({ telemetry }: Props) {
             <p className="mt-6 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
               <span className="font-medium text-[var(--v2-ink)]">Included with MoldGuard</span>
               <span className="mx-2 text-[var(--v2-ink-3)]" aria-hidden="true">·</span>
-              <span>Runs alongside the unit while online</span>
+              <span>Monitors and dries on the device; live app updates require Wi-Fi.</span>
               <span className="mx-2 text-[var(--v2-ink-3)]" aria-hidden="true">·</span>
               <span>No separate subscription</span>
             </p>
           </motion.div>
 
-          {/* Right studio phone pedestal */}
+          {/* Right solid phone frame */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.52, delay: 0.06, ease: EASE }}
-            className="relative flex flex-col items-center justify-center py-4 lg:px-6"
+            className="flex flex-col items-center justify-center py-4 lg:px-4"
           >
-            <div
-              aria-hidden="true"
-              className="v2-phone-aura pointer-events-none absolute -inset-x-10 inset-y-4 rounded-full"
-            />
-            <div className="relative z-10 flex flex-col items-center">
+            <div className="flex flex-col items-center">
               <AnimatePresence mode="wait">
                 {showQr ? (
                   <motion.div
@@ -254,7 +268,7 @@ export default function AppShowcase({ telemetry }: Props) {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.22, ease: EASE }}
-                    className="v2-surface-card flex h-[606px] w-[292px] flex-col items-center justify-center rounded-[28px] p-8 text-center"
+                    className="v2-surface-card flex h-[644px] w-[316px] flex-col items-center justify-center rounded-[28px] p-8 text-center"
                   >
                     {qrBroken ? (
                       <div className="grid aspect-square w-[216px] place-items-center rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-4 text-[13px] text-[var(--v2-ink-2)]">
@@ -264,7 +278,7 @@ export default function AppShowcase({ telemetry }: Props) {
                       <div className="rounded-[14px] bg-white p-2.5 shadow-sm">
                         <img
                           src="/download-qr.svg"
-                          alt="QR code opening the MoldGuard preview page"
+                          alt="QR code opening https://moldguard-web.vercel.app/download"
                           referrerPolicy="no-referrer"
                           width={208}
                           height={208}
@@ -274,9 +288,19 @@ export default function AppShowcase({ telemetry }: Props) {
                       </div>
                     )}
                     <p className="mt-6 text-[15px] font-medium text-[var(--v2-ink)]">
-                      Scan to open on mobile
+                      Scan to open the app page
                     </p>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <a
+                      href="/download"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        navigate('download')
+                      }}
+                      className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-[var(--v2-accent)] underline underline-offset-4"
+                    >
+                      Open /download directly
+                    </a>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--v2-ink-2)]">
                       Companion app ships with the hardware unit.
                     </p>
                   </motion.div>
@@ -291,7 +315,7 @@ export default function AppShowcase({ telemetry }: Props) {
                   >
                     <div
                       className="v2-phone-stage"
-                      aria-label={`${current.label} companion app screen`}
+                      aria-label={`${current.label} companion app screen preview`}
                     >
                       <div className="v2-phone-screen">
                         <V2PhonePreview
@@ -308,7 +332,6 @@ export default function AppShowcase({ telemetry }: Props) {
                 )}
               </AnimatePresence>
 
-              {/* Unified phone pedestal control strip */}
               <div className="mt-5 flex items-center gap-2">
                 <button
                   type="button"
@@ -353,14 +376,14 @@ export default function AppShowcase({ telemetry }: Props) {
                   )}
                 </button>
               </div>
-              <p className="mt-3 max-w-[290px] text-center text-[12px] leading-snug text-[var(--v2-ink-3)]">
-                Synced with Risk Lab ({telemetry.riskIndex}/100 · {telemetry.riskBand}). Tap tabs or controls inside the phone.
+              <p className="mt-3 max-w-[310px] text-center text-[12px] leading-snug text-[var(--v2-ink-2)]">
+                Shows illustrative Risk Simulator values ({telemetry.riskIndex}/100 · {telemetry.riskBand}). Controls inside the phone update this preview only.
               </p>
             </div>
           </motion.div>
         </div>
 
-        {/* Setup & Placement band from original SETUP and PLACEMENT content */}
+        {/* Setup & Placement */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -377,17 +400,17 @@ export default function AppShowcase({ telemetry }: Props) {
             </p>
 
             <ol className="relative mt-7 space-y-5">
-              {SETUP.steps.map((step, i) => (
+              {V2_SETUP_STEPS.map((step, i) => (
                 <li key={step.n} className="relative flex gap-4">
                   <div className="flex flex-col items-center">
                     <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-[8px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] font-mono text-[12px] font-medium text-[var(--v2-ink)]">
                       {step.n}
                     </span>
-                    {i < SETUP.steps.length - 1 && (
+                    {i < V2_SETUP_STEPS.length - 1 && (
                       <span aria-hidden="true" className="mt-1.5 w-px flex-1 bg-[var(--v2-line-hi)]" />
                     )}
                   </div>
-                  <div className={i < SETUP.steps.length - 1 ? 'pb-3' : ''}>
+                  <div className={i < V2_SETUP_STEPS.length - 1 ? 'pb-3' : ''}>
                     <p className="text-[15px] font-medium text-[var(--v2-ink)]">{step.title}</p>
                     <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                       {step.body}
@@ -416,7 +439,7 @@ export default function AppShowcase({ telemetry }: Props) {
               )}
             </div>
             <figcaption className="mt-3 text-[12.5px] text-[var(--v2-ink-3)]">
-              {PLACEMENT.photoCaption} · {SETUP.caption}
+              {PLACEMENT.photoCaption}
             </figcaption>
           </figure>
         </motion.div>

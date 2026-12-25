@@ -4,11 +4,11 @@
    Strictly scoped to .mg-v2 so zero styling ever leaks onto the original site (/). */
 
 .mg-v2 {
-  /* Light Mode (Default — bright, airy, calm architectural hardware studio) */
+  /* Light Mode (Default: bright, airy, calm architectural hardware studio) */
   --v2-bg: #ffffff;
   --v2-bg-hero: #f6faff;
   --v2-bg-alt: #edf4fc;
-  --v2-header-bg: rgba(246, 250, 255, 0.94);
+  --v2-header-bg: #f6faff;
   --v2-surface: #f7fbff;
   --v2-surface-strong: #e3eefb;
   --v2-card: #ffffff;
@@ -93,11 +93,11 @@
 }
 
 .mg-v2[data-theme='dark'] {
-  /* Dark Mode — Serene Nocturne Marine (refined depth, zero harsh black/neon) */
+  /* Dark Mode: Serene Nocturne Marine (refined depth, zero harsh black/neon) */
   --v2-bg: #0c1a2e;
   --v2-bg-hero: #0e1f36;
   --v2-bg-alt: #11243e;
-  --v2-header-bg: rgba(14, 31, 54, 0.92);
+  --v2-header-bg: #0e1f36;
   --v2-surface: #152b49;
   --v2-surface-strong: #1c3659;
   --v2-card: #122640;
@@ -139,7 +139,7 @@
   scroll-margin-top: 68px;
 }
 
-/* Shipped Bricolage Grotesque weights (500 / 650 / 700) — majestic architectural tracking */
+/* Shipped Bricolage Grotesque weights (500 / 650 / 700): architectural tracking */
 .mg-v2 h1,
 .mg-v2 h2 {
   font-family: var(--font-display);
@@ -181,21 +181,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Airy Sunlit Daylight Studio Cyclorama (Default Light Hero & Hardware Stage) */
+/* Clean Sunlit Daylight Studio surface (Default Light Hero & Hardware Stage) */
 .mg-v2 .v2-studio-daylight {
-  background:
-    radial-gradient(62% 52% at 50% 42%, #f4f8fe 0%, rgba(226, 237, 250, 0.94) 58%, rgba(206, 223, 243, 0.92) 100%),
-    linear-gradient(180deg, #e7f0fb 0%, #eff5fd 52%, #d3e2f4 100%);
+  background: #e9f1fb;
 }
 
-/* Serene Nocturne Marine Studio Cyclorama (Dark Mode & Studio Toggle) */
+/* Serene Nocturne Marine Studio surface (Dark Mode & Studio band) */
 .mg-v2 .v2-studio-stage {
-  background:
-    radial-gradient(64% 52% at 50% 44%, rgba(234, 242, 252, 0.11) 0%, rgba(147, 197, 253, 0.03) 54%, transparent 80%),
-    linear-gradient(180deg, #0d213c 0%, #15365c 54%, #0b1b33 100%);
+  background: #0e223d;
 }
 
-/* Subtle architectural surface card — single elevation */
+/* Subtle architectural surface card: single elevation */
 .mg-v2 .v2-surface-card {
   background: var(--v2-card);
   border: 1px solid var(--v2-line);
@@ -209,7 +205,7 @@
   touch-action: inherit;
 }
 
-/* Precision numbered 3D hotspot pins — 44px hit target, zero backdrop-blur over WebGL */
+/* Precision numbered 3D hotspot pins: 44px hit target, zero blur filter over WebGL */
 .mg-v2 .v2-hotspot-btn {
   position: relative;
   display: grid;
@@ -308,7 +304,7 @@
   outline-offset: 2px;
 }
 
-/* Tactile linear fader slider — adaptive to Light & Dark modes */
+/* Tactile linear fader slider: adaptive to Light & Dark modes */
 .mg-v2 input[type='range'].v2-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -369,55 +365,44 @@
   box-shadow: 0 0 0 4px rgba(12, 26, 46, 0.85);
 }
 
-/* Soft studio pedestal halo behind the companion app mockup */
-.mg-v2 .v2-phone-aura {
-  background: radial-gradient(50% 50% at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(213, 229, 248, 0.34) 52%, transparent 76%);
-}
-
-.mg-v2[data-theme='dark'] .v2-phone-aura {
-  background: radial-gradient(50% 50% at 50% 48%, rgba(96, 165, 250, 0.14) 0%, rgba(29, 78, 216, 0.05) 50%, transparent 76%);
-}
-
-/* Machined phone pedestal — STRICT UNIFORM SCALING (390×844 exact ratio) */
+/* Crisp phone frame sized so 12px+ typography and 44px controls fit cleanly without clipping */
 .mg-v2 .v2-phone-stage {
   position: relative;
-  width: 292px;
-  height: 606px;
-  border-radius: 38px;
-  background: linear-gradient(165deg, #214a78 0%, #0f2747 100%);
-  padding: 11px;
-  box-shadow:
-    0 30px 60px -24px rgba(12, 26, 46, 0.42),
-    inset 0 1px 0 rgba(234, 242, 252, 0.24);
+  width: 316px;
+  height: 644px;
+  border-radius: 34px;
+  border: 1px solid #1e426b;
+  background: #123052;
+  padding: 10px;
+  box-shadow: 0 24px 48px -24px rgba(12, 26, 46, 0.36);
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-stage {
-  background: linear-gradient(165deg, #28568a 0%, #10243f 100%);
-  box-shadow:
-    0 34px 68px -22px rgba(2, 6, 15, 0.78),
-    inset 0 1px 0 rgba(234, 242, 252, 0.28);
+  border-color: rgba(216, 232, 249, 0.24);
+  background: #1c3659;
+  box-shadow: 0 28px 54px -22px rgba(2, 6, 15, 0.68);
 }
 
 .mg-v2 .v2-phone-screen {
   position: relative;
-  width: 270px;
-  height: 584px;
-  border-radius: 27px;
+  width: 296px;
+  height: 624px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--v2-card);
 }
 
 @media (max-width: 420px) {
   .mg-v2 .v2-phone-stage {
-    width: 264px;
-    height: 550px;
-    border-radius: 32px;
+    width: 292px;
+    height: 614px;
+    border-radius: 30px;
     padding: 9px;
   }
   .mg-v2 .v2-phone-screen {
-    width: 246px;
-    height: 532px;
-    border-radius: 23px;
+    width: 274px;
+    height: 596px;
+    border-radius: 21px;
   }
 }
 
@@ -457,59 +442,16 @@
   box-shadow: inset 0 0 28px rgba(8, 20, 37, 0.42);
 }
 
-/* Deep Marine Dark-Room Theater Band for the unified Act 3 Hardware + Film Studio */
+/* Deep Marine Theater Band for the unified Act 3 Hardware + Video Studio */
 .mg-v2 .v2-theater-band {
-  background:
-    radial-gradient(58% 48% at 50% 0%, rgba(37, 99, 235, 0.14) 0%, rgba(14, 31, 54, 0) 70%),
-    #0b1b30;
+  background: #0c1c32;
   border-block: 1px solid rgba(216, 232, 249, 0.14);
   color: #f1f6fd;
 }
 
 .mg-v2[data-theme='dark'] .v2-theater-band {
-  background:
-    radial-gradient(58% 48% at 50% 0%, rgba(96, 165, 250, 0.12) 0%, rgba(8, 20, 37, 0) 70%),
-    #081425;
+  background: #081425;
   border-block: 1px solid rgba(216, 232, 249, 0.18);
-}
-
-/* Architectural frosted floating context bar (desktop only) */
-.mg-v2 .v2-float-bar {
-  background: var(--v2-header-bg);
-  border: 1px solid var(--v2-line-hi);
-  box-shadow: var(--v2-elev);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-/* Architectural blueprint registration crosshair corners */
-.mg-v2 .v2-corner-mark {
-  position: relative;
-}
-
-.mg-v2 .v2-corner-mark::before,
-.mg-v2 .v2-corner-mark::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  z-index: 15;
-  opacity: 0.42;
-}
-
-.mg-v2 .v2-corner-mark::before {
-  top: 10px;
-  left: 10px;
-  border-top: 1px solid currentColor;
-  border-left: 1px solid currentColor;
-}
-
-.mg-v2 .v2-corner-mark::after {
-  bottom: 10px;
-  right: 10px;
-  border-bottom: 1px solid currentColor;
-  border-right: 1px solid currentColor;
 }
 
 .mg-v2 .device-silhouette {
@@ -518,6 +460,39 @@
   min-width: 140px !important;
   min-height: 120px !important;
   border-radius: 10px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(213, 226, 240, 0.72) 100%) !important;
+  background: #e3eefb !important;
   border-color: rgba(18, 48, 82, 0.16) !important;
+}
+
+/* Readable print handouts for defense review */
+@media print {
+  .mg-v2 header {
+    position: static !important;
+  }
+  .mg-v2 [data-device-canvas] canvas {
+    display: none !important;
+  }
+  .mg-v2 [data-print-still] {
+    display: block !important;
+    position: static !important;
+    opacity: 1 !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+  .mg-v2 .v2-theater-band,
+  .mg-v2 #v2-own {
+    background: #ffffff !important;
+    color: #123052 !important;
+    border-color: #cbd5e1 !important;
+  }
+  .mg-v2 .v2-theater-band h2,
+  .mg-v2 .v2-theater-band h3,
+  .mg-v2 .v2-theater-band p,
+  .mg-v2 .v2-theater-band span,
+  .mg-v2 #v2-own h2,
+  .mg-v2 #v2-own h3,
+  .mg-v2 #v2-own p,
+  .mg-v2 #v2-own li {
+    color: #123052 !important;
+  }
 }

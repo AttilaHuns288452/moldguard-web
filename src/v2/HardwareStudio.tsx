@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowLeft,
@@ -20,13 +20,16 @@ import {
   RefreshCw,
   RotateCcw,
   ScanEye,
+  Volume2,
+  VolumeX,
   Wind,
 } from 'lucide-react'
 import V2DeviceViewer from './V2DeviceViewer'
-import type { V2Finish, V2StoryPose, V2ViewerMode } from './V2DeviceScene'
-import { MODEL_SIZE, PARTS, PART_BY_ID, PART_NO, type PartId } from '../components/parts'
-import { LOOP, PARTS_TRUST, type Band } from '../content'
-import { prefersReducedMotion } from '../lib/motion'
+import type { V2StoryPose, V2ViewerMode } from './V2DeviceScene'
+import { MODEL_SIZE, PARTS, PART_NO, type PartId } from '../components/parts'
+import { V2_PARTS_META } from './v2Parts'
+import { PARTS_TRUST } from '../content'
+import { useReducedMotion } from '../lib/motion'
 
 export type StudioView = '3d' | 'film'
 type Category = 'all' | 'sensing' | 'cooling' | 'control' | 'enclosure'
@@ -71,12 +74,6 @@ const MODE_OPTIONS: { id: V2ViewerMode; label: string; Icon: typeof Eye }[] = [
   { id: 'explode', label: 'Exploded', Icon: Layers },
 ]
 
-const FINISH_SWATCHES: { id: V2Finish; label: string; swatch: string }[] = [
-  { id: 'arctic', label: 'Arctic finish', swatch: '#d8e3f0' },
-  { id: 'slate', label: 'Slate finish', swatch: '#3e5673' },
-  { id: 'glacier', label: 'Glacier finish', swatch: '#9ec4ea' },
-]
-
 type StoryStep = {
   id: string
   n: string
@@ -94,9 +91,9 @@ const STORY_STEPS: StoryStep[] = [
   {
     id: 'enclosure',
     n: '01',
-    short: 'Chassis & LCD',
-    title: 'One sealed unit built for one small enclosed room.',
-    body: 'At 318 × 255 × 159 mm, MoldGuard sits quietly on a shelf or low table with intake on one face, exhaust on the rear, and a clean 16×2 status readout up front.',
+    short: 'Housing & display',
+    title: 'One compact housing for one small enclosed room.',
+    body: 'Source 3D model measures approx. 318 × 255 × 159 mm (final production dimensions may vary). Designed for tabletop or wall-mounted placement, with intake and exhaust vents and a front status readout.',
     mode: 'tour',
     active: null,
     flow: false,
@@ -107,8 +104,8 @@ const STORY_STEPS: StoryStep[] = [
     id: 'sensing',
     n: '02',
     short: 'Sensors & tank',
-    title: 'Humidity, temperature, and tank level, read around the clock.',
-    body: 'Ambient sensors sit right behind the grille to sample room air continuously, while a time-of-flight laser watches the 1 L reservoir so you are alerted before it fills.',
+    title: 'Humidity, temperature, and tank level monitored continuously.',
+    body: 'Room sensors sample ambient humidity and temperature behind the intake grille, while a level sensor monitors the 1 L tank so you are warned before it fills.',
     mode: 'cutaway',
     active: 'sensor',
     flow: false,
@@ -118,9 +115,9 @@ const STORY_STEPS: StoryStep[] = [
   {
     id: 'brain',
     n: '03',
-    short: 'ESP32-S3 & relay',
-    title: 'Turns readings into a decision, then closes the relay.',
-    body: 'The ESP32-S3 computes the Mold Risk Index locally on the board. Once risk stays high past the threshold, the relay module powers the cooling stack automatically.',
+    short: 'Controller & relay',
+    title: 'Scores sustained risk locally, then switches the cooling stack.',
+    body: 'The controller board computes the Mold Risk Index on the device. When the risk pattern stays high, the relay module powers the cooling stack automatically.',
     mode: 'cutaway',
     active: 'controller',
     flow: false,
@@ -130,9 +127,9 @@ const STORY_STEPS: StoryStep[] = [
   {
     id: 'cooling',
     n: '04',
-    short: 'Fans & Peltier',
-    title: 'Dual fans drive moist air across chilled fins.',
-    body: 'Two 80 mm axial fans pull room air over extruded aluminium heatsinks bonded to thermoelectric Peltier modules, condensing excess moisture right inside the chassis.',
+    short: 'Cooling & airflow',
+    title: 'Airflow moves damp room air across chilled fins.',
+    body: 'An axial circulation fan pulls enclosed room air over extruded aluminum heatsink fins bonded to the thermoelectric cooling stack, condensing moisture into the tank.',
     mode: 'cutaway',
     active: 'fan',
     flow: true,
@@ -142,9 +139,9 @@ const STORY_STEPS: StoryStep[] = [
   {
     id: 'exploded',
     n: '05',
-    short: '12 modules',
-    title: '12 off-the-shelf modules. Zero proprietary black boxes.',
-    body: 'Every board, sensor, fan, and panel is modular and plain-English documented, serviceable without custom glue or locked subscriptions.',
+    short: '12 modeled parts',
+    title: '12 labeled assembly groups from the 3D model.',
+    body: 'The 3D model organizes the housing, sensors, cooling stack, controller, and mounting hardware so you can see how the prototype fits together. Final component selections are confirmed in the product documentation.',
     mode: 'explode',
     active: null,
     flow: true,
@@ -173,8 +170,8 @@ const CHAPTERS: Chapter[] = [
     end: 6.0,
     stamp: '0:02',
     label: 'Risk Index',
-    detail: 'Front 16×2 LCD reports the live Mold Risk Index and Safe/Watch/Act band right on the unit.',
-    specTag: '16×2 LCD · Local readout',
+    detail: 'Front display shows the sample Mold Risk Index and Safe/Watch/Act band directly on the unit.',
+    specTag: 'Front display · Local readout',
     hardwareStep: 0,
     hardwarePart: 'display',
     inspectLabel: 'Inspect display in 3D',
@@ -184,9 +181,9 @@ const CHAPTERS: Chapter[] = [
     time: 6.0,
     end: 10.0,
     stamp: '0:06',
-    label: 'Dual fans & heatsink',
-    detail: 'Exploded 12-module stack reveals the twin 80 mm axial fans, extruded aluminium fins, and Peltier coolers.',
-    specTag: '12 modular assemblies · Dual 80 mm fans',
+    label: 'Cooling stack',
+    detail: 'Exploded assembly shows the axial fan, extruded aluminum heatsink, and thermoelectric cooling stack.',
+    specTag: '12 modeled parts · Cooling stack',
     hardwareStep: 3,
     hardwarePart: 'fan',
     inspectLabel: 'Inspect cooling stack in 3D',
@@ -196,24 +193,24 @@ const CHAPTERS: Chapter[] = [
     time: 10.0,
     end: 14.0,
     stamp: '0:10',
-    label: '1 L reservoir',
-    detail: 'Extracted condensate drains cleanly down twin funnels into the removable bottom 1-litre tank.',
+    label: '1 L tank',
+    detail: 'Condensed moisture drains into the removable 1 L tank at the base, monitored for fill level.',
     specTag: '1 L removable tank · Fill-level sensor',
     hardwareStep: 1,
     hardwarePart: 'sensor',
     inspectLabel: 'Inspect sensing & tank in 3D',
   },
   {
-    id: 'loop',
+    id: 'cycle',
     time: 14.0,
     end: 18.0,
     stamp: '0:14',
-    label: 'Closed loop',
-    detail: 'ESP32-S3 computes sustained risk locally, closes the relay to dry, and returns quietly to standby.',
-    specTag: 'ESP32-S3 · 4-channel relay',
+    label: 'Automatic cycle',
+    detail: 'The controller scores sustained room conditions locally, switches the relay to dry, and returns to standby.',
+    specTag: 'Controller · Relay switching',
     hardwareStep: 2,
     hardwarePart: 'controller',
-    inspectLabel: 'Inspect logic board in 3D',
+    inspectLabel: 'Inspect controller in 3D',
   },
   {
     id: 'summary',
@@ -221,7 +218,7 @@ const CHAPTERS: Chapter[] = [
     end: 20.0,
     stamp: '0:18',
     label: 'Summary',
-    detail: 'One compact enclosure built for one small enclosed room, owned outright with no subscription.',
+    detail: 'One compact housing for one small enclosed room, sold once at ₱9,994 with the companion app included.',
     specTag: 'Approx. 318 × 255 × 159 mm · ₱9,994 once',
     hardwareStep: 4,
     hardwarePart: null,
@@ -229,11 +226,64 @@ const CHAPTERS: Chapter[] = [
   },
 ]
 
-const LOOP_SPECS = [
-  'Ambient sensing behind the intake grille',
-  'ESP32-S3 time-weighted Mold Risk Index',
-  'Relay drives dual 80 mm fans & Peltier stack',
-  '1 L tank monitored; returns to quiet standby',
+const OPERATING_STAGES = [
+  {
+    n: '01',
+    name: 'Sense',
+    head: 'Sense the room continuously',
+    body: 'Humidity and temperature are read inside one small enclosed room, along with water-tank fill level for the removable 1 L tank.',
+    stepIndex: 1,
+  },
+  {
+    n: '02',
+    name: 'Analyze',
+    head: 'Score sustained risk locally',
+    body: 'The controller combines humidity, temperature, and duration instead of reacting to a single short reading.',
+    stepIndex: 2,
+  },
+  {
+    n: '03',
+    name: 'Respond',
+    head: 'Switch on automatic drying',
+    body: 'When the risk pattern stays high, the relay powers the thermoelectric cooling stack and fan until conditions settle.',
+    stepIndex: 3,
+  },
+  {
+    n: '04',
+    name: 'Monitor',
+    head: 'Check status from your phone',
+    body: 'View room status, alerts, history, and manual override in the companion app while the device is online.',
+    stepIndex: 0,
+  },
+]
+
+const VERIFICATION_STATUS = [
+  {
+    label: 'Defined product scope',
+    items: [
+      'One small enclosed room (tabletop or wall-mounted)',
+      'Built-in thermoelectric dehumidifier and 1 L removable tank',
+      'Companion app included; one-time price ₱9,994 (feasibility study, Section 3.4)',
+      'Feedback site only; no payment is taken here',
+    ],
+  },
+  {
+    label: 'Measured from source 3D model',
+    items: [
+      `Approx. ${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm overall size`,
+      '12 labeled assembly groups shown in the interactive 3D viewer',
+      'Final production dimensions and enclosure materials may vary',
+    ],
+  },
+  {
+    label: 'Confirmed during testing & sign-off',
+    items: [
+      'Final sensor, relay, and controller hardware revision',
+      'Calibrated activation thresholds for Watch and Act',
+      'Bench moisture extraction rate, power draw, and acoustic dBA',
+      'Retail availability, delivery, and warranty terms',
+    ],
+  },
 ]
 
 function formatTime(sec: number): string {
@@ -247,7 +297,6 @@ type Props = {
   studioView: StudioView
   onStudioViewChange: (view: StudioView) => void
   filmAutoplaySeq?: number
-  riskBand: Band
   externalFocus?: HardwareExternalFocus | null
 }
 
@@ -255,28 +304,29 @@ export default function HardwareStudio({
   studioView,
   onStudioViewChange,
   filmAutoplaySeq = 0,
-  riskBand,
   externalFocus = null,
 }: Props) {
-  // 3D Dissection state
+  const reducedMotion = useReducedMotion()
+
+  // 3D Model state
   const [panelMode, setPanelMode] = useState<PanelMode>('story')
   const [storyIndex, setStoryIndex] = useState(0)
   const [active, setActive] = useState<PartId | null>(null)
   const [category, setCategory] = useState<Category>('all')
   const [mode, setMode] = useState<V2ViewerMode>('cutaway')
   const [explodePct, setExplodePct] = useState(0)
-  const [finish, setFinish] = useState<V2Finish>('arctic')
   const [showFlow, setShowFlow] = useState(false)
   const [showPins, setShowPins] = useState(true)
   const [zoom, setZoom] = useState(1)
-  const [autoSpin, setAutoSpin] = useState(() => !prefersReducedMotion())
+  const [autoSpin, setAutoSpin] = useState(true)
   const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
   const [prevFocusSeq, setPrevFocusSeq] = useState<number>(externalFocus?.seq ?? 0)
 
-  // Film state
+  // Video state
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(true)
   const [slowMo, setSlowMo] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(20)
@@ -287,7 +337,12 @@ export default function HardwareStudio({
   const [specsOpen, setSpecsOpen] = useState(false)
   const [openSpec, setOpenSpec] = useState<string | null>(null)
 
-  // Handle external 1-click "Inspect in 3D" focus jumps
+  const studioTabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const layerTabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const stageTabRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+
   if (externalFocus && externalFocus.seq !== prevFocusSeq) {
     setPrevFocusSeq(externalFocus.seq)
     const clampedIdx = Math.max(0, Math.min(STORY_STEPS.length - 1, externalFocus.stepIndex))
@@ -307,14 +362,24 @@ export default function HardwareStudio({
     }
   }
 
-  // Trigger autoplay when user explicitly clicks "Watch 20s film" in Hero
   useEffect(() => {
-    if (studioView !== 'film' || filmAutoplaySeq === 0 || videoFailed) return
     const vid = videoRef.current
     if (!vid) return
-    if (prefersReducedMotion()) return
+    vid.muted = true
+    vid.defaultMuted = true
+    const onVis = () => {
+      if (document.hidden) vid.pause()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [studioView])
+
+  useEffect(() => {
+    if (studioView !== 'film' || filmAutoplaySeq === 0 || videoFailed || reducedMotion) return
+    const vid = videoRef.current
+    if (!vid) return
     vid.play().catch(() => {})
-  }, [studioView, filmAutoplaySeq, videoFailed])
+  }, [studioView, filmAutoplaySeq, videoFailed, reducedMotion])
 
   useEffect(() => {
     const vid = videoRef.current
@@ -326,7 +391,7 @@ export default function HardwareStudio({
   const effectiveActive = panelMode === 'story' ? currentStep.active : active
   const effectiveMode = panelMode === 'story' ? currentStep.mode : mode
   const effectiveFlow = panelMode === 'story' ? currentStep.flow : showFlow
-  const effectiveSpin = panelMode === 'story' ? false : autoSpin
+  const effectiveSpin = panelMode === 'story' ? false : autoSpin && !reducedMotion
   const effectivePose = panelMode === 'story' ? currentStep.pose : null
   const effectiveExplodeAmount =
     panelMode === 'story' ? (currentStep.mode === 'explode' ? 1 : 0) : explodePct / 100
@@ -335,7 +400,7 @@ export default function HardwareStudio({
     () => (category === 'all' ? PARTS : PARTS.filter((p) => CATEGORY_MAP[p.id] === category)),
     [category],
   )
-  const selectedPart = active ? PART_BY_ID[active] : null
+  const selectedPartMeta = active ? V2_PARTS_META[active] : null
 
   const activeChapterIdx = useMemo(() => {
     for (let i = CHAPTERS.length - 1; i >= 0; i--) {
@@ -345,7 +410,7 @@ export default function HardwareStudio({
   }, [time])
   const activeChapterObj = CHAPTERS[activeChapterIdx]
   const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0
-  const loopStage = LOOP.rail[activeStage]
+  const currentStage = OPERATING_STAGES[activeStage]
 
   const enterExploreWith = (id: PartId | null, nextMode?: V2ViewerMode) => {
     const resolvedMode = nextMode ?? (id ? 'cutaway' : effectiveMode)
@@ -390,6 +455,13 @@ export default function HardwareStudio({
     else vid.pause()
   }
 
+  const toggleMute = () => {
+    const vid = videoRef.current
+    if (!vid) return
+    vid.muted = !vid.muted
+    setMuted(vid.muted)
+  }
+
   const seekTo = (t: number) => {
     const clamped = Math.max(0, Math.min(duration, t))
     setTime(clamped)
@@ -405,11 +477,11 @@ export default function HardwareStudio({
   const jumpToChapter = (t: number) => {
     seekTo(t === 0 ? 0.2 : t + 0.15)
     const vid = videoRef.current
-    if (!vid || videoFailed) return
+    if (!vid || videoFailed || reducedMotion) return
     vid.play().catch(() => {})
   }
 
-  const inspectFromFilm = (stepIndex: number, partId?: PartId | null) => {
+  const inspectIn3D = (stepIndex: number, partId?: PartId | null, scrollToSection = false) => {
     const clamped = Math.max(0, Math.min(STORY_STEPS.length - 1, stepIndex))
     setStoryIndex(clamped)
     setZoom(1)
@@ -426,6 +498,52 @@ export default function HardwareStudio({
       setActive(null)
     }
     onStudioViewChange('3d')
+    if (scrollToSection) {
+      document.getElementById('v2-hardware')?.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    }
+  }
+
+  const onStudioTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const order: StudioView[] = ['film', '3d']
+    const idx = order.indexOf(studioView)
+    let next: number | null = null
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') next = idx === 0 ? 1 : 0
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = 1
+    if (next === null) return
+    e.preventDefault()
+    onStudioViewChange(order[next])
+    studioTabRefs.current[next]?.focus()
+  }
+
+  const onLayerTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    let next: number | null = null
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (storyIndex + 1) % STORY_STEPS.length
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      next = (storyIndex - 1 + STORY_STEPS.length) % STORY_STEPS.length
+    } else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = STORY_STEPS.length - 1
+    if (next === null) return
+    e.preventDefault()
+    setStoryIndex(next)
+    setZoom(1)
+    layerTabRefs.current[next]?.focus()
+  }
+
+  const onStageTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (activeStage + 1) % OPERATING_STAGES.length
+    else if (e.key === 'ArrowLeft') {
+      next = (activeStage - 1 + OPERATING_STAGES.length) % OPERATING_STAGES.length
+    } else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = OPERATING_STAGES.length - 1
+    if (next === null) return
+    e.preventDefault()
+    setActiveStage(next)
+    stageTabRefs.current[next]?.focus()
   }
 
   return (
@@ -434,46 +552,32 @@ export default function HardwareStudio({
       className="v2-theater-band v2-dark scroll-mt-16 py-16 lg:py-20"
     >
       <div className="v2-shell">
-        {/* Studio Header: zero eyebrow kicker, bold white display + Studio Mode Switcher */}
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[640px]">
             <h2 className="text-[clamp(2.15rem,4vw,3.45rem)] leading-[1.02] font-bold tracking-[-0.034em] text-white">
-              Engineered as one closed unit.
+              One unit with sensing and drying built in.
             </h2>
-            <p className="mt-3 max-w-[54ch] text-[15.5px] leading-[1.6] text-[#b9cde3]">
-              Inspect all 12 modular components in interactive 3D or play the 20-second hardware film.
+            <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.6] text-[#b9cde3]">
+              Watch the 20-second hardware video or inspect all 12 modeled assembly groups in interactive 3D.
             </p>
           </div>
 
           <div
             role="tablist"
             aria-label="Hardware studio mode"
+            onKeyDown={onStudioTabKey}
             className="inline-flex w-fit shrink-0 rounded-[12px] border border-[#d8e8f9]/20 bg-[#0f2440] p-1"
           >
             <button
+              ref={(el) => {
+                studioTabRefs.current[0] = el
+              }}
+              id="v2-studio-tab-film"
               type="button"
               role="tab"
-              aria-selected={studioView === '3d'}
-              onClick={() => onStudioViewChange('3d')}
-              className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-[9px] px-4 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
-                studioView === '3d' ? 'text-[#0c1a2e]' : 'text-[#c3d3e7] hover:text-white'
-              }`}
-            >
-              {studioView === '3d' && (
-                <motion.span
-                  layoutId="v2-studio-mode-pill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  className="absolute inset-0 rounded-[9px] bg-white"
-                />
-              )}
-              <Box className="relative z-10 size-4" strokeWidth={2} aria-hidden="true" />
-              <span className="relative z-10">3D Dissection</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
+              tabIndex={studioView === 'film' ? 0 : -1}
               aria-selected={studioView === 'film'}
+              aria-controls="v2-studio-panel-film"
               onClick={() => onStudioViewChange('film')}
               className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-[9px] px-4 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                 studioView === 'film' ? 'text-[#0c1a2e]' : 'text-[#c3d3e7] hover:text-white'
@@ -487,26 +591,54 @@ export default function HardwareStudio({
                 />
               )}
               <Film className="relative z-10 size-4" strokeWidth={2} aria-hidden="true" />
-              <span className="relative z-10">20s Hardware Film</span>
+              <span className="relative z-10">20-second video</span>
+            </button>
+
+            <button
+              ref={(el) => {
+                studioTabRefs.current[1] = el
+              }}
+              id="v2-studio-tab-3d"
+              type="button"
+              role="tab"
+              tabIndex={studioView === '3d' ? 0 : -1}
+              aria-selected={studioView === '3d'}
+              aria-controls="v2-studio-panel-3d"
+              onClick={() => onStudioViewChange('3d')}
+              className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-[9px] px-4 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                studioView === '3d' ? 'text-[#0c1a2e]' : 'text-[#c3d3e7] hover:text-white'
+              }`}
+            >
+              {studioView === '3d' && (
+                <motion.span
+                  layoutId="v2-studio-mode-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-[9px] bg-white"
+                />
+              )}
+              <Box className="relative z-10 size-4" strokeWidth={2} aria-hidden="true" />
+              <span className="relative z-10">3D Model</span>
             </button>
           </div>
         </div>
 
-        {/* Active Studio Canvas: 3D Dissection OR 20s Film */}
+        {/* Active Studio Panel */}
         <div className="mt-8">
           <AnimatePresence mode="wait" initial={false}>
             {studioView === '3d' ? (
               <motion.div
                 key="studio-3d"
+                id="v2-studio-panel-3d"
+                role="tabpanel"
+                aria-labelledby="v2-studio-tab-3d"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2, ease: EASE }}
                 className="grid gap-6 lg:grid-cols-12 lg:items-start"
               >
-                {/* Left 7 cols: Deep Marine 3D Stage + Dock */}
                 <div className="overflow-hidden rounded-[20px] border border-[#d8e8f9]/18 bg-[#0e2038] lg:col-span-7">
-                  <div className="v2-studio-stage v2-corner-mark relative h-[380px] w-full overflow-hidden text-[#d8e8ff] sm:h-[440px] lg:h-[500px]">
+                  <div className="v2-studio-stage relative h-[380px] w-full overflow-hidden text-[#d8e8ff] sm:h-[440px] lg:h-[500px]">
                     <V2DeviceViewer
                       active={effectiveActive}
                       onSelect={(id) => {
@@ -516,12 +648,10 @@ export default function HardwareStudio({
                       autoSpin={effectiveSpin}
                       mode={effectiveMode}
                       storyPose={effectivePose}
-                      finish={finish}
                       backdrop="studio"
                       showFlow={effectiveFlow}
                       zoom={zoom}
                       explodeAmount={effectiveExplodeAmount}
-                      riskBand={riskBand}
                       onZoomChange={setZoom}
                       onModeShortcut={(m) => {
                         enterExploreWith(null, m)
@@ -549,8 +679,11 @@ export default function HardwareStudio({
                     />
                   </div>
 
-                  {/* Compact Dark Marine Control Dock + Explode Fader */}
-                  {!fallback && (
+                  {fallback ? (
+                    <div className="border-t border-[#d8e8f9]/14 bg-[#0f2440] px-4 py-3 text-[13px] text-[#c3d3e7]">
+                      Static preview shown because 3D graphics are unavailable in this browser. Layer and part selectors still show component notes.
+                    </div>
+                  ) : (
                     <div className="space-y-3 border-t border-[#d8e8f9]/14 bg-[#0f2440] px-3.5 py-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div
@@ -585,32 +718,6 @@ export default function HardwareStudio({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <div role="group" aria-label="Enclosure finish" className="inline-flex items-center">
-                            {FINISH_SWATCHES.map((sw) => {
-                              const isOn = finish === sw.id
-                              return (
-                                <button
-                                  key={sw.id}
-                                  type="button"
-                                  onClick={() => setFinish(sw.id)}
-                                  aria-label={sw.label}
-                                  aria-pressed={isOn}
-                                  title={sw.label}
-                                  className="grid size-[44px] place-items-center transition-transform hover:scale-105"
-                                >
-                                  <span
-                                    className={`size-5 rounded-[6px] border ${
-                                      isOn
-                                        ? 'border-white ring-2 ring-[#60a5fa]'
-                                        : 'border-[#d8e8f9]/30'
-                                    }`}
-                                    style={{ backgroundColor: sw.swatch }}
-                                  />
-                                </button>
-                              )
-                            })}
-                          </div>
-
                           <button
                             type="button"
                             onClick={() => setShowPins((v) => !v)}
@@ -637,7 +744,7 @@ export default function HardwareStudio({
                               })
                             }}
                             aria-pressed={effectiveFlow}
-                            title="Toggle airflow overlay"
+                            title="Toggle illustrative airflow overlay"
                             className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                               effectiveFlow
                                 ? 'border-[#60a5fa] bg-[#2563eb] text-white'
@@ -652,16 +759,18 @@ export default function HardwareStudio({
                             <button
                               type="button"
                               onClick={() => setZoom((z) => clampZoom(z - 0.18))}
+                              disabled={zoom <= 0.78}
                               aria-label="Zoom out"
-                              className="grid size-[44px] place-items-center text-[#eaf2fc] hover:bg-[#173860]"
+                              className="grid size-[44px] place-items-center text-[#eaf2fc] hover:bg-[#173860] disabled:opacity-35"
                             >
                               <Minus className="size-3.5" strokeWidth={2} />
                             </button>
                             <button
                               type="button"
                               onClick={() => setZoom((z) => clampZoom(z + 0.18))}
+                              disabled={zoom >= 2.05}
                               aria-label="Zoom in"
-                              className="grid size-[44px] place-items-center border-l border-[#d8e8f9]/18 text-[#eaf2fc] hover:bg-[#173860]"
+                              className="grid size-[44px] place-items-center border-l border-[#d8e8f9]/18 text-[#eaf2fc] hover:bg-[#173860] disabled:opacity-35"
                             >
                               <Plus className="size-3.5" strokeWidth={2} />
                             </button>
@@ -697,7 +806,6 @@ export default function HardwareStudio({
                         </div>
                       </div>
 
-                      {/* Continuous Explode Depth Slider */}
                       <div className="flex items-center gap-3 border-t border-[#d8e8f9]/12 pt-2.5">
                         <label
                           htmlFor="v2-studio-explode"
@@ -712,6 +820,7 @@ export default function HardwareStudio({
                           max={100}
                           step={1}
                           value={Math.round(effectiveExplodeAmount * 100)}
+                          aria-valuetext={`${Math.round(effectiveExplodeAmount * 100)} percent exploded`}
                           onChange={(e) => {
                             const v = Number(e.target.value)
                             setPanelMode('explore')
@@ -730,7 +839,7 @@ export default function HardwareStudio({
                   )}
                 </div>
 
-                {/* Right 5 cols: Compact Inspector Workbench (no 2,000px scroll wall) */}
+                {/* Right 5 cols: Guided Layers & 12-Part Inspector */}
                 <div className="flex flex-col overflow-hidden rounded-[20px] border border-[#d8e8f9]/18 bg-[#0f2440] lg:col-span-5">
                   <div className="flex items-center gap-1 border-b border-[#d8e8f9]/14 bg-[#0b1b30] p-2">
                     <button
@@ -764,16 +873,26 @@ export default function HardwareStudio({
                   <div className="flex-1 p-5">
                     {panelMode === 'story' ? (
                       <div className="flex flex-col justify-between gap-5">
-                        {/* Clickable 5-step list */}
-                        <div role="tablist" aria-label="Guided hardware layers" className="divide-y divide-[#d8e8f9]/12 border-b border-[#d8e8f9]/12">
+                        <div
+                          role="tablist"
+                          aria-label="Guided hardware layers"
+                          onKeyDown={onLayerTabKey}
+                          className="divide-y divide-[#d8e8f9]/12 border-b border-[#d8e8f9]/12"
+                        >
                           {STORY_STEPS.map((st, idx) => {
                             const isOn = idx === storyIndex
                             return (
                               <button
                                 key={st.id}
+                                ref={(el) => {
+                                  layerTabRefs.current[idx] = el
+                                }}
+                                id={`v2-layer-tab-${st.id}`}
                                 type="button"
                                 role="tab"
+                                tabIndex={isOn ? 0 : -1}
                                 aria-selected={isOn}
+                                aria-controls={`v2-layer-panel-${st.id}`}
                                 onClick={() => {
                                   setStoryIndex(idx)
                                   setZoom(1)
@@ -802,10 +921,12 @@ export default function HardwareStudio({
                           })}
                         </div>
 
-                        {/* Active layer detail */}
                         <AnimatePresence mode="wait" initial={false}>
                           <motion.div
                             key={currentStep.id}
+                            id={`v2-layer-panel-${currentStep.id}`}
+                            role="tabpanel"
+                            aria-labelledby={`v2-layer-tab-${currentStep.id}`}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
@@ -819,20 +940,17 @@ export default function HardwareStudio({
                               {currentStep.body}
                             </p>
                             <div className="flex flex-wrap gap-2 pt-1">
-                              {currentStep.related.map((pid) => {
-                                const part = PART_BY_ID[pid]
-                                return (
-                                  <button
-                                    key={pid}
-                                    type="button"
-                                    onClick={() => enterExploreWith(pid)}
-                                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border border-[#d8e8f9]/20 bg-[#152b49] px-3 text-[12px] font-medium text-[#eaf2fc] transition-colors hover:border-[#60a5fa] hover:text-white"
-                                  >
-                                    <span className="font-mono text-[#93c5fd]">{PART_NO[pid]}</span>
-                                    <span>{part.name}</span>
-                                  </button>
-                                )
-                              })}
+                              {currentStep.related.map((pid) => (
+                                <button
+                                  key={pid}
+                                  type="button"
+                                  onClick={() => enterExploreWith(pid)}
+                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#d8e8f9]/20 bg-[#152b49] px-3 text-[12px] font-medium text-[#eaf2fc] transition-colors hover:border-[#60a5fa] hover:text-white"
+                                >
+                                  <span className="font-mono text-[#93c5fd]">{PART_NO[pid]}</span>
+                                  <span>{V2_PARTS_META[pid].name}</span>
+                                </button>
+                              ))}
                             </div>
                           </motion.div>
                         </AnimatePresence>
@@ -875,7 +993,6 @@ export default function HardwareStudio({
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        {/* Category Filter Bar */}
                         <div className="flex flex-wrap gap-1.5">
                           {CATEGORIES.map((c) => {
                             const on = category === c.id
@@ -885,7 +1002,7 @@ export default function HardwareStudio({
                                 type="button"
                                 aria-pressed={on}
                                 onClick={() => setCategory(c.id)}
-                                className={`min-h-[36px] rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
+                                className={`min-h-[44px] rounded-[8px] border px-3 text-[12px] font-medium transition-colors ${
                                   on
                                     ? 'border-white bg-white text-[#0c1a2e]'
                                     : 'border-[#d8e8f9]/18 text-[#b9cde3] hover:border-white hover:text-white'
@@ -897,36 +1014,35 @@ export default function HardwareStudio({
                           })}
                         </div>
 
-                        {/* Selected part readout */}
                         <div className="rounded-[12px] border border-[#d8e8f9]/16 bg-[#0b1b30] p-4">
-                          {selectedPart ? (
+                          {active && selectedPartMeta ? (
                             <>
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <span className="font-mono text-[11.5px] font-semibold text-[#60a5fa]">
-                                  {PART_NO[selectedPart.id]} · {CATEGORIES.find((c) => c.id === CATEGORY_MAP[selectedPart.id])?.label}
+                              <div className="flex flex-wrap items-baseline justify-between gap-2 text-[12px]">
+                                <span className="font-medium text-[#60a5fa]">
+                                  <span className="font-mono font-semibold">{PART_NO[active]}</span>
+                                  {' · '}
+                                  {CATEGORIES.find((c) => c.id === CATEGORY_MAP[active])?.label}
                                 </span>
-                                <span className="v2-tabular font-mono text-[11.5px] text-[#93aecb]">
-                                  {mm(selectedPart.size[0])}×{mm(selectedPart.size[1])}×{mm(selectedPart.size[2])} mm
-                                </span>
+                                <span className="text-[#93aecb]">3D model group</span>
                               </div>
                               <h3 className="mt-1.5 font-display text-[18px] font-[650] text-white">
-                                {selectedPart.name}
+                                {selectedPartMeta.name}
                               </h3>
                               <p className="mt-1.5 text-[13px] leading-relaxed text-[#b9cde3]">
-                                {selectedPart.what} {selectedPart.role}
+                                {selectedPartMeta.what} {selectedPartMeta.role}
                               </p>
                             </>
                           ) : (
                             <p className="text-[13px] leading-relaxed text-[#b9cde3]">
-                              Select any component below or tap a numbered pin on the 3D unit to measure and inspect it.
+                              Select any assembly group below or tap a numbered pin on the 3D unit to inspect its role.
                             </p>
                           )}
                         </div>
 
-                        {/* Compact 2-col 12-Part Selector Matrix */}
                         <div className="grid max-h-[264px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
                           {filteredParts.map((part) => {
                             const on = active === part.id
+                            const meta = V2_PARTS_META[part.id]
                             return (
                               <button
                                 key={part.id}
@@ -942,10 +1058,14 @@ export default function HardwareStudio({
                                     : 'border-[#d8e8f9]/14 bg-[#152b49] text-[#d8e8f9] hover:border-[#60a5fa]/60 hover:text-white'
                                 }`}
                               >
-                                <span className={`v2-tabular font-mono text-[11.5px] font-semibold ${on ? 'text-white' : 'text-[#93c5fd]'}`}>
+                                <span
+                                  className={`v2-tabular font-mono text-[12px] font-semibold ${
+                                    on ? 'text-white' : 'text-[#93c5fd]'
+                                  }`}
+                                >
                                   {PART_NO[part.id]}
                                 </span>
-                                <span className="truncate font-medium">{part.name}</span>
+                                <span className="truncate font-medium">{meta.name}</span>
                               </button>
                             )
                           })}
@@ -953,12 +1073,12 @@ export default function HardwareStudio({
 
                         <div className="flex items-center justify-between border-t border-[#d8e8f9]/12 pt-3">
                           <span className="font-mono text-[12px] text-[#93aecb] v2-tabular">
-                            {filteredParts.length} components
+                            {filteredParts.length} assembly groups
                           </span>
                           <div className="flex gap-1.5">
                             <button
                               type="button"
-                              aria-label="Previous part"
+                              aria-label="Previous assembly group"
                               onClick={() => stepPart(-1)}
                               className="grid size-11 place-items-center rounded-[10px] border border-[#d8e8f9]/22 text-white hover:border-white"
                             >
@@ -966,7 +1086,7 @@ export default function HardwareStudio({
                             </button>
                             <button
                               type="button"
-                              aria-label="Next part"
+                              aria-label="Next assembly group"
                               onClick={() => stepPart(1)}
                               className="grid size-11 place-items-center rounded-[10px] border border-[#d8e8f9]/22 text-white hover:border-white"
                             >
@@ -982,6 +1102,9 @@ export default function HardwareStudio({
             ) : (
               <motion.div
                 key="studio-film"
+                id="v2-studio-panel-film"
+                role="tabpanel"
+                aria-labelledby="v2-studio-tab-film"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -990,19 +1113,24 @@ export default function HardwareStudio({
               >
                 <div className="relative aspect-[16/9] max-h-[560px] w-full bg-[#081425]">
                   {videoFailed ? (
-                    <img
-                      src="/moldguard-teaser-poster.jpg"
-                      alt="MoldGuard hardware film poster showing the white enclosure and green LCD display"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
+                    <div className="relative h-full w-full">
+                      <img
+                        src="/moldguard-teaser-poster.jpg"
+                        alt="MoldGuard hardware video poster showing the white enclosure and green display"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-[#081425]/92 px-5 py-3 text-center text-[13px] text-[#eaf2fc]">
+                        Video preview unavailable in this browser. Switch to the 3D Model tab to explore the assembly.
+                      </div>
+                    </div>
                   ) : (
                     <video
                       ref={videoRef}
                       className="h-full w-full cursor-pointer object-contain bg-[#081425]"
                       src="/moldguard-teaser.mp4"
                       poster="/moldguard-teaser-poster.jpg"
-                      muted
+                      muted={muted}
                       loop
                       playsInline
                       preload="metadata"
@@ -1016,18 +1144,20 @@ export default function HardwareStudio({
                       onPlay={() => setPlaying(true)}
                       onPause={() => setPlaying(false)}
                       onError={() => setVideoFailed(true)}
-                      aria-label="20 second MoldGuard hardware film"
+                      aria-label="20-second MoldGuard hardware video render showing sample readings, cooling stack, 1 L tank, and housing"
                     />
                   )}
 
                   {!videoFailed && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-2 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0b1b30]/82 px-2.5 py-1.5 font-mono text-[11.5px] font-medium text-[#eaf2fc]"
+                      className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-2 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0b1b30]/90 px-2.5 py-1.5 text-[12px] font-medium text-[#eaf2fc]"
                     >
-                      <span className="text-[#93c5fd]">0{activeChapterIdx + 1} / 0{CHAPTERS.length}</span>
+                      <span className="font-mono text-[#93c5fd]">
+                        0{activeChapterIdx + 1} / 0{CHAPTERS.length}
+                      </span>
                       <span className="h-3 w-px bg-[#eaf2fc]/25" />
-                      <span className="font-sans">{activeChapterObj.label}</span>
+                      <span>{activeChapterObj.label}</span>
                     </div>
                   )}
 
@@ -1035,7 +1165,7 @@ export default function HardwareStudio({
                     <button
                       type="button"
                       onClick={togglePlay}
-                      aria-label="Play 20-second MoldGuard film"
+                      aria-label="Play 20-second MoldGuard video"
                       className="absolute inset-0 m-auto grid size-16 place-items-center rounded-2xl border border-[#eaf2fc]/35 bg-[#0f2747]/92 text-white transition-transform duration-150 hover:scale-105 hover:bg-[#1d4ed8]"
                     >
                       <Play className="size-6 translate-x-0.5" fill="currentColor" strokeWidth={1.8} />
@@ -1043,11 +1173,12 @@ export default function HardwareStudio({
                   )}
                 </div>
 
-                {/* Chapter Narration + Direct 3D Handoff */}
                 <div className="flex flex-col gap-3 border-t border-[#eaf2fc]/14 bg-[#0f2440] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-[64ch]">
-                    <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
-                      {activeChapterObj.stamp} · {activeChapterObj.specTag}
+                    <p className="text-[12px] text-[#93c5fd] v2-tabular">
+                      <span className="font-mono">{activeChapterObj.stamp}</span>
+                      {' · '}
+                      {activeChapterObj.specTag}
                     </p>
                     <p className="mt-1 text-[14.5px] leading-snug text-[#f1f6fd]">
                       {activeChapterObj.detail}
@@ -1056,7 +1187,7 @@ export default function HardwareStudio({
                   <button
                     type="button"
                     onClick={() =>
-                      inspectFromFilm(activeChapterObj.hardwareStep, activeChapterObj.hardwarePart)
+                      inspectIn3D(activeChapterObj.hardwareStep, activeChapterObj.hardwarePart)
                     }
                     className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[10px] border border-[#eaf2fc]/25 bg-[#152b49] px-4 text-[13px] font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-[#2563eb]"
                   >
@@ -1066,10 +1197,9 @@ export default function HardwareStudio({
                   </button>
                 </div>
 
-                {/* Timeline scrubber */}
                 {!videoFailed && (
                   <div className="border-t border-[#eaf2fc]/12 bg-[#0f2440] px-5 pt-2.5 pb-1">
-                    <div className="relative flex h-6 items-center">
+                    <div className="relative flex h-7 items-center rounded-md focus-within:ring-2 focus-within:ring-[#93c5fd] focus-within:ring-offset-2 focus-within:ring-offset-[#0f2440]">
                       <div aria-hidden="true" className="pointer-events-none relative h-[3px] w-full rounded-full bg-[#eaf2fc]/18">
                         <div className="h-full rounded-full bg-[#93c5fd]" style={{ width: `${pct}%` }} />
                         {CHAPTERS.slice(1).map((ch) => (
@@ -1087,25 +1217,25 @@ export default function HardwareStudio({
                         step={0.1}
                         value={time}
                         onChange={(e) => seekTo(Number(e.target.value))}
-                        aria-label="Scrub 20-second product film timeline"
+                        aria-label="Scrub 20-second hardware video timeline"
                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       />
                     </div>
                   </div>
                 )}
 
-                {/* Chapter buttons + >=44x44px transport controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f2440] px-4 pb-4 sm:px-5">
-                  <div role="group" aria-label="Film chapters" className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0f2440] px-4 pb-3 sm:px-5">
+                  <div role="group" aria-label="Video chapters" className="flex flex-wrap items-center gap-1">
                     {CHAPTERS.map((ch, idx) => {
                       const isOn = idx === activeChapterIdx
                       return (
                         <button
                           key={ch.id}
                           type="button"
+                          disabled={videoFailed}
                           onClick={() => jumpToChapter(ch.time)}
                           aria-pressed={isOn}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors disabled:opacity-45 ${
                             isOn
                               ? 'bg-white text-[#0c1a2e]'
                               : 'text-[#c3d3e7] hover:bg-[#173860] hover:text-white'
@@ -1129,7 +1259,7 @@ export default function HardwareStudio({
                         type="button"
                         onClick={() => setSlowMo((s) => !s)}
                         aria-pressed={slowMo}
-                        className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[12px] font-medium whitespace-nowrap transition-colors ${
+                        className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-medium whitespace-nowrap transition-colors ${
                           slowMo
                             ? 'border-[#93c5fd] bg-[#2563eb] text-white'
                             : 'border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white'
@@ -1141,7 +1271,7 @@ export default function HardwareStudio({
                       <button
                         type="button"
                         onClick={togglePlay}
-                        aria-label={playing ? 'Pause film' : 'Play film'}
+                        aria-label={playing ? 'Pause video' : 'Play video'}
                         className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/22 px-3 text-[12.5px] font-medium text-white whitespace-nowrap hover:border-white"
                       >
                         {playing ? <Pause className="size-3.5" strokeWidth={2} /> : <Play className="size-3.5" strokeWidth={2} />}
@@ -1149,39 +1279,64 @@ export default function HardwareStudio({
                       </button>
                       <button
                         type="button"
+                        onClick={toggleMute}
+                        aria-label={muted ? 'Unmute video' : 'Mute video'}
+                        aria-pressed={!muted}
+                        className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white"
+                      >
+                        {muted ? <VolumeX className="size-4" strokeWidth={2} /> : <Volume2 className="size-4" strokeWidth={2} />}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => jumpToChapter(0)}
-                        aria-label="Replay film from start"
+                        aria-label="Replay video from start"
                         className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white"
                       >
                         <RotateCcw className="size-4" strokeWidth={2} />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => videoRef.current?.requestFullscreen?.().catch(() => {})}
-                        aria-label="Fullscreen film"
-                        className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white"
-                      >
-                        <Maximize2 className="size-4" strokeWidth={2} />
-                      </button>
+                      {canFullscreen && (
+                        <button
+                          type="button"
+                          onClick={() => videoRef.current?.requestFullscreen?.().catch(() => {})}
+                          aria-label="Fullscreen video"
+                          className="grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white"
+                        >
+                          <Maximize2 className="size-4" strokeWidth={2} />
+                        </button>
+                      )}
                     </div>
                   )}
+                </div>
+                <div className="border-t border-[#eaf2fc]/10 bg-[#0b1b30] px-5 py-2 text-[12px] text-[#93aecb]">
+                  20-second render · sample readings · muted by default
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Compact 4-Stage Closed Loop Rail */}
+        {/* Four Operating Stages Rail */}
         <div className="mt-10 overflow-hidden rounded-[16px] border border-[#d8e8f9]/16 bg-[#0f2440]">
-          <div role="tablist" aria-label="Closed-loop stages" className="grid grid-cols-2 border-b border-[#d8e8f9]/14 sm:grid-cols-4">
-            {LOOP.rail.map((item, i) => {
+          <div
+            role="tablist"
+            aria-label="Four operating stages"
+            onKeyDown={onStageTabKey}
+            className="grid grid-cols-2 border-b border-[#d8e8f9]/14 sm:grid-cols-4"
+          >
+            {OPERATING_STAGES.map((item, i) => {
               const selected = i === activeStage
               return (
                 <button
                   key={item.n}
+                  ref={(el) => {
+                    stageTabRefs.current[i] = el
+                  }}
+                  id={`v2-stage-tab-${item.n}`}
                   type="button"
                   role="tab"
+                  tabIndex={selected ? 0 : -1}
                   aria-selected={selected}
+                  aria-controls={`v2-stage-panel-${item.n}`}
                   onClick={() => setActiveStage(i)}
                   className={`flex min-h-[60px] items-center justify-between gap-2 px-4 py-3 text-left transition-colors ${
                     i > 0 ? 'sm:border-l sm:border-[#d8e8f9]/14' : ''
@@ -1190,29 +1345,34 @@ export default function HardwareStudio({
                   } ${selected ? 'bg-white text-[#0c1a2e]' : 'text-[#c3d3e7] hover:bg-[#152b49] hover:text-white'}`}
                 >
                   <div>
-                    <span className={`block font-mono text-[11.5px] font-semibold v2-tabular ${selected ? 'text-[#1d4ed8]' : 'text-[#93c5fd]'}`}>
+                    <span className={`block font-mono text-[12px] font-semibold v2-tabular ${selected ? 'text-[#1d4ed8]' : 'text-[#93c5fd]'}`}>
                       {item.n}
                     </span>
                     <span className="font-display text-[15px] font-[650]">
-                      {item.name.charAt(0) + item.name.slice(1).toLowerCase()}
+                      {item.name}
                     </span>
                   </div>
-                  {i < LOOP.rail.length - 1 && (
+                  {i < OPERATING_STAGES.length - 1 && (
                     <ArrowRight className={`hidden size-3.5 sm:block ${selected ? 'text-[#1d4ed8]' : 'text-[#6c88a8]'}`} strokeWidth={2} aria-hidden="true" />
                   )}
                 </button>
               )
             })}
           </div>
-          <div className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            id={`v2-stage-panel-${currentStage.n}`}
+            role="tabpanel"
+            aria-labelledby={`v2-stage-tab-${currentStage.n}`}
+            className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <p className="max-w-[68ch] text-[14px] leading-relaxed text-[#d8e8f9]">
-              <span className="mr-2 font-mono text-[12px] font-semibold text-[#60a5fa]">{loopStage.n}</span>
-              <strong className="font-semibold text-white">{LOOP.stages[activeStage]?.head ?? loopStage.meta}:</strong>{' '}
-              {LOOP.stages[activeStage]?.body ?? LOOP_SPECS[activeStage]}
+              <span className="mr-2 font-mono text-[12px] font-semibold text-[#60a5fa]">{currentStage.n}</span>
+              <strong className="font-semibold text-white">{currentStage.head}:</strong>{' '}
+              {currentStage.body}
             </p>
             <button
               type="button"
-              onClick={() => inspectFromFilm(activeStage === 0 ? 1 : activeStage === 1 ? 2 : activeStage === 2 ? 3 : 4, null)}
+              onClick={() => inspectIn3D(currentStage.stepIndex, null, true)}
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#93c5fd] underline-offset-4 hover:text-white hover:underline"
             >
               <span>View in 3D</span>
@@ -1221,18 +1381,45 @@ export default function HardwareStudio({
           </div>
         </div>
 
-        {/* Collapsible Plain-English Hardware Specs (keeps vertical scroll crisp) */}
-        <div className="mt-6 border-t border-[#d8e8f9]/14 pt-4">
+        {/* Prototype Scope & Verification Status Ledger */}
+        <div className="mt-10 border-t border-[#d8e8f9]/14 pt-8">
+          <h3 className="font-display text-[20px] font-[650] text-white">
+            Prototype scope &amp; verification status
+          </h3>
+          <div className="mt-5 grid gap-6 md:grid-cols-3">
+            {VERIFICATION_STATUS.map((col) => (
+              <div
+                key={col.label}
+                className="rounded-[14px] border border-[#d8e8f9]/14 bg-[#0f2440] p-5"
+              >
+                <p className="text-[13px] font-semibold text-[#93c5fd]">{col.label}</p>
+                <ul className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-[#d8e8f9]">
+                  {col.items.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[#60a5fa]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Collapsible Plain-English Subsystem Notes */}
+        <div className="mt-8 border-t border-[#d8e8f9]/14 pt-4">
           <button
+            id="v2-specs-toggle"
             type="button"
             aria-expanded={specsOpen}
+            aria-controls="v2-specs-region"
             onClick={() => setSpecsOpen((v) => !v)}
             className="flex min-h-[48px] w-full items-center justify-between gap-4 py-2 text-left text-white transition-colors hover:text-[#93c5fd]"
           >
             <span className="font-display text-[18px] font-[650]">
               The system, in plain English.
               <span className="ml-2.5 font-sans text-[13px] font-normal text-[#93aecb]">
-                {PARTS_TRUST.rows.length} verified subsystem notes
+                {PARTS_TRUST.rows.length} plain-English subsystem notes
               </span>
             </span>
             <ChevronDown
@@ -1245,6 +1432,9 @@ export default function HardwareStudio({
           <AnimatePresence initial={false}>
             {specsOpen && (
               <motion.div
+                id="v2-specs-region"
+                role="region"
+                aria-labelledby="v2-specs-toggle"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
@@ -1257,13 +1447,15 @@ export default function HardwareStudio({
                     return (
                       <div key={row.n} className="border-t border-[#d8e8f9]/14">
                         <button
+                          id={`v2-spec-btn-${row.n}`}
                           type="button"
                           aria-expanded={isRowOpen}
+                          aria-controls={`v2-spec-panel-${row.n}`}
                           onClick={() => setOpenSpec(isRowOpen ? null : row.n)}
                           className="flex min-h-[50px] w-full items-center justify-between gap-3 py-3 text-left text-[14px] font-medium text-[#f1f6fd] hover:text-[#93c5fd]"
                         >
                           <span className="flex items-center gap-2.5">
-                            <span className="v2-tabular font-mono text-[11.5px] text-[#60a5fa]">
+                            <span className="v2-tabular font-mono text-[12px] text-[#60a5fa]">
                               {row.n}
                             </span>
                             <span>{row.title}</span>
@@ -1277,6 +1469,9 @@ export default function HardwareStudio({
                         <AnimatePresence initial={false}>
                           {isRowOpen && (
                             <motion.p
+                              id={`v2-spec-panel-${row.n}`}
+                              role="region"
+                              aria-labelledby={`v2-spec-btn-${row.n}`}
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
@@ -1292,7 +1487,7 @@ export default function HardwareStudio({
                   })}
                 </div>
                 <p className="text-[12px] text-[#93aecb]">
-                  Source-model reference: approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm measured from moldguard.glb. Final production dimensions may vary.
+                  Source 3D model measurement: approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm. Final production dimensions may vary.
                 </p>
               </motion.div>
             )}

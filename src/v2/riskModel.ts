@@ -1,22 +1,31 @@
 import { RISK_SCENARIOS, type Band } from '../content'
 
 export type DehumidifierState = 'Standby' | 'Monitoring' | 'Active drying'
+export type TankStatus = 'Standby' | 'Monitoring' | 'Active collection'
 
 export type RiskSimulation = {
   index: number
   band: Band
   dewPointC: number
-  dewMargin: number
+  dewSpreadC: number
   dehumidifier: DehumidifierState
+  tankStatus: TankStatus
   basicSwitchOn: boolean
   falseTriggerPrevented: boolean
-  estTankDays: string
   note: string
 }
 
 export type CurvePoint = {
   hr: number
   sc: number
+}
+
+export type TrendDaySample = {
+  day: number
+  rh: number
+  hours: number
+  risk: number
+  band: Band
 }
 
 export type RoomType = 'bathroom' | 'closet' | 'bedroom' | 'basement' | 'open-plan'
@@ -33,31 +42,43 @@ export type RoomFitVerdict = {
 export type LabPreset = {
   id: string
   label: string
+  roomName: string
   rh: number
   temp: number
   hours: number
-  canonical?: boolean
   caption: string
+}
+
+const PRESET_CAPTIONS: Record<string, string> = {
+  Bedroom:
+    'Conditions sit safely below the sustained damp range. The cooling stack stays in standby while sensing continues.',
+  Closet:
+    'Warm, damp air held for 26 hours keeps the risk pattern in Act. MoldGuard runs the built-in dehumidifier automatically.',
+  Bathroom:
+    'Moisture is elevated after bathing, but exposure has not stayed high long enough to require active drying yet.',
+  Basement:
+    'Prolonged high humidity brings room air close to its dew point, where cool walls and tile can condense water. Automatic drying is active.',
 }
 
 export const SHOWER_SPIKE_PRESET: LabPreset = {
   id: 'shower-spike',
   label: 'Shower spike',
+  roomName: 'Bathroom',
   rh: 82,
   temp: 29,
   hours: 1,
-  caption: 'Brief steam after a hot shower — high humidity, short exposure.',
+  caption: 'Brief steam after a hot shower: high humidity, short exposure.',
 }
 
 export const LAB_PRESETS: LabPreset[] = [
   ...RISK_SCENARIOS.map((s) => ({
     id: s.label.toLowerCase(),
     label: s.label,
+    roomName: s.room,
     rh: s.rh,
     temp: s.temp,
     hours: s.hours,
-    canonical: true,
-    caption: s.note,
+    caption: PRESET_CAPTIONS[s.label] ?? s.note,
   })),
   SHOWER_SPIKE_PRESET,
 ]
@@ -71,90 +92,82 @@ export function calcDewPoint(tempC: number, rh: number): number {
   return Number(((b * alpha) / (a - alpha)).toFixed(1))
 }
 
-/** Time-weighted Mold Risk Index (6–99) combining RH, temperature window, and damp duration. */
-export function scoreAt(rh: number, temp: number, hours: number): number {
-  const safeHours = Math.max(0.5, hours)
-  const rhScore = Math.max(0, (rh - 38) * 1.15)
-  const tempFactor = temp >= 20 && temp <= 32 ? 1.05 : temp < 16 ? 0.65 : 0.85
-  const durationBoost = Math.min(34, Math.pow(safeHours, 0.72) * 2.4)
-  return Math.round(Math.min(99, Math.max(6, rhScore * tempFactor + durationBoost + 11)))
+/** Air-to-dew-point spread (T - Td, °C). Strictly decreases as relative humidity rises. */
+export function calcDewSpread(tempC: number, rh: number): number {
+  return Number((tempC - calcDewPoint(tempC, rh)).toFixed(1))
 }
 
-/** Band classification matching MoldGuard's canonical Safe / Watch / Act vocabulary. */
+/**
+ * Smooth, strictly monotonic illustrative Mold Risk Index (8-99).
+ * Uses one continuous model for all presets and custom slider values with zero
+ * override discontinuities and no step cliffs across temperature.
+ * Final device activation thresholds are calibrated during hardware testing.
+ */
+export function scoreAt(rh: number, temp: number, hours: number): number {
+  const baseRh =
+    rh <= 55
+      ? 14 + Math.max(0, rh - 35) * 1.12
+      : 36.4 + (rh - 55) * 0.38
+  const safeHours = Math.max(0.5, hours)
+  const excess = Math.max(0, rh - 52)
+  const damp = Math.pow(excess / 43, 1.05)
+  const tempSuit =
+    temp <= 28
+      ? 0.78 + 0.22 * Math.exp(-Math.pow((28 - temp) / 9.5, 2))
+      : 0.88 + 0.12 * Math.exp(-Math.pow((temp - 28) / 8.0, 2))
+  const timeFactor = 0.18 + 0.82 * (1 - Math.exp(-safeHours / 12))
+  return Math.round(Math.min(99, Math.max(8, baseRh + damp * 62 * tempSuit * timeFactor)))
+}
+
+/** Qualitative band classification for the illustrative simulator. */
 export function bandForScore(index: number): Band {
   if (index >= 75) return 'Act'
   if (index >= 50) return 'Watch'
   return 'Safe'
 }
 
-/** Estimate days before the 1-litre removable reservoir needs emptying under active drying. */
-export function estimateTankRuntime(rh: number, temp: number, band: Band): string {
-  if (band !== 'Act') return 'Standby'
-  const moistureLoad = Math.max(0.25, ((rh - 55) / 40) * (0.7 + Math.max(0, temp - 16) / 28))
-  const litersPerDay = Math.min(0.45, Math.max(0.14, moistureLoad * 0.34))
-  const days = 1 / litersPerDay
-  if (days < 2.6) return '~2–3 days / 1 L'
-  if (days < 4.5) return '~3–4 days / 1 L'
-  return '~5–7 days / 1 L'
-}
-
-/** Full risk simulation, preserving exact canonical readings for RISK_SCENARIOS presets. */
+/** Unified room risk simulation for every preset and custom slider value. */
 export function simulateRoomRisk(
   rh: number,
   temp: number,
   hours: number,
   presetLabel?: string | null,
 ): RiskSimulation {
-  const matched = presetLabel
-    ? RISK_SCENARIOS.find(
-        (s) => s.label === presetLabel && s.rh === rh && s.temp === temp && s.hours === hours,
+  const dewPointC = calcDewPoint(temp, rh)
+  const dewSpreadC = calcDewSpread(temp, rh)
+  const basicSwitchOn = rh >= 65
+  const index = scoreAt(rh, temp, hours)
+  const band = bandForScore(index)
+  const dehumidifier: DehumidifierState =
+    band === 'Act' ? 'Active drying' : band === 'Watch' ? 'Monitoring' : 'Standby'
+  const tankStatus: TankStatus =
+    band === 'Act' ? 'Active collection' : band === 'Watch' ? 'Monitoring' : 'Standby'
+
+  const matchedPreset = presetLabel
+    ? LAB_PRESETS.find(
+        (p) => p.label === presetLabel && p.rh === rh && p.temp === temp && p.hours === hours,
       )
     : undefined
 
-  const dewPointC = calcDewPoint(temp, rh)
-  const basicSwitchOn = rh >= 65
-
-  if (matched) {
-    const band = matched.band as Band
-    const dehumidifier: DehumidifierState =
-      band === 'Act' ? 'Active drying' : band === 'Watch' ? 'Monitoring' : 'Standby'
-    return {
-      index: matched.index,
-      band,
-      dewPointC,
-      dewMargin: matched.dew,
-      dehumidifier,
-      basicSwitchOn,
-      falseTriggerPrevented: basicSwitchOn && band !== 'Act',
-      estTankDays: estimateTankRuntime(rh, temp, band),
-      note: matched.note,
-    }
-  }
-
-  const index = scoreAt(rh, temp, hours)
-  const band = bandForScore(index)
-  const dewMargin = Number((temp - dewPointC - 4.2).toFixed(1))
-  const dehumidifier: DehumidifierState =
-    band === 'Act' ? 'Active drying' : band === 'Watch' ? 'Monitoring' : 'Standby'
-
   const note =
-    band === 'Act'
-      ? 'Sustained damp crossed the action threshold. The thermoelectric stack runs automatically until conditions settle back into range.'
+    matchedPreset?.caption ??
+    (band === 'Act'
+      ? 'Sustained dampness keeps the risk pattern in Act. The built-in dehumidifier runs automatically until conditions return to range.'
       : band === 'Watch'
         ? hours <= 4
-          ? 'Humidity is high, but exposure has been brief. Time-weighted scoring prevents reacting to a short shower spike.'
-          : 'Elevated dampness is lingering. If this trend holds, MoldGuard activates automatic dehumidification.'
-        : 'Conditions sit outside the sustained mold window. Quiet monitoring continues with the stack at rest.'
+          ? 'Humidity is high, but exposure has been brief. Time-weighted scoring holds the unit in monitoring instead of starting on a short spike.'
+          : 'Elevated dampness is lingering. If this trend holds, MoldGuard switches into active drying automatically.'
+        : 'Conditions sit safely below the sustained damp range. The cooling stack stays in standby while sensing continues.')
 
   return {
     index,
     band,
     dewPointC,
-    dewMargin,
+    dewSpreadC,
     dehumidifier,
+    tankStatus,
     basicSwitchOn,
     falseTriggerPrevented: basicSwitchOn && band !== 'Act',
-    estTankDays: estimateTankRuntime(rh, temp, band),
     note,
   }
 }
@@ -166,6 +179,30 @@ export function build48HourCurve(rh: number, temp: number): CurvePoint[] {
     return { hr, sc: scoreAt(rh, temp, hr) }
   })
 }
+
+const TREND_SEED: { day: number; rh: number; hours: number }[] = [
+  { day: 1, rh: 52, hours: 2 },
+  { day: 4, rh: 55, hours: 3 },
+  { day: 8, rh: 58, hours: 4 },
+  { day: 12, rh: 69, hours: 10 },
+  { day: 16, rh: 78, hours: 24 },
+  { day: 19, rh: 70, hours: 12 },
+  { day: 23, rh: 60, hours: 5 },
+  { day: 27, rh: 56, hours: 3 },
+  { day: 30, rh: 54, hours: 2 },
+]
+
+/** 30-day illustrative Bedroom trend calculated directly through scoreAt(rh, 27, hours). */
+export const TREND_DAYS_SAMPLE: TrendDaySample[] = TREND_SEED.map((d) => {
+  const risk = scoreAt(d.rh, 27, d.hours)
+  return {
+    day: d.day,
+    rh: d.rh,
+    hours: d.hours,
+    risk,
+    band: bandForScore(risk),
+  }
+})
 
 /** Honest scope evaluator for the Quick Room Fit Check. */
 export function evaluateRoomFit(
@@ -192,7 +229,7 @@ export function evaluateRoomFit(
   return {
     key: 'fit',
     color: '#177069',
-    title: 'Strong fit for one MoldGuard',
-    body: 'Small enclosed rooms where damp lingers are exactly what MoldGuard watches and dries automatically.',
+    title: 'Fits single-room scope',
+    body: 'Small enclosed rooms where damp lingers are the exact scope MoldGuard monitors and dries automatically. Share feedback to confirm your setup.',
   }
 }

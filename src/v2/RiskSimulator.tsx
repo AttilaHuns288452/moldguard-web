@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
 import { AlertTriangle, ArrowLeftRight, CheckCircle2, Droplets, Flame, RotateCcw } from 'lucide-react'
 import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
 import {
   LAB_PRESETS,
   SHOWER_SPIKE_PRESET,
-  bandForScore,
+  TREND_DAYS_SAMPLE,
   build48HourCurve,
   simulateRoomRisk,
 } from './riskModel'
@@ -36,18 +36,6 @@ const BAND_ICONS: Record<Band, typeof CheckCircle2> = {
   Watch: AlertTriangle,
   Act: Flame,
 }
-
-const TREND_DAYS = [
-  { day: 1, rh: 52, risk: 31 },
-  { day: 4, rh: 55, risk: 36 },
-  { day: 8, rh: 58, risk: 41 },
-  { day: 12, rh: 68, risk: 58 },
-  { day: 16, rh: 75, risk: 74 },
-  { day: 19, rh: 70, risk: 63 },
-  { day: 23, rh: 60, risk: 45 },
-  { day: 27, rh: 56, risk: 38 },
-  { day: 30, rh: 54, risk: 35 },
-]
 
 function polar(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180
@@ -80,6 +68,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
   const [showCompare, setShowCompare] = useState(true)
   const [selectedDayIdx, setSelectedDayIdx] = useState(4)
+  const dayRefs = useRef<(SVGCircleElement | null)[]>([])
 
   const matchedPreset = useMemo(
     () => LAB_PRESETS.find((s) => s.rh === rh && s.temp === temp && s.hours === hours) ?? null,
@@ -87,7 +76,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   )
 
   const result = useMemo(
-    () => simulateRoomRisk(rh, temp, hours, matchedPreset?.canonical ? matchedPreset.label : null),
+    () => simulateRoomRisk(rh, temp, hours, matchedPreset?.label ?? null),
     [rh, temp, hours, matchedPreset],
   )
   const curve = useMemo(() => build48HourCurve(rh, temp), [rh, temp])
@@ -101,9 +90,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
       riskIndex: result.index,
       riskBand: result.band,
       dewPointC: result.dewPointC,
-      dewMarginC: result.dewMargin,
+      dewSpreadC: result.dewSpreadC,
       dehumidifierState: result.dehumidifier,
-      presetLabel: matchedPreset?.label ?? 'Bedroom',
+      presetLabel: matchedPreset?.label ?? 'Custom',
+      roomName: matchedPreset?.roomName ?? 'Sample room',
     })
   }, [rh, temp, hours, result, matchedPreset, onTelemetryChange])
 
@@ -131,7 +121,24 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
     temp === RISK_SCENARIOS[0].temp &&
     hours === RISK_SCENARIOS[0].hours
 
-  // 48-hour oscilloscope trajectory geometry
+  const onTrendKey = (e: KeyboardEvent<SVGCircleElement>, idx: number) => {
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (idx + 1) % TREND_DAYS_SAMPLE.length
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + TREND_DAYS_SAMPLE.length) % TREND_DAYS_SAMPLE.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = TREND_DAYS_SAMPLE.length - 1
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      setSelectedDayIdx(idx)
+      return
+    }
+    if (next === null) return
+    e.preventDefault()
+    setSelectedDayIdx(next)
+    dayRefs.current[next]?.focus()
+  }
+
+  // 48-hour trajectory geometry (qualitative Safe / Watch / Act bands, no public numeric thresholds)
   const W = 520
   const H = 132
   const padX = 14
@@ -150,17 +157,16 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const curX = xForH(hours)
   const curY = yForS(result.index)
 
-  // 30-day illustrative Bedroom trend geometry
+  // 30-day illustrative Bedroom trend geometry (points computed via scoreAt)
   const TW = 460
-  const TH = 114
+  const TH = 122
   const txFor = (day: number) => 18 + ((day - 1) / 29) * (TW - 36)
-  const tyFor = (risk: number) => 14 + (1 - risk / 100) * (TH - 28)
-  const trendPath = TREND_DAYS.map(
+  const tyFor = (risk: number) => 16 + (1 - risk / 100) * (TH - 32)
+  const trendPath = TREND_DAYS_SAMPLE.map(
     (p, i) => `${i === 0 ? 'M' : 'L'} ${txFor(p.day).toFixed(1)} ${tyFor(p.risk).toFixed(1)}`,
   ).join(' ')
-  const trendArea = `${trendPath} L ${txFor(30).toFixed(1)} ${(TH - 14).toFixed(1)} L ${txFor(1).toFixed(1)} ${(TH - 14).toFixed(1)} Z`
-  const activeTrend = TREND_DAYS[selectedDayIdx]
-  const activeTrendBand = bandForScore(activeTrend.risk)
+  const trendArea = `${trendPath} L ${txFor(30).toFixed(1)} ${(TH - 16).toFixed(1)} L ${txFor(1).toFixed(1)} ${(TH - 16).toFixed(1)} Z`
+  const activeTrend = TREND_DAYS_SAMPLE[selectedDayIdx]
 
   return (
     <section
@@ -168,7 +174,6 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
       className="bg-[var(--v2-bg)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
     >
       <div className="v2-shell">
-        {/* Editorial Intro (zero eyebrow kicker) */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -180,8 +185,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             <h2 className="text-[clamp(2.15rem,4vw,3.45rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
               Score the pattern, not a single spike.
             </h2>
-            <p className="mt-3.5 max-w-[56ch] text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
+            <p className="mt-3.5 max-w-[58ch] text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
               A hot shower pushes humidity past 80% for minutes. Mold needs sustained hours. Compare a brief shower spike against lingering dampness below.
+            </p>
+            <p className="mt-2 max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--v2-ink-3)]">
+              Illustrative browser simulation using Magnus-Tetens dew point and time-weighted scoring. Final device activation thresholds are calibrated during testing.
             </p>
           </div>
 
@@ -192,7 +200,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--v2-accent)]/40 bg-[var(--v2-accent-soft)] px-4 text-[13.5px] font-medium text-[var(--v2-ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--v2-accent)]"
             >
               <ArrowLeftRight className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
-              <span>{isShowerSpike ? 'Compare: 26h lingering damp' : 'Compare: 1h shower spike'}</span>
+              <span>{isShowerSpike ? 'Compare: Closet (26h damp)' : 'Compare: Shower spike (1h)'}</span>
             </button>
 
             <button
@@ -207,7 +215,6 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Clean Architectural Instrument Deck */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -215,11 +222,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           transition={{ duration: 0.46, ease: EASE }}
           className="mt-8 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)]"
         >
-          {/* Instrument top rail: 5 room presets + 65% switch comparison toggle */}
+          {/* Instrument top rail: 5 sample presets + 65% humidistat toggle */}
           <div className="flex flex-col gap-3 border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">
             <div
-              role="tablist"
-              aria-label="Room presets"
+              role="group"
+              aria-label="Sample room presets"
               className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
             >
               {LAB_PRESETS.map((s) => {
@@ -228,9 +235,8 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 return (
                   <button
                     key={s.id}
-                    role="tab"
                     type="button"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => applyPreset(s.label)}
                     className={`relative inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isSpike ? 'col-span-2 sm:col-span-1' : ''
@@ -270,11 +276,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   : 'border-transparent text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
               }`}
             >
-              {showCompare ? 'Comparing 65% switch' : 'Compare 65% switch'}
+              {showCompare ? 'Comparing 65% humidistat' : 'Compare 65% humidistat'}
             </button>
           </div>
 
-          {/* Mobile live readout strip so sliders react visibly without scrolling */}
+          {/* Mobile live readout strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-5 py-3 lg:hidden">
             <div className="flex items-center gap-2.5">
               <span className="v2-tabular font-mono text-[20px] font-bold text-[var(--v2-ink)]">
@@ -294,15 +300,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 {result.dehumidifier}
               </p>
               <p className="v2-tabular font-mono text-[var(--v2-ink-3)]">
-                Margin {result.dewMargin >= 0 ? '+' : ''}
-                {result.dewMargin.toFixed(1)}°C
+                Spread +{result.dewSpreadC.toFixed(1)}°C
               </p>
             </div>
           </div>
 
-          {/* Main Split: Left Faders / Right Live Readout & 48h Trajectory */}
           <div className="grid lg:grid-cols-12">
-            {/* Left 6 cols: Tactile Faders + Side-by-Side Logic Verdict */}
+            {/* Left 6 cols: Sliders + Side-by-Side Comparison */}
             <div className="flex flex-col justify-between bg-[var(--v2-card)] p-6 lg:col-span-6 lg:border-r lg:border-[var(--v2-line)] lg:p-8">
               <div className="space-y-8">
                 {/* Relative Humidity */}
@@ -342,7 +346,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </div>
                   <div className="mt-1 flex justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>35% dry</span>
-                    <span>65% basic switch</span>
+                    <span>65% humidistat</span>
                     <span>95% saturated</span>
                   </div>
                 </div>
@@ -419,50 +423,51 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </div>
               </div>
 
-              {/* Clean Hairline Comparison Verdict */}
               {showCompare && (
                 <div className="mt-9 border-t border-[var(--v2-line)] pt-5">
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Basic 65% switch</p>
+                      <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Basic 65% humidistat</p>
                       <p
                         className="mt-1 text-[15px] font-semibold"
                         style={{ color: result.basicSwitchOn ? palette.Act : 'var(--v2-ink-2)' }}
                       >
-                        {result.basicSwitchOn ? 'Fires ON immediately' : 'Stays OFF'}
+                        {result.basicSwitchOn ? 'Turns ON immediately' : 'Stays OFF'}
                       </p>
                       <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
-                        Ignores duration &amp; temperature
+                        Ignores duration and temperature
                       </p>
                     </div>
                     <div className="border-l border-[var(--v2-line)] pl-5">
-                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">MoldGuard logic</p>
+                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">MoldGuard response</p>
                       <p className="mt-1 text-[15px] font-semibold" style={{ color: activeColor }}>
                         {result.dehumidifier}
                       </p>
                       <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
-                        Weights RH, warmth &amp; hours
+                        Uses humidity, temperature, and duration
                       </p>
                     </div>
                   </div>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--v2-ink)]">
                     <span className="font-semibold">Verdict: </span>
                     {result.basicSwitchOn && !moldGuardOn
-                      ? 'a basic 65% switch triggers on brief moisture; MoldGuard waits until dampness persists.'
+                      ? 'A basic 65% humidistat turns on for brief moisture; MoldGuard holds in monitoring until dampness persists.'
                       : moldGuardOn
-                        ? 'sustained warm dampness crosses the risk band, so MoldGuard runs the dehumidifier automatically.'
-                        : 'both remain in standby while room air sits outside the mold window.'}
+                        ? 'Sustained warm dampness reaches the Act band, so MoldGuard runs the dehumidifier automatically.'
+                        : 'Both stay in standby while room humidity sits in the safe range.'}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Right 6 cols: Live Risk Dial + 48h Trajectory + 4-Metric Telemetry Strip */}
+            {/* Right 6 cols: Live Sample Risk Gauge + 48h Trajectory + 4-Metric Strip */}
             <div className="flex flex-col justify-between border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">
-                    {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room reading'}
+                    {matchedPreset
+                      ? `${matchedPreset.label} · Sample preset`
+                      : 'Custom room · Illustrative simulation'}
                   </span>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
@@ -480,7 +485,6 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </AnimatePresence>
                 </div>
 
-                {/* Precision Radial Index Readout with Spring-Physics Arc & Rolling Counter */}
                 <div className="mt-4 flex flex-col items-center">
                   <svg
                     viewBox="0 0 240 136"
@@ -506,21 +510,28 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       className="transition-[stroke] duration-200"
                     />
                   </svg>
-                  <div className="-mt-[62px] text-center" aria-live="polite" aria-atomic="true">
-                    <span className="sr-only">
-                      Mold Risk Index {result.index} out of 100, {result.band} band, dehumidifier {result.dehumidifier}.
+                  <div className="-mt-[62px] text-center">
+                    <span className="sr-only" aria-live="polite" aria-atomic="true">
+                      Sample Mold Risk Index {result.index} out of 100, {result.band} band, dehumidifier {result.dehumidifier}.
                     </span>
-                    <div className="v2-tabular font-display text-[50px] leading-none font-bold text-[var(--v2-ink)]">
+                    <div
+                      aria-hidden="true"
+                      className="v2-tabular font-display text-[50px] leading-none font-bold text-[var(--v2-ink)]"
+                    >
                       <AnimatedScore value={result.index} />
                     </div>
-                    <div className="mt-3 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
-                      Risk index · out of 100
+                    <div aria-hidden="true" className="mt-3 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
+                      Sample risk score · out of 100
                     </div>
                   </div>
                 </div>
 
-                {/* 48-Hour Trajectory */}
-                <div className="mt-7 border-t border-[var(--v2-line)] pt-4">
+                <p className="mt-3 text-center text-[12px] text-[var(--v2-ink-3)]">
+                  Safe: Standby · Watch: Monitoring · Act: Active drying
+                </p>
+
+                {/* 48-Hour Trajectory (qualitative shaded zones, zero numeric threshold labels) */}
+                <div className="mt-6 border-t border-[var(--v2-line)] pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                     <span className="font-medium text-[var(--v2-ink)]">48-hour risk trajectory</span>
                     <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
@@ -531,7 +542,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       {showCompare && (
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[var(--v2-ink-3)]" />
-                          65% switch
+                          65% humidistat
                         </span>
                       )}
                     </div>
@@ -541,7 +552,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     viewBox={`0 0 ${W} ${H}`}
                     className="mt-2.5 h-[132px] w-full overflow-visible"
                     role="img"
-                    aria-label={`48-hour risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours`}
+                    aria-label={`Illustrative 48-hour risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} ${hours === 1 ? 'hour' : 'hours'}`}
                   >
                     <rect
                       x={padX}
@@ -573,26 +584,15 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       stroke={isDark ? 'rgba(251, 191, 36, 0.42)' : 'rgba(150, 92, 0, 0.35)'}
                       strokeDasharray="3 4"
                     />
-                    <text
-                      x={W - padX - 4}
-                      y={yForS(75) - 4}
-                      textAnchor="end"
-                      fill={palette.Act}
-                      fontSize="12"
-                      fontFamily="var(--font-mono)"
-                    >
-                      Act 75
-                    </text>
-                    <text
-                      x={W - padX - 4}
-                      y={yForS(50) + 12}
-                      textAnchor="end"
-                      fill={palette.Watch}
-                      fontSize="12"
-                      fontFamily="var(--font-mono)"
-                    >
-                      Watch 50
-                    </text>
+                    <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
+                    <path
+                      d={linePath}
+                      fill="none"
+                      stroke={activeColor}
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
 
                     {showCompare && (
                       <line
@@ -606,15 +606,46 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       />
                     )}
 
-                    <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
-                    <path
-                      d={linePath}
-                      fill="none"
-                      stroke={activeColor}
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    <rect
+                      x={W - padX - 60}
+                      y={padY + 3}
+                      width={56}
+                      height={16}
+                      rx={4}
+                      fill={isDark ? '#152b49' : '#f7fbff'}
+                      fillOpacity="0.94"
                     />
+                    <text
+                      x={W - padX - 6}
+                      y={padY + 15}
+                      textAnchor="end"
+                      fill={palette.Act}
+                      fontSize="12"
+                      fontFamily="var(--font-sans)"
+                      fontWeight="600"
+                    >
+                      Act zone
+                    </text>
+                    <rect
+                      x={W - padX - 74}
+                      y={yForS(75) + 4}
+                      width={70}
+                      height={16}
+                      rx={4}
+                      fill={isDark ? '#152b49' : '#f7fbff'}
+                      fillOpacity="0.94"
+                    />
+                    <text
+                      x={W - padX - 6}
+                      y={yForS(75) + 16}
+                      textAnchor="end"
+                      fill={palette.Watch}
+                      fontSize="12"
+                      fontFamily="var(--font-sans)"
+                      fontWeight="600"
+                    >
+                      Watch zone
+                    </text>
 
                     <motion.line
                       initial={false}
@@ -653,19 +684,19 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
                     {result.dewPointC.toFixed(1)}°C
                   </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--v2-ink-3)]">Magnus-Tetens</p>
                 </div>
                 <div className="border-l border-[var(--v2-line)] pl-3">
-                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew margin</p>
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew-point spread</p>
                   <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
-                    {result.dewMargin >= 0 ? '+' : ''}
-                    {result.dewMargin.toFixed(1)}°C
+                    +{result.dewSpreadC.toFixed(1)}°C
                   </p>
                   <p className="mt-0.5 text-[12px] text-[var(--v2-ink-3)]">
-                    {result.dewMargin < 0
-                      ? 'Condensation likely'
-                      : result.dewMargin < 3
-                        ? 'Near dew point'
-                        : 'Well above dew'}
+                    {result.dewSpreadC <= 3.0
+                      ? 'Near dew point'
+                      : result.dewSpreadC <= 5.0
+                        ? 'Cool walls at risk'
+                        : 'Well above dew point'}
                   </p>
                 </div>
                 <div className="sm:border-l sm:border-[var(--v2-line)] sm:pl-3">
@@ -675,10 +706,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </p>
                 </div>
                 <div className="border-l border-[var(--v2-line)] pl-3">
-                  <p className="text-[12px] text-[var(--v2-ink-3)]">1 L tank est.</p>
-                  <p className="mt-1 v2-tabular font-mono text-[14px] font-semibold text-[var(--v2-ink)]">
-                    {result.estTankDays}
+                  <p className="text-[12px] text-[var(--v2-ink-3)]">1 L water tank</p>
+                  <p className="mt-1 text-[14px] font-semibold text-[var(--v2-ink)]">
+                    {result.tankStatus}
                   </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--v2-ink-3)]">Level-monitored</p>
                 </div>
               </div>
 
@@ -689,20 +721,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Grounded Proof Band: 30-Day Bedroom Log + 4 Unboxed Problem Truths */}
+        {/* Grounded Proof Band: 30-Day Illustrative Bedroom Log + 4 Problem Truths */}
         <div className="mt-16 grid gap-10 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pt-16">
-          {/* Left 5 cols: Interactive 30-Day Illustrative Bedroom Log */}
           <div className="lg:col-span-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">
-                30-day illustrative log · Bedroom
+                Illustrative 30-day sample · Bedroom (27°C)
               </p>
-              <span
-                className="font-mono text-[12.5px] font-semibold whitespace-nowrap v2-tabular"
-                style={{ color: palette[activeTrendBand] }}
-              >
-                Day {activeTrend.day} · {activeTrend.risk} {activeTrendBand}
-              </span>
             </div>
             <h3 className="mt-2 text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
               A single damp week builds risk slowly.
@@ -711,9 +736,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             <div className="mt-5 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-5">
               <svg
                 viewBox={`0 0 ${TW} ${TH}`}
-                className="h-[132px] w-full overflow-visible"
+                className="h-[136px] w-full overflow-visible"
                 role="group"
-                aria-label="Illustrative 30-day Bedroom mold risk trend. Hover, tap, or focus points to inspect daily readings."
+                aria-label="Illustrative 30-day Bedroom mold risk sample computed from the simulator formula. Use arrow keys or click points to inspect daily readings."
               >
                 <line
                   x1={18}
@@ -725,13 +750,14 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 />
                 <text
                   x={TW - 20}
-                  y={tyFor(75) - 4}
+                  y={tyFor(75) - 5}
                   textAnchor="end"
                   fill={palette.Act}
-                  fontSize="11"
-                  fontFamily="var(--font-mono)"
+                  fontSize="12"
+                  fontFamily="var(--font-sans)"
+                  fontWeight="600"
                 >
-                  Act 75
+                  Act
                 </text>
                 <line
                   x1={18}
@@ -743,13 +769,14 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 />
                 <text
                   x={TW - 20}
-                  y={tyFor(50) + 12}
+                  y={tyFor(50) - 5}
                   textAnchor="end"
                   fill={palette.Watch}
-                  fontSize="11"
-                  fontFamily="var(--font-mono)"
+                  fontSize="12"
+                  fontFamily="var(--font-sans)"
+                  fontWeight="600"
                 >
-                  Watch 50
+                  Watch
                 </text>
                 <path d={trendArea} fill={isDark ? '#60a5fa' : '#1d4ed8'} fillOpacity="0.1" />
                 <path
@@ -760,32 +787,30 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                {TREND_DAYS.map((p, i) => {
+                {TREND_DAYS_SAMPLE.map((p, i) => {
                   const cx = txFor(p.day)
                   const cy = tyFor(p.risk)
                   const on = i === selectedDayIdx
-                  const b = bandForScore(p.risk)
-                  const col = palette[b]
+                  const col = palette[p.band]
                   return (
                     <g key={p.day}>
                       <circle
+                        ref={(el) => {
+                          dayRefs.current[i] = el
+                        }}
                         cx={cx}
                         cy={cy}
                         r={16}
                         fill="transparent"
-                        className="cursor-pointer"
+                        className="cursor-pointer focus:outline-none focus-visible:stroke-[#60a5fa]"
                         role="button"
-                        tabIndex={0}
-                        aria-label={`Day ${p.day}: ${p.rh}% RH, risk ${p.risk}/100 ${b}`}
+                        tabIndex={on ? 0 : -1}
+                        aria-pressed={on}
+                        aria-label={`Day ${p.day}: ${p.rh}% RH for ${p.hours} hours, sample score ${p.risk} out of 100, ${p.band}`}
                         onMouseEnter={() => setSelectedDayIdx(i)}
                         onFocus={() => setSelectedDayIdx(i)}
                         onClick={() => setSelectedDayIdx(i)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setSelectedDayIdx(i)
-                          }
-                        }}
+                        onKeyDown={(e) => onTrendKey(e, i)}
                       />
                       <circle
                         cx={cx}
@@ -806,13 +831,15 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 <span>Day 20</span>
                 <span>Day 30</span>
               </div>
-              <p className="mt-1.5 text-center font-mono text-[12px] text-[var(--v2-ink-2)] v2-tabular">
-                Selected: Day {activeTrend.day} · {activeTrend.rh}% RH · {activeTrend.risk}/100 {activeTrendBand}
+              <p className="mt-2 text-center text-[12.5px] font-medium text-[var(--v2-ink-2)] v2-tabular">
+                Day {activeTrend.day} · {activeTrend.rh}% RH ({activeTrend.hours}h) ·{' '}
+                <span style={{ color: palette[activeTrend.band] }} className="font-semibold">
+                  {activeTrend.risk}/100 {activeTrend.band}
+                </span>
               </p>
             </div>
           </div>
 
-          {/* Right 7 cols: 2×2 Unboxed Problem Truths */}
           <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:col-span-7">
             {PROBLEM.items.map((item, idx) => (
               <div key={item.title} className="border-t border-[var(--v2-line)] pt-4">
