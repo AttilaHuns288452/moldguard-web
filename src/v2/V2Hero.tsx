@@ -94,10 +94,10 @@ export default function V2Hero({
       id="v2-top"
       className="relative bg-[var(--v2-bg-hero)] text-[var(--v2-ink)] transition-colors duration-200"
     >
-      <div className="v2-shell pt-6 pb-5 lg:pt-8 lg:pb-6">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="v2-shell pt-5 pb-4 lg:pt-6 lg:pb-5">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div className="lg:col-span-7">
-            <h1 className="font-display text-[clamp(2.85rem,5.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
+            <h1 className="font-display text-[clamp(2.35rem,4.1vw,3.95rem)] leading-[0.98] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: '100%', opacity: 0 }}
@@ -107,7 +107,7 @@ export default function V2Hero({
                 >
                   {HERO.titleLines[0]}
                 </motion.span>
-              </span>
+              </span>{' '}
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: '100%', opacity: 0 }}
@@ -174,14 +174,14 @@ export default function V2Hero({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.56, delay: 0.16, ease: EASE }}
-          className="mt-5 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev)] lg:mt-6"
+          className="mt-4 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev)] lg:mt-5"
         >
           <div
             className={`relative w-full overflow-hidden ${
               backdrop === 'daylight'
                 ? 'v2-studio-daylight text-[#123052]'
                 : 'v2-studio-stage text-[#d8e8ff]'
-            } ${fallback ? 'aspect-[16/9]' : 'h-[340px] sm:h-[400px] lg:h-[416px]'}`}
+            } ${fallback ? 'aspect-[16/9]' : 'h-[310px] sm:h-[340px] lg:h-[346px]'}`}
           >
             <V2DeviceViewer
               active={null}
@@ -327,7 +327,7 @@ export default function V2Hero({
         </motion.div>
 
         {/* Semantic 4-Column Spec Navigation List */}
-        <ul className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-8">
+        <ul className="mt-4 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-5">
           {specs.map((item, idx) => (
             <li
               key={item.label}
@@ -338,7 +338,7 @@ export default function V2Hero({
               <button
                 type="button"
                 onClick={() => onJumpSection(item.target)}
-                className="group w-full py-4 text-left transition-colors hover:text-[var(--v2-accent)]"
+                className="group w-full py-3.5 text-left transition-colors hover:text-[var(--v2-accent)]"
               >
                 <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--v2-ink-3)]">
                   {item.dot && (

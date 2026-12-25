@@ -410,59 +410,57 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
 
           <div className="v2-surface-card rounded-[20px] p-7 lg:p-10">
-            <AnimatePresence mode="wait">
-              {state === 'sent' ? (
-                <motion.div
-                  key="sent"
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25, ease: EASE }}
-                  role="status"
-                  aria-live="polite"
-                  className="py-10 text-center"
-                >
-                  <CheckCircle2
-                    className="mx-auto size-10 text-[var(--v2-safe)]"
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  <h3 className="mt-4 text-[22px] font-bold text-[var(--v2-ink)]">
-                    Sent by your browser.
-                  </h3>
-                  <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
-                    Your browser sent this note to Google Forms, though this page cannot confirm it was received. If you do not hear back, email us directly. No payment was taken on this site.
-                  </p>
-                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a
-                      href={mailto}
-                      className="inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--v2-accent-btn-hover)]"
-                    >
-                      Email {CONTACT.email}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onAboutChange('')
-                        setTouched(false)
-                        setState('idle')
-                      }}
-                      className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
-                    >
-                      Send another note
-                    </button>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onSubmit={submit}
-                  noValidate
-                  className="space-y-5"
-                >
+            {state === 'sent' ? (
+              <motion.div
+                key="sent"
+                initial={{ opacity: 0.78 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.14, ease: EASE }}
+                role="status"
+                aria-live="polite"
+                className="py-10 text-center"
+              >
+                <CheckCircle2
+                  className="mx-auto size-10 text-[var(--v2-safe)]"
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+                <h3 className="mt-4 text-[22px] font-bold text-[var(--v2-ink)]">
+                  Sent by your browser.
+                </h3>
+                <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
+                  Your browser sent this note to Google Forms, though this page cannot confirm it was received. If you do not hear back, email us directly. No payment was taken on this site.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={mailto}
+                    className="inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--v2-accent-btn-hover)]"
+                  >
+                    Email {CONTACT.email}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAboutChange('')
+                      setTouched(false)
+                      setState('idle')
+                    }}
+                    className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
+                  >
+                    Send another note
+                  </button>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                initial={{ opacity: 0.85 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.14, ease: EASE }}
+                onSubmit={submit}
+                noValidate
+                className="space-y-5"
+              >
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label
@@ -662,7 +660,6 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   </div>
                 </motion.form>
               )}
-            </AnimatePresence>
           </div>
         </motion.div>
 
@@ -675,9 +672,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           className="mt-16 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:pt-16"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
+            <h2 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
               Meet the team.
-            </h3>
+            </h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -703,33 +700,30 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
 
           {/* Featured Member Spotlight */}
           <div aria-live="polite" className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeMember.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: EASE }}
-                className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
-              >
-                <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
-                  <Portrait member={activeMember} active={true} size="spotlight" />
+            <motion.div
+              key={activeMember.id}
+              initial={{ opacity: 0.78 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.14, ease: EASE }}
+              className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+            >
+              <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
+                <Portrait member={activeMember} active={true} size="spotlight" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h3 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                    {activeMember.name}
+                  </h3>
+                  <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
+                    {activeMember.role}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
-                      {activeMember.name}
-                    </h4>
-                    <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
-                      {activeMember.role}
-                    </span>
-                  </div>
-                  <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
-                    {activeMember.bio}
-                  </p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
+                  {activeMember.bio}
+                </p>
+              </div>
+            </motion.div>
           </div>
 
           {/* 8-Member Selector Strip with Names and Role Subtitles */}

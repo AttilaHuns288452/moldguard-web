@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { AnimatePresence, motion, useSpring, useTransform } from 'motion/react'
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Droplets, Flame, RotateCcw } from 'lucide-react'
+import { useSpring, useTransform } from 'motion/react'
+import { motion } from 'motion/react'
+import { AlertTriangle, ArrowLeftRight, CheckCircle2, ChevronDown, Droplets, Flame, RotateCcw } from 'lucide-react'
 import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
 import {
   LAB_PRESETS,
@@ -67,6 +68,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const [temp, setTemp] = useState(RISK_SCENARIOS[0].temp)
   const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
   const [showCompare, setShowCompare] = useState(true)
+  const [modelNoteOpen, setModelNoteOpen] = useState(false)
   const [selectedDayIdx, setSelectedDayIdx] = useState(4)
   const dayRefs = useRef<(SVGCircleElement | null)[]>([])
 
@@ -138,14 +140,15 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
     dayRefs.current[next]?.focus()
   }
 
-  // 48-hour trajectory geometry (qualitative Safe / Watch / Act bands, no public numeric thresholds)
+  // 48-hour trajectory geometry with clean right-hand label gutter (zero curve-to-text overlap)
   const W = 520
-  const H = 132
-  const padX = 14
+  const H = 136
+  const padLeft = 14
+  const padRight = 64
   const padY = 14
-  const plotW = W - padX * 2
+  const plotW = W - padLeft - padRight
   const plotH = H - padY * 2
-  const xForH = (h: number) => padX + ((h - 1) / 47) * plotW
+  const xForH = (h: number) => padLeft + ((h - 1) / 47) * plotW
   const yForS = (s: number) => padY + (1 - s / 100) * plotH
 
   const linePath = curve
@@ -157,15 +160,18 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const curX = xForH(hours)
   const curY = yForS(result.index)
 
-  // 30-day illustrative Bedroom trend geometry (points computed via scoreAt)
+  // 30-day illustrative Bedroom trend geometry with right-hand band gutter
   const TW = 460
   const TH = 122
-  const txFor = (day: number) => 18 + ((day - 1) / 29) * (TW - 36)
-  const tyFor = (risk: number) => 16 + (1 - risk / 100) * (TH - 32)
+  const tPadL = 16
+  const tPadR = 58
+  const tPadY = 14
+  const txFor = (day: number) => tPadL + ((day - 1) / 29) * (TW - tPadL - tPadR)
+  const tyFor = (risk: number) => tPadY + (1 - risk / 100) * (TH - tPadY * 2)
   const trendPath = TREND_DAYS_SAMPLE.map(
     (p, i) => `${i === 0 ? 'M' : 'L'} ${txFor(p.day).toFixed(1)} ${tyFor(p.risk).toFixed(1)}`,
   ).join(' ')
-  const trendArea = `${trendPath} L ${txFor(30).toFixed(1)} ${(TH - 16).toFixed(1)} L ${txFor(1).toFixed(1)} ${(TH - 16).toFixed(1)} Z`
+  const trendArea = `${trendPath} L ${txFor(30).toFixed(1)} ${(TH - tPadY).toFixed(1)} L ${txFor(1).toFixed(1)} ${(TH - tPadY).toFixed(1)} Z`
   const activeTrend = TREND_DAYS_SAMPLE[selectedDayIdx]
 
   return (
@@ -323,7 +329,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       <span className="ml-1.5 text-[12px] font-normal text-[var(--v2-ink-3)]">RH</span>
                     </output>
                   </div>
-                  <div className="relative mt-4 flex h-[34px] items-center">
+                  <div className="relative mt-2 flex h-[44px] items-center">
                     {showCompare && (
                       <span
                         aria-hidden="true"
@@ -364,7 +370,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       {temp}°C
                     </output>
                   </div>
-                  <div className="mt-4 flex h-[34px] items-center">
+                  <div className="mt-2 flex h-[44px] items-center">
                     <input
                       id="v2-temp"
                       type="range"
@@ -401,7 +407,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       </span>
                     </output>
                   </div>
-                  <div className="mt-4 flex h-[34px] items-center">
+                  <div className="mt-2 flex h-[44px] items-center">
                     <input
                       id="v2-hours"
                       type="range"
@@ -469,20 +475,17 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       ? `${matchedPreset.label} · Sample preset`
                       : 'Custom room · Illustrative simulation'}
                   </span>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={result.band}
-                      initial={{ opacity: 0, y: 5, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -5, scale: 0.94 }}
-                      transition={{ duration: 0.18, ease: EASE }}
-                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold"
-                      style={{ color: activeColor }}
-                    >
-                      <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
-                      <span>{result.band}</span>
-                    </motion.span>
-                  </AnimatePresence>
+                  <motion.span
+                    key={result.band}
+                    initial={{ opacity: 0.72, y: 2 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.14, ease: EASE }}
+                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold"
+                    style={{ color: activeColor }}
+                  >
+                    <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                    <span>{result.band}</span>
+                  </motion.span>
                 </div>
 
                 <div className="mt-4 flex flex-col items-center">
@@ -550,40 +553,41 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
                   <svg
                     viewBox={`0 0 ${W} ${H}`}
-                    className="mt-2.5 h-[132px] w-full overflow-visible"
+                    className="mt-2.5 h-[136px] w-full overflow-visible"
                     role="img"
                     aria-label={`Illustrative 48-hour risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} ${hours === 1 ? 'hour' : 'hours'}`}
                   >
                     <rect
-                      x={padX}
+                      x={padLeft}
                       y={padY}
                       width={plotW}
                       height={yForS(75) - padY}
                       fill={isDark ? 'rgba(248, 113, 113, 0.08)' : 'rgba(185, 41, 39, 0.05)'}
                     />
                     <rect
-                      x={padX}
+                      x={padLeft}
                       y={yForS(75)}
                       width={plotW}
                       height={yForS(50) - yForS(75)}
                       fill={isDark ? 'rgba(251, 191, 36, 0.07)' : 'rgba(150, 92, 0, 0.05)'}
                     />
                     <line
-                      x1={padX}
-                      x2={W - padX}
+                      x1={padLeft}
+                      x2={W - padRight}
                       y1={yForS(75)}
                       y2={yForS(75)}
                       stroke={isDark ? 'rgba(248, 113, 113, 0.42)' : 'rgba(185, 41, 39, 0.35)'}
                       strokeDasharray="3 4"
                     />
                     <line
-                      x1={padX}
-                      x2={W - padX}
+                      x1={padLeft}
+                      x2={W - padRight}
                       y1={yForS(50)}
                       y2={yForS(50)}
                       stroke={isDark ? 'rgba(251, 191, 36, 0.42)' : 'rgba(150, 92, 0, 0.35)'}
                       strokeDasharray="3 4"
                     />
+
                     <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
                     <path
                       d={linePath}
@@ -596,8 +600,8 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
                     {showCompare && (
                       <line
-                        x1={padX}
-                        x2={W - padX}
+                        x1={padLeft}
+                        x2={W - padRight}
                         y1={basicY}
                         y2={basicY}
                         stroke={isDark ? '#93aecb' : '#435c78'}
@@ -606,45 +610,39 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       />
                     )}
 
-                    <rect
-                      x={W - padX - 60}
-                      y={padY + 3}
-                      width={56}
-                      height={16}
-                      rx={4}
-                      fill={isDark ? '#152b49' : '#f7fbff'}
-                      fillOpacity="0.94"
-                    />
+                    {/* Clean right-hand gutter labels (zero overlap with plotted curves) */}
                     <text
-                      x={W - padX - 6}
-                      y={padY + 15}
-                      textAnchor="end"
+                      x={W - padRight + 10}
+                      y={(padY + yForS(75)) / 2 + 4}
+                      textAnchor="start"
                       fill={palette.Act}
                       fontSize="12"
                       fontFamily="var(--font-sans)"
                       fontWeight="600"
                     >
-                      Act zone
+                      Act
                     </text>
-                    <rect
-                      x={W - padX - 74}
-                      y={yForS(75) + 4}
-                      width={70}
-                      height={16}
-                      rx={4}
-                      fill={isDark ? '#152b49' : '#f7fbff'}
-                      fillOpacity="0.94"
-                    />
                     <text
-                      x={W - padX - 6}
-                      y={yForS(75) + 16}
-                      textAnchor="end"
+                      x={W - padRight + 10}
+                      y={(yForS(75) + yForS(50)) / 2 + 4}
+                      textAnchor="start"
                       fill={palette.Watch}
                       fontSize="12"
                       fontFamily="var(--font-sans)"
                       fontWeight="600"
                     >
-                      Watch zone
+                      Watch
+                    </text>
+                    <text
+                      x={W - padRight + 10}
+                      y={(yForS(50) + padY + plotH) / 2 + 4}
+                      textAnchor="start"
+                      fill={palette.Safe}
+                      fontSize="12"
+                      fontFamily="var(--font-sans)"
+                      fontWeight="600"
+                    >
+                      Safe
                     </text>
 
                     <motion.line
@@ -667,7 +665,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     />
                   </svg>
 
-                  <div className="flex justify-between px-3 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+                  <div className="flex justify-between pr-[12%] pl-2 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     <span>1h</span>
                     <span>12h</span>
                     <span>24h</span>
@@ -717,6 +715,51 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               <p className="mt-4 border-t border-[var(--v2-line)] pt-3.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                 {result.note}
               </p>
+
+              {/* Expandable Engineering Model Disclosure for Critical Reviewers */}
+              <div className="mt-3 border-t border-[var(--v2-line)] pt-2">
+                <button
+                  id="v2-model-btn"
+                  type="button"
+                  aria-expanded={modelNoteOpen}
+                  aria-controls="v2-model-panel"
+                  onClick={() => setModelNoteOpen((v) => !v)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-[12.5px] font-medium text-[var(--v2-ink-2)] transition-colors hover:text-[var(--v2-accent)]"
+                >
+                  <span>How this illustrative score works</span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 transition-transform duration-200 ${modelNoteOpen ? 'rotate-180' : ''}`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </button>
+                {modelNoteOpen && (
+                  <div
+                    id="v2-model-panel"
+                    role="region"
+                    aria-labelledby="v2-model-btn"
+                  >
+                    <ul className="space-y-1.5 pb-2 text-[12.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                      <li>
+                        <strong className="font-semibold text-[var(--v2-ink)]">Dew point:</strong>{' '}
+                        Magnus-Tetens formula (a = 17.625, b = 243.04°C). Spread reports ambient T minus Td.
+                      </li>
+                      <li>
+                        <strong className="font-semibold text-[var(--v2-ink)]">Humidity &amp; duration:</strong>{' '}
+                        Dry air (55% RH or lower) stays in Safe even over 48 hours. Above that floor, dampness accumulates smoothly over time so brief spikes stay in Watch.
+                      </li>
+                      <li>
+                        <strong className="font-semibold text-[var(--v2-ink)]">Temperature curve:</strong>{' '}
+                        Continuous weighting peaking around 26 to 30°C and tapering gently in cooler air with zero step cliffs.
+                      </li>
+                      <li>
+                        <strong className="font-semibold text-[var(--v2-ink)]">Calibration boundary:</strong>{' '}
+                        Illustrative browser model only. Final hardware thresholds and hysteresis are set during bench testing.
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </motion.div>
@@ -741,43 +784,21 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 aria-label="Illustrative 30-day Bedroom mold risk sample computed from the simulator formula. Use arrow keys or click points to inspect daily readings."
               >
                 <line
-                  x1={18}
-                  x2={TW - 18}
+                  x1={tPadL}
+                  x2={TW - tPadR}
                   y1={tyFor(75)}
                   y2={tyFor(75)}
                   stroke={isDark ? 'rgba(248, 113, 113, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
                   strokeDasharray="3 4"
                 />
-                <text
-                  x={TW - 20}
-                  y={tyFor(75) - 5}
-                  textAnchor="end"
-                  fill={palette.Act}
-                  fontSize="12"
-                  fontFamily="var(--font-sans)"
-                  fontWeight="600"
-                >
-                  Act
-                </text>
                 <line
-                  x1={18}
-                  x2={TW - 18}
+                  x1={tPadL}
+                  x2={TW - tPadR}
                   y1={tyFor(50)}
                   y2={tyFor(50)}
                   stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(150, 92, 0, 0.3)'}
                   strokeDasharray="3 4"
                 />
-                <text
-                  x={TW - 20}
-                  y={tyFor(50) - 5}
-                  textAnchor="end"
-                  fill={palette.Watch}
-                  fontSize="12"
-                  fontFamily="var(--font-sans)"
-                  fontWeight="600"
-                >
-                  Watch
-                </text>
                 <path d={trendArea} fill={isDark ? '#60a5fa' : '#1d4ed8'} fillOpacity="0.1" />
                 <path
                   d={trendPath}
@@ -787,6 +808,39 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+                <text
+                  x={TW - tPadR + 8}
+                  y={(tPadY + tyFor(75)) / 2 + 4}
+                  textAnchor="start"
+                  fill={palette.Act}
+                  fontSize="12"
+                  fontFamily="var(--font-sans)"
+                  fontWeight="600"
+                >
+                  Act
+                </text>
+                <text
+                  x={TW - tPadR + 8}
+                  y={(tyFor(75) + tyFor(50)) / 2 + 4}
+                  textAnchor="start"
+                  fill={palette.Watch}
+                  fontSize="12"
+                  fontFamily="var(--font-sans)"
+                  fontWeight="600"
+                >
+                  Watch
+                </text>
+                <text
+                  x={TW - tPadR + 8}
+                  y={(tyFor(50) + TH - tPadY) / 2 + 4}
+                  textAnchor="start"
+                  fill={palette.Safe}
+                  fontSize="12"
+                  fontFamily="var(--font-sans)"
+                  fontWeight="600"
+                >
+                  Safe
+                </text>
                 {TREND_DAYS_SAMPLE.map((p, i) => {
                   const cx = txFor(p.day)
                   const cy = tyFor(p.risk)
@@ -825,7 +879,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   )
                 })}
               </svg>
-              <div className="mt-2 flex items-center justify-between font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+              <div className="mt-2 flex items-center justify-between pr-[12%] pl-2 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                 <span>Day 1</span>
                 <span>Day 10</span>
                 <span>Day 20</span>

@@ -38,6 +38,7 @@ type PanelMode = 'story' | 'explore'
 export type HardwareExternalFocus = {
   stepIndex: number
   partId?: PartId | null
+  openExplore?: boolean
   seq: number
 }
 
@@ -259,6 +260,8 @@ const OPERATING_STAGES = [
 
 const VERIFICATION_STATUS = [
   {
+    badge: 'Confirmed scope',
+    dot: '#5eead4',
     label: 'Defined product scope',
     items: [
       'One small enclosed room (tabletop or wall-mounted)',
@@ -268,6 +271,8 @@ const VERIFICATION_STATUS = [
     ],
   },
   {
+    badge: 'CAD measurement',
+    dot: '#93c5fd',
     label: 'Measured from source 3D model',
     items: [
       `Approx. ${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm overall size`,
@@ -276,6 +281,8 @@ const VERIFICATION_STATUS = [
     ],
   },
   {
+    badge: 'Pending sign-off',
+    dot: '#fbbf24',
     label: 'Confirmed during testing & sign-off',
     items: [
       'Final sensor, relay, and controller hardware revision',
@@ -348,12 +355,12 @@ export default function HardwareStudio({
     const clampedIdx = Math.max(0, Math.min(STORY_STEPS.length - 1, externalFocus.stepIndex))
     setStoryIndex(clampedIdx)
     setZoom(1)
-    if (externalFocus.partId) {
+    if (externalFocus.openExplore || externalFocus.partId) {
       setPanelMode('explore')
       setCategory('all')
-      setActive(externalFocus.partId)
-      setMode('cutaway')
-      setExplodePct(0)
+      setActive(externalFocus.partId ?? null)
+      setMode(externalFocus.partId ? 'cutaway' : 'explode')
+      setExplodePct(externalFocus.partId ? 0 : 75)
       setShowFlow(clampedIdx === 3)
       setAutoSpin(false)
     } else {
@@ -624,19 +631,17 @@ export default function HardwareStudio({
 
         {/* Active Studio Panel */}
         <div className="mt-8">
-          <AnimatePresence mode="wait" initial={false}>
-            {studioView === '3d' ? (
-              <motion.div
-                key="studio-3d"
-                id="v2-studio-panel-3d"
-                role="tabpanel"
-                aria-labelledby="v2-studio-tab-3d"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2, ease: EASE }}
-                className="grid gap-6 lg:grid-cols-12 lg:items-start"
-              >
+          {studioView === '3d' ? (
+            <motion.div
+              key="studio-3d"
+              id="v2-studio-panel-3d"
+              role="tabpanel"
+              aria-labelledby="v2-studio-tab-3d"
+              initial={{ opacity: 0.78 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.14, ease: EASE }}
+              className="grid gap-6 lg:grid-cols-12 lg:items-start"
+            >
                 <div className="overflow-hidden rounded-[20px] border border-[#d8e8f9]/18 bg-[#0e2038] lg:col-span-7">
                   <div className="v2-studio-stage relative h-[380px] w-full overflow-hidden text-[#d8e8ff] sm:h-[440px] lg:h-[500px]">
                     <V2DeviceViewer
@@ -723,14 +728,14 @@ export default function HardwareStudio({
                             onClick={() => setShowPins((v) => !v)}
                             aria-pressed={showPins}
                             title={showPins ? 'Hide part pins' : 'Show part pins'}
-                            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                               showPins
                                 ? 'border-white/80 bg-white text-[#0c1a2e]'
                                 : 'border-[#d8e8f9]/22 text-[#eaf2fc] hover:border-white'
                             }`}
                           >
                             <MapPin className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                            <span className="hidden sm:inline">Pins</span>
+                            <span className="sr-only xl:not-sr-only">Pins</span>
                           </button>
 
                           <button
@@ -745,14 +750,14 @@ export default function HardwareStudio({
                             }}
                             aria-pressed={effectiveFlow}
                             title="Toggle illustrative airflow overlay"
-                            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-[10px] border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                               effectiveFlow
                                 ? 'border-[#60a5fa] bg-[#2563eb] text-white'
                                 : 'border-[#d8e8f9]/22 text-[#eaf2fc] hover:border-white'
                             }`}
                           >
                             <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                            <span className="hidden sm:inline">Flow</span>
+                            <span className="sr-only xl:not-sr-only">Flow</span>
                           </button>
 
                           <div className="inline-flex items-center overflow-hidden rounded-[10px] border border-[#d8e8f9]/22">
@@ -921,39 +926,36 @@ export default function HardwareStudio({
                           })}
                         </div>
 
-                        <AnimatePresence mode="wait" initial={false}>
-                          <motion.div
-                            key={currentStep.id}
-                            id={`v2-layer-panel-${currentStep.id}`}
-                            role="tabpanel"
-                            aria-labelledby={`v2-layer-tab-${currentStep.id}`}
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.16, ease: EASE }}
-                            className="space-y-3"
-                          >
-                            <h3 className="font-display text-[20px] leading-[1.2] font-[650] text-white">
-                              {currentStep.title}
-                            </h3>
-                            <p className="text-[14px] leading-[1.6] text-[#b9cde3]">
-                              {currentStep.body}
-                            </p>
-                            <div className="flex flex-wrap gap-2 pt-1">
-                              {currentStep.related.map((pid) => (
-                                <button
-                                  key={pid}
-                                  type="button"
-                                  onClick={() => enterExploreWith(pid)}
-                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#d8e8f9]/20 bg-[#152b49] px-3 text-[12px] font-medium text-[#eaf2fc] transition-colors hover:border-[#60a5fa] hover:text-white"
-                                >
-                                  <span className="font-mono text-[#93c5fd]">{PART_NO[pid]}</span>
-                                  <span>{V2_PARTS_META[pid].name}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </motion.div>
-                        </AnimatePresence>
+                        <motion.div
+                          key={currentStep.id}
+                          id={`v2-layer-panel-${currentStep.id}`}
+                          role="tabpanel"
+                          aria-labelledby={`v2-layer-tab-${currentStep.id}`}
+                          initial={{ opacity: 0.78 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.14, ease: EASE }}
+                          className="space-y-3"
+                        >
+                          <h3 className="font-display text-[20px] leading-[1.2] font-[650] text-white">
+                            {currentStep.title}
+                          </h3>
+                          <p className="text-[14px] leading-[1.6] text-[#b9cde3]">
+                            {currentStep.body}
+                          </p>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {currentStep.related.map((pid) => (
+                              <button
+                                key={pid}
+                                type="button"
+                                onClick={() => enterExploreWith(pid)}
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#d8e8f9]/20 bg-[#152b49] px-3 text-[12px] font-medium text-[#eaf2fc] transition-colors hover:border-[#60a5fa] hover:text-white"
+                              >
+                                <span className="font-mono text-[#93c5fd]">{PART_NO[pid]}</span>
+                                <span>{V2_PARTS_META[pid].name}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </motion.div>
 
                         <div className="flex items-center justify-between border-t border-[#d8e8f9]/12 pt-4">
                           <span className="v2-tabular font-mono text-[12px] text-[#93aecb]">
@@ -1105,10 +1107,9 @@ export default function HardwareStudio({
                 id="v2-studio-panel-film"
                 role="tabpanel"
                 aria-labelledby="v2-studio-tab-film"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2, ease: EASE }}
+                initial={{ opacity: 0.78 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.14, ease: EASE }}
                 className="overflow-hidden rounded-[20px] border border-[#d8e8f9]/18 bg-[#0e2038]"
               >
                 <div className="relative aspect-[16/9] max-h-[560px] w-full bg-[#081425]">
@@ -1199,7 +1200,7 @@ export default function HardwareStudio({
 
                 {!videoFailed && (
                   <div className="border-t border-[#eaf2fc]/12 bg-[#0f2440] px-5 pt-2.5 pb-1">
-                    <div className="relative flex h-7 items-center rounded-md focus-within:ring-2 focus-within:ring-[#93c5fd] focus-within:ring-offset-2 focus-within:ring-offset-[#0f2440]">
+                    <div className="relative flex h-11 items-center rounded-md focus-within:ring-2 focus-within:ring-[#93c5fd] focus-within:ring-offset-2 focus-within:ring-offset-[#0f2440]">
                       <div aria-hidden="true" className="pointer-events-none relative h-[3px] w-full rounded-full bg-[#eaf2fc]/18">
                         <div className="h-full rounded-full bg-[#93c5fd]" style={{ width: `${pct}%` }} />
                         {CHAPTERS.slice(1).map((ch) => (
@@ -1312,7 +1313,6 @@ export default function HardwareStudio({
                 </div>
               </motion.div>
             )}
-          </AnimatePresence>
         </div>
 
         {/* Four Operating Stages Rail */}
@@ -1392,8 +1392,16 @@ export default function HardwareStudio({
                 key={col.label}
                 className="rounded-[14px] border border-[#d8e8f9]/14 bg-[#0f2440] p-5"
               >
-                <p className="text-[13px] font-semibold text-[#93c5fd]">{col.label}</p>
-                <ul className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-[#d8e8f9]">
+                <span className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#d8e8f9]/14 bg-[#0b1b30] px-2.5 py-1 text-[12px] font-medium text-[#eaf2fc]">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: col.dot }}
+                  />
+                  {col.badge}
+                </span>
+                <p className="mt-3 text-[13.5px] font-semibold text-[#93c5fd]">{col.label}</p>
+                <ul className="mt-2.5 space-y-2 text-[13.5px] leading-relaxed text-[#d8e8f9]">
                   {col.items.map((item) => (
                     <li key={item} className="flex gap-2">
                       <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[#60a5fa]" />

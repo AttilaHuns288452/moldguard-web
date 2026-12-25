@@ -8,7 +8,7 @@ import { navigate } from '../lib/route'
 import { prefersReducedMotion } from '../lib/motion'
 import V2Hero from './V2Hero'
 import RiskSimulator from './RiskSimulator'
-import HardwareStudio, { type StudioView } from './HardwareStudio'
+import HardwareStudio, { type HardwareExternalFocus, type StudioView } from './HardwareStudio'
 import AppShowcase from './AppShowcase'
 import ClosedLoopAndFit from './ClosedLoopAndFit'
 import FeedbackAndTeam from './FeedbackAndTeam'
@@ -70,11 +70,21 @@ export default function V2App() {
   const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
   // Default to the 20-second video so only one WebGL canvas mounts on initial load
   const [studioView, setStudioView] = useState<StudioView>('film')
+  const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
   const [filmAutoplaySeq, setFilmAutoplaySeq] = useState(0)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
+  const focusSeqRef = useRef(0)
 
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 34, restDelta: 0.001 })
+
+  useEffect(() => {
+    const prev = document.title
+    document.title = 'MoldGuard: Automated Room Humidity and Mold Prevention'
+    return () => {
+      document.title = prev
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -98,30 +108,39 @@ export default function V2App() {
 
   useEffect(() => {
     const navIdSet = new Set<string>(NAV_LINKS.map((l) => l.id))
-    const els = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
-      (el): el is HTMLElement => Boolean(el),
-    )
+    const orderedIds = [
+      'v2-top',
+      'v2-simulator',
+      'v2-hardware',
+      'v2-app',
+      'v2-compare',
+      'v2-own',
+      'v2-feedback',
+    ]
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (hit) {
-          setActiveNav(navIdSet.has(hit.target.id) ? hit.target.id : '')
+    const syncActive = () => {
+      if (window.scrollY < 120) {
+        setActiveNav('')
+        return
+      }
+      const cutoff = 180
+      let current = ''
+      for (const id of orderedIds) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        if (el.getBoundingClientRect().top <= cutoff) {
+          current = id
         }
-      },
-      { rootMargin: '-28% 0px -44% 0px', threshold: [0.05, 0.25, 0.5] },
-    )
-    els.forEach((el) => io.observe(el))
-
-    const onScroll = () => {
-      if (window.scrollY < 160) setActiveNav('')
+      }
+      setActiveNav(navIdSet.has(current) ? current : '')
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+
+    syncActive()
+    window.addEventListener('scroll', syncActive, { passive: true })
+    window.addEventListener('resize', syncActive, { passive: true })
     return () => {
-      io.disconnect()
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', syncActive)
+      window.removeEventListener('resize', syncActive)
     }
   }, [])
 
@@ -174,6 +193,8 @@ export default function V2App() {
 
   const handleOpenHardware3D = () => {
     setStudioView('3d')
+    focusSeqRef.current += 1
+    setHardwareFocus({ stepIndex: 4, partId: 'sensor', openExplore: true, seq: focusSeqRef.current })
     jumpTo('v2-hardware')
   }
 
@@ -232,7 +253,7 @@ export default function V2App() {
                       setActiveNav(link.id)
                       jumpTo(link.id)
                     }}
-                    className={`relative inline-flex min-h-[44px] items-center px-1 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                       isActive
                         ? 'text-[var(--v2-ink)]'
                         : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -260,22 +281,19 @@ export default function V2App() {
                 title={theme === 'light' ? 'Dark mode' : 'Light mode'}
                 className="grid size-11 place-items-center overflow-hidden rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={theme}
-                    initial={{ rotate: -55, scale: 0.65, opacity: 0 }}
-                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                    exit={{ rotate: 55, scale: 0.65, opacity: 0 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="grid place-items-center"
-                  >
-                    {theme === 'light' ? (
-                      <Moon className="size-4" strokeWidth={1.9} aria-hidden="true" />
-                    ) : (
-                      <Sun className="size-4" strokeWidth={1.9} aria-hidden="true" />
-                    )}
-                  </motion.span>
-                </AnimatePresence>
+                <motion.span
+                  key={theme}
+                  initial={{ rotate: -35, opacity: 0.5 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid place-items-center"
+                >
+                  {theme === 'light' ? (
+                    <Moon className="size-4" strokeWidth={1.9} aria-hidden="true" />
+                  ) : (
+                    <Sun className="size-4" strokeWidth={1.9} aria-hidden="true" />
+                  )}
+                </motion.span>
               </motion.button>
 
               <button
@@ -357,6 +375,7 @@ export default function V2App() {
             studioView={studioView}
             onStudioViewChange={setStudioView}
             filmAutoplaySeq={filmAutoplaySeq}
+            externalFocus={hardwareFocus}
           />
 
           <AppShowcase telemetry={telemetry} />
@@ -397,7 +416,7 @@ export default function V2App() {
                     e.preventDefault()
                     jumpTo(link.id)
                   }}
-                  className="inline-flex min-h-[44px] items-center transition-colors hover:text-[var(--v2-ink)]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition-colors hover:text-[var(--v2-ink)]"
                 >
                   {link.label}
                 </a>

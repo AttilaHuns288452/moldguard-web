@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, QrCode, Smartphone } from 'lucide-react'
 import V2PhonePreview, { type PhoneScreenId } from './V2PhonePreview'
 import { PLACEMENT, SETUP } from '../content'
@@ -175,71 +175,67 @@ export default function AppShowcase({ telemetry }: Props) {
             </div>
 
             <div className="min-h-[260px]">
-              <AnimatePresence mode="wait">
-                {showQr ? (
-                  <motion.div
-                    key="qr-copy"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="mt-8 max-w-[500px]"
-                  >
-                    <h3 className="text-[24px] leading-[1.2] font-bold text-[var(--v2-ink)]">
-                      Open the app preview on your phone.
-                    </h3>
-                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
-                      The QR code opens{' '}
-                      <a
-                        href="/download"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          navigate('download')
-                        }}
-                        className="font-medium text-[var(--v2-accent)] underline underline-offset-4"
-                      >
-                        moldguard-web.vercel.app/download
-                      </a>
-                      . The companion app ships with the hardware; there is no public app store listing yet.
-                    </p>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={current.id}
-                    id={`v2-app-panel-${current.id}`}
-                    role="tabpanel"
-                    aria-labelledby={`v2-app-tab-${current.id}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="mt-8 max-w-[520px]"
-                  >
-                    <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
-                      {current.label} · Illustrative screen
-                    </p>
-                    <h3 className="mt-2 text-[26px] leading-[1.16] font-bold text-[var(--v2-ink)]">
-                      {current.headline}
-                    </h3>
-                    <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
-                      {current.summary}
-                    </p>
+              {showQr ? (
+                <motion.div
+                  key="qr-copy"
+                  initial={{ opacity: 0.78 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.14, ease: EASE }}
+                  className="mt-8 max-w-[500px]"
+                >
+                  <h3 className="text-[24px] leading-[1.2] font-bold text-[var(--v2-ink)]">
+                    Open the app preview on your phone.
+                  </h3>
+                  <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                    The QR code opens{' '}
+                    <a
+                      href="/download"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        navigate('download')
+                      }}
+                      className="font-medium text-[var(--v2-accent)] underline underline-offset-4"
+                    >
+                      moldguard-web.vercel.app/download
+                    </a>
+                    . The companion app ships with the hardware; there is no public app store listing yet.
+                  </p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={current.id}
+                  id={`v2-app-panel-${current.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`v2-app-tab-${current.id}`}
+                  initial={{ opacity: 0.78 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.14, ease: EASE }}
+                  className="mt-8 max-w-[520px]"
+                >
+                  <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
+                    {current.label} · Illustrative screen
+                  </p>
+                  <h3 className="mt-2 text-[26px] leading-[1.16] font-bold text-[var(--v2-ink)]">
+                    {current.headline}
+                  </h3>
+                  <p className="mt-3 text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                    {current.summary}
+                  </p>
 
-                    <ul className="mt-7 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
-                      {current.points.map((pt, i) => (
-                        <li key={pt} className="flex items-baseline gap-4 py-3.5">
-                          <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
-                            0{i + 1}
-                          </span>
-                          <span className="text-[14.5px] leading-snug text-[var(--v2-ink)]">
-                            {pt}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  <ul className="mt-7 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
+                    {current.points.map((pt, i) => (
+                      <li key={pt} className="flex items-baseline gap-4 py-3.5">
+                        <span className="v2-tabular font-mono text-[12px] font-medium text-[var(--v2-accent)]">
+                          0{i + 1}
+                        </span>
+                        <span className="text-[14.5px] leading-snug text-[var(--v2-ink)]">
+                          {pt}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
             </div>
 
             <p className="mt-6 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
@@ -260,77 +256,73 @@ export default function AppShowcase({ telemetry }: Props) {
             className="flex flex-col items-center justify-center py-4 lg:px-4"
           >
             <div className="flex flex-col items-center">
-              <AnimatePresence mode="wait">
-                {showQr ? (
-                  <motion.div
-                    key="qr-card"
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="v2-surface-card flex h-[644px] w-[316px] flex-col items-center justify-center rounded-[28px] p-8 text-center"
-                  >
-                    {qrBroken ? (
-                      <div className="grid aspect-square w-[216px] place-items-center rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-4 text-[13px] text-[var(--v2-ink-2)]">
-                        QR unavailable in preview
-                      </div>
-                    ) : (
-                      <div className="rounded-[14px] bg-white p-2.5 shadow-sm">
-                        <img
-                          src="/download-qr.svg"
-                          alt="QR code opening https://moldguard-web.vercel.app/download"
-                          referrerPolicy="no-referrer"
-                          width={208}
-                          height={208}
-                          onError={() => setQrBroken(true)}
-                          className="aspect-square w-[208px] rounded-[8px]"
-                        />
-                      </div>
-                    )}
-                    <p className="mt-6 text-[15px] font-medium text-[var(--v2-ink)]">
-                      Scan to open the app page
-                    </p>
-                    <a
-                      href="/download"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        navigate('download')
-                      }}
-                      className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-[var(--v2-accent)] underline underline-offset-4"
-                    >
-                      Open /download directly
-                    </a>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--v2-ink-2)]">
-                      Companion app ships with the hardware unit.
-                    </p>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="phone-stage"
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="flex flex-col items-center"
-                  >
-                    <div
-                      className="v2-phone-stage"
-                      aria-label={`${current.label} companion app screen preview`}
-                    >
-                      <div className="v2-phone-screen">
-                        <V2PhonePreview
-                          screen={activeId}
-                          telemetry={telemetry}
-                          onNavigateScreen={(s) => {
-                            setShowQr(false)
-                            setActiveId(s)
-                          }}
-                        />
-                      </div>
+              {showQr ? (
+                <motion.div
+                  key="qr-card"
+                  initial={{ opacity: 0.78 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.14, ease: EASE }}
+                  className="v2-surface-card flex h-[644px] w-[316px] flex-col items-center justify-center rounded-[28px] p-8 text-center"
+                >
+                  {qrBroken ? (
+                    <div className="grid aspect-square w-[216px] place-items-center rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-4 text-[13px] text-[var(--v2-ink-2)]">
+                      QR unavailable in preview
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  ) : (
+                    <div className="rounded-[14px] bg-white p-2.5 shadow-sm">
+                      <img
+                        src="/download-qr.svg"
+                        alt="QR code opening https://moldguard-web.vercel.app/download"
+                        referrerPolicy="no-referrer"
+                        width={208}
+                        height={208}
+                        onError={() => setQrBroken(true)}
+                        className="aspect-square w-[208px] rounded-[8px]"
+                      />
+                    </div>
+                  )}
+                  <p className="mt-6 text-[15px] font-medium text-[var(--v2-ink)]">
+                    Scan to open the app page
+                  </p>
+                  <a
+                    href="/download"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigate('download')
+                    }}
+                    className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-[var(--v2-accent)] underline underline-offset-4"
+                  >
+                    Open /download directly
+                  </a>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    Companion app ships with the hardware unit.
+                  </p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="phone-stage"
+                  initial={{ opacity: 0.78 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.14, ease: EASE }}
+                  className="flex flex-col items-center"
+                >
+                  <div
+                    className="v2-phone-stage"
+                    aria-label={`${current.label} companion app screen preview`}
+                  >
+                    <div className="v2-phone-screen">
+                      <V2PhonePreview
+                        screen={activeId}
+                        telemetry={telemetry}
+                        onNavigateScreen={(s) => {
+                          setShowQr(false)
+                          setActiveId(s)
+                        }}
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
 
               <div className="mt-5 flex items-center gap-2">
                 <button

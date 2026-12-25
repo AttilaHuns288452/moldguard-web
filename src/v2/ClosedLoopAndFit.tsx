@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { AlertCircle, ArrowRight, Check, CheckCircle2, HelpCircle, X } from 'lucide-react'
 import { COMPARISON, OFFER, OWN } from '../content'
 import {
@@ -302,44 +302,41 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               >
                 <div>
                   <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Live fit verdict</p>
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={verdict.key}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.18, ease: EASE }}
-                      className="mt-3 flex items-start gap-2.5"
-                    >
-                      <VerdictIcon
-                        className="mt-0.5 size-5 shrink-0"
-                        style={{ color: verdict.color }}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="text-[15.5px] leading-snug font-semibold" style={{ color: verdict.color }}>
-                          {verdict.title}
+                  <motion.div
+                    key={verdict.key}
+                    initial={{ opacity: 0.78 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.14, ease: EASE }}
+                    className="mt-3 flex items-start gap-2.5"
+                  >
+                    <VerdictIcon
+                      className="mt-0.5 size-5 shrink-0"
+                      style={{ color: verdict.color }}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-[15.5px] leading-snug font-semibold" style={{ color: verdict.color }}>
+                        {verdict.title}
+                      </p>
+                      {dualDisqualifier ? (
+                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                          <li className="flex gap-2">
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
+                            <span>Remediate existing visible mold first before relying on prevention.</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
+                            <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
+                          </li>
+                        </ul>
+                      ) : (
+                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                          {verdict.body}
                         </p>
-                        {dualDisqualifier ? (
-                          <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
-                            <li className="flex gap-2">
-                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
-                              <span>Remediate existing visible mold first before relying on prevention.</span>
-                            </li>
-                            <li className="flex gap-2">
-                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
-                              <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
-                            </li>
-                          </ul>
-                        ) : (
-                          <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
-                            {verdict.body}
-                          </p>
-                        )}
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
+                      )}
+                    </div>
+                  </motion.div>
                 </div>
 
                 <motion.button
@@ -433,7 +430,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       <div>
                         <p className="text-[14.5px] font-medium text-white">{inc.title}</p>
                         <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-anchor-ink-2)]">
-                          {inc.body}
+                          {inc.body.replace(/1-litre/gi, '1 L')}
                         </p>
                       </div>
                     </li>

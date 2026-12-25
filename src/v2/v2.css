@@ -304,10 +304,20 @@
   outline-offset: 2px;
 }
 
-/* Tactile linear fader slider: adaptive to Light & Dark modes */
+/* Tactile linear fader slider: 44px accessible touch target with crisp 4px track */
 .mg-v2 input[type='range'].v2-slider {
   -webkit-appearance: none;
   appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.mg-v2 input[type='range'].v2-slider::-webkit-slider-runnable-track {
   width: 100%;
   height: 4px;
   border-radius: 999px;
@@ -318,13 +328,25 @@
     var(--v2-slider-track) var(--v2-pct, 50%),
     var(--v2-slider-track) 100%
   );
-  outline: none;
-  cursor: pointer;
+}
+
+.mg-v2 input[type='range'].v2-slider::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--v2-accent) 0%,
+    var(--v2-accent) var(--v2-pct, 50%),
+    var(--v2-slider-track) var(--v2-pct, 50%),
+    var(--v2-slider-track) 100%
+  );
 }
 
 .mg-v2 input[type='range'].v2-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
+  margin-top: -9px;
   width: 20px;
   height: 22px;
   border-radius: 6px;
