@@ -165,25 +165,22 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   return (
     <section
       id="v2-simulator"
-      className="bg-[var(--v2-bg)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
+      className="bg-[var(--v2-bg)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
     >
       <div className="v2-shell">
-        {/* Clean Editorial Intro */}
+        {/* Editorial Intro (zero eyebrow kicker) */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="grid gap-8 lg:grid-cols-12 lg:items-end"
+          className="grid gap-6 lg:grid-cols-12 lg:items-end"
         >
           <div className="lg:col-span-7">
-            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
-              Psychrometric Risk Lab
-            </p>
-            <h2 className="mt-2.5 text-[clamp(2.1rem,3.8vw,3.3rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
+            <h2 className="text-[clamp(2.15rem,4vw,3.45rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
               Score the pattern, not a single spike.
             </h2>
-            <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.62] text-[var(--v2-ink-2)]">
+            <p className="mt-3.5 max-w-[56ch] text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
               A hot shower pushes humidity past 80% for minutes. Mold needs sustained hours. Compare a brief shower spike against lingering dampness below.
             </p>
           </div>
@@ -210,13 +207,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </div>
         </motion.div>
 
-        {/* Clean Single-Elevation Instrument Deck */}
+        {/* Clean Architectural Instrument Deck */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.12 }}
           transition={{ duration: 0.46, ease: EASE }}
-          className="v2-surface-card mt-10 overflow-hidden rounded-[20px]"
+          className="mt-8 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)]"
         >
           {/* Instrument top rail: 5 room presets + 65% switch comparison toggle */}
           <div className="flex flex-col gap-3 border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:px-8">

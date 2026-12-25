@@ -108,22 +108,18 @@ export default function AppShowcase({ telemetry }: Props) {
   return (
     <section
       id="v2-app"
-      className="bg-[var(--v2-bg-alt)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
+      className="bg-[var(--v2-bg-alt)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
     >
       <div className="v2-shell">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20">
-          {/* Left editorial switcher */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
+          {/* Left editorial switcher (zero eyebrow kicker) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, ease: EASE }}
           >
-            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
-              Companion app &amp; setup
-            </p>
-
-            <h2 className="mt-3 max-w-[15ch] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
+            <h2 className="max-w-[15ch] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
               Quiet control from anywhere.
             </h2>
 

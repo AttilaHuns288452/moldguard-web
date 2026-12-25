@@ -457,6 +457,61 @@
   box-shadow: inset 0 0 28px rgba(8, 20, 37, 0.42);
 }
 
+/* Deep Marine Dark-Room Theater Band for the unified Act 3 Hardware + Film Studio */
+.mg-v2 .v2-theater-band {
+  background:
+    radial-gradient(58% 48% at 50% 0%, rgba(37, 99, 235, 0.14) 0%, rgba(14, 31, 54, 0) 70%),
+    #0b1b30;
+  border-block: 1px solid rgba(216, 232, 249, 0.14);
+  color: #f1f6fd;
+}
+
+.mg-v2[data-theme='dark'] .v2-theater-band {
+  background:
+    radial-gradient(58% 48% at 50% 0%, rgba(96, 165, 250, 0.12) 0%, rgba(8, 20, 37, 0) 70%),
+    #081425;
+  border-block: 1px solid rgba(216, 232, 249, 0.18);
+}
+
+/* Architectural frosted floating context bar (desktop only) */
+.mg-v2 .v2-float-bar {
+  background: var(--v2-header-bg);
+  border: 1px solid var(--v2-line-hi);
+  box-shadow: var(--v2-elev);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Architectural blueprint registration crosshair corners */
+.mg-v2 .v2-corner-mark {
+  position: relative;
+}
+
+.mg-v2 .v2-corner-mark::before,
+.mg-v2 .v2-corner-mark::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  z-index: 15;
+  opacity: 0.42;
+}
+
+.mg-v2 .v2-corner-mark::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+}
+
+.mg-v2 .v2-corner-mark::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+
 .mg-v2 .device-silhouette {
   width: 44% !important;
   height: 46% !important;

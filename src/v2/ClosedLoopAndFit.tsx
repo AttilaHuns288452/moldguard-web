@@ -53,7 +53,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       {/* Band A: Honest Comparison + Architectural Room Fit Check */}
       <section
         id="v2-compare"
-        className="bg-[var(--v2-bg)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
+        className="bg-[var(--v2-bg)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
       >
         <div className="v2-shell">
           <motion.div
@@ -63,14 +63,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             transition={{ duration: 0.48, ease: EASE }}
             className="flex flex-wrap items-end justify-between gap-6"
           >
-            <div>
-              <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
-                Comparison &amp; room fit
-              </p>
-              <h2 className="mt-3 max-w-[560px] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-[var(--v2-ink)]">
-                {COMPARISON.title}
-              </h2>
-            </div>
+            <h2 className="max-w-[560px] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-[var(--v2-ink)]">
+              {COMPARISON.title}
+            </h2>
             <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
               {COMPARISON.lede}
             </p>
@@ -364,7 +359,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       {/* Band B: Majestic Deep Navy Ownership & Scope Climax (OWN) */}
       <section
         id="v2-own"
-        className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] py-16 text-[var(--v2-anchor-ink)] lg:py-24"
+        className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] py-14 text-[var(--v2-anchor-ink)] lg:py-22"
       >
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
@@ -375,10 +370,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.48, ease: EASE }}
             >
-              <p className="text-[13.5px] font-medium text-[var(--v2-anchor-ink-3)]">
-                Ownership &amp; scope
-              </p>
-              <h2 className="mt-3 max-w-[16ch] text-[clamp(2rem,3.5vw,3rem)] leading-[1.04] font-bold text-white">
+              <h2 className="max-w-[16ch] text-[clamp(2.15rem,3.8vw,3.3rem)] leading-[1.02] font-bold tracking-[-0.034em] text-white">
                 {OWN.title}
               </h2>
               <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.64] text-[var(--v2-anchor-ink-2)]">

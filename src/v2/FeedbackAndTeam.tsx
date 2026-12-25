@@ -171,22 +171,19 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   return (
     <section
       id="v2-feedback"
-      className="bg-[var(--v2-bg-hero)] py-16 text-[var(--v2-ink)] transition-colors duration-200 lg:py-24"
+      className="bg-[var(--v2-bg-hero)] py-14 text-[var(--v2-ink)] transition-colors duration-200 lg:py-20"
     >
       <div className="v2-shell">
-        {/* Searchable FAQ */}
+        {/* Searchable FAQ (zero eyebrow kicker) */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.48, ease: EASE }}
-          className="grid gap-10 border-b border-[var(--v2-line)] pb-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-20"
+          className="grid gap-10 border-b border-[var(--v2-line)] pb-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-16"
         >
           <div>
-            <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
-              Questions, feedback &amp; team
-            </p>
-            <h2 className="mt-3 text-[clamp(1.9rem,3.2vw,2.65rem)] leading-[1.06] font-bold text-[var(--v2-ink)]">
+            <h2 className="text-[clamp(2rem,3.4vw,2.85rem)] leading-[1.04] font-bold tracking-[-0.032em] text-[var(--v2-ink)]">
               Clear answers before you decide.
             </h2>
 
@@ -603,14 +600,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           className="mt-16 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:pt-16"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[13.5px] font-medium text-[var(--v2-ink-2)]">
-                The team
-              </p>
-              <h3 className="mt-1.5 text-[26px] font-bold text-[var(--v2-ink)] sm:text-[30px]">
-                {CONTACT_PAGE.teamTitle}
-              </h3>
-            </div>
+            <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
+              {CONTACT_PAGE.teamTitle}
+            </h3>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -705,7 +697,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     {member.firstName}
                   </p>
                   <p className="truncate text-[11.5px] text-[var(--v2-ink-3)]">
-                    {member.role.startsWith('UI / UX') ? 'UI / UX' : member.role.split('/')[0].trim()}
+                    {/^UI\s*\/\s*UX/i.test(member.role) ? 'UI/UX' : member.role.split('/')[0].trim()}
                   </p>
                   {active && (
                     <motion.span
