@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react'
-import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { Logo } from '../components/Marks'
-import { CONTACT, OFFER, type Band } from '../content'
+import type { PartId } from '../components/parts'
+import { CONTACT, type Band } from '../content'
 import { navigate } from '../lib/route'
 import { prefersReducedMotion } from '../lib/motion'
 import { simulateRoomRisk } from './riskModel'
 import V2Hero from './V2Hero'
 import RiskSimulator from './RiskSimulator'
-import HardwareStudio, { type StudioView } from './HardwareStudio'
+import ProductFilm from './ProductFilm'
+import HardwareExplorer, { type HardwareExternalFocus } from './HardwareExplorer'
 import AppShowcase from './AppShowcase'
 import ClosedLoopAndFit from './ClosedLoopAndFit'
 import FeedbackAndTeam from './FeedbackAndTeam'
@@ -48,7 +50,8 @@ const THEME_STORAGE_KEY = 'mg-v2-theme'
 
 const NAV_LINKS = [
   { id: 'v2-simulator', label: 'Risk Lab' },
-  { id: 'v2-hardware', label: 'Hardware & Film' },
+  { id: 'v2-film', label: 'Film' },
+  { id: 'v2-hardware', label: 'Hardware' },
   { id: 'v2-app', label: 'App' },
   { id: 'v2-compare', label: 'Compare' },
 ] as const
@@ -70,9 +73,7 @@ export default function V2App() {
   const [activeNav, setActiveNav] = useState<string>('')
   const [about, setAbout] = useState('')
   const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
-  const [studioView, setStudioView] = useState<StudioView>('3d')
-  const [filmAutoplaySeq, setFilmAutoplaySeq] = useState(0)
-  const [showFloatBar, setShowFloatBar] = useState(false)
+  const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement | null>(null)
 
   const { scrollYProgress } = useScroll()
@@ -98,12 +99,13 @@ export default function V2App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  // Deterministic active nav scroll-spy + Floating Context Pill visibility
+  // Deterministic active nav scroll-spy
   useEffect(() => {
     const navIdSet = new Set<string>(NAV_LINKS.map((l) => l.id))
     const orderedIds = [
       'v2-top',
       'v2-simulator',
+      'v2-film',
       'v2-hardware',
       'v2-app',
       'v2-compare',
@@ -126,13 +128,6 @@ export default function V2App() {
         }
         setActiveNav(navIdSet.has(current) ? current : '')
       }
-
-      const ownEl = document.getElementById('v2-own')
-      const feedbackEl = document.getElementById('v2-feedback')
-      const ownTop = ownEl ? ownEl.getBoundingClientRect().top : Infinity
-      const fbTop = feedbackEl ? feedbackEl.getBoundingClientRect().top : Infinity
-      const nearActionBand = ownTop < window.innerHeight * 0.9 || fbTop < window.innerHeight * 0.95
-      setShowFloatBar(window.scrollY > 720 && !nearActionBand)
     }
 
     syncScrollState()
@@ -183,9 +178,12 @@ export default function V2App() {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
-  const handleOpenFilm = () => {
-    setStudioView('film')
-    setFilmAutoplaySeq((n) => n + 1)
+  const handleInspectFromFilm = (stepIndex: number, partId?: PartId | null) => {
+    setHardwareFocus((prev) => ({
+      stepIndex,
+      partId: partId ?? null,
+      seq: (prev?.seq ?? 0) + 1,
+    }))
     jumpTo('v2-hardware')
   }
 
@@ -197,13 +195,6 @@ export default function V2App() {
       box?.focus()
     }, 450)
   }
-
-  const bandDotColor =
-    telemetry.riskBand === 'Act'
-      ? 'var(--v2-act)'
-      : telemetry.riskBand === 'Watch'
-        ? 'var(--v2-watch)'
-        : 'var(--v2-safe)'
 
   return (
     <MotionConfig reducedMotion="user">
@@ -369,82 +360,40 @@ export default function V2App() {
           </AnimatePresence>
         </header>
 
-        {/* 5-Act Flagship Architecture */}
         <main id="v2-main" tabIndex={-1}>
-          {/* Act 1: Monumental Full-Width Hardware Hero */}
+          {/* 1. Luminous 2-column split architectural hero */}
           <V2Hero
             theme={theme}
             riskBand={telemetry.riskBand}
             riskIndex={telemetry.riskIndex}
             onJumpFeedback={() => jumpTo('v2-feedback')}
-            onOpenFilm={handleOpenFilm}
+            onJumpFilm={() => jumpTo('v2-film')}
             onJumpSection={jumpTo}
           />
 
-          {/* Act 2: Live Psychrometric Risk Lab + 30-Day Proof */}
+          {/* 2. Live Psychrometric Risk Lab + 30-Day Proof */}
           <RiskSimulator theme={theme} onTelemetryChange={setTelemetry} />
 
-          {/* Act 3: Full-Bleed Deep Marine Hardware & 20s Film Studio */}
-          <HardwareStudio
-            studioView={studioView}
-            onStudioViewChange={setStudioView}
-            filmAutoplaySeq={filmAutoplaySeq}
+          {/* 3. Product Film + 1-click "Inspect in 3D" handoff */}
+          <ProductFilm onInspectHardware={handleInspectFromFilm} />
+
+          {/* 4. Sticky 3D Scrollytelling Hardware Explorer */}
+          <HardwareExplorer
+            theme={theme}
             riskBand={telemetry.riskBand}
+            externalFocus={hardwareFocus}
           />
 
-          {/* Act 4: Theme-Aware Live Companion App & Room Placement */}
+          {/* 5. Theme-Aware Real Mobile App Showcase & Placement */}
           <AppShowcase telemetry={telemetry} theme={theme} />
 
-          {/* Act 5: Comparison, Room Fit, Ownership Climax, FAQ, Feedback & Team */}
+          {/* 6. Comparison, Room Fit, Ownership Climax, FAQ, Feedback & Team */}
           <ClosedLoopAndFit
             onSendFitToFeedback={handleSendFit}
             onJumpFeedback={() => jumpTo('v2-feedback')}
           />
           <FeedbackAndTeam about={about} onAboutChange={setAbout} />
         </main>
-
-        {/* Desktop Floating Context Bar (unmounts cleanly when hidden) */}
-        <AnimatePresence>
-          {showFloatBar && (
-            <motion.div
-              key="v2-float-bar"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 18 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Quick summary bar"
-              className="v2-float-bar fixed bottom-5 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-5 rounded-[14px] px-4 py-2 lg:flex"
-            >
-              <span className="font-display text-[14.5px] font-bold text-[var(--v2-ink)] whitespace-nowrap">
-                MoldGuard · <span className="v2-tabular">{OFFER.price}</span> once
-              </span>
-              <span aria-hidden="true" className="h-4 w-px bg-[var(--v2-line-hi)]" />
-              <button
-                type="button"
-                onClick={() => jumpTo('v2-simulator')}
-                className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--v2-ink-2)] whitespace-nowrap hover:text-[var(--v2-ink)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: bandDotColor }}
-                />
-                <span className="v2-tabular font-mono text-[12.5px] font-semibold text-[var(--v2-ink)]">
-                  {telemetry.riskIndex}/100
-                </span>
-                <span>{telemetry.riskBand}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => jumpTo('v2-feedback')}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[9px] bg-[var(--v2-accent-btn)] px-3.5 text-[13px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
-              >
-                <span>{OFFER.cta.label}</span>
-                <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         <footer className="border-t border-[var(--v2-line)] bg-[var(--v2-bg-alt)] py-12 lg:py-14">
           <div className="v2-shell flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
