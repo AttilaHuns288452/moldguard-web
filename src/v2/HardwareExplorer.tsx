@@ -16,7 +16,7 @@ import { MODEL_SIZE, PARTS, PART_BY_ID, PART_NO, type PartId } from '../componen
 import { V2_PARTS_META } from './v2Parts'
 import { MODE_OPTIONS, ZOOM_MAX, ZOOM_MIN, clampZoom, mm } from './v2ViewerConfig'
 import { PARTS_TRUST, type Band } from '../content'
-import { prefersReducedMotion, useReducedMotion } from '../lib/motion'
+import { useReducedMotion } from '../lib/motion'
 import type { V2Theme } from './V2App'
 
 export type HardwareExternalFocus = {
@@ -153,19 +153,18 @@ export default function HardwareExplorer({
   const [explodePct, setExplodePct] = useState(0)
   const [showFlow, setShowFlow] = useState(false)
   const [zoom, setZoom] = useState(1)
-  const [autoSpin, setAutoSpin] = useState(false)
   const [resetKey, setResetKey] = useState(0)
   const [openTrust, setOpenTrust] = useState<string | null>(PARTS_TRUST.rows[0]?.n ?? null)
   const [fallback, setFallback] = useState(false)
   const [announce, setAnnounce] = useState('')
-  const [lastExternalSeq, setLastExternalSeq] = useState<number | null>(null)
+  const lastExternalSeqRef = useRef<number | null>(null)
 
   const chapterRefs = useRef<(HTMLDivElement | null)[]>([])
-  const stageRef = useRef<HTMLDivElement | null>(null)
 
-  // Handle 1-click "Inspect in 3D" handoffs from ProductFilm reliably (no IO overwrite!)
-  if (externalFocus && externalFocus.seq !== lastExternalSeq) {
-    setLastExternalSeq(externalFocus.seq)
+  // Handle 1-click "Inspect in 3D" handoffs from ProductFilm reliably inside an effect
+  useEffect(() => {
+    if (!externalFocus || externalFocus.seq === lastExternalSeqRef.current) return
+    lastExternalSeqRef.current = externalFocus.seq
     const clampedIdx = Math.max(0, Math.min(STORY_STEPS.length - 1, externalFocus.stepIndex))
     if (externalFocus.partId) {
       setPanelMode('explore')
@@ -173,17 +172,14 @@ export default function HardwareExplorer({
       setMode('cutaway')
       setExplodePct(0)
       setShowFlow(clampedIdx === 3)
-      setAutoSpin(false)
       setZoom(1)
       setAnnounce(`Inspecting ${V2_PARTS_META[externalFocus.partId].name} in 3D`)
     } else if (clampedIdx === 4) {
-      // Fix Film Chapter 5 "Explore exploded view in 3D": switch to explore so Chapter 01 IO cannot overwrite!
       setPanelMode('explore')
       setActive(null)
       setMode('explode')
       setExplodePct(100)
       setShowFlow(true)
-      setAutoSpin(false)
       setZoom(1)
       setAnnounce('Opened exploded 3D assembly view')
     } else {
@@ -193,7 +189,7 @@ export default function HardwareExplorer({
       setZoom(1)
       setAnnounce(`Opened layer ${STORY_STEPS[clampedIdx].n}: ${STORY_STEPS[clampedIdx].kicker}`)
     }
-  }
+  }, [externalFocus])
 
   const currentStep = STORY_STEPS[storyIndex]
   const effectiveMode: V2ViewerMode = panelMode === 'story' ? currentStep.mode : mode
@@ -232,6 +228,7 @@ export default function HardwareExplorer({
     nextMode?: V2ViewerMode,
     nextFlow?: boolean,
   ) => {
+    const wasStory = panelMode === 'story'
     const resolvedMode = nextMode ?? effectiveMode
     const resolvedFlow = nextFlow ?? effectiveFlow
     setPanelMode('explore')
@@ -239,7 +236,9 @@ export default function HardwareExplorer({
     setMode(resolvedMode)
     setExplodePct(resolvedMode === 'explode' ? 100 : 0)
     setShowFlow(resolvedFlow)
-    setAutoSpin(false)
+    if (wasStory) {
+      setAnnounce('Switched to Explorer mode to inspect custom hardware settings')
+    }
   }
 
   const handleToggleFlow = () => {
@@ -254,10 +253,8 @@ export default function HardwareExplorer({
     if (panelMode === 'story') {
       setStoryIndex(0)
       setZoom(1)
-      chapterRefs.current[0]?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'center',
-      })
+      setResetKey((k) => k + 1)
+      setAnnounce('Reset 3D camera to Layer 01')
       return
     }
     setActive(null)
@@ -360,7 +357,6 @@ export default function HardwareExplorer({
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 cols: Sticky 3D Stage + Clean Restrained Dock */}
           <div
-            ref={stageRef}
             className="v2-surface-card overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7"
           >
             <div
@@ -378,7 +374,7 @@ export default function HardwareExplorer({
                   if (id) enterExploreWith(id)
                   else setActive(null)
                 }}
-                autoSpin={autoSpin && !reducedMotion}
+                autoSpin={false}
                 mode={effectiveMode}
                 storyPose={effectivePose}
                 backdrop={stageBackdrop}
@@ -500,7 +496,6 @@ export default function HardwareExplorer({
                       setShowFlow(effectiveFlow)
                       setExplodePct(val)
                       setMode(val > 4 ? 'explode' : 'cutaway')
-                      setAutoSpin(false)
                     }}
                     aria-valuetext={`${Math.round(effectiveExplode * 100)} percent exploded`}
                     className="v2-slider"
@@ -637,41 +632,37 @@ export default function HardwareExplorer({
                       data-step-idx={idx}
                       className="py-8"
                     >
-                      <button
-                        type="button"
-                        aria-current={isActive ? 'step' : undefined}
-                        onClick={() => setStoryIndex(idx)}
-                        className="group w-full text-left"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span
-                            className={`font-mono text-[12px] v2-tabular transition-colors ${
-                              isActive
-                                ? 'font-semibold text-[var(--v2-accent)]'
-                                : 'text-[var(--v2-ink-3)] group-hover:text-[var(--v2-accent)]'
-                            }`}
-                          >
-                            {s.n} · {s.kicker}
-                          </span>
-                          {s.flow && (
-                            <span className="font-mono text-[12px] font-medium text-[var(--v2-safe)]">
-                              Airflow active
-                            </span>
-                          )}
-                        </div>
-                        <h3
-                          className={`mt-2 font-display text-[22px] leading-[1.16] font-[650] transition-colors ${
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          aria-current={isActive ? 'step' : undefined}
+                          onClick={() => setStoryIndex(idx)}
+                          className={`inline-flex min-h-[44px] items-center font-mono text-[12px] v2-tabular transition-colors focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 ${
                             isActive
-                              ? 'text-[var(--v2-ink)]'
-                              : 'text-[var(--v2-ink-2)] group-hover:text-[var(--v2-ink)]'
+                              ? 'font-semibold text-[var(--v2-accent)]'
+                              : 'text-[var(--v2-ink-3)] hover:text-[var(--v2-accent)]'
                           }`}
                         >
-                          {s.title}
-                        </h3>
-                        <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
-                          {s.body}
-                        </p>
-                      </button>
+                          {s.n} · {s.kicker}
+                        </button>
+                        {s.flow && (
+                          <span className="font-mono text-[12px] font-medium text-[var(--v2-safe)]">
+                            Airflow active
+                          </span>
+                        )}
+                      </div>
+                      <h3
+                        className={`mt-1 font-display text-[22px] leading-[1.16] font-[650] transition-colors ${
+                          isActive
+                            ? 'text-[var(--v2-ink)]'
+                            : 'text-[var(--v2-ink-2)]'
+                        }`}
+                      >
+                        {s.title}
+                      </h3>
+                      <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                        {s.body}
+                      </p>
 
                       <div className="mt-4 flex flex-wrap gap-2">
                         {s.related.map((pid) => (
@@ -803,7 +794,6 @@ export default function HardwareExplorer({
                       type="button"
                       onClick={() => {
                         setActive(part.id)
-                        setAutoSpin(false)
                       }}
                       aria-pressed={isOn}
                       className={`flex min-h-[46px] items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px] transition-colors ${

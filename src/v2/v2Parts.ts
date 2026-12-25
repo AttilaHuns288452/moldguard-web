@@ -15,8 +15,8 @@ export type V2PartMeta = {
 export const V2_PARTS_META: Record<PartId, V2PartMeta> = {
   sensor: {
     name: 'Room & tank sensors',
-    what: 'Monitors ambient humidity, temperature, and water-tank fill level.',
-    role: 'Feeds the core inputs to the Mold Risk Index and warns you before the 1 L tank fills.',
+    what: 'Monitors ambient humidity and temperature (tank fill-level alert is a documented hardware feature).',
+    role: 'Feeds the core inputs to the Mold Risk Index; fill-level monitoring warns you before the 1 L tank fills.',
   },
   controller: {
     name: 'Controller board',

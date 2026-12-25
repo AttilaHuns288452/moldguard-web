@@ -96,6 +96,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
       dehumidifierState: result.dehumidifier,
       tankStatus: result.tankStatus,
       presetLabel: matchedPreset?.label ?? 'Custom room',
+      roomName: matchedPreset?.roomName ?? 'Your room',
     })
   }, [rh, temp, hours, result, matchedPreset, onTelemetryChange])
 
@@ -412,9 +413,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </span>
                 </div>
 
-                {/* Single screen-reader announcement outside AnimatedScore to prevent per-frame spam */}
+                {/* Announce band transitions rather than chattering on every slider step */}
                 <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-                  Mold Risk Index {result.index} out of 100, {result.band} band, dehumidifier {result.dehumidifier}.
+                  Risk band {result.band}, dehumidifier {result.dehumidifier}.
                 </span>
 
                 <div className="mt-4 flex flex-col items-center">
@@ -685,8 +686,6 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           fill={on ? col : isDark ? '#0c1a2e' : '#ffffff'}
                           stroke={col}
                           strokeWidth={on ? 2.4 : 1.8}
-                          className="cursor-pointer"
-                          onClick={() => setSelectedDayIdx(i)}
                         />
                       )
                     })}

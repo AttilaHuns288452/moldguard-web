@@ -38,7 +38,7 @@ const HOURS_LABELS = ['12a', '4a', '8a', '12p', '4p', '8p']
 const SAMPLE_DAYS = [
   { id: 'd-2', label: '2 days ago · Sample', peakScale: 0.78, tankDelta: -10, runtimeDelta: -0.6 },
   { id: 'd-1', label: 'Yesterday · Sample', peakScale: 0.9, tankDelta: -5, runtimeDelta: -0.2 },
-  { id: 'd-0', label: 'Today · Live lab', peakScale: 1, tankDelta: 0, runtimeDelta: 0 },
+  { id: 'd-0', label: 'Today · Sample', peakScale: 1, tankDelta: 0, runtimeDelta: 0 },
 ] as const
 
 const NAV_TABS: { id: PhoneScreenId; label: string; Icon: typeof Home }[] = [
@@ -103,16 +103,19 @@ function SlidePowerControl({
   const finishPointer = (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
     if (!draggingRef.current) return
     draggingRef.current = false
-    handledByPointerRef.current = true
     try {
       e.currentTarget.releasePointerCapture?.(e.pointerId)
     } catch {
       // pointer already released
     }
+    if (cancelled) {
+      setDragX(null)
+      return
+    }
+    handledByPointerRef.current = true
     const finalX = latestXRef.current
     const wasTap = !movedRef.current
     setDragX(null)
-    if (cancelled) return
     if (wasTap) {
       onToggle()
       return
@@ -124,12 +127,13 @@ function SlidePowerControl({
     }
   }
 
-  const onClick = () => {
-    // Fallback for VoiceOver / TalkBack activation that does not emit pointer events
-    if (handledByPointerRef.current) {
+  const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Never suppress keyboard / assistive-tech activation (detail === 0)
+    if (e.detail !== 0 && handledByPointerRef.current) {
       handledByPointerRef.current = false
       return
     }
+    handledByPointerRef.current = false
     onToggle()
   }
 
@@ -172,7 +176,7 @@ function SlidePowerControl({
 
       <span
         aria-hidden="true"
-        className={`pointer-events-none relative z-10 w-full text-[11px] font-bold tracking-[0.06em] ${
+        className={`pointer-events-none relative z-10 w-full text-[12px] font-bold tracking-[0.06em] ${
           powerOn ? 'pr-[42px] pl-3 text-center' : 'pr-3 pl-[42px] text-center'
         }`}
         style={{
@@ -200,12 +204,6 @@ function SlidePowerControl({
       </span>
     </button>
   )
-}
-
-function roomDisplayName(presetLabel: string): string {
-  const clean = presetLabel.trim()
-  if (!clean || clean.toLowerCase() === 'custom room') return 'Bedroom'
-  return clean
 }
 
 /** Inline SVG silhouette of the MoldGuard pod (matches moldguard.glb). */
@@ -418,8 +416,8 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
         shield: '#1D4ED8',
       }
 
-  const roomName = roomDisplayName(telemetry.presetLabel)
-  const podTitle = `${roomName} Pod`
+  const roomName = telemetry.roomName.trim() || 'Your room'
+  const podTitle = roomName === 'Your room' ? 'MoldGuard Pod' : `${roomName} Pod`
   const sampleDay = SAMPLE_DAYS[sampleDayIdx]
 
   const baseTankPct = telemetry.riskBand === 'Act' ? 68 : telemetry.riskBand === 'Watch' ? 54 : 42
@@ -490,9 +488,8 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
   const tankAlertTriggered = podPowerOn && tankAlertOn && tankLevelPct >= 65
   const activeAlertCount = (riskAlertTriggered ? 1 : 0) + (tankAlertTriggered ? 1 : 0)
 
-  const baseRuntimeH =
-    telemetry.riskBand === 'Act' ? 4.2 : telemetry.riskBand === 'Watch' ? 2.1 : 0.8
-  const runtimeH = podPowerOn ? Math.max(0, baseRuntimeH + sampleDay.runtimeDelta) : 0
+  const isActDrying = podPowerOn && telemetry.riskBand === 'Act'
+  const runtimeH = isActDrying ? Math.max(0.4, 4.2 + sampleDay.runtimeDelta) : 0
 
   const openAlertSheet = () => {
     setAlertsView('sheet')
@@ -526,7 +523,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   <p className="truncate text-[14.5px] leading-tight font-bold tracking-[-0.02em]" style={{ color: p.ink }}>
                     MoldGuard
                   </p>
-                  <p className="truncate text-[10.5px] font-medium" style={{ color: p.muted }}>
+                  <p className="truncate text-[12px] font-medium" style={{ color: p.muted }}>
                     Single room
                   </p>
                 </div>
@@ -542,14 +539,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   setAlertsView('feed')
                   onSelectScreen('alerts')
                 }}
-                className="relative grid size-10 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-80"
+                className="relative grid size-11 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-80"
                 style={{ color: p.ink }}
               >
                 <Bell className="size-[19px]" strokeWidth={2} aria-hidden="true" />
                 {activeAlertCount > 0 && (
                   <span
                     aria-hidden="true"
-                    className="v2-tabular absolute top-1 right-1 grid min-w-[16px] place-items-center rounded-full px-1 text-[10px] leading-[16px] font-bold text-white"
+                    className="v2-tabular absolute top-1 right-1 grid min-w-[16px] place-items-center rounded-full px-1 text-[12px] leading-[16px] font-bold text-white"
                     style={{ backgroundColor: '#B91C1C' }}
                   >
                     {activeAlertCount}
@@ -568,7 +565,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-medium" style={{ color: p.muted }}>
+                  <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                     Outdoor context · Sample
                   </p>
                   <div className="mt-0.5 flex items-baseline gap-0.5 leading-none">
@@ -579,24 +576,24 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       C
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] font-medium" style={{ color: p.muted }}>
+                  <p className="mt-1 text-[12px] font-medium" style={{ color: p.muted }}>
                     Partly Sunny
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <Sun className="size-8 text-[#D97706]" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="text-[11px] font-medium" style={{ color: p.muted }}>
+                  <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                     Feels like 31°
                   </span>
                   <div className="flex items-center gap-1">
                     <span
-                      className="v2-tabular rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white"
+                      className="v2-tabular rounded-full px-2 py-0.5 text-[12px] font-semibold text-white"
                       style={{ backgroundColor: '#3B5268' }}
                     >
                       32°
                     </span>
                     <span
-                      className="v2-tabular rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white"
+                      className="v2-tabular rounded-full px-2 py-0.5 text-[12px] font-semibold text-white"
                       style={{ backgroundColor: '#4A637A' }}
                     >
                       23°
@@ -618,7 +615,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       backgroundColor: dark ? 'rgba(17, 29, 42, 0.58)' : 'rgba(255, 255, 255, 0.78)',
                     }}
                   >
-                    <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                       {stat.label}
                     </p>
                     <p className="v2-tabular mt-0.5 text-[12px] font-bold" style={{ color: p.ink }}>
@@ -635,7 +632,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 {roomName}
               </span>
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold"
                 style={{
                   backgroundColor: dark ? '#2A4257' : '#E2EBF1',
                   color: podPowerOn ? p.safe : p.muted,
@@ -668,28 +665,32 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     <span className="block truncate text-[14.5px] font-bold" style={{ color: p.ink }}>
                       {podTitle}
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-medium" style={{ color: p.muted }}>
+                    <span className="mt-0.5 block text-[12px] font-medium" style={{ color: p.muted }}>
                       {podPowerOn ? modeLabel : 'Powered off'}
                     </span>
                   </button>
 
                   <div className="mt-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={podPowerOn}
-                      aria-label={`Power ${podTitle}`}
-                      onClick={() => setPodPowerOn((v) => !v)}
-                      className="relative flex h-[32px] w-[54px] items-center rounded-full px-1 transition-colors"
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={podPowerOn}
+                    aria-label={`Power ${podTitle}`}
+                    onClick={() => setPodPowerOn((v) => !v)}
+                    className="relative flex min-h-[44px] w-[56px] items-center rounded-full px-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-[30px] w-[52px] items-center rounded-full px-1 transition-colors"
                       style={{ backgroundColor: podPowerOn ? p.switchOn : p.switchOff }}
                     >
                       <span
-                        aria-hidden="true"
                         className="size-[22px] rounded-full bg-white shadow-sm transition-transform"
-                        style={{ transform: podPowerOn ? 'translateX(24px)' : 'translateX(0px)' }}
+                        style={{ transform: podPowerOn ? 'translateX(22px)' : 'translateX(0px)' }}
                       />
-                    </button>
-                    <span className="text-[11px] font-semibold" style={{ color: p.muted }}>
+                    </span>
+                  </button>
+                    <span className="text-[12px] font-semibold" style={{ color: p.muted }}>
                       {podPowerOn ? 'On' : 'Off'}
                     </span>
                   </div>
@@ -711,7 +712,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 </button>
               </div>
 
-              <p className="mt-2.5 text-[11.5px] font-medium" style={{ color: p.ink }}>
+              <p className="mt-2.5 text-[12px] font-medium" style={{ color: p.ink }}>
                 Mode:{' '}
                 <span className="font-bold" style={{ color: modeColor }}>
                   {modeLabel}
@@ -730,7 +731,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       RH
                     </span>
                     <Droplets className="size-3" style={{ color: p.muted }} aria-hidden="true" />
@@ -745,7 +746,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Spread
                     </span>
                     <span
@@ -764,7 +765,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Risk
                     </span>
                     <AlertTriangle
@@ -793,7 +794,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 type="button"
                 aria-label="Back to Home screen"
                 onClick={() => onSelectScreen('home')}
-                className="absolute top-0 left-0 grid size-9 place-items-center rounded-full transition-opacity hover:opacity-75"
+                className="absolute top-0 left-0 grid size-11 place-items-center rounded-full transition-opacity hover:opacity-75"
                 style={{ color: p.ink }}
               >
                 <ChevronLeft className="size-5" strokeWidth={2.2} aria-hidden="true" />
@@ -801,14 +802,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
               <p className="text-[15px] font-bold" style={{ color: p.ink }}>
                 {podTitle}
               </p>
-              <p className="text-[11px] font-medium" style={{ color: p.muted }}>
+              <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                 {roomName} · {podPowerOn ? modeLabel : 'Powered off'}
               </p>
 
               {/* Quiet Wi-Fi status pill + alert preferences bell */}
               <div className="mt-2.5 flex items-center justify-center gap-2">
                 <span
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold"
                   style={{
                     backgroundColor: p.surface,
                     border: `1px solid ${p.border}`,
@@ -820,13 +821,13 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   ) : (
                     <WifiOff className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   )}
-                  {podPowerOn ? 'Wi-Fi Online' : 'Standby'}
+                  {podPowerOn ? 'Sample Wi-Fi' : 'Standby'}
                 </span>
                 <button
                   type="button"
                   aria-label="Alert preferences"
                   onClick={openAlertSheet}
-                  className="grid size-8 place-items-center rounded-full transition-opacity hover:opacity-80"
+                  className="grid size-11 place-items-center rounded-full transition-opacity hover:opacity-80"
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}`, color: p.ink }}
                 >
                   <Bell className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -854,14 +855,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     }}
                   >
                     <span
-                      className="v2-tabular text-[10.5px] font-bold"
+                      className="v2-tabular text-[12px] font-bold"
                       style={{ color: podPowerOn ? '#FFFFFF' : dark ? '#F1F6FA' : '#102438' }}
                     >
                       {podPowerOn ? `${tankLevelPct}%` : 'Off'}
                     </span>
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold" style={{ color: p.ink }}>
+                <span className="text-[12px] font-semibold" style={{ color: p.ink }}>
                   Water Level
                 </span>
               </div>
@@ -871,14 +872,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 <p className="v2-tabular text-[21px] leading-none font-bold" style={{ color: p.ink }}>
                   {podPowerOn ? `${telemetry.tempC.toFixed(1)}°C` : 'Off'}
                 </p>
-                <p className="v2-tabular mt-1 text-[11px] font-semibold" style={{ color: p.muted }}>
+                <p className="v2-tabular mt-1 text-[12px] font-semibold" style={{ color: p.muted }}>
                   {podPowerOn ? `${telemetry.rh}% RH` : 'Pod powered off'}
                 </p>
-                <p className="mt-0.5 text-[10.5px] font-medium" style={{ color: p.muted }}>
+                <p className="mt-0.5 text-[12px] font-medium" style={{ color: p.muted }}>
                   {podPowerOn ? `${tankLevelPct}% tank` : 'Paused'}
                 </p>
                 <p
-                  className="mt-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                  className="mt-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold"
                   style={{ color: modeColor, backgroundColor: p.tint }}
                 >
                   {modeLabel}
@@ -902,12 +903,12 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                           : '#CBD6DF',
                     }}
                   >
-                    <span className="v2-tabular text-[10.5px] font-bold" style={{ color: riskGaugeTextColor }}>
+                    <span className="v2-tabular text-[12px] font-bold" style={{ color: riskGaugeTextColor }}>
                       {podPowerOn ? `${telemetry.riskIndex}` : 'Off'}
                     </span>
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold" style={{ color: p.ink }}>
+                <span className="text-[12px] font-semibold" style={{ color: p.ink }}>
                   Mold Risk
                 </span>
               </div>
@@ -949,14 +950,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
               <p className="text-[15px] font-bold" style={{ color: p.ink }}>
                 Analytics
               </p>
-              <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
-                {podTitle} · 24-hour view
+              <p className="text-[12px] font-medium" style={{ color: p.muted }}>
+                {podTitle} · Six 4-hour blocks
               </p>
             </div>
 
             {/* Interactive Day Pager */}
             <div
-              className="flex w-full items-center justify-between rounded-[10px] px-1 py-0.5 text-[11px] font-semibold"
+              className="flex w-full items-center justify-between rounded-[10px] px-0.5 text-[12px] font-semibold"
               style={{ backgroundColor: p.surface, border: `1px solid ${p.border}`, color: p.ink }}
             >
               <button
@@ -964,18 +965,20 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 aria-label="Previous day"
                 disabled={sampleDayIdx === 0}
                 onClick={() => setSampleDayIdx((d) => Math.max(0, d - 1) as 0 | 1 | 2)}
-                className="grid size-8 place-items-center rounded-[7px] transition-opacity hover:opacity-80 disabled:opacity-30"
+                className="grid size-11 place-items-center rounded-[8px] transition-opacity hover:opacity-80 disabled:opacity-30"
                 style={{ color: p.ink }}
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
-              <span aria-live="polite">{sampleDay.label}</span>
+              <span aria-live="polite" className="text-center">
+                {sampleDay.label}
+              </span>
               <button
                 type="button"
                 aria-label="Next day"
                 disabled={sampleDayIdx === 2}
                 onClick={() => setSampleDayIdx((d) => Math.min(2, d + 1) as 0 | 1 | 2)}
-                className="grid size-8 place-items-center rounded-[7px] transition-opacity hover:opacity-80 disabled:opacity-30"
+                className="grid size-11 place-items-center rounded-[8px] transition-opacity hover:opacity-80 disabled:opacity-30"
                 style={{ color: p.ink }}
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
@@ -992,7 +995,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     type="button"
                     aria-pressed={active}
                     onClick={() => setAnalyticsTab(tab)}
-                    className="min-h-[32px] rounded-[8px] px-2 text-[11px] font-bold transition-colors"
+                    className="min-h-[44px] rounded-[8px] px-2 text-[12px] font-bold transition-colors"
                     style={{
                       backgroundColor: active ? p.accentPill : p.surface,
                       color: active ? p.accentPillText : p.ink,
@@ -1017,7 +1020,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       Mold Risk Grade
                     </span>
                     <span
-                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-bold"
                       style={{
                         backgroundColor: podPowerOn ? riskBadgeBg : p.tint,
                         color: podPowerOn ? riskColor : p.muted,
@@ -1033,7 +1036,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   </div>
 
                   <div
-                    className="mt-2 grid gap-1 text-center text-[10.5px] font-semibold"
+                    className="mt-2 grid gap-1 text-center text-[12px] font-semibold"
                     style={{ gridTemplateColumns: '50fr 25fr 25fr' }}
                   >
                     <span style={{ color: telemetry.riskBand === 'Safe' && podPowerOn ? p.safe : p.muted }}>
@@ -1064,7 +1067,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       />
                     )}
                   </div>
-                  <p className="mt-0.5 text-[10.5px]" style={{ color: p.muted }}>
+                  <p className="mt-0.5 text-[12px]" style={{ color: p.muted }}>
                     {podPowerOn ? (
                       <>
                         Current index: <strong style={{ color: p.ink }}>{telemetry.riskIndex}/100</strong> for {roomName}.
@@ -1080,8 +1083,8 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   className="rounded-[13px] p-2.5"
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
-                  <p className="text-[11.5px] font-bold" style={{ color: p.ink }}>
-                    Hourly risk index (0 to 100)
+                  <p className="text-[12px] font-bold" style={{ color: p.ink }}>
+                    4-hour risk index (0 to 100)
                   </p>
                   <div className="mt-2 flex h-[72px] items-end justify-between gap-2 px-1">
                     {hourlyBars.map((val, idx) => (
@@ -1101,7 +1104,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                             }}
                           />
                         </div>
-                        <span className="text-[10.5px] font-medium whitespace-nowrap" style={{ color: p.muted }}>
+                        <span className="text-[12px] font-medium whitespace-nowrap" style={{ color: p.muted }}>
                           {HOURS_LABELS[idx]}
                         </span>
                       </div>
@@ -1115,7 +1118,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     className="rounded-[11px] p-2.5"
                     style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                   >
-                    <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Highest risk
                     </p>
                     <p className="v2-tabular mt-0.5 text-[15px] font-bold" style={{ color: p.ink }}>
@@ -1126,7 +1129,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     className="rounded-[11px] p-2.5"
                     style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                   >
-                    <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Dew spread
                     </p>
                     <p className="v2-tabular mt-0.5 text-[15px] font-bold" style={{ color: p.ink }}>
@@ -1149,30 +1152,32 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   className="relative h-5 w-full overflow-hidden rounded-[6px]"
                   style={{ backgroundColor: dark ? '#223548' : '#E5EFF4' }}
                 >
-                  {podPowerOn && (
+                  {isActDrying && (
                     <>
                       <div className="absolute top-0 bottom-0 left-[18%] w-[16%] rounded-[3px] bg-[#1D4ED8]" />
-                      <div
-                        className="absolute top-0 bottom-0 left-[54%] rounded-[3px] bg-[#1D4ED8]"
-                        style={{ width: telemetry.riskBand === 'Act' ? '34%' : '18%' }}
-                      />
+                      <div className="absolute top-0 bottom-0 left-[54%] w-[34%] rounded-[3px] bg-[#1D4ED8]" />
                     </>
                   )}
                 </div>
-                <div className="flex justify-between text-[10.5px]" style={{ color: p.muted }}>
+                {!isActDrying && (
+                  <p className="text-[12px]" style={{ color: p.muted }}>
+                    {podPowerOn ? 'No active drying while in Standby or Watch.' : 'Pod powered off.'}
+                  </p>
+                )}
+                <div className="flex justify-between text-[12px]" style={{ color: p.muted }}>
                   <span>12a</span>
                   <span>12p</span>
                   <span>11p</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
-                    <p className="text-[10.5px]" style={{ color: p.muted }}>Auto runtime</p>
+                    <p className="text-[12px]" style={{ color: p.muted }}>Auto runtime</p>
                     <p className="v2-tabular mt-0.5 text-[16px] font-bold" style={{ color: p.ink }}>
                       {podPowerOn ? `${runtimeH.toFixed(1)} h` : '0.0 h'}
                     </p>
                   </div>
                   <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
-                    <p className="text-[10.5px]" style={{ color: p.muted }}>Current state</p>
+                    <p className="text-[12px]" style={{ color: p.muted }}>Current state</p>
                     <p className="mt-0.5 text-[12.5px] font-bold" style={{ color: modeColor }}>
                       {modeLabel}
                     </p>
@@ -1206,7 +1211,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     }}
                   />
                 </div>
-                <p className="text-[11.5px] leading-relaxed" style={{ color: p.muted }}>
+                <p className="text-[12px] leading-relaxed" style={{ color: p.muted }}>
                   {tankEmptied
                     ? 'Tank marked emptied. Collection resumes when drying runs.'
                     : 'Level sensor alerts you before the removable bottom reservoir fills.'}
@@ -1214,7 +1219,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 <button
                   type="button"
                   onClick={() => setTankEmptied((v) => !v)}
-                  className="min-h-[40px] w-full rounded-[10px] text-[12px] font-bold transition-colors"
+                  className="min-h-[44px] w-full rounded-[10px] text-[12px] font-bold transition-colors"
                   style={{ backgroundColor: p.accentPill, color: p.accentPillText }}
                 >
                   {tankEmptied ? 'Restore sample level' : 'Mark tank emptied'}
@@ -1238,18 +1243,18 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     <p className="text-[13px] font-bold" style={{ color: p.ink }}>
                       Standby duty cycle
                     </p>
-                    <p className="text-[11px]" style={{ color: p.muted }}>
+                    <p className="text-[12px]" style={{ color: p.muted }}>
                       Runs only when dampness persists
                     </p>
                   </div>
                 </div>
-                <p className="text-[11.5px] leading-relaxed" style={{ color: p.muted }}>
+                <p className="text-[12px] leading-relaxed" style={{ color: p.muted }}>
                   {podPowerOn
                     ? 'Instead of running on brief humidity spikes, MoldGuard stays in monitoring mode until sustained risk warrants drying.'
                     : 'Pod is powered off. No monitoring or drying is active.'}
                 </p>
                 <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
-                  <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                  <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                     Current state
                   </p>
                   <p className="mt-0.5 text-[14px] font-bold" style={{ color: modeColor }}>
@@ -1279,7 +1284,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     type="button"
                     aria-pressed={active}
                     onClick={() => setAlertsView(opt.id)}
-                    className="min-h-[36px] rounded-[9px] text-[11.5px] font-bold transition-colors"
+                    className="min-h-[44px] rounded-[9px] text-[12px] font-bold transition-colors"
                     style={{
                       backgroundColor: active ? p.accentPill : 'transparent',
                       color: active ? p.accentPillText : p.muted,
@@ -1306,7 +1311,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 <p className="mt-2 text-[15.5px] font-bold" style={{ color: p.ink }}>
                   Mold Risk Alerts
                 </p>
-                <p className="mt-0.5 text-[11px]" style={{ color: p.muted }}>
+                <p className="mt-0.5 text-[12px]" style={{ color: p.muted }}>
                   Preferences for {podTitle}
                 </p>
 
@@ -1325,20 +1330,24 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       aria-checked={buzzerOn}
                       aria-label="Pod Buzzer alert"
                       onClick={() => setBuzzerOn((v) => !v)}
-                      className="relative flex h-[28px] w-[48px] shrink-0 items-center rounded-full px-1 transition-colors"
-                      style={{ backgroundColor: buzzerOn ? p.switchOn : p.switchOff }}
+                      className="relative flex min-h-[44px] w-[50px] shrink-0 items-center rounded-full px-0.5"
                     >
                       <span
                         aria-hidden="true"
-                        className="size-[20px] rounded-full bg-white shadow-sm transition-transform"
-                        style={{ transform: buzzerOn ? 'translateX(20px)' : 'translateX(0px)' }}
-                      />
+                        className="flex h-[28px] w-[48px] items-center rounded-full px-1 transition-colors"
+                        style={{ backgroundColor: buzzerOn ? p.switchOn : p.switchOff }}
+                      >
+                        <span
+                          className="size-[20px] rounded-full bg-white shadow-sm transition-transform"
+                          style={{ transform: buzzerOn ? 'translateX(20px)' : 'translateX(0px)' }}
+                        />
+                      </span>
                     </button>
                   </div>
 
                   {/* Risk Alert Band Selector */}
                   <div className="py-2.5" style={{ borderColor: p.border }}>
-                    <span className="block text-[11.5px] font-semibold" style={{ color: p.ink }}>
+                    <span className="block text-[12px] font-semibold" style={{ color: p.ink }}>
                       Risk Alert Band
                     </span>
                     <div
@@ -1356,7 +1365,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                             type="button"
                             aria-pressed={isOn}
                             onClick={() => setAlertBand(opt.id)}
-                            className="min-h-[30px] rounded-[7px] text-[10.5px] font-bold transition-colors"
+                            className="min-h-[44px] rounded-[7px] text-[12px] font-bold transition-colors"
                             style={{
                               backgroundColor: isOn ? p.accentPill : 'transparent',
                               color: isOn ? p.accentPillText : p.muted,
@@ -1380,19 +1389,23 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       aria-checked={tankAlertOn}
                       aria-label="Water Tank Full alert"
                       onClick={() => setTankAlertOn((v) => !v)}
-                      className="relative flex h-[28px] w-[48px] shrink-0 items-center rounded-full px-1 transition-colors"
-                      style={{ backgroundColor: tankAlertOn ? p.switchOn : p.switchOff }}
+                      className="relative flex min-h-[44px] w-[50px] shrink-0 items-center rounded-full px-0.5"
                     >
                       <span
                         aria-hidden="true"
-                        className="size-[20px] rounded-full bg-white shadow-sm transition-transform"
-                        style={{ transform: tankAlertOn ? 'translateX(20px)' : 'translateX(0px)' }}
-                      />
+                        className="flex h-[28px] w-[48px] items-center rounded-full px-1 transition-colors"
+                        style={{ backgroundColor: tankAlertOn ? p.switchOn : p.switchOff }}
+                      >
+                        <span
+                          className="size-[20px] rounded-full bg-white shadow-sm transition-transform"
+                          style={{ transform: tankAlertOn ? 'translateX(20px)' : 'translateX(0px)' }}
+                        />
+                      </span>
                     </button>
                   </div>
                 </div>
 
-                <p className="mt-3 text-[11px] leading-snug" aria-live="polite" style={{ color: p.muted }}>
+                <p className="mt-3 text-[12px] leading-snug" aria-live="polite" style={{ color: p.muted }}>
                   {activeAlertCount > 0
                     ? `${activeAlertCount} active ${activeAlertCount === 1 ? 'alert' : 'alerts'} with these settings.`
                     : 'No alerts triggered under current settings.'}{' '}
@@ -1413,7 +1426,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    <p className="text-[12px] font-medium" style={{ color: p.muted }}>
                       {podTitle}
                     </p>
                     <p className="text-[13px] font-bold" style={{ color: p.ink }}>
@@ -1444,13 +1457,13 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                         <p className="text-[12.5px] font-bold" style={{ color: p.ink }}>
                           {telemetry.riskBand === 'Act' ? 'Act: sustained damp risk' : 'Watch: elevated humidity'}
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-snug" style={{ color: p.muted }}>
+                        <p className="mt-0.5 text-[12px] leading-snug" style={{ color: p.muted }}>
                           {telemetry.riskIndex}/100 ({telemetry.rh}% RH, {telemetry.tempC.toFixed(1)}°C). Buzzer {buzzerOn ? 'enabled' : 'muted'}.
                         </p>
                         <button
                           type="button"
                           onClick={() => onSelectScreen('detail')}
-                          className="mt-2 rounded-[9px] px-3 py-1.5 text-[11px] font-bold transition-opacity hover:opacity-90"
+                          className="mt-2 inline-flex min-h-[44px] items-center rounded-[9px] px-3.5 text-[12px] font-bold transition-opacity hover:opacity-90"
                           style={{
                             backgroundColor: dark ? '#FDE68A' : '#123052',
                             color: dark ? '#1D2E40' : '#FFFFFF',
@@ -1473,7 +1486,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                       <p className="text-[12.5px] font-bold" style={{ color: p.ink }}>
                         Tank at {tankLevelPct}%
                       </p>
-                      <p className="mt-0.5 text-[11px]" style={{ color: p.muted }}>
+                      <p className="mt-0.5 text-[12px]" style={{ color: p.muted }}>
                         Empty the bottom reservoir soon.
                       </p>
                     </div>
@@ -1493,7 +1506,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                     <p className="text-[12.5px] font-bold" style={{ color: p.ink }}>
                       {podPowerOn ? 'Readings updated' : 'Monitoring paused'}
                     </p>
-                    <p className="mt-0.5 text-[11px]" style={{ color: p.muted }}>
+                    <p className="mt-0.5 text-[12px]" style={{ color: p.muted }}>
                       {podPowerOn
                         ? `${telemetry.tempC.toFixed(1)}°C · ${telemetry.rh}% RH · ${telemetry.riskIndex}/100 ${telemetry.riskBand}.`
                         : 'Turn the pod on from Home or Pod to resume readings.'}
@@ -1530,7 +1543,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
               }}
             >
               <Icon className="size-[19px]" strokeWidth={selected ? 2.2 : 1.8} aria-hidden="true" />
-              <span className={`text-[10.5px] leading-none ${selected ? 'font-bold' : 'font-medium'}`}>
+              <span className={`text-[12px] leading-none ${selected ? 'font-bold' : 'font-medium'}`}>
                 {label}
               </span>
             </button>

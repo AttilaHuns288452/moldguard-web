@@ -71,7 +71,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
           </motion.div>
 
           {/* Mobile stacked comparison cards */}
-          <div className="mt-8 space-y-3 md:hidden" aria-label="MoldGuard comparison cards">
+          <div role="group" className="mt-8 space-y-3 md:hidden" aria-label="MoldGuard comparison cards">
             {COMPARISON.rows.map((row) => (
               <article
                 key={row.option}
@@ -299,6 +299,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   <div
                     role="status"
                     aria-live="polite"
+                    aria-atomic="true"
                     className="mt-3 flex items-start gap-2.5"
                   >
                     <VerdictIcon

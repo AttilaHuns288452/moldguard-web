@@ -43,7 +43,7 @@ const SCREENS: {
       'Compare water level beside the 0 to 100 risk index, check Wi-Fi status, and slide or tap to toggle power.',
     points: [
       'Side-by-side Water Level and Mold Risk vertical gauges',
-      'Wi-Fi online status and quick jump to alert preferences',
+      'Simulated Wi-Fi status and quick jump to alert preferences',
       'Drag, tap, or keyboard-accessible power control',
     ],
   },
@@ -56,7 +56,7 @@ const SCREENS: {
       'Page across sample days and switch between Mold Risk, Dehumidifier, Water Tank, and Power Saved.',
     points: [
       'Proportional Safe / Watch / Act Risk Grade bar',
-      'Hourly risk index bars, peak reading, and dew spread',
+      '4-hour risk index bars, peak reading, and dew spread',
       'Drying timeline, tank reset control, and duty cycle state',
     ],
   },
@@ -161,34 +161,41 @@ export default function AppShowcase({ telemetry, theme }: Props) {
               })}
             </div>
 
-            {/* Active screen description panel */}
-            <div
-              id={`v2-app-panel-${current.id}`}
-              role="tabpanel"
-              aria-labelledby={`v2-app-tab-${current.id}`}
-              className="mt-7 min-h-[164px]"
-            >
-              <h3 className="text-[22px] leading-[1.2] font-[650] text-[var(--v2-ink)] sm:text-[24px]">
-                {current.headline}
-              </h3>
-              <p className="mt-2.5 max-w-[50ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
-                {current.summary}
-              </p>
-              <ul className="mt-5 space-y-2.5">
-                {current.points.map((pt) => (
-                  <li
-                    key={pt}
-                    className="flex items-start gap-2.5 text-[14px] leading-snug text-[var(--v2-ink-2)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[var(--v2-accent)]"
-                    />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Active screen description panel (inactive panels remain mounted as hidden for valid aria-controls) */}
+            {SCREENS.map((s) => {
+              const isSelected = s.id === current.id
+              return (
+                <div
+                  key={s.id}
+                  id={`v2-app-panel-${s.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`v2-app-tab-${s.id}`}
+                  hidden={!isSelected}
+                  className="mt-7 min-h-[164px]"
+                >
+                  <h3 className="text-[22px] leading-[1.2] font-[650] text-[var(--v2-ink)] sm:text-[24px]">
+                    {s.headline}
+                  </h3>
+                  <p className="mt-2.5 max-w-[50ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
+                    {s.summary}
+                  </p>
+                  <ul className="mt-5 space-y-2.5">
+                    {s.points.map((pt) => (
+                      <li
+                        key={pt}
+                        className="flex items-start gap-2.5 text-[14px] leading-snug text-[var(--v2-ink-2)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[var(--v2-accent)]"
+                        />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
           </div>
 
           {/* Right column: clean restrained phone frame */}
@@ -204,7 +211,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
               </div>
             </div>
             <p className="v2-tabular mt-4 text-center text-[12px] text-[var(--v2-ink-3)]">
-              Interactive preview synced with Risk Lab ({telemetry.rh}% RH · {telemetry.tempC}°C · {telemetry.riskIndex}/100 {telemetry.riskBand})
+              Risk Lab readings mirrored ({telemetry.rh}% RH · {telemetry.tempC}°C · {telemetry.riskIndex}/100 {telemetry.riskBand}); history, tank, and alerts are sample data.
             </p>
           </div>
         </div>

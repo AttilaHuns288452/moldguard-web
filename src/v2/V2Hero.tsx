@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, Minus, Play, Plus, RotateCcw, Wind } from 'lucide-react'
+import { ArrowRight, Minus, Pause, Play, Plus, RotateCcw, Wind } from 'lucide-react'
 import { HERO, OFFER, type Band } from '../content'
 import { MODEL_SIZE } from '../components/parts'
 import { useReducedMotion } from '../lib/motion'
@@ -52,6 +52,7 @@ export default function V2Hero({
   const handleReset = () => {
     setHeroMode('tour')
     setShowFlow(false)
+    setHeroSpin(false)
     setZoom(1)
     setResetKey((k) => k + 1)
   }
@@ -67,7 +68,7 @@ export default function V2Hero({
     {
       label: 'Built-in tank',
       value: '1 L removable tank',
-      sub: 'Fill-level monitored',
+      sub: 'Documented fill-level alert',
       target: 'v2-hardware',
     },
     {
@@ -164,7 +165,12 @@ export default function V2Hero({
                   riskBand={riskBand}
                   onZoomChange={setZoom}
                   onModeShortcut={(m) => {
-                    setHeroMode(m === 'explode' ? 'cutaway' : m)
+                    if (m === 'tour') {
+                      setHeroMode('tour')
+                      setShowFlow(false)
+                      return
+                    }
+                    setHeroMode('cutaway')
                     if (m === 'explode') setHeroSpin(false)
                   }}
                   onToggleFlow={() => {
@@ -233,6 +239,27 @@ export default function V2Hero({
                       <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
                       <span>Airflow</span>
                     </button>
+
+                    {!reducedMotion && (
+                      <button
+                        type="button"
+                        aria-pressed={heroSpin}
+                        aria-label={heroSpin ? 'Pause 3D rotation' : 'Resume 3D rotation'}
+                        onClick={() => setHeroSpin((v) => !v)}
+                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                          heroSpin
+                            ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
+                            : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
+                        }`}
+                      >
+                        {heroSpin ? (
+                          <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                        ) : (
+                          <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                        )}
+                        <span>{heroSpin ? 'Pause' : 'Rotate'}</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1">

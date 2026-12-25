@@ -112,8 +112,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
       Boolean(
         vid &&
           (typeof vid.requestFullscreen === 'function' ||
-            typeof vid.webkitEnterFullscreen === 'function' ||
-            document.fullscreenEnabled),
+            typeof vid.webkitEnterFullscreen === 'function'),
       ),
     )
   }, [retryKey])
@@ -236,7 +235,10 @@ export default function ProductFilm({ onInspectHardware }: Props) {
 
         {/* Clean dark cinema player frame */}
         <div
-          className="v2-dark mt-8 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[#0c1d34] shadow-[var(--v2-elev)]"
+          tabIndex={0}
+          role="region"
+          aria-label="Product film player. Space or K to play or pause, Left or Right arrows to seek."
+          className="v2-dark mt-8 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[#0c1d34] shadow-[var(--v2-elev)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
           onKeyDown={handleStageKeyDown}
         >
           <div className="relative aspect-[16/9] w-full bg-[#081425]">
@@ -328,7 +330,7 @@ export default function ProductFilm({ onInspectHardware }: Props) {
 
           {/* Chapter Narration + Direct 3D Handoff */}
           <div className="flex flex-col gap-3 border-t border-[#eaf2fc]/14 bg-[#0f2440] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="min-w-0">
+            <div className="min-w-0" aria-live="polite" aria-atomic="true">
               <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
                 {activeChapterObj.stamp} · {activeChapterObj.label}
               </p>

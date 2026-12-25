@@ -37,7 +37,7 @@ function Portrait({
     <div className="v2-portrait-frame aspect-[4/5] w-full">
       <img
         src={member.photo}
-        alt={member.name}
+        alt=""
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         loading="lazy"
@@ -65,8 +65,10 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const [offlineNote, setOfflineNote] = useState(false)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [selectedId, setSelectedId] = useState<string>(TEAM[0].id)
+  const [focusErrorSeq, setFocusErrorSeq] = useState(0)
   const memberBtnRefs = useRef<(HTMLButtonElement | null)[]>([])
   const sentHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const focusNameAfterResetRef = useRef(false)
 
   useEffect(() => {
     if (resetSeq === 0) return
@@ -78,6 +80,9 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   useEffect(() => {
     if (state === 'sent') {
       sentHeadingRef.current?.focus()
+    } else if (state === 'idle' && focusNameAfterResetRef.current) {
+      focusNameAfterResetRef.current = false
+      document.getElementById('v2-name')?.focus()
     }
   }, [state])
 
@@ -102,6 +107,12 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const aboutErr = about.trim().length < 6 ? 'Share a short note or question.' : ''
   const valid = !nameErr && !emailErr && !aboutErr
 
+  // Focus the first invalid field AFTER render so aria-describedby points at the live error node
+  useEffect(() => {
+    if (focusErrorSeq === 0) return
+    document.getElementById(nameErr ? 'v2-name' : emailErr ? 'v2-email' : 'v2-about')?.focus()
+  }, [focusErrorSeq, nameErr, emailErr, aboutErr])
+
   const hasRole = role !== ROLES[0]
   const mailto =
     `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard feedback: ${name || 'website'}`)}` +
@@ -122,7 +133,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
     setTouched(true)
     setOfflineNote(false)
     if (!valid) {
-      document.getElementById(nameErr ? 'v2-name' : emailErr ? 'v2-email' : 'v2-about')?.focus()
+      setFocusErrorSeq((n) => n + 1)
       return
     }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -131,12 +142,15 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
       return
     }
     setState('sending')
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 15000)
     try {
       const aboutPayload =
         ENTRY.role || !hasRole ? about.trim() : `I am a: ${role}\n\n${about.trim()}`
       await fetch(FORM_ACTION, {
         method: 'POST',
         mode: 'no-cors',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           ...(ENTRY.name ? { [ENTRY.name]: name.trim() } : {}),
@@ -152,6 +166,8 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
       setState('sent')
     } catch {
       setState('error')
+    } finally {
+      window.clearTimeout(timer)
     }
   }
 
@@ -334,6 +350,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   <button
                     type="button"
                     onClick={() => {
+                      focusNameAfterResetRef.current = true
                       onAboutChange('')
                       setTouched(false)
                       setCopyStatus('idle')
@@ -344,6 +361,9 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     Send another note
                   </button>
                 </div>
+                <span className="sr-only" aria-live="polite">
+                  {copyStatus === 'copied' ? 'Message copied to clipboard.' : ''}
+                </span>
                 {copyStatus === 'failed' && (
                   <p role="alert" className="mt-3 text-[13px] text-[var(--v2-act)]">
                     Clipboard access is blocked. Use the Email backup button above instead.
@@ -540,29 +560,36 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
           </h3>
 
           <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
-            <div
-              id={`v2-team-panel-${activeMember.id}`}
-              role="tabpanel"
-              aria-labelledby={`v2-team-tab-${activeMember.id}`}
-              className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
-            >
-              <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
-                <Portrait member={activeMember} active={true} size="spotlight" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
-                    {activeMember.name}
-                  </h4>
-                  <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
-                    {activeMember.role}
-                  </span>
+            {TEAM.map((member) => {
+              const isSelected = member.id === activeMember.id
+              return (
+                <div
+                  key={member.id}
+                  id={`v2-team-panel-${member.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`v2-team-tab-${member.id}`}
+                  hidden={!isSelected}
+                  className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+                >
+                  <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
+                    <Portrait member={member} active={true} size="spotlight" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                        {member.name}
+                      </h4>
+                      <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
+                        {member.role}
+                      </span>
+                    </div>
+                    <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
+                      {member.bio}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
-                  {activeMember.bio}
-                </p>
-              </div>
-            </div>
+              )
+            })}
           </div>
 
           <div

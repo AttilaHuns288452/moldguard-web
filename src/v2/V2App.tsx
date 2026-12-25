@@ -30,6 +30,7 @@ export type V2LiveTelemetry = {
   dehumidifierState: string
   tankStatus: string
   presetLabel: string
+  roomName: string
 }
 
 const DEFAULT_SIM = simulateRoomRisk(55, 28, 2, 'Bedroom')
@@ -44,6 +45,7 @@ const DEFAULT_TELEMETRY: V2LiveTelemetry = {
   dehumidifierState: DEFAULT_SIM.dehumidifier,
   tankStatus: DEFAULT_SIM.tankStatus,
   presetLabel: 'Bedroom',
+  roomName: 'Bedroom',
 }
 
 const THEME_STORAGE_KEY = 'mg-v2-theme'
@@ -201,8 +203,8 @@ export default function V2App() {
     jumpTo('v2-feedback-form')
     window.setTimeout(() => {
       const box = document.getElementById('v2-about') as HTMLTextAreaElement | null
-      box?.focus()
-    }, 450)
+      box?.focus({ preventScroll: true })
+    }, 500)
   }
 
   return (
