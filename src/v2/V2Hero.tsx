@@ -229,6 +229,20 @@ export default function V2Hero({
               onFallback={() => setFallback(true)}
             />
 
+            {/* Subtle top-edge ambient glow synced to live Risk Lab band */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 transition-all duration-500"
+              style={{
+                background:
+                  riskBand === 'Act'
+                    ? 'radial-gradient(60% 34% at 50% 0%, rgba(239, 68, 68, 0.12) 0%, transparent 72%)'
+                    : riskBand === 'Watch'
+                      ? 'radial-gradient(60% 34% at 50% 0%, rgba(245, 158, 11, 0.1) 0%, transparent 72%)'
+                      : 'radial-gradient(60% 34% at 50% 0%, rgba(45, 212, 191, 0.06) 0%, transparent 72%)',
+              }}
+            />
+
             {!fallback && !showFlow && (
               <div
                 aria-hidden="true"

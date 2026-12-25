@@ -302,6 +302,24 @@ export default function AppShowcase({ telemetry, theme }: Props) {
             ) : (
               <div key="phone" className="relative z-10 flex flex-col items-center">
                 <div className="v2-phone-stage">
+                  {/* Decorative machined side hardware buttons + top earpiece slit */}
+                  <span aria-hidden="true" className="v2-phone-earpiece" />
+                  <span
+                    aria-hidden="true"
+                    className="v2-phone-bezel-btn -left-[3px] top-[98px] h-[26px] rounded-l-[2px]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="v2-phone-bezel-btn -left-[3px] top-[140px] h-[46px] rounded-l-[2px]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="v2-phone-bezel-btn -left-[3px] top-[196px] h-[46px] rounded-l-[2px]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="v2-phone-bezel-btn -right-[3px] top-[156px] h-[64px] rounded-r-[2px]"
+                  />
                   <div className="v2-phone-screen">
                     <V2PhonePreview
                       screen={active}

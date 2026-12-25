@@ -405,28 +405,66 @@
   position: relative;
   width: min(100%, 336px);
   height: 676px;
-  border-radius: 42px;
-  background: linear-gradient(165deg, #214a78 0%, #0f2747 100%);
-  padding: 11px;
+  border-radius: 44px;
+  background: linear-gradient(155deg, #275485 0%, #112948 48%, #0b1c33 100%);
+  padding: 12px;
   box-shadow:
-    0 30px 60px -24px rgba(12, 26, 46, 0.42),
-    inset 0 1px 0 rgba(234, 242, 252, 0.24);
+    0 34px 66px -22px rgba(12, 26, 46, 0.46),
+    0 10px 24px -10px rgba(12, 26, 46, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 2px rgba(5, 12, 24, 0.48);
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-stage {
-  background: linear-gradient(165deg, #28568a 0%, #10243f 100%);
+  background: linear-gradient(155deg, #32649a 0%, #163052 50%, #0d1f37 100%);
   box-shadow:
-    0 34px 68px -22px rgba(2, 6, 15, 0.78),
-    inset 0 1px 0 rgba(234, 242, 252, 0.28);
+    0 38px 74px -20px rgba(2, 6, 15, 0.84),
+    0 0 0 1px rgba(216, 232, 249, 0.18),
+    inset 0 1px 1px rgba(234, 242, 252, 0.38),
+    inset 0 -1px 2px rgba(3, 8, 18, 0.62);
+}
+
+.mg-v2 .v2-phone-bezel-btn {
+  position: absolute;
+  width: 3px;
+  background: linear-gradient(180deg, #3b6a9d 0%, #163252 100%);
+  box-shadow: 0 1px 2px rgba(5, 12, 24, 0.42);
+  pointer-events: none;
+}
+
+.mg-v2 .v2-phone-earpiece {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(5, 12, 24, 0.56);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 20;
 }
 
 .mg-v2 .v2-phone-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 31px;
+  border-radius: 32px;
   overflow: hidden;
   background: #edf4f9;
+  box-shadow: inset 0 0 0 1px rgba(12, 26, 46, 0.24);
+}
+
+.mg-v2 .v2-phone-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 28%);
+  z-index: 30;
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-screen {

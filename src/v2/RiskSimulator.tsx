@@ -452,8 +452,27 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             </div>
 
             {/* Right 6 cols: Live Risk Dial + 48h Trajectory + 4-Metric Telemetry Strip */}
-            <div className="flex flex-col justify-between border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
-              <div>
+            <div className="relative flex flex-col justify-between overflow-hidden border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-6 lg:col-span-6 lg:border-t-0 lg:p-8">
+              {/* Reactive damp-vs-dry atmosphere glow tied to live risk band */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 transition-all duration-500"
+                style={{
+                  background:
+                    result.band === 'Act'
+                      ? isDark
+                        ? 'radial-gradient(68% 48% at 50% 18%, rgba(248, 113, 113, 0.11) 0%, transparent 72%)'
+                        : 'radial-gradient(68% 48% at 50% 18%, rgba(185, 41, 39, 0.08) 0%, transparent 72%)'
+                      : result.band === 'Watch'
+                        ? isDark
+                          ? 'radial-gradient(68% 48% at 50% 18%, rgba(251, 191, 36, 0.09) 0%, transparent 72%)'
+                          : 'radial-gradient(68% 48% at 50% 18%, rgba(217, 119, 6, 0.07) 0%, transparent 72%)'
+                        : isDark
+                          ? 'radial-gradient(68% 48% at 50% 18%, rgba(94, 234, 212, 0.07) 0%, transparent 72%)'
+                          : 'radial-gradient(68% 48% at 50% 18%, rgba(21, 106, 99, 0.06) 0%, transparent 72%)',
+                }}
+              />
+              <div className="relative z-10">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">
                     {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room reading'}
@@ -468,10 +487,18 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </div>
 
                 {/* Precision Radial Index Readout with Spring-Physics Arc & Rolling Counter */}
-                <div className="mt-4 flex flex-col items-center">
+                <div className="relative mt-4 flex flex-col items-center">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-1/2 h-[140px] w-[220px] -translate-x-1/2 rounded-full blur-2xl transition-colors duration-500"
+                    style={{
+                      backgroundColor: activeColor,
+                      opacity: isDark ? 0.16 : 0.11,
+                    }}
+                  />
                   <svg
                     viewBox="0 0 240 136"
-                    className="h-auto w-[228px] max-w-full"
+                    className="relative z-10 h-auto w-[228px] max-w-full"
                     aria-hidden="true"
                   >
                     <path

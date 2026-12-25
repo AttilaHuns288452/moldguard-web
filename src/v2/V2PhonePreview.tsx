@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   AlertTriangle,
   BarChart3,
@@ -42,6 +42,153 @@ const NAV_TABS: { id: PhoneScreenId; label: string; Icon: typeof Home }[] = [
   { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
   { id: 'alerts', label: 'Alerts', Icon: Bell },
 ]
+
+/** True horizontal drag-to-slide power control (supports drag, tap, and keyboard). */
+function SlidePowerControl({
+  powerOn,
+  onToggle,
+  dark,
+  ink,
+  border,
+}: {
+  powerOn: boolean
+  onToggle: () => void
+  dark: boolean
+  ink: string
+  border: string
+}) {
+  const TRACK_W = 196
+  const PAD = 4
+  const KNOB = 36
+  const MAX_TRAVEL = TRACK_W - PAD * 2 - KNOB
+
+  const restX = powerOn ? MAX_TRAVEL : 0
+  const [dragX, setDragX] = useState<number | null>(null)
+  const draggingRef = useRef(false)
+  const startClientXRef = useRef(0)
+  const startOffsetRef = useRef(0)
+  const movedRef = useRef(false)
+
+  const currentX = dragX ?? restX
+  const progress = powerOn ? 1 - currentX / MAX_TRAVEL : currentX / MAX_TRAVEL
+  const isDragging = dragX !== null
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    draggingRef.current = true
+    movedRef.current = false
+    startClientXRef.current = e.clientX
+    startOffsetRef.current = restX
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    setDragX(restX)
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!draggingRef.current) return
+    const delta = e.clientX - startClientXRef.current
+    if (Math.abs(delta) >= 6) movedRef.current = true
+    const next = Math.max(0, Math.min(MAX_TRAVEL, startOffsetRef.current + delta))
+    setDragX(next)
+  }
+
+  const finishPointer = (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
+    if (!draggingRef.current) return
+    draggingRef.current = false
+    try {
+      e.currentTarget.releasePointerCapture?.(e.pointerId)
+    } catch {
+      // pointer already released
+    }
+    const finalX = dragX ?? restX
+    const wasTap = !movedRef.current
+    setDragX(null)
+    if (cancelled) return
+    if (wasTap) {
+      onToggle()
+      return
+    }
+    if (powerOn && finalX < MAX_TRAVEL * 0.45) {
+      onToggle()
+    } else if (!powerOn && finalX > MAX_TRAVEL * 0.55) {
+      onToggle()
+    }
+  }
+
+  const sweepBg = powerOn
+    ? dark
+      ? 'rgba(248, 113, 113, 0.24)'
+      : 'rgba(185, 41, 39, 0.14)'
+    : dark
+      ? 'rgba(94, 234, 212, 0.22)'
+      : 'rgba(21, 106, 99, 0.16)'
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={powerOn}
+      aria-label={powerOn ? 'Turn off pod' : 'Turn on pod'}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(e) => finishPointer(e, false)}
+      onPointerCancel={(e) => finishPointer(e, true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onToggle()
+        }
+      }}
+      className="relative z-10 flex h-[44px] w-[196px] shrink-0 cursor-grab items-center overflow-hidden rounded-full backdrop-blur-md active:cursor-grabbing"
+      style={{
+        backgroundColor: dark ? 'rgba(17, 29, 42, 0.84)' : 'rgba(255, 255, 255, 0.88)',
+        border: `1px solid ${border}`,
+        touchAction: 'none',
+      }}
+    >
+      {/* Progressive sweep fill behind knob while sliding */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 transition-opacity duration-150"
+        style={{
+          left: powerOn ? `${currentX + PAD}px` : '0px',
+          right: powerOn ? '0px' : `${TRACK_W - currentX - KNOB - PAD}px`,
+          backgroundColor: sweepBg,
+          opacity: isDragging ? Math.max(0.25, progress) : 0,
+        }}
+      />
+
+      {/* Directional prompt text */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none relative z-10 w-full text-[11px] font-bold tracking-[0.06em] ${
+          powerOn ? 'pr-[42px] pl-3 text-center' : 'pr-3 pl-[42px] text-center'
+        }`}
+        style={{
+          color: ink,
+          opacity: isDragging ? Math.max(0.16, 1 - progress * 1.15) : 0.9,
+          transition: isDragging ? 'none' : 'opacity 180ms ease',
+        }}
+      >
+        {powerOn ? '‹ ‹ ‹ SLIDE OFF' : 'SLIDE ON › › ›'}
+      </span>
+
+      {/* Draggable power knob */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[3px] left-[4px] z-20 grid size-[36px] place-items-center rounded-full shadow-md"
+        style={{
+          backgroundColor: powerOn ? '#FFFFFF' : '#156A63',
+          color: powerOn ? '#1D2E40' : '#FFFFFF',
+          transform: `translateX(${currentX}px) scale(${isDragging ? 1.05 : 1})`,
+          transition: isDragging
+            ? 'none'
+            : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease',
+        }}
+      >
+        <Power className="size-4" strokeWidth={2.2} />
+      </span>
+    </button>
+  )
+}
 
 function roomDisplayName(presetLabel: string): string {
   const clean = presetLabel.trim()
@@ -772,44 +919,15 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   size="stage"
                 />
               </div>
-              <button
-                type="button"
-                aria-pressed={podPowerOn}
-                onClick={() => setPodPowerOn((v) => !v)}
-                className="relative z-10 flex h-[44px] w-[188px] items-center justify-between rounded-full px-1.5 backdrop-blur-md transition-all active:scale-[0.98]"
-                style={{
-                  backgroundColor: dark ? 'rgba(17, 29, 42, 0.8)' : 'rgba(255, 255, 255, 0.86)',
-                  border: `1px solid ${p.border}`,
-                }}
-              >
-                {podPowerOn ? (
-                  <>
-                    <span className="pl-3.5 text-[11.5px] font-bold tracking-[0.06em]" style={{ color: p.ink }}>
-                      &rsaquo; &rsaquo; &rsaquo; OFF
-                    </span>
-                    <span
-                      className="grid size-[34px] place-items-center rounded-full bg-white shadow-sm"
-                      style={{ color: '#1D2E40' }}
-                    >
-                      <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span
-                      className="grid size-[34px] place-items-center rounded-full text-white shadow-sm"
-                      style={{ backgroundColor: '#156A63' }}
-                    >
-                      <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                    <span className="pr-3.5 text-[11.5px] font-bold tracking-[0.06em]" style={{ color: p.ink }}>
-                      TURN ON &lsaquo; &lsaquo;
-                    </span>
-                  </>
-                )}
-              </button>
+              <SlidePowerControl
+                powerOn={podPowerOn}
+                onToggle={() => setPodPowerOn((v) => !v)}
+                dark={dark}
+                ink={p.ink}
+                border={p.border}
+              />
               <span className="relative z-10 mt-1 text-[10px] font-semibold" style={{ color: p.muted }}>
-                {podPowerOn ? 'Tap to switch off (preview)' : 'Tap to resume monitoring (preview)'}
+                {podPowerOn ? 'Slide or tap to switch off (preview)' : 'Slide or tap to resume monitoring (preview)'}
               </span>
             </div>
           </div>
