@@ -65,7 +65,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const [offlineNote, setOfflineNote] = useState(false)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [selectedId, setSelectedId] = useState<string>(TEAM[0].id)
-  const [focusErrorSeq, setFocusErrorSeq] = useState(0)
+  const [focusErrorTarget, setFocusErrorTarget] = useState<{ id: string; seq: number } | null>(null)
   const memberBtnRefs = useRef<(HTMLButtonElement | null)[]>([])
   const sentHeadingRef = useRef<HTMLHeadingElement | null>(null)
   const focusNameAfterResetRef = useRef(false)
@@ -107,11 +107,11 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const aboutErr = about.trim().length < 6 ? 'Share a short note or question.' : ''
   const valid = !nameErr && !emailErr && !aboutErr
 
-  // Focus the first invalid field AFTER render so aria-describedby points at the live error node
+  // Focus the first invalid field ONCE per failed submit attempt (never while typing!)
   useEffect(() => {
-    if (focusErrorSeq === 0) return
-    document.getElementById(nameErr ? 'v2-name' : emailErr ? 'v2-email' : 'v2-about')?.focus()
-  }, [focusErrorSeq, nameErr, emailErr, aboutErr])
+    if (!focusErrorTarget) return
+    document.getElementById(focusErrorTarget.id)?.focus()
+  }, [focusErrorTarget])
 
   const hasRole = role !== ROLES[0]
   const mailto =
@@ -133,7 +133,8 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
     setTouched(true)
     setOfflineNote(false)
     if (!valid) {
-      setFocusErrorSeq((n) => n + 1)
+      const firstId = nameErr ? 'v2-name' : emailErr ? 'v2-email' : 'v2-about'
+      setFocusErrorTarget((prev) => ({ id: firstId, seq: (prev?.seq ?? 0) + 1 }))
       return
     }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {

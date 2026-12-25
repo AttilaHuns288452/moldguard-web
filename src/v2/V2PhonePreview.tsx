@@ -660,7 +660,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   <button
                     type="button"
                     onClick={() => onSelectScreen('detail')}
-                    className="group text-left focus-visible:underline"
+                    className="group min-h-[44px] text-left focus-visible:underline"
                   >
                     <span className="block truncate text-[14.5px] font-bold" style={{ color: p.ink }}>
                       {podTitle}
@@ -1070,7 +1070,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   <p className="mt-0.5 text-[12px]" style={{ color: p.muted }}>
                     {podPowerOn ? (
                       <>
-                        Current index: <strong style={{ color: p.ink }}>{telemetry.riskIndex}/100</strong> for {roomName}.
+                        Current index: <strong style={{ color: p.ink }}>{telemetry.riskIndex}/100</strong> for {roomName === 'Your room' ? 'your room' : roomName}.
                       </>
                     ) : (
                       'Pod powered off. Monitoring paused.'
