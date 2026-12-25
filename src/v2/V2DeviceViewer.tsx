@@ -10,9 +10,11 @@ import {
   type RefObject,
 } from 'react'
 import { MODEL_SIZE, type PartId } from '../components/parts'
+import type { Band } from '../content'
 import type {
   V2Backdrop,
   V2CameraPreset,
+  V2Finish,
   V2OrbitNudge,
   V2StoryPose,
   V2ViewerMode,
@@ -70,11 +72,13 @@ type Props = {
   mode: V2ViewerMode
   cameraPreset?: V2CameraPreset
   storyPose?: V2StoryPose | null
+  finish?: V2Finish
   backdrop?: V2Backdrop
   showFlow?: boolean
   autoSpin: boolean
   zoom?: number
   explodeAmount?: number
+  riskBand?: Band
   onZoomChange?: (next: number) => void
   onModeShortcut?: (mode: V2ViewerMode) => void
   onToggleFlow?: () => void
@@ -94,11 +98,13 @@ export default function V2DeviceViewer({
   mode,
   cameraPreset = 'hero',
   storyPose = null,
+  finish = 'arctic',
   backdrop = 'studio',
   showFlow = false,
   autoSpin,
   zoom: controlledZoom,
   explodeAmount,
+  riskBand = 'Safe',
   onZoomChange,
   onModeShortcut,
   onToggleFlow,
@@ -431,10 +437,10 @@ export default function V2DeviceViewer({
   const isDaylight = backdrop === 'daylight'
 
   return (
-    <div data-device-canvas className="relative h-full w-full overflow-hidden">
+    <div className="relative h-full w-full overflow-hidden">
       <img
         src="/moldguard-teaser-poster.jpg"
-        alt="MoldGuard prototype unit with white housing and front status display"
+        alt="MoldGuard hardware unit"
         referrerPolicy="no-referrer"
         decoding="async"
         data-print-still
@@ -480,6 +486,7 @@ export default function V2DeviceViewer({
                 mode={mode}
                 cameraPreset={cameraPreset}
                 storyPose={storyPose}
+                finish={finish}
                 backdrop={backdrop}
                 showFlow={showFlow}
                 autoSpin={autoSpin && !hovering && !isSoftwareGl}
@@ -491,6 +498,7 @@ export default function V2DeviceViewer({
                 }}
                 zoom={zoom}
                 explodeAmount={explodeAmount}
+                riskBand={riskBand}
                 onLoaded={handleLoaded}
                 onHoverHotspot={handleHover}
                 onContextLost={handleError}
@@ -504,18 +512,16 @@ export default function V2DeviceViewer({
           </SceneBoundary>
         ) : null}
 
-        {/* Crisp hardware specification readout anchored top-left */}
+        {/* Quiet unboxed hardware specification readout anchored top-left */}
         {!failed && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 rounded-[8px] px-2.5 py-1.5 font-mono text-[12px] leading-snug v2-tabular ${
-              isDaylight
-                ? 'bg-[#f6faff]/92 text-[#15385e]'
-                : 'bg-[#0e223d]/88 text-[#eaf2fc]'
+            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular ${
+              isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
             }`}
           >
             <span>
-              Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
+              {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
             </span>
             <span className={isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'}>
               1 L removable tank
@@ -536,14 +542,14 @@ export default function V2DeviceViewer({
                 className="size-2 rounded-full"
                 style={{ backgroundColor: isDaylight ? '#1d4ed8' : '#60a5fa' }}
               />
-              Illustrative airflow
+              Airflow
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="size-2 rounded-full"
                 style={{ backgroundColor: isDaylight ? '#177069' : '#5eead4' }}
               />
-              Illustrative drain
+              Condensate
             </span>
           </div>
         )}

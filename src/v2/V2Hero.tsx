@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, Minus, Play, Plus, RotateCcw, Wind } from 'lucide-react'
+import {
+  ArrowRight,
+  Layers,
+  Minus,
+  Play,
+  Plus,
+  RotateCcw,
+  Wind,
+} from 'lucide-react'
 import { HERO, OFFER, type Band } from '../content'
 import { MODEL_SIZE } from '../components/parts'
-import { useReducedMotion } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
 import V2DeviceViewer from './V2DeviceViewer'
-import type { V2Backdrop, V2ViewerMode } from './V2DeviceScene'
+import type { V2Backdrop, V2Finish, V2ViewerMode } from './V2DeviceScene'
 import type { V2Theme } from './V2App'
 
 type Props = {
@@ -14,7 +22,6 @@ type Props = {
   riskIndex: number
   onJumpFeedback: () => void
   onOpenFilm: () => void
-  onOpenHardware3D: () => void
   onJumpSection: (id: string) => void
 }
 
@@ -22,6 +29,12 @@ const MODE_OPTIONS: { id: V2ViewerMode; label: string }[] = [
   { id: 'tour', label: 'Assembled' },
   { id: 'cutaway', label: 'Cutaway' },
   { id: 'explode', label: 'Exploded' },
+]
+
+const FINISH_SWATCHES: { id: V2Finish; label: string; swatch: string }[] = [
+  { id: 'arctic', label: 'Arctic finish', swatch: '#d8e3f0' },
+  { id: 'slate', label: 'Slate finish', swatch: '#2d4766' },
+  { id: 'glacier', label: 'Glacier finish', swatch: '#9ec4ea' },
 ]
 
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -34,19 +47,18 @@ export default function V2Hero({
   riskIndex,
   onJumpFeedback,
   onOpenFilm,
-  onOpenHardware3D,
   onJumpSection,
 }: Props) {
-  const reducedMotion = useReducedMotion()
   const [heroMode, setHeroMode] = useState<V2ViewerMode>('tour')
+  const [finish, setFinish] = useState<V2Finish>('arctic')
   const [showFlow, setShowFlow] = useState(false)
   const [zoom, setZoom] = useState(1)
-  const [heroSpin, setHeroSpin] = useState(true)
+  const [heroSpin, setHeroSpin] = useState(() => !prefersReducedMotion())
   const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
 
-  const effectiveHeroSpin = heroSpin && !reducedMotion
   const backdrop: V2Backdrop = theme === 'dark' ? 'studio' : 'daylight'
+  const activeFinish = FINISH_SWATCHES.find((s) => s.id === finish) ?? FINISH_SWATCHES[0]
   const bandDotColor =
     riskBand === 'Act'
       ? 'var(--v2-act)'
@@ -63,28 +75,28 @@ export default function V2Hero({
 
   const specs = [
     {
-      label: 'Sample risk score',
+      label: 'Live risk index',
       value: `${riskIndex} / 100 · ${riskBand}`,
-      sub: 'From Risk Simulator below',
+      sub: 'Synced with Risk Lab below',
       target: 'v2-simulator',
       dot: bandDotColor,
     },
     {
-      label: 'Water tank',
+      label: 'Extraction reservoir',
       value: '1 L removable tank',
-      sub: 'Monitored for fill level',
+      sub: 'Level-monitored bottom tray',
       target: 'v2-hardware',
     },
     {
-      label: 'Approx. size',
+      label: 'Approx. footprint',
       value: `${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm`,
-      sub: 'Source 3D model; final may vary',
+      sub: '12 modular serviceable parts',
       target: 'v2-hardware',
     },
     {
-      label: 'One-time price',
+      label: 'Outright ownership',
       value: `${OFFER.price} once`,
-      sub: 'No subscription · feedback site',
+      sub: 'Hardware & app · no subscription',
       target: 'v2-own',
     },
   ]
@@ -94,10 +106,11 @@ export default function V2Hero({
       id="v2-top"
       className="relative bg-[var(--v2-bg-hero)] text-[var(--v2-ink)] transition-colors duration-200"
     >
-      <div className="v2-shell pt-5 pb-4 lg:pt-6 lg:pb-5">
-        <div className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="v2-shell pt-6 pb-5 lg:pt-8 lg:pb-6">
+        {/* Asymmetric Monumental Editorial Header (zero eyebrow kicker) */}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div className="lg:col-span-7">
-            <h1 className="font-display text-[clamp(2.35rem,4.1vw,3.95rem)] leading-[0.98] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
+            <h1 className="font-display text-[clamp(2.85rem,5.5vw,5rem)] leading-[0.95] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: '100%', opacity: 0 }}
@@ -107,7 +120,7 @@ export default function V2Hero({
                 >
                   {HERO.titleLines[0]}
                 </motion.span>
-              </span>{' '}
+              </span>
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   initial={{ y: '100%', opacity: 0 }}
@@ -151,16 +164,16 @@ export default function V2Hero({
                 className="group inline-flex min-h-[46px] items-center gap-2 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-4 py-2.5 text-[14px] font-medium text-[var(--v2-ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--v2-ink)]"
               >
                 <Play className="size-3.5 fill-current" strokeWidth={2} aria-hidden="true" />
-                <span>Watch 20-second video</span>
+                <span>Watch 20s film</span>
               </button>
             </div>
 
             <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-[var(--v2-ink-3)]">
-              <span>{OFFER.price} one-time · App included · No payment is taken on this site.</span>
+              <span>{OFFER.price} one-time · App included · No subscription</span>
               <button
                 type="button"
                 onClick={() => onJumpSection('v2-fit-check')}
-                className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--v2-accent)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[var(--v2-accent)] underline-offset-4 hover:underline"
               >
                 Check room fit
                 <ArrowRight className="size-3" strokeWidth={2.2} aria-hidden="true" />
@@ -169,28 +182,34 @@ export default function V2Hero({
           </motion.div>
         </div>
 
-        {/* Full-Width 3D Hardware Stage (single white prototype housing) */}
+        {/* Full-Width Monumental Architectural 3D Hardware Stage */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.56, delay: 0.16, ease: EASE }}
-          className="mt-4 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev)] lg:mt-5"
+          className="mt-5 overflow-hidden rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev)] lg:mt-6"
         >
           <div
-            className={`relative w-full overflow-hidden ${
+            className={`v2-corner-mark relative w-full overflow-hidden ${
               backdrop === 'daylight'
                 ? 'v2-studio-daylight text-[#123052]'
                 : 'v2-studio-stage text-[#d8e8ff]'
-            } ${fallback ? 'aspect-[16/9]' : 'h-[310px] sm:h-[340px] lg:h-[346px]'}`}
+            } ${
+              fallback
+                ? 'aspect-[16/9]'
+                : 'h-[340px] sm:h-[400px] lg:h-[416px]'
+            }`}
           >
             <V2DeviceViewer
               active={null}
               onSelect={() => {}}
               mode={heroMode}
               cameraPreset="hero"
+              finish={finish}
               backdrop={backdrop}
               showFlow={showFlow}
               zoom={zoom}
+              riskBand={riskBand}
               onZoomChange={setZoom}
               onModeShortcut={(m) => {
                 setHeroMode(m)
@@ -204,14 +223,65 @@ export default function V2Hero({
                 })
               }}
               onRequestReset={handleReset}
-              autoSpin={effectiveHeroSpin}
+              autoSpin={heroSpin}
               resetKey={resetKey}
               hotspots={false}
               onFallback={() => setFallback(true)}
             />
+
+            {!fallback && !showFlow && (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-4 right-4 z-10 rounded-[8px] px-2.5 py-1 font-mono text-[12px] font-medium ${
+                  backdrop === 'daylight'
+                    ? 'bg-white/80 text-[#123052]'
+                    : 'bg-[#0f2747]/75 text-[#d8e8ff]'
+                }`}
+              >
+                {activeFinish.label}
+              </div>
+            )}
+
+            {!fallback && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (heroMode === 'tour') {
+                      setHeroMode('cutaway')
+                      setShowFlow(true)
+                    } else {
+                      setHeroMode('tour')
+                      setShowFlow(false)
+                    }
+                  }}
+                  className={`absolute bottom-4 left-4 z-20 inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                    backdrop === 'daylight'
+                      ? 'border-[#b4cae2] bg-white/95 text-[#123052] hover:border-[#123052]'
+                      : 'border-[#eaf2fc]/24 bg-[#0f2747]/92 text-[#eaf2fc] hover:border-white hover:text-white'
+                  }`}
+                >
+                  <Layers className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  <span>{heroMode === 'tour' ? 'Peek inside' : 'Assembled view'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onJumpSection('v2-hardware')}
+                  className={`absolute right-4 bottom-4 z-20 inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                    backdrop === 'daylight'
+                      ? 'border-[#b4cae2] bg-white/95 text-[#123052] hover:border-[#123052]'
+                      : 'border-[#eaf2fc]/24 bg-[#0f2747]/92 text-[#eaf2fc] hover:border-white hover:text-white'
+                  }`}
+                >
+                  <span>Inspect all 12 parts</span>
+                  <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </div>
 
-          {/* Single-Row Control Dock */}
+          {/* Single-Row Full-Width Architectural Control Dock */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--v2-line)] bg-[var(--v2-surface)] px-3.5 py-2.5 sm:px-5">
             {!fallback ? (
               <>
@@ -272,15 +342,32 @@ export default function V2Hero({
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={onOpenHardware3D}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-3.5 text-[12.5px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)]"
-                  >
-                    <span>Inspect all 12 parts</span>
-                    <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div role="group" aria-label="Enclosure finish" className="inline-flex items-center">
+                    {FINISH_SWATCHES.map((sw) => {
+                      const isOn = finish === sw.id
+                      return (
+                        <button
+                          key={sw.id}
+                          type="button"
+                          onClick={() => setFinish(sw.id)}
+                          aria-label={sw.label}
+                          aria-pressed={isOn}
+                          title={sw.label}
+                          className="grid size-[44px] place-items-center transition-transform hover:scale-105"
+                        >
+                          <span
+                            className={`block size-5 rounded-[6px] border ${
+                              isOn
+                                ? 'border-[var(--v2-ink)] ring-2 ring-[var(--v2-accent)]'
+                                : 'border-[var(--v2-line-hi)]'
+                            }`}
+                            style={{ backgroundColor: sw.swatch }}
+                          />
+                        </button>
+                      )
+                    })}
+                  </div>
 
                   <div
                     role="group"
@@ -320,16 +407,16 @@ export default function V2Hero({
               </>
             ) : (
               <span className="text-[12.5px] text-[var(--v2-ink-2)]">
-                Static preview shown because 3D graphics are unavailable in this browser. Dimensions and details appear below.
+                Static hardware preview · WebGL unavailable on this browser
               </span>
             )}
           </div>
         </motion.div>
 
-        {/* Semantic 4-Column Spec Navigation List */}
-        <ul className="mt-4 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-5">
+        {/* Interactive 4-Column Architectural Spec Ledger */}
+        <div className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-8">
           {specs.map((item, idx) => (
-            <li
+            <div
               key={item.label}
               className={`${idx > 0 ? 'sm:border-l sm:border-[var(--v2-line)] sm:pl-6' : ''} ${
                 idx % 2 === 1 ? 'border-l border-[var(--v2-line)] pl-4 sm:pl-6' : 'pr-4'
@@ -338,7 +425,7 @@ export default function V2Hero({
               <button
                 type="button"
                 onClick={() => onJumpSection(item.target)}
-                className="group w-full py-3.5 text-left transition-colors hover:text-[var(--v2-accent)]"
+                className="group w-full py-4 text-left transition-colors hover:text-[var(--v2-accent)]"
               >
                 <span className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--v2-ink-3)]">
                   {item.dot && (
@@ -353,13 +440,11 @@ export default function V2Hero({
                 <span className="mt-1 block font-display text-[17px] leading-tight font-[650] text-[var(--v2-ink)] transition-colors group-hover:text-[var(--v2-accent)] v2-tabular">
                   {item.value}
                 </span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--v2-ink-2)]">
-                  {item.sub}
-                </span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--v2-ink-2)]">{item.sub}</span>
               </button>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )

@@ -1,512 +1,1338 @@
 import { useState } from 'react'
 import {
-  Activity,
+  AlertTriangle,
   BarChart3,
+  Bell,
+  Box,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Droplets,
   Home,
+  Minus,
+  Plus,
   Power,
-  SlidersHorizontal,
-  Thermometer,
+  ShieldCheck,
+  Star,
+  Sun,
+  Wifi,
+  Zap,
 } from 'lucide-react'
-import type { Band } from '../content'
-import { bandForScore } from './riskModel'
-import type { V2LiveTelemetry } from './V2App'
+import type { V2LiveTelemetry, V2Theme } from './V2App'
 
-export type PhoneScreenId = 'home' | 'detail' | 'control' | 'analytics'
+export type PhoneScreenId = 'home' | 'detail' | 'analytics' | 'alerts'
+
+type AnalyticsTab = 'Mold Risk' | 'Dehumidifier' | 'Water Tank' | 'Power Saved'
+type AlertsView = 'sheet' | 'feed'
 
 type Props = {
   screen: PhoneScreenId
+  onSelectScreen: (s: PhoneScreenId) => void
   telemetry: V2LiveTelemetry
-  onNavigateScreen: (screen: PhoneScreenId) => void
+  theme: V2Theme
 }
 
-function bandColor(band: Band): string {
-  if (band === 'Act') return 'var(--v2-act)'
-  if (band === 'Watch') return 'var(--v2-watch)'
-  return 'var(--v2-safe)'
+const ANALYTICS_TABS: AnalyticsTab[] = ['Mold Risk', 'Dehumidifier', 'Water Tank', 'Power Saved']
+
+const HOURS_LABELS = ['12 AM', '4 AM', '8 AM', '12 PM', '4 PM', '8 PM']
+
+const NAV_TABS: { id: PhoneScreenId; label: string; Icon: typeof Home }[] = [
+  { id: 'home', label: 'Home', Icon: Home },
+  { id: 'detail', label: 'Pod', Icon: Box },
+  { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
+  { id: 'alerts', label: 'Alerts', Icon: Bell },
+]
+
+function roomDisplayName(presetLabel: string): string {
+  const clean = presetLabel.trim()
+  if (!clean || clean.toLowerCase() === 'custom room') return 'Bedroom'
+  return clean
 }
 
-function bandHeadline(band: Band): string {
-  if (band === 'Act') return 'Action needed'
-  if (band === 'Watch') return 'Watch conditions'
-  return 'Conditions steady'
-}
-
-function bandSummary(band: Band): string {
-  if (band === 'Act') return 'Sustained dampness. Drying active.'
-  if (band === 'Watch') return 'Risk climbing. Monitoring closely.'
-  return 'Room sits in the safe range.'
-}
-
-function RingGauge({
-  value,
-  band,
-  size = 104,
-  stroke = 9,
+/** Transparent inline SVG render of the real MoldGuard pod (matches moldguard.glb). */
+function MoldGuardPodRender({
+  powerOn,
+  rh,
+  riskBand,
+  dark,
+  size = 'card',
 }: {
-  value: number
-  band: Band
-  size?: number
-  stroke?: number
+  powerOn: boolean
+  rh: number
+  riskBand: 'Safe' | 'Watch' | 'Act'
+  dark: boolean
+  size?: 'card' | 'stage'
 }) {
-  const r = (size - stroke) / 2
-  const c = 2 * Math.PI * r
-  const clamped = Math.max(0, Math.min(100, value))
-  const offset = c * (1 - clamped / 100)
-  const color = bandColor(band)
+  const isStage = size === 'stage'
+  const idPrefix = isStage ? 'mg-pod-stage' : 'mg-pod-card'
+  const ledColor = !powerOn
+    ? '#64748B'
+    : riskBand === 'Act'
+      ? '#EF4444'
+      : riskBand === 'Watch'
+        ? '#F59E0B'
+        : '#10B981'
 
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--v2-surface-strong)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={offset}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: 'stroke-dashoffset 280ms cubic-bezier(0.22,1,0.36,1), stroke 220ms ease' }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="v2-tabular font-display text-[22px] leading-none font-bold text-[var(--v2-ink)]">
-          {clamped}
-        </span>
-        <span className="mt-0.5 text-[12px] font-semibold" style={{ color }}>
-          {band}
-        </span>
-      </div>
-    </div>
+    <svg
+      viewBox="0 0 132 142"
+      className={`${
+        isStage ? 'h-[144px] w-[134px]' : 'h-[94px] w-[88px]'
+      } transition-all duration-300 ${powerOn ? 'opacity-100' : 'opacity-50 grayscale'}`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${idPrefix}-front`} x1="34" y1="12" x2="108" y2="128" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={dark ? '#E2ECF5' : '#FFFFFF'} />
+          <stop offset="58%" stopColor={dark ? '#B8CBE0' : '#E5EEF6'} />
+          <stop offset="100%" stopColor={dark ? '#8FA8C2' : '#CDDCEB'} />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-side`} x1="14" y1="20" x2="40" y2="126" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={dark ? '#8DA5BF' : '#C6D7E8'} />
+          <stop offset="100%" stopColor={dark ? '#5D7692' : '#A1B8CE'} />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-top`} x1="18" y1="8" x2="106" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={dark ? '#F1F6FA' : '#FFFFFF'} />
+          <stop offset="100%" stopColor={dark ? '#CBD9E8' : '#E8F1F8'} />
+        </linearGradient>
+      </defs>
+
+      {/* Soft contact shadow */}
+      <ellipse cx="68" cy="131" rx="44" ry="7" fill={dark ? 'rgba(2, 8, 18, 0.55)' : 'rgba(18, 48, 82, 0.16)'} />
+
+      {/* Rear exhaust wing stubs */}
+      <rect x="11" y="34" width="14" height="28" rx="3" fill={dark ? '#6E88A3' : '#BACCE0'} />
+      <rect x="11" y="74" width="14" height="30" rx="3" fill={dark ? '#5C7692' : '#A9BDD1'} />
+
+      {/* 3D Left Side Panel */}
+      <path
+        d="M22 22L40 16V124L22 118C19.5 117.1 18 114.8 18 112V28C18 25.1 19.6 22.8 22 22Z"
+        fill={`url(#${idPrefix}-side)`}
+      />
+      {/* Top edge face */}
+      <path
+        d="M22 22L40 16H104C108.4 16 112 19.6 112 24L96 28H34L22 22Z"
+        fill={`url(#${idPrefix}-top)`}
+      />
+
+      {/* Main Front Housing */}
+      <rect
+        x="38"
+        y="16"
+        width="74"
+        height="108"
+        rx="10"
+        fill={`url(#${idPrefix}-front)`}
+        stroke={dark ? 'rgba(255,255,255,0.28)' : 'rgba(18,48,82,0.14)'}
+        strokeWidth="1.2"
+      />
+
+      {/* Removable 1 L Bottom Tank Seam */}
+      <line
+        x1="39"
+        y1="86"
+        x2="111"
+        y2="86"
+        stroke={dark ? 'rgba(18,48,82,0.32)' : 'rgba(18,48,82,0.18)'}
+        strokeWidth="1.2"
+      />
+      {/* Tank recessed pull lip */}
+      <rect
+        x="63"
+        y="91"
+        width="24"
+        height="3.5"
+        rx="1.75"
+        fill={dark ? 'rgba(18,48,82,0.25)' : 'rgba(18,48,82,0.14)'}
+      />
+
+      {/* 16x2 Green LCD Bezel */}
+      <rect x="49" y="29" width="44" height="17" rx="3" fill="#1F2F3E" />
+      <rect
+        x="51.5"
+        y="31.5"
+        width="39"
+        height="12"
+        rx="1.5"
+        fill={powerOn ? '#7CB342' : '#4A5B56'}
+      />
+      {powerOn && isStage && (
+        <>
+          <text
+            x="53.5"
+            y="36.8"
+            fill="#142B10"
+            fontSize="4.6"
+            fontFamily="var(--font-mono)"
+            fontWeight="700"
+          >
+            {`RH:${rh}%`}
+          </text>
+          <text
+            x="53.5"
+            y="42"
+            fill="#142B10"
+            fontSize="4.2"
+            fontFamily="var(--font-mono)"
+            fontWeight="700"
+          >
+            {riskBand.toUpperCase()}
+          </text>
+        </>
+      )}
+      {powerOn && !isStage && (
+        <>
+          <rect x="54.5" y="34.5" width="21" height="2" rx="0.8" fill="#1F4019" opacity="0.72" />
+          <rect x="54.5" y="38.8" width="14" height="2" rx="0.8" fill="#1F4019" opacity="0.58" />
+        </>
+      )}
+
+      {/* 3 Status LEDs */}
+      <circle cx="99" cy="33" r="2.2" fill={ledColor} />
+      <circle cx="104.5" cy="33" r="1.6" fill={powerOn ? '#3B82F6' : '#64748B'} opacity="0.85" />
+      <circle cx="99" cy="39" r="1.6" fill={powerOn ? '#F59E0B' : '#64748B'} opacity="0.7" />
+
+      {/* Subtle intake louver */}
+      <rect x="52" y="54" width="46" height="2" rx="1" fill={dark ? '#7E98B3' : '#B7CAE0'} opacity="0.55" />
+      <rect x="52" y="59" width="46" height="2" rx="1" fill={dark ? '#7E98B3' : '#B7CAE0'} opacity="0.4" />
+    </svg>
   )
 }
 
-const NAV_ITEMS: { id: PhoneScreenId; label: string; Icon: typeof Home }[] = [
-  { id: 'home', label: 'Home', Icon: Home },
-  { id: 'detail', label: 'Detail', Icon: Activity },
-  { id: 'control', label: 'Control', Icon: SlidersHorizontal },
-  { id: 'analytics', label: 'History', Icon: BarChart3 },
-]
+export default function V2PhonePreview({ screen, onSelectScreen, telemetry, theme }: Props) {
+  const [podPowerOn, setPodPowerOn] = useState(true)
+  const [analyticsTab, setAnalyticsTab] = useState<AnalyticsTab>('Mold Risk')
+  const [alertsView, setAlertsView] = useState<AlertsView>('sheet')
+  const [buzzerOn, setBuzzerOn] = useState(true)
+  const [tankAlertOn, setTankAlertOn] = useState(true)
+  const [rhAlertThreshold, setRhAlertThreshold] = useState(60)
+  const [tankEmptied, setTankEmptied] = useState(false)
 
-// Frozen 6-day historical illustrative sample; only Day 7 ("Now") follows the Risk Simulator
-const HIST_RH = [52, 55, 62, 68, 63, 58]
-const HIST_RISK = [33, 38, 46, 56, 48, 41]
+  const dark = theme === 'dark'
 
-export default function V2PhonePreview({ screen, telemetry, onNavigateScreen }: Props) {
-  const [controlMode, setControlMode] = useState<'auto' | 'manual'>('auto')
-  const [manualOn, setManualOn] = useState(false)
+  // Exact tokens from moldguard-main/app/src/components/dashboard/theme.js
+  const p = dark
+    ? {
+        canvas: 'linear-gradient(180deg, #162536 0%, #111D2A 54%, #111D2A 100%)',
+        surface: '#1B2A39',
+        raised: '#223548',
+        tint: '#2A4257',
+        border: '#40576B',
+        ink: '#F1F6FA',
+        muted: '#B8C9D8',
+        accentPill: '#2A4257',
+        accentPillText: '#F1F6FA',
+        weatherBg: 'linear-gradient(180deg, #223548 0%, #1B2A39 100%)',
+        navBg: '#152332',
+        navBorder: '#40576B',
+        navActiveBg: '#2A4257',
+        navInactive: '#B8C9D8',
+        podCardBg: podPowerOn
+          ? 'linear-gradient(180deg, #223548 0%, #1B2A39 100%)'
+          : 'linear-gradient(180deg, #1B2632 0%, #18222D 100%)',
+        trackBg: '#223548',
+        switchOff: '#40576B',
+        switchOn: '#3B82F6',
+        safe: '#5EEAD4',
+        watch: '#FBBF24',
+        act: '#F87171',
+        drying: '#60A5FA',
+      }
+    : {
+        canvas: 'linear-gradient(180deg, #D8E7F3 0%, #EDF4F9 48%, #F8FBFD 100%)',
+        surface: '#FFFFFF',
+        raised: '#F2F7FB',
+        tint: '#E2EBF1',
+        border: '#D5E2EB',
+        ink: '#1D2E40',
+        muted: '#4A6074',
+        accentPill: '#243447',
+        accentPillText: '#FFFFFF',
+        weatherBg: 'linear-gradient(180deg, #EDF3F7 0%, #DCE7EE 100%)',
+        navBg: '#FCFDFE',
+        navBorder: '#D5E2EB',
+        navActiveBg: '#E2EBF1',
+        navInactive: '#4C6376',
+        podCardBg: podPowerOn
+          ? 'linear-gradient(180deg, #EBF3F9 0%, #D9E8F3 100%)'
+          : 'linear-gradient(180deg, #E5E7E9 0%, #D8DBDE 100%)',
+        trackBg: '#EDF2F5',
+        switchOff: '#B8C8D6',
+        switchOn: '#243447',
+        safe: '#156A63',
+        watch: '#965C00',
+        act: '#B92927',
+        drying: '#1D4ED8',
+      }
 
-  const color = bandColor(telemetry.riskBand)
-  const effectiveDehumidifier =
-    controlMode === 'manual'
-      ? manualOn
-        ? 'Manual drying'
-        : 'Paused manually'
-      : telemetry.dehumidifierState
-  const isDrying =
-    controlMode === 'manual' ? manualOn : telemetry.dehumidifierState === 'Active drying'
-  const effectiveStatusColor =
-    controlMode === 'manual'
-      ? manualOn
-        ? 'var(--v2-accent)'
-        : 'var(--v2-ink-2)'
-      : color
-  const hourUnit = telemetry.hours === 1 ? 'hr' : 'hrs'
+  const roomName = roomDisplayName(telemetry.presetLabel)
+  const podTitle = `${roomName} Pod`
 
-  const rhPoints = [...HIST_RH, telemetry.rh]
-  const riskPoints = [...HIST_RISK, telemetry.riskIndex]
-  const avgRh = Math.round(rhPoints.reduce((a, b) => a + b, 0) / rhPoints.length)
-  const peakRisk = Math.max(...riskPoints)
-  const peakBand = bandForScore(peakRisk)
+  // Smooth, stable tank level mapped deterministically from band (never jumps randomly)
+  const tankLevelPct = tankEmptied
+    ? 0
+    : telemetry.riskBand === 'Act'
+      ? 68
+      : telemetry.riskBand === 'Watch'
+        ? 54
+        : 42
 
-  const toPoly = (vals: number[]) =>
-    vals
-      .map((v, i) => {
-        const x = 30 + (i / 6) * 214
-        const y = 12 + (1 - v / 100) * 92
-        return `${x.toFixed(1)},${y.toFixed(1)}`
-      })
-      .join(' ')
+  const riskWord =
+    telemetry.riskBand === 'Act' ? 'High' : telemetry.riskBand === 'Watch' ? 'Medium' : 'Low'
+  const riskColor =
+    telemetry.riskBand === 'Act' ? p.act : telemetry.riskBand === 'Watch' ? p.watch : p.safe
+
+  const modeLabel = !podPowerOn
+    ? 'Off'
+    : telemetry.riskBand === 'Act'
+      ? 'Dehumidifying'
+      : telemetry.riskBand === 'Watch'
+        ? 'Monitoring'
+        : 'Standby'
+
+  const modeColor = !podPowerOn
+    ? p.muted
+    : telemetry.riskBand === 'Act'
+      ? p.drying
+      : telemetry.riskBand === 'Watch'
+        ? p.watch
+        : p.safe
+
+  const riskGaugeGradient =
+    telemetry.riskBand === 'Act'
+      ? 'linear-gradient(180deg, #FCA5A5 0%, #DC2626 100%)'
+      : telemetry.riskBand === 'Watch'
+        ? 'linear-gradient(180deg, #FDE047 0%, #D97706 100%)'
+        : 'linear-gradient(180deg, #5EEAD4 0%, #156A63 100%)'
+
+  // Deterministic 6-slot hourly bars scaled smoothly by current telemetry
+  const peak = Math.max(12, telemetry.riskIndex)
+  const hourFactor = Math.min(1, Math.max(0.35, telemetry.hours / 24))
+  const hourlyBars = [
+    Math.round(peak * (0.42 + 0.14 * hourFactor)),
+    Math.round(peak * (0.5 + 0.16 * hourFactor)),
+    Math.round(peak * (0.64 + 0.12 * hourFactor)),
+    peak,
+    Math.round(peak * (0.82 - 0.08 * (1 - hourFactor))),
+    Math.round(peak * (0.66 - 0.1 * (1 - hourFactor))),
+  ].map((v) => Math.max(8, Math.min(100, v)))
+
+  const pointerPct = Math.max(6, Math.min(94, telemetry.riskIndex))
+  const zoneLabel =
+    telemetry.riskBand === 'Act'
+      ? 'High Risk'
+      : telemetry.riskBand === 'Watch'
+        ? 'Moderate'
+        : 'Safe Zone'
+
+  const openAlertSheet = () => {
+    setAlertsView('sheet')
+    onSelectScreen('alerts')
+  }
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--v2-bg-hero)] text-[var(--v2-ink)]">
-      {/* Clean App Header (no fake 9:41 timestamp, Dynamic Island, or Wi-Fi bars) */}
-      <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[var(--v2-line)] bg-[var(--v2-card)] px-3.5">
-        <div className="min-w-0">
-          <p className="truncate font-display text-[15px] leading-tight font-bold text-[var(--v2-ink)]">
-            {telemetry.roomName}
-          </p>
-          <p className="text-[12px] leading-tight text-[var(--v2-ink-3)]">
-            Illustrative preview
-          </p>
-        </div>
-        <span
-          className="rounded-[7px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-2.5 py-0.5 text-[12px] font-semibold"
-          style={{ color }}
-        >
-          {telemetry.riskBand}
-        </span>
-      </div>
-
-      {/* Screen Content (12px+ readable typography, zero overflow clipping) */}
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto p-3">
+    <div
+      className="flex h-full w-full flex-col select-none"
+      style={{
+        background: p.canvas,
+        color: p.ink,
+        fontFamily: 'var(--font-sans)',
+      }}
+      data-phone-theme={theme}
+    >
+      {/* Scroll-safe Main Screen Body */}
+      <div className="flex-1 overflow-y-auto px-3.5 pt-3.5 pb-2.5">
         {screen === 'home' && (
-          <>
-            <div className="flex items-center justify-between gap-2 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="min-w-0 space-y-1">
-                <p className="text-[12px] font-medium text-[var(--v2-ink-3)]">Mold Risk Index</p>
-                <p className="font-display text-[15px] leading-tight font-bold text-[var(--v2-ink)]">
-                  {bandHeadline(telemetry.riskBand)}
-                </p>
-                <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                  {bandSummary(telemetry.riskBand)}
-                </p>
-              </div>
-              <div className="shrink-0">
-                <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={86} stroke={8} />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-                <div className="flex items-center justify-between text-[var(--v2-ink-3)]">
-                  <span className="text-[12px] font-medium">Humidity</span>
-                  <Droplets className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
-                </div>
-                <p className="v2-tabular mt-1.5 font-display text-[19px] leading-none font-bold text-[var(--v2-ink)]">
-                  {telemetry.rh}%
-                </p>
-              </div>
-
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-                <div className="flex items-center justify-between text-[var(--v2-ink-3)]">
-                  <span className="text-[12px] font-medium">Temp</span>
-                  <Thermometer className="size-3.5 text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
-                </div>
-                <p className="v2-tabular mt-1.5 font-display text-[19px] leading-none font-bold text-[var(--v2-ink)]">
-                  {telemetry.tempC}°C
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-1.5 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-[var(--v2-ink)]">Dehumidifier</span>
+          <div className="space-y-3">
+            {/* App Top Bar */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <span
-                  className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 text-[12px] font-semibold"
-                  style={{ color: effectiveStatusColor }}
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold text-white"
+                  style={{ backgroundColor: '#243447' }}
                 >
-                  {effectiveDehumidifier}
+                  M
+                </span>
+                <span className="truncate text-[15px] font-bold tracking-[-0.02em]" style={{ color: p.ink }}>
+                  Hi, MoldGuard!
                 </span>
               </div>
-              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                Duration: <span className="font-mono text-[var(--v2-ink)] v2-tabular">{telemetry.hours} {hourUnit}</span>
-                {' · '}
-                {controlMode === 'manual' ? 'Manual override' : 'Automatic mode'}
-              </p>
+              <button
+                type="button"
+                aria-label="Open alerts and notifications"
+                onClick={() => {
+                  setAlertsView('feed')
+                  onSelectScreen('alerts')
+                }}
+                className="relative grid size-9 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-80"
+                style={{ color: p.ink }}
+              >
+                <Bell className="size-[19px]" strokeWidth={2} aria-hidden="true" />
+                {telemetry.riskBand !== 'Safe' && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 size-2 rounded-full"
+                    style={{ backgroundColor: riskColor }}
+                  />
+                )}
+              </button>
             </div>
 
-            <div className="space-y-2 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-[var(--v2-ink)]">1 L water tank</span>
-                <span className="font-medium text-[var(--v2-safe)]">Monitored</span>
+            {/* Weather Context Card (modeled on home.js LinearGradient card) */}
+            <div
+              className="rounded-[18px] p-3.5"
+              style={{
+                background: p.weatherBg,
+                border: `1px solid ${p.border}`,
+              }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-medium" style={{ color: p.muted }}>
+                    Outdoor context
+                  </p>
+                  <div className="mt-0.5 flex items-baseline gap-0.5 leading-none">
+                    <span className="v2-tabular text-[34px] font-bold tracking-[-0.04em]" style={{ color: p.ink }}>
+                      28°
+                    </span>
+                    <span className="text-[16px] font-semibold" style={{ color: p.ink }}>
+                      C
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11.5px] font-medium" style={{ color: p.muted }}>
+                    Partly Sunny
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1.5">
+                  <Sun className="size-8 text-[#F59E0B]" strokeWidth={1.8} aria-hidden="true" />
+                  <span className="text-[11px] font-medium" style={{ color: p.muted }}>
+                    Feels like 31°
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <span
+                      className="v2-tabular rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white"
+                      style={{ backgroundColor: '#4A6074' }}
+                    >
+                      32°
+                    </span>
+                    <span
+                      className="v2-tabular rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white"
+                      style={{ backgroundColor: '#60778C' }}
+                    >
+                      23°
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
-                <div className="h-full w-1/4 rounded-full bg-[var(--v2-accent)]" />
+
+              <div className="mt-3 grid grid-cols-3 gap-1.5">
+                {[
+                  { label: 'Humidity', value: '65%' },
+                  { label: 'Rain', value: '2 mm' },
+                  { label: 'Wind', value: '12 km/h' },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-[12px] px-1.5 py-2 text-center"
+                    style={{
+                      backgroundColor: dark ? 'rgba(17, 29, 42, 0.55)' : 'rgba(255, 255, 255, 0.72)',
+                    }}
+                  >
+                    <p className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      {stat.label}
+                    </p>
+                    <p className="v2-tabular mt-0.5 text-[12px] font-bold" style={{ color: p.ink }}>
+                      {stat.value}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <p className="text-[12px] leading-snug text-[var(--v2-ink-3)]">
-                Sample level · alerts before full
-              </p>
             </div>
-          </>
+
+            {/* Single-Room Filter Row */}
+            <div className="flex items-center justify-between px-0.5 pt-0.5">
+              <div className="flex items-center gap-4">
+                <span
+                  className="border-b-2 pb-1 text-[13.5px] font-bold"
+                  style={{ color: p.ink, borderColor: p.ink }}
+                >
+                  My Room
+                </span>
+                <span className="pb-1 text-[12.5px] font-medium" style={{ color: p.muted }}>
+                  {roomName}
+                </span>
+              </div>
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                style={{
+                  backgroundColor: dark ? '#2A4257' : '#E2EBF1',
+                  color: podPowerOn ? p.safe : p.muted,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full"
+                  style={{ backgroundColor: podPowerOn ? p.safe : p.muted }}
+                />
+                {podPowerOn ? 'Online' : 'Off'}
+              </span>
+            </div>
+
+            {/* Real Single-Room Device Card (modeled on deviceCard.js) */}
+            <div
+              className="rounded-[18px] p-3.5 transition-all"
+              style={{
+                background: p.podCardBg,
+                border: `1px solid ${p.border}`,
+              }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectScreen('detail')}
+                    className="group text-left focus-visible:outline-none focus-visible:underline"
+                  >
+                    <div className="flex items-center gap-1">
+                      <Star className="size-3.5 shrink-0 fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
+                      <span className="truncate text-[14.5px] font-bold" style={{ color: p.ink }}>
+                        {podTitle}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] font-medium" style={{ color: p.muted }}>
+                      {roomName} · Single room
+                    </p>
+                  </button>
+
+                  {/* Real Power Toggle Switch */}
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={podPowerOn}
+                      aria-label={`Power ${podTitle}`}
+                      onClick={() => setPodPowerOn((v) => !v)}
+                      className="relative flex h-[28px] w-[52px] items-center rounded-full px-1 transition-colors"
+                      style={{ backgroundColor: podPowerOn ? p.switchOn : p.switchOff }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-[20px] rounded-full bg-white shadow-sm transition-transform"
+                        style={{ transform: podPowerOn ? 'translateX(24px)' : 'translateX(0px)' }}
+                      />
+                    </button>
+                    <span className="text-[11px] font-semibold" style={{ color: p.muted }}>
+                      {podPowerOn ? 'On' : 'Off'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Transparent MoldGuard Pod Render */}
+                <button
+                  type="button"
+                  onClick={() => onSelectScreen('detail')}
+                  aria-label={`Inspect ${podTitle} controls`}
+                  className="shrink-0 transition-transform hover:scale-[1.03]"
+                >
+                  <MoldGuardPodRender
+                    powerOn={podPowerOn}
+                    rh={telemetry.rh}
+                    riskBand={telemetry.riskBand}
+                    dark={dark}
+                    size="card"
+                  />
+                </button>
+              </div>
+
+              <p className="mt-2.5 text-[11.5px] font-medium" style={{ color: p.ink }}>
+                Current Mode:{' '}
+                <span className="font-bold" style={{ color: modeColor }}>
+                  {modeLabel}
+                </span>
+                {podPowerOn && (
+                  <span className="v2-tabular" style={{ color: p.muted }}>
+                    {' '}· {telemetry.tempC.toFixed(1)}°C
+                  </span>
+                )}
+              </p>
+
+              {/* 3 Compact Metric Mini-Tiles (modeled on deviceCard.js Metric row) */}
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                <div
+                  className="rounded-[10px] px-2 py-2"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      RH
+                    </span>
+                    <Droplets className="size-3" style={{ color: p.muted }} aria-hidden="true" />
+                  </div>
+                  <p className="v2-tabular mt-1 text-[12.5px] font-bold" style={{ color: p.ink }}>
+                    {podPowerOn ? `${telemetry.rh}%` : '--'}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-[10px] px-2 py-2"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      Spread
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: podPowerOn ? p.safe : p.muted }}
+                    />
+                  </div>
+                  <p className="v2-tabular mt-1 text-[12.5px] font-bold" style={{ color: p.ink }}>
+                    {podPowerOn ? `${telemetry.dewSpreadC.toFixed(1)}°C` : '--'}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-[10px] px-2 py-2"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      Risk
+                    </span>
+                    <AlertTriangle
+                      className="size-3"
+                      style={{ color: podPowerOn ? riskColor : p.muted }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p
+                    className="mt-1 text-[12.5px] font-bold"
+                    style={{ color: podPowerOn ? riskColor : p.muted }}
+                  >
+                    {podPowerOn ? riskWord : '--'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectScreen('detail')}
+              className="flex min-h-[38px] w-full items-center justify-between rounded-[12px] px-3 text-[12px] font-semibold transition-opacity hover:opacity-85"
+              style={{
+                backgroundColor: p.surface,
+                border: `1px solid ${p.border}`,
+                color: p.ink,
+              }}
+            >
+              <span>Open pod gauges &amp; power control</span>
+              <ChevronRight className="size-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
         )}
 
         {screen === 'detail' && (
-          <>
-            <div className="flex flex-col items-center rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-3.5 text-center">
-              <RingGauge value={telemetry.riskIndex} band={telemetry.riskBand} size={112} stroke={10} />
-              <p className="mt-2 font-display text-[15px] font-bold text-[var(--v2-ink)]">
-                {bandHeadline(telemetry.riskBand)}
+          <div className="flex h-full flex-col justify-between gap-1.5">
+            {/* Header */}
+            <div className="relative text-center">
+              <button
+                type="button"
+                aria-label="Back to Home screen"
+                onClick={() => onSelectScreen('home')}
+                className="absolute top-0 left-0 grid size-8 place-items-center rounded-full transition-opacity hover:opacity-75"
+                style={{ color: p.ink }}
+              >
+                <ChevronLeft className="size-5" strokeWidth={2.2} aria-hidden="true" />
+              </button>
+              <p className="text-[15px] font-bold" style={{ color: p.ink }}>
+                {podTitle}
               </p>
-              <p className="mt-0.5 text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                {bandSummary(telemetry.riskBand)}
+              <p className="text-[11px] font-medium" style={{ color: p.muted }}>
+                {roomName} · {podPowerOn ? modeLabel : 'Powered off'}
               </p>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Humidity</p>
-                <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
-                  {telemetry.rh}% RH
-                </p>
-              </div>
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Temp</p>
-                <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
-                  {telemetry.tempC}°C
-                </p>
-              </div>
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Dew point</p>
-                <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
-                  {telemetry.dewPointC.toFixed(1)}°C
-                </p>
-              </div>
-              <div className="rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2.5">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Spread</p>
-                <p className="v2-tabular mt-1 font-mono text-[15px] font-bold text-[var(--v2-ink)]">
-                  +{telemetry.dewSpreadC.toFixed(1)}°C
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-1 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-[var(--v2-ink)]">Exposure</span>
-                <span className="font-mono font-semibold text-[var(--v2-accent)] v2-tabular">
-                  {telemetry.hours} {hourUnit}
+              {/* Wi-Fi + Bell Action Buttons (modeled on deviceDetails.js) */}
+              <div className="mt-2 flex items-center justify-center gap-2">
+                <span
+                  aria-label="Wi-Fi signal strong"
+                  className="grid size-9 place-items-center rounded-[10px]"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}`, color: p.safe }}
+                >
+                  <Wifi className="size-[17px]" strokeWidth={2} aria-hidden="true" />
                 </span>
-              </div>
-              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                Duration separates short spikes from lingering dampness.
-              </p>
-            </div>
-          </>
-        )}
-
-        {screen === 'control' && (
-          <>
-            <div
-              role="group"
-              aria-label="Preview control mode"
-              className="grid grid-cols-2 gap-1 rounded-[11px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-1"
-            >
-              <button
-                type="button"
-                aria-pressed={controlMode === 'auto'}
-                onClick={() => setControlMode('auto')}
-                className={`min-h-[44px] rounded-[8px] text-[13px] font-semibold transition-colors ${
-                  controlMode === 'auto'
-                    ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                    : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
-                }`}
-              >
-                Automatic
-              </button>
-              <button
-                type="button"
-                aria-pressed={controlMode === 'manual'}
-                onClick={() => setControlMode('manual')}
-                className={`min-h-[44px] rounded-[8px] text-[13px] font-semibold transition-colors ${
-                  controlMode === 'manual'
-                    ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                    : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
-                }`}
-              >
-                Manual
-              </button>
-            </div>
-
-            <div className="space-y-3 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[var(--v2-ink)]">Dehumidifier</p>
-                  <p className="text-[12px] font-medium" style={{ color: effectiveStatusColor }}>
-                    {effectiveDehumidifier}
-                  </p>
-                </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setControlMode('manual')
-                    setManualOn((v) => !v)
-                  }}
-                  aria-pressed={isDrying}
-                  aria-label={isDrying ? 'Turn preview dehumidifier off' : 'Turn preview dehumidifier on'}
-                  className={`grid size-11 shrink-0 place-items-center rounded-[10px] border transition-colors ${
-                    isDrying
-                      ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
-                      : 'border-[var(--v2-line-hi)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)]'
-                  }`}
+                  aria-label="Set Mold Risk Alerts"
+                  onClick={openAlertSheet}
+                  className="grid size-9 place-items-center rounded-[10px] transition-opacity hover:opacity-80"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}`, color: p.ink }}
                 >
-                  <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                  <Bell className="size-[17px]" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
-              <p className="border-t border-[var(--v2-line)] pt-2.5 text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                {controlMode === 'auto'
-                  ? 'Automatic rule runs when risk stays high.'
-                  : 'Manual override active in this preview only.'}
-              </p>
             </div>
 
-            <div className="space-y-2 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-[var(--v2-ink)]">1 L water tank</span>
-                <span className="rounded-[6px] bg-[var(--v2-surface)] px-2 py-0.5 font-semibold text-[var(--v2-safe)]">
-                  Sample
+            {/* Dual Vertical Pill Gauges (Water Level + Mold Risk) */}
+            <div className="my-1 flex items-end justify-between px-3">
+              {/* Water Level Gauge */}
+              <div className="flex flex-col items-center gap-1">
+                <div
+                  className="relative flex h-[132px] w-[44px] items-end overflow-hidden rounded-[22px]"
+                  style={{ backgroundColor: p.trackBg, border: `1px solid ${p.border}` }}
+                >
+                  <div
+                    className="flex w-full items-end justify-center rounded-[22px] pb-1.5 transition-all duration-300"
+                    style={{
+                      height: podPowerOn ? `${Math.max(24, tankLevelPct)}%` : '14%',
+                      background: podPowerOn
+                        ? 'linear-gradient(180deg, #85E3FF 0%, #13B9E7 100%)'
+                        : dark
+                          ? '#33485C'
+                          : '#CBD6DF',
+                    }}
+                  >
+                    <span className="v2-tabular text-[10.5px] font-bold text-[#102438]">
+                      {podPowerOn ? `${tankLevelPct}%` : '--'}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold" style={{ color: p.ink }}>
+                  Water Level
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--v2-surface-strong)]">
-                <div className="h-full w-1/4 rounded-full bg-[var(--v2-accent)]" />
+
+              {/* Center Live Telemetry Strip */}
+              <div className="pb-5 text-center">
+                <p className="v2-tabular text-[21px] font-bold leading-none" style={{ color: p.ink }}>
+                  {podPowerOn ? `${telemetry.tempC.toFixed(1)}°C` : '--'}
+                </p>
+                <p className="v2-tabular mt-1 text-[11px] font-semibold" style={{ color: p.muted }}>
+                  {podPowerOn ? `${telemetry.rh}% RH` : 'Standby'}
+                </p>
+                <p className="mt-0.5 text-[10.5px] font-medium" style={{ color: p.muted }}>
+                  {podPowerOn ? `${tankLevelPct}% tank` : 'Off'}
+                </p>
+                <p className="mt-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold" style={{ color: modeColor, backgroundColor: p.tint }}>
+                  {modeLabel}
+                </p>
               </div>
-              <p className="text-[12px] leading-snug text-[var(--v2-ink-3)]">
-                Alerts before the removable tank is full.
-              </p>
+
+              {/* Mold Risk Gauge */}
+              <div className="flex flex-col items-center gap-1">
+                <div
+                  className="relative flex h-[132px] w-[44px] items-end overflow-hidden rounded-[22px]"
+                  style={{ backgroundColor: p.trackBg, border: `1px solid ${p.border}` }}
+                >
+                  <div
+                    className="flex w-full items-end justify-center rounded-[22px] pb-1.5 transition-all duration-300"
+                    style={{
+                      height: podPowerOn ? `${Math.max(24, telemetry.riskIndex)}%` : '14%',
+                      background: podPowerOn
+                        ? riskGaugeGradient
+                        : dark
+                          ? '#33485C'
+                          : '#CBD6DF',
+                    }}
+                  >
+                    <span
+                      className="v2-tabular text-[10.5px] font-bold"
+                      style={{
+                        color: podPowerOn && telemetry.riskBand === 'Act' ? '#FFFFFF' : '#102438',
+                      }}
+                    >
+                      {podPowerOn ? `${telemetry.riskIndex}%` : '--'}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold" style={{ color: p.ink }}>
+                  Mold Risk
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-3.5 py-3 text-[12px]">
-              <span className="text-[var(--v2-ink-2)]">Room status</span>
-              <span className="font-semibold v2-tabular" style={{ color }}>
-                {telemetry.riskIndex}/100 · {telemetry.riskBand}
+            {/* Pod Stage + Signature Slide-to-Power Control */}
+            <div
+              className="relative flex h-[182px] flex-col items-center justify-end overflow-hidden rounded-[18px] p-2.5"
+              style={{
+                background: dark
+                  ? 'linear-gradient(180deg, #1E3247 0%, #152536 100%)'
+                  : 'linear-gradient(180deg, #EBF3F9 0%, #D5E4F0 100%)',
+                border: `1px solid ${p.border}`,
+              }}
+            >
+              <div className="pointer-events-none absolute top-0">
+                <MoldGuardPodRender
+                  powerOn={podPowerOn}
+                  rh={telemetry.rh}
+                  riskBand={telemetry.riskBand}
+                  dark={dark}
+                  size="stage"
+                />
+              </div>
+              <button
+                type="button"
+                aria-pressed={podPowerOn}
+                onClick={() => setPodPowerOn((v) => !v)}
+                className="relative z-10 flex h-[44px] w-[188px] items-center justify-between rounded-full px-1.5 backdrop-blur-md transition-all active:scale-[0.98]"
+                style={{
+                  backgroundColor: dark ? 'rgba(17, 29, 42, 0.8)' : 'rgba(255, 255, 255, 0.86)',
+                  border: `1px solid ${p.border}`,
+                }}
+              >
+                {podPowerOn ? (
+                  <>
+                    <span className="pl-3.5 text-[11.5px] font-bold tracking-[0.06em]" style={{ color: p.ink }}>
+                      &rsaquo; &rsaquo; &rsaquo; OFF
+                    </span>
+                    <span
+                      className="grid size-[34px] place-items-center rounded-full bg-white shadow-sm"
+                      style={{ color: '#1D2E40' }}
+                    >
+                      <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="grid size-[34px] place-items-center rounded-full text-white shadow-sm"
+                      style={{ backgroundColor: '#156A63' }}
+                    >
+                      <Power className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <span className="pr-3.5 text-[11.5px] font-bold tracking-[0.06em]" style={{ color: p.ink }}>
+                      TURN ON &lsaquo; &lsaquo;
+                    </span>
+                  </>
+                )}
+              </button>
+              <span className="relative z-10 mt-1 text-[10px] font-semibold" style={{ color: p.muted }}>
+                {podPowerOn ? 'Tap to switch off (preview)' : 'Tap to resume monitoring (preview)'}
               </span>
             </div>
-          </>
+          </div>
         )}
 
         {screen === 'analytics' && (
-          <>
-            <div className="grid grid-cols-3 gap-1.5">
-              <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Now</p>
-                <p className="v2-tabular mt-0.5 font-mono text-[14px] font-bold text-[var(--v2-ink)]">
-                  {telemetry.rh}%
-                </p>
-              </div>
-              <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Avg</p>
-                <p className="v2-tabular mt-0.5 font-mono text-[14px] font-bold text-[var(--v2-ink)]">
-                  {avgRh}%
-                </p>
-              </div>
-              <div className="rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-2 text-center">
-                <p className="text-[12px] text-[var(--v2-ink-3)]">Peak</p>
-                <p
-                  className="v2-tabular mt-0.5 font-mono text-[14px] font-bold"
-                  style={{ color: bandColor(peakBand) }}
-                >
-                  {peakRisk}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2 rounded-[13px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <p className="text-[12px] font-semibold text-[var(--v2-ink)]">7-day sample</p>
-                <div className="flex items-center gap-2.5 text-[12px] text-[var(--v2-ink-3)]">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-[2px] w-2.5 bg-[var(--v2-ink)]" />
-                    RH
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-[2px] w-2.5 border-t-2 border-dashed border-[var(--v2-accent)]" />
-                    Risk
-                  </span>
-                </div>
-              </div>
-
-              <svg
-                viewBox="0 0 256 116"
-                className="h-[150px] w-full"
-                role="img"
-                aria-label={`Illustrative 7-day sample chart on a 0 to 100 scale. Current humidity ${telemetry.rh}%, 7-day average ${avgRh}%, peak sample risk score ${peakRisk} (${peakBand}).`}
-              >
-                {[
-                  { y: 12, label: '100' },
-                  { y: 58, label: '50' },
-                  { y: 104, label: '0' },
-                ].map((tick) => (
-                  <g key={tick.label}>
-                    <line x1={30} x2={244} y1={tick.y} y2={tick.y} stroke="var(--v2-line)" strokeWidth="1" />
-                    <text
-                      x={24}
-                      y={tick.y + 4}
-                      textAnchor="end"
-                      fontSize="12"
-                      fill="var(--v2-ink-3)"
-                      fontFamily="var(--font-mono)"
-                    >
-                      {tick.label}
-                    </text>
-                  </g>
-                ))}
-                <polyline
-                  points={toPoly(riskPoints)}
-                  fill="none"
-                  stroke="var(--v2-accent)"
-                  strokeWidth="2.2"
-                  strokeDasharray="4 3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polyline
-                  points={toPoly(rhPoints)}
-                  fill="none"
-                  stroke="var(--v2-ink)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx={244}
-                  cy={12 + (1 - telemetry.rh / 100) * 92}
-                  r="3.5"
-                  fill="var(--v2-ink)"
-                />
-              </svg>
-
-              <div className="flex justify-between pl-6 pr-1 text-[12px] text-[var(--v2-ink-3)]">
-                <span>D1</span>
-                <span>D3</span>
-                <span>D5</span>
-                <span>Now</span>
-              </div>
-            </div>
-
-            <div className="space-y-1 rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3">
-              <p className="text-[12px] font-semibold text-[var(--v2-ink)]">Shared 0 to 100 scale</p>
-              <p className="text-[12px] leading-snug text-[var(--v2-ink-2)]">
-                Days 1 to 6 are fixed sample history; Now reflects the simulator.
+          <div className="space-y-2">
+            <div className="text-center">
+              <p className="text-[15px] font-bold" style={{ color: p.ink }}>
+                Analytics and History
+              </p>
+              <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                {podTitle} · {roomName}
               </p>
             </div>
-          </>
+
+            {/* 24 Hours Pill + Date Row (modeled on dailyAnalytics.js) */}
+            <div className="flex flex-col items-center gap-1.5">
+              <span
+                className="rounded-full px-3.5 py-0.5 text-[11px] font-bold"
+                style={{ backgroundColor: p.accentPill, color: p.accentPillText }}
+              >
+                24 Hours
+              </span>
+              <div
+                className="flex w-full items-center justify-between rounded-[8px] px-2.5 py-1 text-[11px] font-semibold"
+                style={{ backgroundColor: p.surface, border: `1px solid ${p.border}`, color: p.ink }}
+              >
+                <ChevronLeft className="size-3.5" style={{ color: p.muted }} aria-hidden="true" />
+                <span>Today · Sample 24h</span>
+                <ChevronRight className="size-3.5" style={{ color: p.muted }} aria-hidden="true" />
+              </div>
+            </div>
+
+            {/* 4 Category Pills from dailyAnalytics.js */}
+            <div className="grid grid-cols-2 gap-1.5">
+              {ANALYTICS_TABS.map((tab) => {
+                const active = analyticsTab === tab
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setAnalyticsTab(tab)}
+                    className="min-h-[30px] rounded-[8px] px-2 text-[10.5px] font-bold transition-colors"
+                    style={{
+                      backgroundColor: active ? p.accentPill : p.surface,
+                      color: active ? p.accentPillText : p.ink,
+                      border: `1px solid ${active ? p.accentPill : p.border}`,
+                    }}
+                  >
+                    {tab}
+                  </button>
+                )
+              })}
+            </div>
+
+            {analyticsTab === 'Mold Risk' && (
+              <div className="space-y-2">
+                {/* 4-Band Mold Risk Grade Card (exact match to 45-analytics-report.png) */}
+                <div
+                  className="rounded-[13px] p-2.5"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-bold" style={{ color: p.ink }}>
+                      Mold Risk Grade
+                    </span>
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                      style={{
+                        backgroundColor: dark ? '#213E37' : '#EBF8EE',
+                        color: riskColor,
+                      }}
+                    >
+                      <span aria-hidden="true" className="size-1.5 rounded-full" style={{ backgroundColor: riskColor }} />
+                      {zoneLabel}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[9.5px] font-semibold">
+                    <span style={{ color: p.safe }}>Safe</span>
+                    <span style={{ color: p.muted }}>Moderate</span>
+                    <span style={{ color: p.muted }}>High</span>
+                    <span style={{ color: p.muted }}>Risk</span>
+                  </div>
+
+                  <div className="relative mt-1 h-3 overflow-hidden rounded-[5px] grid grid-cols-4 gap-0.5">
+                    <div className="bg-[#237A2A]" />
+                    <div className="bg-[#EAB308]" />
+                    <div className="bg-[#EA580C]" />
+                    <div className="bg-[#B91C1C]" />
+                  </div>
+                  <div className="relative h-2">
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 -translate-x-1/2 border-x-[4px] border-b-[5px] border-x-transparent"
+                      style={{ left: `${pointerPct}%`, borderBottomColor: p.ink }}
+                    />
+                  </div>
+                  <p className="mt-0.5 text-[10px]" style={{ color: p.muted }}>
+                    Current index is <strong style={{ color: p.ink }}>{telemetry.riskIndex}%</strong> for {roomName}.
+                  </p>
+                </div>
+
+                {/* Hourly Mold Risk Bar Chart */}
+                <div
+                  className="rounded-[13px] p-2.5"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <p className="text-[11.5px] font-bold" style={{ color: p.ink }}>
+                    Hourly mold risk index
+                  </p>
+                  <div className="mt-2 flex h-[72px] items-end justify-between gap-2 px-1">
+                    {hourlyBars.map((val, idx) => (
+                      <div key={HOURS_LABELS[idx]} className="flex flex-1 flex-col items-center gap-1">
+                        <div className="flex h-[54px] w-full items-end justify-center">
+                          <div
+                            className="w-full max-w-[20px] rounded-t-[4px] transition-all duration-300"
+                            style={{
+                              height: `${Math.max(12, val)}%`,
+                              backgroundColor: idx === 3 ? '#248BB2' : dark ? '#3B6E8C' : '#93C5E1',
+                            }}
+                          />
+                        </div>
+                        <span className="text-[8.5px] font-medium whitespace-nowrap" style={{ color: p.muted }}>
+                          {HOURS_LABELS[idx]}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2 KPI Cards */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div
+                    className="rounded-[11px] p-2.5"
+                    style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                  >
+                    <p className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      Highest risk
+                    </p>
+                    <p className="v2-tabular mt-0.5 text-[16px] font-bold" style={{ color: p.ink }}>
+                      {Math.max(telemetry.riskIndex, 42)}%
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-[11px] p-2.5"
+                    style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                  >
+                    <p className="text-[10px] font-medium" style={{ color: p.muted }}>
+                      Dew spread
+                    </p>
+                    <p className="v2-tabular mt-0.5 text-[16px] font-bold" style={{ color: p.ink }}>
+                      {telemetry.dewSpreadC.toFixed(1)}°C
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {analyticsTab === 'Dehumidifier' && (
+              <div
+                className="space-y-3 rounded-[15px] p-3.5"
+                style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+              >
+                <p className="text-[13px] font-bold" style={{ color: p.ink }}>
+                  Active drying timeline
+                </p>
+                <div
+                  className="relative h-5 w-full overflow-hidden rounded-[6px]"
+                  style={{ backgroundColor: dark ? '#223548' : '#E5EFF4' }}
+                >
+                  <div className="absolute top-0 bottom-0 left-[18%] w-[16%] rounded-[3px] bg-[#248BB2]" />
+                  <div
+                    className="absolute top-0 bottom-0 left-[54%] rounded-[3px] bg-[#248BB2]"
+                    style={{ width: telemetry.riskBand === 'Act' ? '34%' : '18%' }}
+                  />
+                </div>
+                <div className="flex justify-between text-[10px]" style={{ color: p.muted }}>
+                  <span>12 AM</span>
+                  <span>12 PM</span>
+                  <span>11 PM</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
+                    <p className="text-[10px]" style={{ color: p.muted }}>Auto runtime</p>
+                    <p className="v2-tabular mt-0.5 text-[16px] font-bold" style={{ color: p.ink }}>
+                      {telemetry.riskBand === 'Act' ? '4.2 h' : telemetry.riskBand === 'Watch' ? '2.1 h' : '0.8 h'}
+                    </p>
+                  </div>
+                  <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
+                    <p className="text-[10px]" style={{ color: p.muted }}>Current state</p>
+                    <p className="mt-0.5 text-[12.5px] font-bold" style={{ color: modeColor }}>
+                      {modeLabel}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {analyticsTab === 'Water Tank' && (
+              <div
+                className="space-y-3 rounded-[15px] p-3.5"
+                style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-[13px] font-bold" style={{ color: p.ink }}>
+                    1 L Removable Tank
+                  </p>
+                  <span className="v2-tabular text-[13px] font-bold" style={{ color: '#0284C7' }}>
+                    {tankLevelPct}%
+                  </span>
+                </div>
+                <div
+                  className="h-4 w-full overflow-hidden rounded-full"
+                  style={{ backgroundColor: p.trackBg }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${tankLevelPct}%`,
+                      background: 'linear-gradient(90deg, #13B9E7 0%, #85E3FF 100%)',
+                    }}
+                  />
+                </div>
+                <p className="text-[11.5px] leading-relaxed" style={{ color: p.muted }}>
+                  {tankEmptied
+                    ? 'Tank marked emptied in this preview. Moisture collection resumes automatically while drying.'
+                    : 'Level sensor alerts you before the removable bottom reservoir fills.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTankEmptied((v) => !v)}
+                  className="min-h-[38px] w-full rounded-[10px] text-[12px] font-bold transition-colors"
+                  style={{ backgroundColor: p.accentPill, color: p.accentPillText }}
+                >
+                  {tankEmptied ? 'Restore sample level' : 'Preview: empty tank'}
+                </button>
+              </div>
+            )}
+
+            {analyticsTab === 'Power Saved' && (
+              <div
+                className="space-y-3 rounded-[15px] p-3.5"
+                style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="grid size-8 place-items-center rounded-[9px]"
+                    style={{ backgroundColor: dark ? '#213E37' : '#DFF3EA', color: p.safe }}
+                  >
+                    <Zap className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-[13px] font-bold" style={{ color: p.ink }}>
+                      Standby duty cycle
+                    </p>
+                    <p className="text-[11px]" style={{ color: p.muted }}>
+                      Runs only when dampness persists
+                    </p>
+                  </div>
+                </div>
+                <p className="text-[11.5px] leading-relaxed" style={{ color: p.muted }}>
+                  Instead of running a dehumidifier on brief humidity spikes, MoldGuard stays in low-power monitoring until sustained risk warrants drying.
+                </p>
+                <div className="rounded-[10px] p-2.5" style={{ backgroundColor: p.raised }}>
+                  <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                    Mode in current preset
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-bold" style={{ color: modeColor }}>
+                    {telemetry.dehumidifierState}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {screen === 'alerts' && (
+          <div className="space-y-3">
+            {/* Segmented Toggle: Alert Settings Sheet vs Notifications Feed */}
+            <div
+              className="grid grid-cols-2 gap-1 rounded-[12px] p-1"
+              style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+            >
+              {[
+                { id: 'sheet' as const, label: 'Alert Settings' },
+                { id: 'feed' as const, label: 'Notifications' },
+              ].map((opt) => {
+                const active = alertsView === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setAlertsView(opt.id)}
+                    className="min-h-[34px] rounded-[9px] text-[11.5px] font-bold transition-colors"
+                    style={{
+                      backgroundColor: active ? p.accentPill : 'transparent',
+                      color: active ? p.accentPillText : p.muted,
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            {alertsView === 'sheet' ? (
+              <div
+                className="flex flex-col items-center rounded-[20px] p-4 text-center"
+                style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+              >
+                {/* Bell Icon adapted from alertSettings.js */}
+                <svg width="46" height="48" viewBox="0 0 72 76" aria-hidden="true">
+                  <path
+                    d="M34 13a18 18 0 0 0-17 18v23h-7v7h56v-7h-7V32h-7v22H24V31a11 11 0 0 1 14-11V10a5 5 0 1 0-4 3zM31 65a7 7 0 0 0 14 0z"
+                    fill={p.ink}
+                  />
+                  <circle cx="55" cy="16" r="11" fill={p.ink} />
+                </svg>
+                <p className="mt-2.5 text-[16px] font-bold" style={{ color: p.ink }}>
+                  Set Mold Risk Alerts
+                </p>
+                <p className="mt-0.5 text-[11.5px]" style={{ color: p.muted }}>
+                  Alert preferences for {podTitle}.
+                </p>
+
+                <div
+                  className="mt-4 w-full divide-y rounded-[16px] px-3 py-1 text-left"
+                  style={{
+                    backgroundColor: p.raised,
+                    borderColor: p.border,
+                  }}
+                >
+                  {/* Pod Buzzer Switch */}
+                  <div className="flex min-h-[46px] items-center justify-between gap-2" style={{ borderColor: p.border }}>
+                    <span className="text-[12px] font-semibold" style={{ color: p.ink }}>
+                      Pod Buzzer
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={buzzerOn}
+                      aria-label="Pod Buzzer alert"
+                      onClick={() => setBuzzerOn((v) => !v)}
+                      className="relative flex h-[26px] w-[46px] shrink-0 items-center rounded-full px-1 transition-colors"
+                      style={{ backgroundColor: buzzerOn ? p.switchOn : p.switchOff }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-[18px] rounded-full bg-white shadow-sm transition-transform"
+                        style={{ transform: buzzerOn ? 'translateX(20px)' : 'translateX(0px)' }}
+                      />
+                    </button>
+                  </div>
+
+                  {/* High Mold Risk RH Threshold Stepper */}
+                  <div className="flex min-h-[48px] items-center justify-between gap-2" style={{ borderColor: p.border }}>
+                    <span className="text-[11.5px] font-semibold leading-tight" style={{ color: p.ink }}>
+                      High Risk Alert
+                    </span>
+                    <div
+                      className="flex items-center gap-1 rounded-[8px] px-1 py-0.5"
+                      style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                    >
+                      <button
+                        type="button"
+                        aria-label="Decrease humidity alert threshold"
+                        onClick={() => setRhAlertThreshold((v) => Math.max(45, v - 5))}
+                        className="grid size-6 place-items-center rounded-[5px] hover:opacity-75"
+                        style={{ color: p.ink }}
+                      >
+                        <Minus className="size-3" strokeWidth={2.4} aria-hidden="true" />
+                      </button>
+                      <span className="v2-tabular min-w-[52px] text-center text-[11px] font-bold" style={{ color: p.ink }}>
+                        &gt; {rhAlertThreshold}% RH
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase humidity alert threshold"
+                        onClick={() => setRhAlertThreshold((v) => Math.min(85, v + 5))}
+                        className="grid size-6 place-items-center rounded-[5px] hover:opacity-75"
+                        style={{ color: p.ink }}
+                      >
+                        <Plus className="size-3" strokeWidth={2.4} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Water Tank Full Alert Switch */}
+                  <div className="flex min-h-[46px] items-center justify-between gap-2" style={{ borderColor: p.border }}>
+                    <span className="text-[12px] font-semibold" style={{ color: p.ink }}>
+                      Water Tank Full
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={tankAlertOn}
+                      aria-label="Water Tank Full alert"
+                      onClick={() => setTankAlertOn((v) => !v)}
+                      className="relative flex h-[26px] w-[46px] shrink-0 items-center rounded-full px-1 transition-colors"
+                      style={{ backgroundColor: tankAlertOn ? p.switchOn : p.switchOff }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-[18px] rounded-full bg-white shadow-sm transition-transform"
+                        style={{ transform: tankAlertOn ? 'translateX(20px)' : 'translateX(0px)' }}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-[10.5px] leading-snug" style={{ color: p.muted }}>
+                  Interactive preview. Changes stay local in your browser.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {/* Summary Shield Card (modeled on 60-home-notifications.png) */}
+                <div
+                  className="flex items-center gap-3 rounded-[16px] p-3"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <ShieldCheck className="size-7 shrink-0 text-[#2563EB]" strokeWidth={1.8} aria-hidden="true" />
+                  <div>
+                    <p className="text-[10.5px] font-medium" style={{ color: p.muted }}>
+                      Your room at a glance
+                    </p>
+                    <p className="text-[13.5px] font-bold" style={{ color: p.ink }}>
+                      {telemetry.riskBand !== 'Safe' ? '1 alert needs attention' : 'All readings in range'}
+                    </p>
+                  </div>
+                </div>
+
+                {telemetry.riskBand !== 'Safe' && (
+                  <div
+                    className="rounded-[16px] p-3"
+                    style={{
+                      backgroundColor: dark ? '#473522' : '#FFF8E8',
+                      border: `1px solid ${dark ? '#85602B' : '#E9C27A'}`,
+                    }}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle
+                        className="mt-0.5 size-4 shrink-0"
+                        style={{ color: dark ? '#FDE68A' : '#965C00' }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12.5px] font-bold" style={{ color: dark ? '#FEF3C7' : '#1D2E40' }}>
+                          {telemetry.riskBand === 'Act' ? 'Sustained damp risk' : 'Elevated humidity watch'}
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-snug" style={{ color: dark ? '#FDE68A' : '#4A6074' }}>
+                          {podTitle} reached {telemetry.rh}% RH at {telemetry.tempC.toFixed(1)}°C.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onSelectScreen('detail')}
+                          className="mt-2 rounded-[9px] px-3 py-1.5 text-[11px] font-bold text-white"
+                          style={{ backgroundColor: '#243447' }}
+                        >
+                          View pod
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div
+                  className="flex items-start gap-2.5 rounded-[16px] p-3"
+                  style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
+                >
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" style={{ color: p.safe }} aria-hidden="true" />
+                  <div>
+                    <p className="text-[12.5px] font-bold" style={{ color: p.ink }}>
+                      Readings updated
+                    </p>
+                    <p className="mt-0.5 text-[11px]" style={{ color: p.muted }}>
+                      {telemetry.tempC.toFixed(1)}°C · {telemetry.rh}% RH · risk {riskWord}.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Bottom Tab Bar (48px tall targets, semantic aria-pressed buttons) */}
-      <div
-        role="group"
-        aria-label="Preview app screens"
-        className="grid h-[56px] shrink-0 grid-cols-4 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-1"
+      {/* Persistent 4-Tab Bottom Navigation Bar (modeled on BottomNavBar.js) */}
+      <nav
+        role="tablist"
+        aria-label="Companion app navigation"
+        className="grid shrink-0 grid-cols-4 px-1.5 py-1.5"
+        style={{
+          backgroundColor: p.navBg,
+          borderTop: `1px solid ${p.navBorder}`,
+        }}
       >
-        {NAV_ITEMS.map(({ id, label, Icon }) => {
-          const active = screen === id
+        {NAV_TABS.map(({ id, label, Icon }) => {
+          const selected = screen === id
           return (
             <button
               key={id}
+              role="tab"
               type="button"
-              onClick={() => onNavigateScreen(id)}
-              aria-pressed={active}
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[8px] text-[12px] font-medium transition-colors ${
-                active ? 'text-[var(--v2-accent)]' : 'text-[var(--v2-ink-3)] hover:text-[var(--v2-ink)]'
-              }`}
+              aria-selected={selected}
+              onClick={() => onSelectScreen(id)}
+              className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[12px] transition-colors"
+              style={{
+                backgroundColor: selected ? p.navActiveBg : 'transparent',
+                color: selected ? p.ink : p.navInactive,
+              }}
             >
-              <Icon className="size-4" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
-              <span>{label}</span>
+              <Icon className="size-[19px]" strokeWidth={selected ? 2.2 : 1.8} aria-hidden="true" />
+              <span className={`text-[10.5px] leading-none ${selected ? 'font-bold' : 'font-medium'}`}>
+                {label}
+              </span>
             </button>
           )
         })}
-      </div>
+      </nav>
     </div>
   )
 }

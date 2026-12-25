@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Mail, Phone, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, Copy, Mail, Phone, Search, X } from 'lucide-react'
 import { CONTACT, CONTACT_PAGE, FAQ, TEAM, type TeamMember } from '../content'
 
 type Props = {
@@ -16,28 +16,17 @@ const FAQ_CHIPS = ['Price', 'Room', 'Wi-Fi', 'Tank', 'App'] as const
 const QUICK_TOPICS: { label: string; starter: string }[] = [
   {
     label: 'Ask about my room fit',
-    starter: 'I would like to check whether MoldGuard fits my room (type and approximate size): ',
+    starter: 'My room is a small enclosed space (roughly __ sq m) and usually stays damp after ',
   },
   {
     label: 'Pricing & availability',
-    starter: 'I have a question about MoldGuard at ₱9,994 and expected availability.',
+    starter: 'I am interested in MoldGuard at ₱9,994: could you share expected availability and ',
   },
   {
     label: 'Hardware / app feedback',
-    starter: 'Feedback on the MoldGuard hardware prototype and companion app: ',
+    starter: 'Looking through the 3D hardware and companion app, my main feedback is ',
   },
 ]
-
-const TEAM_SHORT_ROLE: Record<string, string> = {
-  'louie-banting': 'PM / Firmware',
-  'jeremy-cabuntas': 'QA / Research',
-  'maron-fajardo': 'Backend Lead',
-  'akira-fernandez': 'Full Stack',
-  'bernadette-lalata': 'UI/UX & HW',
-  'michael-litang': 'IoT Lead',
-  'jessica-palma': 'UI/UX & FE',
-  'attila-sabiniano': 'Frontend Lead',
-}
 
 function Portrait({
   member,
@@ -130,9 +119,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
   const hasRole = role !== ROLES[0]
   const mailto =
     `mailto:${CONTACT.email}?subject=${encodeURIComponent(`MoldGuard feedback: ${name || 'website'}`)}` +
-    `&body=${encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}${hasRole ? `\nI am a: ${role}` : ''}\n\n${about}`,
-    )}`
+    `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}${hasRole ? `\nI am a: ${role}` : ''}\n\n${about}`)}`
 
   const copyMessage = async () => {
     try {
@@ -171,12 +158,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           ...(ENTRY.name ? { [ENTRY.name]: name.trim() } : {}),
           ...(ENTRY.email ? { [ENTRY.email]: email.trim() } : {}),
           ...(ENTRY.phone ? { [ENTRY.phone]: phone.trim() } : {}),
-          ...(ENTRY.role && hasRole ? { [ENTRY.role]: role } : {}),
+          ...(ENTRY.role ? { [ENTRY.role]: role } : {}),
           ...(ENTRY.about
-            ? {
-                [ENTRY.about]:
-                  ENTRY.role || !hasRole ? about.trim() : `I am a: ${role}\n\n${about.trim()}`,
-              }
+            ? { [ENTRY.about]: ENTRY.role ? about.trim() : `I am a: ${role}\n\n${about.trim()}` }
             : {}),
           fvv: '1',
           pageHistory: '0',
@@ -191,27 +175,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
 
   const activeMemberIdx = Math.max(0, TEAM.findIndex((m) => m.id === selectedId))
   const activeMember = TEAM[activeMemberIdx] ?? TEAM[0]
-  const stepMember = (dir: 1 | -1, moveFocus = false) => {
+  const stepMember = (dir: 1 | -1) => {
     const next = (activeMemberIdx + dir + TEAM.length) % TEAM.length
     setSelectedId(TEAM[next].id)
-    if (moveFocus) memberBtnRefs.current[next]?.focus()
-  }
-  const onTeamKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault()
-      stepMember(1, true)
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault()
-      stepMember(-1, true)
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      setSelectedId(TEAM[0].id)
-      memberBtnRefs.current[0]?.focus()
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      setSelectedId(TEAM[TEAM.length - 1].id)
-      memberBtnRefs.current[TEAM.length - 1]?.focus()
-    }
   }
   const hasHiddenFaqs = !query.trim() && FAQ.items.length > 6
 
@@ -231,7 +197,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
         >
           <div>
             <h2 className="text-[clamp(2rem,3.4vw,2.85rem)] leading-[1.04] font-bold tracking-[-0.032em] text-[var(--v2-ink)]">
-              Common questions.
+              Clear answers before you decide.
             </h2>
 
             <div className="relative mt-6 max-w-[340px]">
@@ -268,7 +234,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     type="button"
                     aria-pressed={isOn}
                     onClick={() => setQuery(isOn ? '' : chip)}
-                    className={`min-h-[44px] rounded-[8px] border px-3 text-[12px] font-medium transition-colors ${
+                    className={`min-h-[36px] rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                       isOn
                         ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                         : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
@@ -279,7 +245,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                 )
               })}
             </div>
-            <p aria-live="polite" className="v2-tabular mt-2.5 text-[12.5px] text-[var(--v2-ink-3)]">
+            <p className="v2-tabular mt-2.5 text-[12.5px] text-[var(--v2-ink-3)]">
               {query.trim()
                 ? `${filteredFaqs.length} matching ${filteredFaqs.length === 1 ? 'question' : 'questions'}`
                 : `Showing ${filteredFaqs.length} of ${FAQ.items.length} questions`}
@@ -298,10 +264,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   return (
                     <div key={item.q}>
                       <button
-                        id={`v2-faq-btn-${item.idx}`}
                         type="button"
                         aria-expanded={open}
-                        aria-controls={`v2-faq-panel-${item.idx}`}
                         onClick={() => setOpenFaq(open ? null : item.idx)}
                         className="flex min-h-[58px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[var(--v2-accent)]"
                       >
@@ -319,9 +283,6 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       <AnimatePresence initial={false}>
                         {open && (
                           <motion.div
-                            id={`v2-faq-panel-${item.idx}`}
-                            role="region"
-                            aria-labelledby={`v2-faq-btn-${item.idx}`}
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
@@ -411,11 +372,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
 
           <div className="v2-surface-card rounded-[20px] p-7 lg:p-10">
             {state === 'sent' ? (
-              <motion.div
+              <div
                 key="sent"
-                initial={{ opacity: 0.78 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.14, ease: EASE }}
                 role="status"
                 aria-live="polite"
                 className="py-10 text-center"
@@ -429,15 +387,28 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   Sent by your browser.
                 </h3>
                 <p className="mx-auto mt-2 max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
-                  Your browser sent this note to Google Forms, though this page cannot confirm it was received. If you do not hear back, email us directly. No payment was taken on this site.
+                  Because Google Forms blocks cross-origin confirmation, your browser cannot verify server receipt. If you need a guaranteed copy, email us directly or copy your message below.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <a
                     href={mailto}
-                    className="inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--v2-accent-btn-hover)]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--v2-accent-btn-hover)]"
                   >
-                    Email {CONTACT.email}
+                    <Mail className="size-4" strokeWidth={2} aria-hidden="true" />
+                    Email backup
                   </a>
+                  <button
+                    type="button"
+                    onClick={copyMessage}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
+                  >
+                    {copied ? (
+                      <Check className="size-4 text-[var(--v2-safe)]" strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Copy className="size-4" strokeWidth={2} aria-hidden="true" />
+                    )}
+                    {copied ? 'Copied' : 'Copy message'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -450,13 +421,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     Send another note
                   </button>
                 </div>
-              </motion.div>
+              </div>
             ) : (
-              <motion.form
+              <form
                 key="form"
-                initial={{ opacity: 0.85 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.14, ease: EASE }}
                 onSubmit={submit}
                 noValidate
                 className="space-y-5"
@@ -472,8 +440,6 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       <input
                         id="v2-name"
                         type="text"
-                        required
-                        aria-required="true"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         autoComplete="name"
@@ -483,7 +449,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[14.5px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                       />
                       {touched && nameErr && (
-                        <p id="v2-name-err" role="alert" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                        <p id="v2-name-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                           {nameErr}
                         </p>
                       )}
@@ -498,8 +464,6 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       <input
                         id="v2-email"
                         type="email"
-                        required
-                        aria-required="true"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         autoComplete="email"
@@ -509,7 +473,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         className="mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[14.5px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                       />
                       {touched && emailErr && (
-                        <p id="v2-email-err" role="alert" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                        <p id="v2-email-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                           {emailErr}
                         </p>
                       )}
@@ -539,7 +503,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                         htmlFor="v2-role"
                         className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                       >
-                        I am a <span className="font-normal text-[var(--v2-ink-3)]">(optional)</span>
+                        I am a
                       </label>
                       <div className="relative mt-1.5">
                         <select
@@ -608,8 +572,6 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                     <textarea
                       id="v2-about"
                       rows={4}
-                      required
-                      aria-required="true"
                       value={about}
                       onChange={(e) => onAboutChange(e.target.value)}
                       placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
@@ -618,34 +580,25 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       className="mt-2 w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 py-3 text-[14.5px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:border-[var(--v2-accent)] focus:bg-[var(--v2-card)] focus:outline-none"
                     />
                     {touched && aboutErr && (
-                      <p id="v2-about-err" role="alert" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                      <p id="v2-about-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
                         {aboutErr}
                       </p>
                     )}
                   </div>
 
                   {state === 'error' && (
-                    <div role="alert" className="flex flex-wrap items-center gap-3 text-[13.5px] text-[var(--v2-act)]">
-                      <span>
-                        Could not reach Google Forms.{' '}
-                        <a href={mailto} className="font-medium underline">
-                          Email us directly instead
-                        </a>
-                        .
-                      </span>
-                      <button
-                        type="button"
-                        onClick={copyMessage}
-                        className="inline-flex min-h-[44px] items-center rounded-[8px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-3 text-[12.5px] font-medium text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
-                      >
-                        {copied ? 'Copied' : 'Copy message'}
-                      </button>
-                    </div>
+                    <p role="alert" className="text-[13.5px] text-[var(--v2-act)]">
+                      Could not reach Google Forms.{' '}
+                      <a href={mailto} className="font-medium underline">
+                        Email us directly instead
+                      </a>
+                      .
+                    </p>
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <p className="max-w-[36ch] text-[12.5px] leading-relaxed text-[var(--v2-ink-3)]">
-                      Sent via Google Forms to the MoldGuard team. No payment is taken on this site.
+                    <p className="max-w-[34ch] text-[12.5px] leading-relaxed text-[var(--v2-ink-3)]">
+                      Sent via Google Forms to the MoldGuard team. We only use your contact details to follow up on your message.
                     </p>
                     <motion.button
                       whileHover={{ y: -1 }}
@@ -658,7 +611,7 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                       <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                     </motion.button>
                   </div>
-                </motion.form>
+                </form>
               )}
           </div>
         </motion.div>
@@ -672,9 +625,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           className="mt-16 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:pt-16"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
-              Meet the team.
-            </h2>
+            <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
+              {CONTACT_PAGE.teamTitle}
+            </h3>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -699,12 +652,11 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
           </div>
 
           {/* Featured Member Spotlight */}
-          <div aria-live="polite" className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
-            <motion.div
+          <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
+            <div
               key={activeMember.id}
-              initial={{ opacity: 0.78 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.14, ease: EASE }}
+              role="tabpanel"
+              aria-label={activeMember.name}
               className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
             >
               <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
@@ -712,9 +664,9 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                  <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
                     {activeMember.name}
-                  </h3>
+                  </h4>
                   <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
                     {activeMember.role}
                   </span>
@@ -723,13 +675,35 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   {activeMember.bio}
                 </p>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* 8-Member Selector Strip with Names and Role Subtitles */}
           <div
+            role="tablist"
+            aria-label="MoldGuard team members"
             className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8"
-            onKeyDown={onTeamKeyDown}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                const next = (activeMemberIdx + 1) % TEAM.length
+                setSelectedId(TEAM[next].id)
+                memberBtnRefs.current[next]?.focus()
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                const next = (activeMemberIdx - 1 + TEAM.length) % TEAM.length
+                setSelectedId(TEAM[next].id)
+                memberBtnRefs.current[next]?.focus()
+              } else if (e.key === 'Home') {
+                e.preventDefault()
+                setSelectedId(TEAM[0].id)
+                memberBtnRefs.current[0]?.focus()
+              } else if (e.key === 'End') {
+                e.preventDefault()
+                setSelectedId(TEAM[TEAM.length - 1].id)
+                memberBtnRefs.current[TEAM.length - 1]?.focus()
+              }
+            }}
           >
             {TEAM.map((member, idx) => {
               const active = member.id === activeMember.id
@@ -739,8 +713,10 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   ref={(el) => {
                     memberBtnRefs.current[idx] = el
                   }}
+                  role="tab"
                   type="button"
-                  aria-pressed={active}
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setSelectedId(member.id)}
                   className="group relative rounded-[14px] pb-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)] focus-visible:ring-offset-2"
                 >
@@ -760,8 +736,8 @@ export default function FeedbackAndTeam({ about, onAboutChange }: Props) {
                   >
                     {member.firstName}
                   </p>
-                  <p className="truncate text-[12px] text-[var(--v2-ink-3)]">
-                    {TEAM_SHORT_ROLE[member.id] ?? member.role.split('/')[0].trim()}
+                  <p className="truncate text-[11.5px] text-[var(--v2-ink-3)]">
+                    {/^UI\s*\/\s*UX/i.test(member.role) ? 'UI/UX' : member.role.split('/')[0].trim()}
                   </p>
                   {active && (
                     <motion.span
