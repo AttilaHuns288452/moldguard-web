@@ -130,9 +130,9 @@ export default function App() {
     return () => document.removeEventListener('click', onClick)
   }, [])
 
-  if (page === 'v2') {
+  if (page === 'home' || page === 'v2') {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#f8fafc]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[#e4edf8]" />}>
         <V2App />
       </Suspense>
     )
@@ -143,7 +143,7 @@ export default function App() {
       <ScrollProgress />
       <Header page={page} />
       <main id="main" tabIndex={-1}>
-        {page === 'home' && (
+        {page === 'original' && (
           <>
             <Hero />
             <Problem />

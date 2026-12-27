@@ -3,13 +3,14 @@
  * scroll, so the nav links are real routes. No router library: five static paths
  * and a popstate listener is all this needs.
  */
-export const PAGES = ['home', 'features', 'how-it-works', 'contact', 'download'] as const
+export const PAGES = ['home', 'original', 'features', 'how-it-works', 'contact', 'download'] as const
 export type Page = (typeof PAGES)[number]
 /** Not a route: a URL that matches nothing. Rendered as a real 404. */
 export type Location_ = Page | 'v2' | 'not-found'
 
 const PATHS: Record<Page, string> = {
   home: '/',
+  original: '/original',
   features: '/features',
   'how-it-works': '/how-it-works',
   contact: '/contact',
@@ -54,6 +55,11 @@ export function navigate(page: Page | 'v2') {
 const HEAD: Record<Location_, { title: string; description: string }> = {
   home: {
     title: 'MoldGuard - less guessing, more control over damp rooms',
+    description:
+      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+  },
+  original: {
+    title: 'MoldGuard - Original site',
     description:
       'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
   },
@@ -114,18 +120,18 @@ export function applyHead(page: Location_) {
   }
   // FAQPage JSON-LD describes the home page FAQ. Toggle its type rather than
   // deleting it, so a client-side trip away from home and back keeps the schema.
-  document.getElementById('faq-schema')?.setAttribute('type', page === 'home' ? 'application/ld+json' : 'text/plain')
+  document.getElementById('faq-schema')?.setAttribute('type', page === 'home' || page === 'original' ? 'application/ld+json' : 'text/plain')
   set('meta[property="og:title"]', 'content', meta.title)
   set('meta[property="og:description"]', 'content', meta.description)
   set('meta[name="twitter:title"]', 'content', meta.title)
   set('meta[name="twitter:description"]', 'content', meta.description)
 
-  // Prevent search engines from indexing the /v2 preview or 404 routes.
+  // Prevent search engines from indexing the /v2 preview, /original archive, or 404 routes.
   let robots = document.querySelector('meta[name="robots"]')
   if (!robots) {
     robots = document.createElement('meta')
     robots.setAttribute('name', 'robots')
     document.head.appendChild(robots)
   }
-  robots.setAttribute('content', page === 'v2' || page === 'not-found' ? 'noindex, nofollow' : 'index, follow')
+  robots.setAttribute('content', page === 'v2' || page === 'original' || page === 'not-found' ? 'noindex, nofollow' : 'index, follow')
 }

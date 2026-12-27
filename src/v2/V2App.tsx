@@ -84,6 +84,7 @@ export default function V2App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [filmPlaySeq, setFilmPlaySeq] = useState(0)
   const [activeNav, setActiveNav] = useState<string>('')
+  const [scrolled, setScrolled] = useState(false)
   const [about, setAbout] = useState('')
   const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
   const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
@@ -141,6 +142,7 @@ export default function V2App() {
 
     let rafId = 0
     const syncScrollState = () => {
+      setScrolled(window.scrollY > 8)
       if (Date.now() < scrollLockUntilRef.current) return
       if (window.scrollY < 120) {
         setActiveNav('')
@@ -264,7 +266,11 @@ export default function V2App() {
         />
 
         {/* 3-Zone Architectural Header */}
-        <header className="sticky top-0 z-40 border-b border-[var(--v2-line)] bg-[var(--v2-header-bg)] text-[var(--v2-ink)] backdrop-blur-md transition-colors duration-200">
+        <header
+          className={`sticky top-0 z-40 border-b border-[var(--v2-line)] bg-[var(--v2-header-bg)] text-[var(--v2-ink)] backdrop-blur-md transition-[background-color,box-shadow] duration-200 ${
+            scrolled ? 'shadow-[0_6px_24px_-12px_rgba(11,29,54,0.22)]' : ''
+          }`}
+        >
           <div className="v2-shell flex h-[66px] items-center justify-between gap-4 lg:gap-6">
             <a
               href="#v2-top"
@@ -310,10 +316,10 @@ export default function V2App() {
                 )
               })}
               <a
-                href="/"
+                href="/original"
                 onClick={(e) => {
                   e.preventDefault()
-                  navigate('home')
+                  navigate('original')
                 }}
                 className="inline-flex min-h-[44px] items-center gap-1 border-l border-[var(--v2-line)] pl-5 text-[14px] font-medium text-[var(--v2-ink-2)] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[var(--v2-ink)] hover:underline"
               >
@@ -398,11 +404,11 @@ export default function V2App() {
                       )
                     })}
                     <a
-                      href="/"
+                      href="/original"
                       onClick={(e) => {
                         e.preventDefault()
                         setMenuOpen(false)
-                        navigate('home')
+                        navigate('original')
                       }}
                       className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[var(--v2-ink-2)]"
                     >
@@ -501,10 +507,10 @@ export default function V2App() {
                 </a>
               ))}
               <a
-                href="/"
+                href="/original"
                 onClick={(e) => {
                   e.preventDefault()
-                  navigate('home')
+                  navigate('original')
                 }}
                 className="inline-flex min-h-[44px] items-center gap-1 border-l border-[var(--v2-line)] pl-5 text-[var(--v2-ink)] underline-offset-4 transition-colors hover:text-[var(--v2-accent)] hover:underline"
               >

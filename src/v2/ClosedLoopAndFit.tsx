@@ -25,9 +25,9 @@ const ROOM_OPTIONS: { id: RoomType; label: string }[] = [
 ]
 
 const VERDICT_META = {
-  remediate: { color: 'var(--v2-act)', Icon: AlertCircle },
-  outside: { color: 'var(--v2-watch)', Icon: HelpCircle },
-  fit: { color: 'var(--v2-safe)', Icon: CheckCircle2 },
+  remediate: { color: '#fca5a5', Icon: AlertCircle },
+  outside: { color: '#fbbf24', Icon: HelpCircle },
+  fit: { color: '#5eead4', Icon: CheckCircle2 },
 } as const
 
 export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }: Props) {
@@ -161,7 +161,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             tabIndex={0}
             role="region"
             aria-label="MoldGuard comparison table"
-            className="v2-surface-card mt-10 hidden overflow-x-auto rounded-[16px] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 md:block"
+            className="v2-surface-stage mt-10 hidden overflow-x-auto rounded-[16px] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 md:block"
           >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
@@ -218,7 +218,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="v2-surface-card mt-10 scroll-mt-[84px] overflow-hidden rounded-[20px]"
+            className="v2-surface-stage mt-10 scroll-mt-[84px] overflow-hidden rounded-[20px]"
           >
             <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
               <div className="bg-[var(--v2-card)] p-6 lg:p-8">
@@ -342,9 +342,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
+              <div className="v2-dark flex flex-col justify-between gap-6 bg-[#0b1d36] p-6 text-[#f0f6fe] lg:p-8">
                 <div>
-                  <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
+                  <p className="text-[13px] font-medium text-[#a6c0db]">Room fit verdict</p>
                   <div
                     role="status"
                     aria-live="polite"
@@ -358,22 +358,22 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-[15.5px] leading-snug font-semibold" style={{ color: verdict.color }}>
+                      <p className="text-[16px] leading-snug font-semibold" style={{ color: verdict.color }}>
                         {verdict.title}
                       </p>
                       {dualDisqualifier ? (
-                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[#dbe8f7]">
                           <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: '#fca5a5' }}>1.</span>
                             <span>Remediate existing visible mold first before relying on prevention.</span>
                           </li>
                           <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: '#fbbf24' }}>2.</span>
                             <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
                           </li>
                         </ul>
                       ) : (
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <p className="mt-1.5 text-[14px] leading-relaxed text-[#dbe8f7]">
                           {verdict.body}
                         </p>
                       )}
@@ -386,7 +386,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.975 }}
                   onClick={sendProfile}
-                  className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
+                  className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-white px-5 py-2.5 text-[13.5px] font-medium text-[#0f2744] whitespace-nowrap transition-colors hover:bg-[#e4edf8]"
                 >
                   Send room profile
                   <ArrowRight
@@ -456,15 +456,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.35, ease: EASE }}
-              className="space-y-7"
+              className="space-y-5"
             >
-              <div>
+              <div className="rounded-[16px] border border-white/14 bg-white/[0.04] p-5 sm:p-6">
                 <h3 className="text-[14px] font-medium text-[var(--v2-anchor-ink-3)]">
                   {OWN.includesTitle}
                 </h3>
                 <ul className="mt-3 divide-y divide-[var(--v2-anchor-line)] border-t border-b border-[var(--v2-anchor-line)]">
                   {OWN.includes.map((inc) => (
-                    <li key={inc.title} className="flex gap-3 py-4">
+                    <li key={inc.title} className="flex gap-3 py-3.5">
                       <Check
                         className="mt-0.5 size-4 shrink-0 text-[var(--v2-anchor-check)]"
                         strokeWidth={2.2}
@@ -481,7 +481,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </ul>
               </div>
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-5 rounded-[16px] border border-white/14 bg-white/[0.04] p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                   <p className="text-[13.5px] font-medium text-[var(--v2-anchor-check)]">
                     {OWN.fitYesTitle}

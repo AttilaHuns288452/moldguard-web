@@ -20,9 +20,9 @@ type Props = {
 
 const BAND_COLORS: Record<V2Theme, Record<Band, string>> = {
   light: {
-    Safe: '#156a63',
-    Watch: '#8c5400',
-    Act: '#b92927',
+    Safe: '#0f635c',
+    Watch: '#854d00',
+    Act: '#b32422',
   },
   dark: {
     Safe: '#5eead4',
@@ -101,6 +101,8 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   }, [rh, temp, hours, result, matchedPreset, onTelemetryChange])
 
   const palette = BAND_COLORS[theme]
+  const oledPalette = BAND_COLORS.dark
+  const oledColor = oledPalette[result.band]
   const activeColor = palette[result.band]
   const BandIcon = BAND_ICONS[result.band]
   const isDark = theme === 'dark'
@@ -161,7 +163,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
         </div>
 
         {/* Instrument Deck (overflow-x-clip keeps mobile sticky readout working!) */}
-        <div className="mt-6 rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] overflow-x-clip">
+        <div className="v2-surface-stage mt-6 rounded-[20px] overflow-x-clip">
           {/* Top rail: Room presets (APG group + aria-pressed) + basic switch toggle */}
           <div className="flex flex-col gap-3 rounded-t-[20px] border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div
@@ -412,16 +414,20 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               </details>
             </div>
 
-            {/* Right 6 cols: Crisp Radial Gauge + 48h Trajectory + Telemetry */}
-            <div className="flex flex-col justify-between rounded-b-[20px] border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-5 sm:p-6 lg:col-span-6 lg:rounded-bl-none lg:border-t-0 lg:p-7">
+            {/* Right 6 cols: Deep Marine OLED Diagnostic Display */}
+            <div
+              className={`v2-dark flex flex-col justify-between rounded-b-[20px] border-t border-[#eaf2fc]/14 p-5 text-[#f0f6fe] sm:p-6 lg:col-span-6 lg:rounded-bl-none lg:border-t-0 lg:p-7 ${
+                isDark ? 'bg-[#071324]' : 'bg-[#0b1d36]'
+              }`}
+            >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">
+                  <span className="text-[13px] font-medium text-[#c8daee]">
                     {matchedPreset ? `${matchedPreset.label} · Sample preset` : 'Custom room reading'}
                   </span>
                   <span
                     className="inline-flex items-center gap-1.5 text-[14px] font-semibold"
-                    style={{ color: activeColor }}
+                    style={{ color: oledColor }}
                   >
                     <BandIcon className="size-4" strokeWidth={2.2} aria-hidden="true" />
                     <span>{result.band}</span>
@@ -442,14 +448,14 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     <path
                       d={FULL_GAUGE_ARC}
                       fill="none"
-                      stroke={isDark ? 'rgba(216, 232, 249, 0.16)' : '#d5e2f0'}
+                      stroke="rgba(216, 232, 249, 0.16)"
                       strokeWidth="12"
                       strokeLinecap="round"
                     />
                     <motion.path
                       d={FULL_GAUGE_ARC}
                       fill="none"
-                      stroke={activeColor}
+                      stroke={oledColor}
                       strokeWidth="12"
                       strokeLinecap="round"
                       initial={false}
@@ -462,32 +468,32 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     />
                   </svg>
                   <div className="-mt-[54px] text-center">
-                    <div className="v2-tabular font-display text-[44px] leading-none font-bold text-[var(--v2-ink)]">
+                    <div className="v2-tabular font-display text-[44px] leading-none font-bold text-white">
                       <AnimatedScore value={result.index} reduced={reducedMotion} />
                     </div>
-                    <div className="mt-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
+                    <div className="mt-2 text-[13px] font-medium text-[#a6c0db]">
                       Illustrative index · out of 100
                     </div>
                   </div>
                 </div>
 
-                {/* 48-Hour Trajectory with real 12px HTML band labels */}
-                <div className="mt-5 border-t border-[var(--v2-line)] pt-3.5">
+                {/* 48-Hour Trajectory with luminous OLED traces */}
+                <div className="mt-5 border-t border-[#eaf2fc]/14 pt-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                    <span className="font-medium text-[var(--v2-ink)]">
+                    <span className="font-medium text-white">
                       48-hour illustrative trajectory
-                      <span className="ml-2 font-mono text-[12.5px] font-normal text-[var(--v2-ink-3)] v2-tabular">
+                      <span className="ml-2 font-mono text-[12.5px] font-normal text-[#93c5fd] v2-tabular">
                         At {hours}h · {result.index}/100
                       </span>
                     </span>
-                    <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
+                    <div className="flex items-center gap-4 text-[#c8daee]">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-[2px] w-3.5" style={{ backgroundColor: activeColor }} />
+                        <span className="h-[2px] w-3.5" style={{ backgroundColor: oledColor }} />
                         MoldGuard
                       </span>
                       {showCompare && (
                         <span className="inline-flex items-center gap-1.5">
-                          <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[var(--v2-ink-3)]" />
+                          <span className="h-0 w-3.5 border-t-[1.5px] border-dashed border-[#a6c0db]" />
                           65% switch
                         </span>
                       )}
@@ -514,21 +520,21 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           y={padY}
                           width={plotW}
                           height={yForS(75) - padY}
-                          fill={isDark ? 'rgba(248, 113, 113, 0.08)' : 'rgba(185, 41, 39, 0.05)'}
+                          fill="rgba(252, 165, 165, 0.1)"
                         />
                         <rect
                           x={padX}
                           y={yForS(75)}
                           width={plotW}
                           height={yForS(50) - yForS(75)}
-                          fill={isDark ? 'rgba(251, 191, 36, 0.07)' : 'rgba(150, 92, 0, 0.05)'}
+                          fill="rgba(251, 191, 36, 0.09)"
                         />
                         <line
                           x1={padX}
                           x2={padX + plotW}
                           y1={yForS(75)}
                           y2={yForS(75)}
-                          stroke={isDark ? 'rgba(248, 113, 113, 0.42)' : 'rgba(185, 41, 39, 0.35)'}
+                          stroke="rgba(252, 165, 165, 0.42)"
                           strokeDasharray="3 4"
                         />
                         <line
@@ -536,7 +542,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           x2={padX + plotW}
                           y1={yForS(50)}
                           y2={yForS(50)}
-                          stroke={isDark ? 'rgba(251, 191, 36, 0.42)' : 'rgba(150, 92, 0, 0.35)'}
+                          stroke="rgba(251, 191, 36, 0.42)"
                           strokeDasharray="3 4"
                         />
 
@@ -546,17 +552,17 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                             x2={padX + plotW}
                             y1={basicY}
                             y2={basicY}
-                            stroke={isDark ? '#9cb5d0' : '#435c78'}
+                            stroke="#a6c0db"
                             strokeWidth="1.5"
                             strokeDasharray="5 4"
                           />
                         )}
 
-                        <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
+                        <path d={areaPath} fill={oledColor} fillOpacity="0.18" />
                         <path
                           d={linePath}
                           fill="none"
-                          stroke={activeColor}
+                          stroke={oledColor}
                           strokeWidth="2.4"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -568,7 +574,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 28 }}
                           y1={padY}
                           y2={padY + plotH}
-                          stroke={isDark ? 'rgba(241, 246, 253, 0.28)' : 'rgba(18, 48, 82, 0.28)'}
+                          stroke="rgba(241, 246, 253, 0.34)"
                           strokeDasharray="2 3"
                         />
                         <motion.circle
@@ -576,12 +582,12 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           animate={{ cx: curX, cy: curY }}
                           transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 28 }}
                           r="5.5"
-                          fill={activeColor}
-                          stroke={isDark ? '#0c1a2e' : '#ffffff'}
+                          fill={oledColor}
+                          stroke="#0b1d36"
                           strokeWidth="2.2"
                         />
                       </svg>
-                      <div className="mt-1 flex justify-between px-[2.5%] font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+                      <div className="mt-1 flex justify-between px-[2.5%] font-mono text-[12px] text-[#a6c0db] v2-tabular">
                         <span>1h</span>
                         <span>12h</span>
                         <span>24h</span>
@@ -595,28 +601,28 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       aria-hidden="true"
                       className="flex h-[116px] w-[46px] shrink-0 flex-col justify-between py-2 font-mono text-[12px] font-medium"
                     >
-                      <span style={{ color: palette.Act }}>Act</span>
-                      <span style={{ color: palette.Watch }}>Watch</span>
-                      <span style={{ color: palette.Safe }}>Safe</span>
+                      <span style={{ color: oledPalette.Act }}>Act</span>
+                      <span style={{ color: oledPalette.Watch }}>Watch</span>
+                      <span style={{ color: oledPalette.Safe }}>Safe</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* 3-metric psychrometric strip */}
-              <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--v2-line)] pt-3.5 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[#eaf2fc]/14 pt-3.5 sm:grid-cols-3">
                 <div>
-                  <p className="text-[13px] text-[var(--v2-ink-3)]">Dew point</p>
-                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
+                  <p className="text-[13px] text-[#a6c0db]">Dew point</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-white">
                     {result.dewPointC.toFixed(1)}°C
                   </p>
                 </div>
-                <div className="border-l border-[var(--v2-line)] pl-3">
-                  <p className="text-[13px] text-[var(--v2-ink-3)]">Dew spread</p>
-                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
+                <div className="border-l border-[#eaf2fc]/14 pl-3">
+                  <p className="text-[13px] text-[#a6c0db]">Dew spread</p>
+                  <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-white">
                     {result.dewSpreadC.toFixed(1)}°C
                   </p>
-                  <p className="mt-0.5 text-[13px] text-[var(--v2-ink-3)]">
+                  <p className="mt-0.5 text-[13px] text-[#a6c0db]">
                     {result.dewSpreadC < 2
                       ? 'Near condensation'
                       : result.dewSpreadC < 5
@@ -624,15 +630,15 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         : 'Well above dew point'}
                   </p>
                 </div>
-                <div className="col-span-2 border-t border-[var(--v2-line)] pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-                  <p className="text-[13px] text-[var(--v2-ink-3)]">1 L tank status</p>
-                  <p className="mt-1 text-[14px] font-semibold text-[var(--v2-ink)]">
+                <div className="col-span-2 border-t border-[#eaf2fc]/14 pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+                  <p className="text-[13px] text-[#a6c0db]">1 L tank status</p>
+                  <p className="mt-1 text-[14px] font-semibold text-white">
                     {result.tankStatus}
                   </p>
                 </div>
               </div>
 
-              <p className="mt-3.5 border-t border-[var(--v2-line)] pt-3 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <p className="mt-3.5 border-t border-[#eaf2fc]/14 pt-3 text-[13.5px] leading-relaxed text-[#c8daee]">
                 {result.note}
               </p>
             </div>
@@ -652,9 +658,14 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {PROBLEM.items.map((item, idx) => (
-              <div key={item.title} className="v2-surface-card rounded-[16px] p-5">
-                <p className="font-mono text-[12px] text-[var(--v2-accent)]">0{idx + 1}</p>
-                <h3 className="mt-1.5 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
+              <div
+                key={item.title}
+                className="v2-surface-card rounded-[16px] p-5 shadow-[var(--v2-elev-soft)]"
+              >
+                <p className="border-b border-[var(--v2-line)] pb-2.5 font-mono text-[12px] font-semibold text-[var(--v2-accent)]">
+                  0{idx + 1}
+                </p>
+                <h3 className="mt-3 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">

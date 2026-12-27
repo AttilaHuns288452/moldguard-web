@@ -20,6 +20,11 @@ const ROUTES = {
     description:
       'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
   },
+  original: {
+    title: 'MoldGuard - Original site',
+    description:
+      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+  },
   features: {
     title: 'Features - MoldGuard',
     description:
@@ -54,7 +59,7 @@ const ROUTES = {
 const src = readFileSync(resolve(DIST, 'index.html'), 'utf8')
 const faqSchema = readFileSync(resolve(DIST, 'faq.json'), 'utf8').trim().replace(/</g, '\\u003c')
 const FAQ_SCHEMA_SLOT = '<script type="application/ld+json" id="faq-schema"></script>'
-const FAQ_ROUTES = new Set([''])
+const FAQ_ROUTES = new Set(['', 'original'])
 const HERO_PRELOAD = '    <link rel="preload" as="image" href="/pod-hero.webp" fetchpriority="high" />\n'
 const V2_HERO_PRELOAD = '    <link rel="preload" as="image" href="/v2-hero-poster.webp" fetchpriority="high" />\n'
 
@@ -70,13 +75,12 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   const url = `${HOST}/${route}`
   const faqMarkup = FAQ_ROUTES.has(route) ? `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>` : ''
   let html = src.replace(FAQ_SCHEMA_SLOT, faqMarkup)
-  // The landing hero photo belongs to / only; /v2 preloads its own matched CAD poster.
-  if (route === 'v2') {
-    if (!html.includes(HERO_PRELOAD)) throw new Error('prerender: hero preload missing in index.html')
-    html = html.replace(HERO_PRELOAD, V2_HERO_PRELOAD)
-  } else if (route !== '') {
-    if (!html.includes(HERO_PRELOAD)) throw new Error('prerender: hero preload missing in index.html')
-    html = html.replace(HERO_PRELOAD, '')
+  // Root (/) and /v2 preload the matched CAD poster; /original preloads the original landing photo.
+  if (!html.includes(V2_HERO_PRELOAD)) throw new Error('prerender: v2 hero poster preload missing in index.html')
+  if (route === 'original') {
+    html = html.replace(V2_HERO_PRELOAD, HERO_PRELOAD)
+  } else if (route !== '' && route !== 'v2') {
+    html = html.replace(V2_HERO_PRELOAD, '')
   }
   if (notFound) {
     html = html
@@ -111,13 +115,13 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   console.log(`prerendered ${route === '__404__' ? '404' : route || '/'} -> ${out.replace(DIST + '/', '')}`)
 }
 
-// The hero image preload belongs to the landing route only.
-for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', 'v2.html', 'v2/index.html', '404.html']) {
+// Preload checks across all 9 generated HTML files.
+for (const file of ['index.html', 'original.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', 'v2.html', 'v2/index.html', '404.html']) {
   const html = readFileSync(resolve(DIST, file), 'utf8')
   const has = html.includes('rel="preload" as="image" href="/pod-hero.webp"')
-  if (has !== (file === 'index.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
+  if (has !== (file === 'original.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
   const hasV2 = html.includes('rel="preload" as="image" href="/v2-hero-poster.webp"')
-  const expectV2 = file === 'v2.html' || file === 'v2/index.html'
+  const expectV2 = file === 'index.html' || file === 'v2.html' || file === 'v2/index.html'
   if (hasV2 !== expectV2) throw new Error(`prerender: v2 hero poster preload presence wrong in ${file}`)
 }
 
