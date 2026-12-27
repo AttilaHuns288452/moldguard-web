@@ -1237,7 +1237,7 @@ function StudioRig({
 }
 
 const HOTSPOT_OFFSETS: Partial<Record<PartId, THREE.Vector3Tuple>> = {
-  peltier: [-0.014, 0.022, -0.02],
+  peltier: [-0.044, 0.042, -0.022],
   heatsink: [0.008, -0.016, 0.02],
   buzzer: [0.026, -0.018, 0.016],
   audio: [0.022, 0.006, 0.022],

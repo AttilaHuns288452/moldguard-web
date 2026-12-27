@@ -101,6 +101,7 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
   const reducedMotion = useReducedMotion()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
 
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
@@ -130,6 +131,29 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
+        return
+      }
+      if (e.key === 'Tab') {
+        const root = dialogRef.current
+        if (!root) return
+        const focusables = Array.from(
+          root.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        const activeEl = document.activeElement as HTMLElement | null
+        if (e.shiftKey) {
+          if (!activeEl || activeEl === first || !root.contains(activeEl)) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else if (!activeEl || activeEl === last || !root.contains(activeEl)) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     const onVisibility = () => {
@@ -267,6 +291,7 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
       }}
     >
       <div
+        ref={dialogRef}
         className="v2-dark relative my-auto w-full max-w-[1040px] overflow-hidden rounded-[20px] border border-[#eaf2fc]/20 bg-[#0c1d34] shadow-[var(--v2-elev)]"
         onKeyDown={handleStageKeyDown}
       >

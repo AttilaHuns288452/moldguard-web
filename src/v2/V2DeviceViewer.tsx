@@ -89,6 +89,7 @@ type Props = {
   visibleHotspots?: PartId[]
   eager?: boolean
   forceMount?: boolean
+  loadButtonLabel?: string
   onFallback?: () => void
 }
 
@@ -117,6 +118,7 @@ export default function V2DeviceViewer({
   visibleHotspots,
   eager = false,
   forceMount = false,
+  loadButtonLabel = 'Load interactive 3D',
   onFallback,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -623,7 +625,7 @@ export default function V2DeviceViewer({
               : 'border-[#eaf2fc]/30 bg-[#0f2747]/92 text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
           }`}
         >
-          Load interactive 3D
+          {loadButtonLabel}
         </button>
       )}
 

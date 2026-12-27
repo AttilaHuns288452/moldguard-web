@@ -87,12 +87,12 @@ export default function V2Hero({
   return (
     <section
       id="v2-top"
-      className="bg-[var(--v2-bg-hero)] pt-5 pb-8 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-11 lg:pb-12"
+      className="bg-[var(--v2-bg-hero)] pt-5 pb-7 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-7 lg:pb-8 xl:pt-10 xl:pb-10"
     >
       <div className="v2-shell">
         {/* True DOM-order mobile-first grid: Headline -> Hardware Visual -> CTAs on phone,
             2-column architectural split on desktop with zero CSS order mismatch. */}
-        <div className="grid gap-5 lg:grid-cols-12 lg:grid-rows-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-x-12 lg:gap-y-6">
+        <div className="grid gap-5 lg:grid-cols-12 lg:grid-rows-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-x-12 lg:gap-y-5">
           {/* Block A: Headline & problem lede */}
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -100,24 +100,24 @@ export default function V2Hero({
             transition={{ duration: 0.44, ease: EASE }}
             className="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end"
           >
-            <h1 className="text-[clamp(2.05rem,4.9vw,4.35rem)] leading-[0.98] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
+            <h1 className="text-[clamp(2.05rem,4.35vw,4.15rem)] leading-[0.98] font-bold tracking-[-0.036em] text-[var(--v2-ink)]">
               Keep one damp room under control.
             </h1>
-            <p className="mt-2.5 max-w-[42ch] text-[15px] leading-[1.55] text-[var(--v2-ink-2)] lg:mt-4 lg:text-[16px]">
+            <p className="mt-2.5 max-w-[42ch] text-[15px] leading-[1.55] text-[var(--v2-ink-2)] lg:mt-3.5 lg:text-[16px]">
               {HERO.lede}
             </p>
           </motion.div>
 
           {/* Block B: Unobstructed 3D hardware stage + compact 1-row dock */}
           <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div className="v2-surface-card overflow-hidden rounded-[20px]">
+            <div className="v2-surface-stage overflow-hidden rounded-[20px]">
               <div
                 className={`relative w-full overflow-hidden ${
                   backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
                 } ${
                   fallback
                     ? 'aspect-[4/3] max-h-[250px] sm:max-h-none'
-                    : 'h-[236px] sm:h-[360px] lg:h-[448px]'
+                    : 'h-[236px] sm:h-[360px] lg:h-[396px] xl:h-[436px]'
                 }`}
               >
                 <V2DeviceViewer
@@ -315,7 +315,7 @@ export default function V2Hero({
         </div>
 
         {/* Clean Interactive 4-Column Specification Strip */}
-        <div className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-10">
+        <div className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] sm:grid-cols-4 lg:mt-7 xl:mt-9">
           {specs.map((item, idx) => (
             <div
               key={item.label}
@@ -326,7 +326,7 @@ export default function V2Hero({
               <button
                 type="button"
                 onClick={() => onJumpSection?.(item.target)}
-                className="group w-full py-4 text-left transition-colors hover:text-[var(--v2-accent)] lg:py-5"
+                className="group w-full py-3.5 text-left transition-colors hover:text-[var(--v2-accent)] lg:py-4"
               >
                 <span className="flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
                   <span className="flex items-center gap-1.5">

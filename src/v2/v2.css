@@ -3,6 +3,22 @@
    with full Nocturne Marine Dark Mode ([data-theme="dark"]).
    Strictly scoped to .mg-v2 so zero styling ever leaks onto the original site (/). */
 
+/* Sync document root background to active /v2 theme so dark mode overscroll never flashes ice-blue.
+   Removed automatically when V2App unmounts so / stays untouched. */
+html[data-v2-theme='light'],
+html[data-v2-theme='light'] body {
+  background: #f6faff;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+html[data-v2-theme='dark'],
+html[data-v2-theme='dark'] body {
+  background: #0c1a2e;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
 .mg-v2 {
   --v2-header-h: 67px;
 
@@ -220,7 +236,12 @@
 .mg-v2 .v2-surface-card {
   background: var(--v2-card);
   border: 1px solid var(--v2-line);
-  box-shadow: var(--v2-elev-soft);
+}
+
+.mg-v2 .v2-surface-stage {
+  background: var(--v2-card);
+  border: 1px solid var(--v2-line);
+  box-shadow: var(--v2-elev);
 }
 
 /* Canvas and R3F wrappers inherit V2DeviceViewer touch-action for 2-finger pinch + 1-finger scroll */
@@ -528,11 +549,11 @@
 }
 
 .mg-v2[data-theme='dark'] .v2-portrait-frame img {
-  filter: brightness(0.92) contrast(1.03) saturate(0.94);
+  filter: brightness(0.88) contrast(1.04) saturate(0.96);
 }
 
 .mg-v2[data-theme='dark'] .v2-portrait-frame::after {
-  box-shadow: inset 0 0 24px rgba(8, 20, 37, 0.36);
+  box-shadow: inset 0 0 22px rgba(8, 20, 37, 0.34);
 }
 
 /* System accessibility preferences (Apple HIG Principle 14 + WCAG 2.2 AA) */
@@ -561,7 +582,23 @@
 }
 
 @media (prefers-contrast: more) {
-  .mg-v2 {
+  /* Sync document root background to active /v2 theme so dark mode overscroll never flashes ice-blue.
+   Removed automatically when V2App unmounts so / stays untouched. */
+html[data-v2-theme='light'],
+html[data-v2-theme='light'] body {
+  background: #f6faff;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+html[data-v2-theme='dark'],
+html[data-v2-theme='dark'] body {
+  background: #0c1a2e;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
+.mg-v2 {
     --v2-line: #8ba8c7;
     --v2-line-hi: #3b5f85;
     --v2-ink-2: #1f3c5c;

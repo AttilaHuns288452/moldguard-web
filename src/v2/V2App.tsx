@@ -86,12 +86,19 @@ export default function V2App() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 34, restDelta: 0.001 })
 
   useEffect(() => {
+    document.documentElement.dataset.v2Theme = theme
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme)
     } catch {
       // Ignore storage errors
     }
   }, [theme])
+
+  useEffect(() => {
+    return () => {
+      delete document.documentElement.dataset.v2Theme
+    }
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -118,6 +125,7 @@ export default function V2App() {
       'v2-feedback',
     ]
 
+    let rafId = 0
     const syncScrollState = () => {
       if (Date.now() < scrollLockUntilRef.current) return
       if (window.scrollY < 120) {
@@ -136,14 +144,26 @@ export default function V2App() {
       }
     }
 
-    syncScrollState()
-    window.addEventListener('scroll', syncScrollState, { passive: true })
-    window.addEventListener('resize', syncScrollState, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', syncScrollState)
-      window.removeEventListener('resize', syncScrollState)
+    const scheduleSync = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        syncScrollState()
+      })
     }
-  }, [])
+
+    syncScrollState()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleSync) : null
+    ro?.observe(document.body)
+    window.addEventListener('scroll', scheduleSync, { passive: true })
+    window.addEventListener('resize', scheduleSync, { passive: true })
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      ro?.disconnect()
+      window.removeEventListener('scroll', scheduleSync)
+      window.removeEventListener('resize', scheduleSync)
+    }
+  }, [theme])
 
   const toggleTheme = (e: MouseEvent<HTMLButtonElement>) => {
     const next: V2Theme = theme === 'light' ? 'dark' : 'light'

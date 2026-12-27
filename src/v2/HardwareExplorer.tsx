@@ -304,7 +304,7 @@ export default function HardwareExplorer({
   return (
     <section
       id="v2-hardware"
-      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
+      className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
     >
       <div className="v2-shell">
         <span className="sr-only" role="status" aria-live="polite">
@@ -314,10 +314,7 @@ export default function HardwareExplorer({
         {/* Section Header + Mode Switcher */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[580px]">
-            <p className="text-[13px] font-medium text-[var(--v2-ink-2)]">
-              Hardware explorer · 12 assembly groups
-            </p>
-            <h2 className="v2-h2 mt-2">Look inside before you trust it.</h2>
+            <h2 className="v2-h2">Look inside before you trust it.</h2>
             <p className="mt-3 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
               Scroll through the five layers beside the sticky 3D model, or switch to Explore 12 parts to inspect each assembly group.
             </p>
@@ -376,7 +373,7 @@ export default function HardwareExplorer({
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 cols: Sticky 3D Stage + Clean Restrained Dock */}
           <div
-            className="v2-surface-card overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7"
+            className="v2-surface-stage overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7"
           >
             <div
               className={`${
@@ -384,7 +381,7 @@ export default function HardwareExplorer({
               } relative w-full overflow-hidden ${
                 fallback
                   ? 'aspect-[4/3]'
-                  : 'h-[340px] sm:h-[440px] lg:h-[clamp(460px,62vh,560px)]'
+                  : 'h-[320px] sm:h-[420px] lg:h-[clamp(380px,52vh,490px)]'
               }`}
             >
               <V2DeviceViewer
@@ -409,6 +406,7 @@ export default function HardwareExplorer({
                 hotspots={panelMode === 'explore' || Boolean(currentStep.related.length)}
                 visibleHotspots={panelMode === 'story' ? currentStep.related : undefined}
                 forceMount={userInteracted3D}
+                loadButtonLabel="Open interactive 3D cutaway"
                 onFallback={() => setFallback(true)}
               />
             </div>
@@ -812,7 +810,7 @@ export default function HardwareExplorer({
               </div>
 
               {/* 2-Column Technical Part List */}
-              <div className="mt-2 grid grid-cols-1 divide-y divide-[var(--v2-line)] sm:grid-cols-2 sm:gap-x-4">
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
                 {filteredParts.map((part) => {
                   const isOn = active === part.id
                   return (
@@ -823,20 +821,20 @@ export default function HardwareExplorer({
                         setActive(part.id)
                       }}
                       aria-pressed={isOn}
-                      className={`flex min-h-[46px] items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px] transition-colors ${
+                      className={`flex min-h-[44px] items-start gap-2.5 border-b border-[var(--v2-line)] px-2.5 py-2 text-left text-[13.5px] leading-snug transition-colors ${
                         isOn
-                          ? 'bg-[var(--v2-inv-bg)] font-medium text-[var(--v2-inv-ink)]'
-                          : 'text-[var(--v2-ink)] hover:bg-[var(--v2-surface)]'
+                          ? 'rounded-[8px] border-b-transparent bg-[var(--v2-inv-bg)] font-medium text-[var(--v2-inv-ink)]'
+                          : 'text-[var(--v2-ink)] hover:rounded-[8px] hover:bg-[var(--v2-card)]'
                       }`}
                     >
                       <span
-                        className={`font-mono text-[12px] v2-tabular ${
+                        className={`mt-0.5 shrink-0 font-mono text-[12px] v2-tabular ${
                           isOn ? 'text-[var(--v2-inv-muted)]' : 'text-[var(--v2-ink-3)]'
                         }`}
                       >
                         {PART_NO[part.id]}
                       </span>
-                      <span className="truncate">{V2_PARTS_META[part.id].name}</span>
+                      <span>{V2_PARTS_META[part.id].name}</span>
                     </button>
                   )
                 })}

@@ -115,9 +115,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
   // 48-hour trajectory plot geometry (no SVG text; real 12px HTML band labels sit in right column)
   const W = 480
-  const H = 132
+  const H = 116
   const padX = 12
-  const padY = 12
+  const padY = 10
   const plotW = W - padX * 2
   const plotH = H - padY * 2
   const xForH = (h: number) => padX + ((h - 1) / 47) * plotW
@@ -148,7 +148,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   return (
     <section
       id="v2-simulator"
-      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
+      className="bg-[var(--v2-bg)] pt-10 pb-12 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-11 lg:pb-16"
     >
       <div className="v2-shell">
         {/* Clean editorial intro (redundant header buttons removed) */}
@@ -160,7 +160,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
         </div>
 
         {/* Instrument Deck (overflow-x-clip keeps mobile sticky readout working!) */}
-        <div className="mt-8 rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev-soft)] overflow-x-clip">
+        <div className="mt-6 rounded-[20px] border border-[var(--v2-line)] bg-[var(--v2-card)] overflow-x-clip">
           {/* Top rail: Room presets (APG group + aria-pressed) + basic switch toggle */}
           <div className="flex flex-col gap-3 rounded-t-[20px] border-b border-[var(--v2-line)] bg-[var(--v2-surface)] px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <div
@@ -239,9 +239,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
           {/* Main Split: Left Faders / Right Crisp Readout & 48h Trajectory */}
           <div className="grid lg:grid-cols-12">
-            {/* Left 6 cols: Sliders + Comparison Verdict */}
-            <div className="flex flex-col justify-between bg-[var(--v2-card)] p-5 sm:p-6 lg:col-span-6 lg:border-r lg:border-[var(--v2-line)] lg:p-8">
-              <div className="space-y-6 sm:space-y-7">
+            {/* Left 6 cols: Sliders + Comparison Verdict + Index Method */}
+            <div className="flex flex-col gap-5 bg-[var(--v2-card)] p-5 sm:p-6 lg:col-span-6 lg:border-r lg:border-[var(--v2-line)] lg:p-7">
+              <div className="space-y-4 sm:space-y-5">
                 {/* Relative Humidity */}
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
@@ -361,7 +361,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
               {/* Clean comparison verdict (stacks cleanly below 400px) */}
               {showCompare && (
-                <div className="mt-8 border-t border-[var(--v2-line)] pt-5">
+                <div className="border-t border-[var(--v2-line)] pt-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                     <div>
                       <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Basic 65% switch</p>
@@ -385,7 +385,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       </p>
                     </div>
                   </div>
-                  <p className="mt-4 text-[13.5px] leading-relaxed text-[var(--v2-ink)]">
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--v2-ink)]">
                     <span className="font-semibold">Verdict: </span>
                     {result.basicSwitchOn && !moldGuardOn
                       ? 'A basic 65% switch triggers on brief moisture; MoldGuard waits until dampness persists.'
@@ -395,10 +395,24 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </p>
                 </div>
               )}
+
+              <details className="group border-t border-[var(--v2-line)] pt-2">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]">
+                  <span>How this illustrative index works</span>
+                  <ChevronDown
+                    className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-180"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="pb-1 text-[13px] leading-relaxed text-[var(--v2-ink-2)]">
+                  Dew point uses the Magnus-Tetens approximation (a = 17.625, b = 243.04°C) to compute air-to-dew-point spread (T - Td). The index blends humidity, temperature suitability, and exposure duration continuously to illustrate why brief spikes differ from lingering dampness. Final hardware activation thresholds are set during calibration.
+                </p>
+              </details>
             </div>
 
-            {/* Right 6 cols: Crisp Radial Gauge (no blur/glow slop) + 48h Trajectory + Telemetry */}
-            <div className="flex flex-col justify-between rounded-b-[20px] border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-5 sm:p-6 lg:col-span-6 lg:rounded-bl-none lg:border-t-0 lg:p-8">
+            {/* Right 6 cols: Crisp Radial Gauge + 48h Trajectory + Telemetry */}
+            <div className="flex flex-col justify-between rounded-b-[20px] border-t border-[var(--v2-line)] bg-[var(--v2-surface)] p-5 sm:p-6 lg:col-span-6 lg:rounded-bl-none lg:border-t-0 lg:p-7">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">
@@ -418,10 +432,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   Risk band {result.band}, dehumidifier {result.dehumidifier}.
                 </span>
 
-                <div className="mt-4 flex flex-col items-center">
+                <div className="mt-3 flex flex-col items-center">
                   <svg
                     viewBox="0 0 240 136"
-                    className="h-auto w-[224px] max-w-full"
+                    className="h-auto w-[198px] max-w-full"
                     aria-hidden="true"
                   >
                     <path
@@ -446,18 +460,18 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       }
                     />
                   </svg>
-                  <div className="-mt-[60px] text-center">
-                    <div className="v2-tabular font-display text-[48px] leading-none font-bold text-[var(--v2-ink)]">
+                  <div className="-mt-[54px] text-center">
+                    <div className="v2-tabular font-display text-[44px] leading-none font-bold text-[var(--v2-ink)]">
                       <AnimatedScore value={result.index} reduced={reducedMotion} />
                     </div>
-                    <div className="mt-2.5 text-[13px] font-medium text-[var(--v2-ink-3)]">
+                    <div className="mt-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
                       Illustrative index · out of 100
                     </div>
                   </div>
                 </div>
 
-                {/* 48-Hour Trajectory with real 12px HTML band labels (never shrink below 12px on 320px!) */}
-                <div className="mt-7 border-t border-[var(--v2-line)] pt-4">
+                {/* 48-Hour Trajectory with real 12px HTML band labels */}
+                <div className="mt-5 border-t border-[var(--v2-line)] pt-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
                     <span className="font-medium text-[var(--v2-ink)]">48-hour illustrative trajectory</span>
                     <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
@@ -478,7 +492,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     <div className="min-w-0 flex-1">
                       <svg
                         viewBox={`0 0 ${W} ${H}`}
-                        className="h-[132px] w-full"
+                        className="h-[116px] w-full"
                         role="img"
                         aria-label={`48-hour illustrative risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours`}
                       >
@@ -566,7 +580,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     {/* Crisp 12px HTML band gutter */}
                     <div
                       aria-hidden="true"
-                      className="flex h-[132px] w-[46px] shrink-0 flex-col justify-between py-2.5 font-mono text-[12px] font-medium"
+                      className="flex h-[116px] w-[46px] shrink-0 flex-col justify-between py-2 font-mono text-[12px] font-medium"
                     >
                       <span style={{ color: palette.Act }}>Act</span>
                       <span style={{ color: palette.Watch }}>Watch</span>
@@ -577,7 +591,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               </div>
 
               {/* 3-metric psychrometric strip */}
-              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--v2-line)] pt-4 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[var(--v2-line)] pt-3.5 sm:grid-cols-3">
                 <div>
                   <p className="text-[13px] text-[var(--v2-ink-3)]">Dew point</p>
                   <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
@@ -605,23 +619,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </div>
               </div>
 
-              <p className="mt-4 border-t border-[var(--v2-line)] pt-3.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <p className="mt-3.5 border-t border-[var(--v2-line)] pt-3 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                 {result.note}
               </p>
-
-              <details className="group mt-3 border-t border-[var(--v2-line)] pt-2">
-                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]">
-                  <span>How this illustrative index works</span>
-                  <ChevronDown
-                    className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-180"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className="pb-2 text-[13px] leading-relaxed text-[var(--v2-ink-2)]">
-                  Dew point uses the Magnus-Tetens approximation (a = 17.625, b = 243.04°C) to compute air-to-dew-point spread (T - Td). The index blends humidity, temperature suitability, and exposure duration continuously to illustrate why brief spikes differ from lingering dampness. Final hardware activation thresholds are set during calibration.
-                </p>
-              </details>
             </div>
           </div>
         </div>
@@ -656,7 +656,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             </summary>
             <div className="border-t border-[var(--v2-line)] p-4 sm:p-5">
               <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
-                30-day illustrative log · Bedroom — a single damp week builds risk slowly.
+                30-day illustrative log · Bedroom: a single damp week builds risk slowly.
               </p>
               <div className="mt-3 flex items-stretch gap-2">
                 <div className="min-w-0 flex-1">

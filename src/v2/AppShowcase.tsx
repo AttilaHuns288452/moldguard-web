@@ -103,7 +103,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
   return (
     <section
       id="v2-app"
-      className="v2-section bg-[var(--v2-bg-hero)] text-[var(--v2-ink)] transition-colors duration-200"
+      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
     >
       <div className="v2-shell">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-16">
@@ -218,10 +218,10 @@ export default function AppShowcase({ telemetry, theme }: Props) {
 
         {/* Setup & Placement band */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.35, ease: EASE }}
           className="mt-10 grid gap-8 border-t border-[var(--v2-line)] pt-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:pt-12"
         >
           <div>
@@ -236,7 +236,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
               {SETUP.steps.map((step, i) => (
                 <li key={step.n} className="relative flex gap-4">
                   <div className="flex flex-col items-center">
-                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-[8px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] font-mono text-[12px] font-medium text-[var(--v2-ink)]">
+                    <span className="v2-tabular grid size-7 shrink-0 place-items-center rounded-[8px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] font-mono text-[12.5px] font-medium text-[var(--v2-ink)]">
                       {step.n}
                     </span>
                     {i < SETUP.steps.length - 1 && (
@@ -264,6 +264,8 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                 <img
                   src={PLACEMENT.photo}
                   alt={PLACEMENT.photoAlt}
+                  width={1200}
+                  height={750}
                   referrerPolicy="no-referrer"
                   loading="lazy"
                   onError={() => setPhotoBroken(true)}

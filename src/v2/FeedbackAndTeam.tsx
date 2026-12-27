@@ -38,15 +38,17 @@ function Portrait({
       <img
         src={member.photo}
         alt=""
+        width={240}
+        height={300}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         loading="lazy"
-        className={`h-full w-full object-cover object-top transition duration-300 ${
+        className={`h-full w-full object-cover object-top transition duration-200 ${
           size === 'spotlight'
-            ? 'grayscale-0'
+            ? ''
             : active
-              ? 'scale-[1.03] grayscale-0'
-              : 'grayscale-[32%] group-hover:scale-[1.03] group-hover:grayscale-0'
+              ? 'scale-[1.02]'
+              : 'opacity-95 group-hover:scale-[1.02] group-hover:opacity-100'
         }`}
       />
     </div>
@@ -54,7 +56,14 @@ function Portrait({
 }
 
 export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: Props) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [openFaqs, setOpenFaqs] = useState<number[]>([])
+  const allFaqsOpen = openFaqs.length === FAQ.items.length
+  const toggleFaq = (idx: number) => {
+    setOpenFaqs((prev) => (prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]))
+  }
+  const toggleAllFaqs = () => {
+    setOpenFaqs((prev) => (prev.length === FAQ.items.length ? [] : FAQ.items.map((_, i) => i)))
+  }
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -181,30 +190,37 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   return (
     <section
       id="v2-feedback"
-      className="v2-section bg-[var(--v2-bg-hero)] text-[var(--v2-ink)] transition-colors duration-200"
+      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
     >
       <div className="v2-shell">
-        {/* FAQ Section: all questions shown directly, zero search/chip chrome */}
+        {/* FAQ Section: all questions shown directly, sticky desktop intro + expand all */}
         <motion.div
           id="v2-faq"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.35, ease: EASE }}
           className="grid scroll-mt-[84px] gap-8 border-b border-[var(--v2-line)] pb-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-12"
         >
-          <div>
+          <div className="lg:sticky lg:top-[96px] lg:self-start">
             <h2 className="v2-h2 text-[var(--v2-ink)]">
               {FAQ.title}
             </h2>
             <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
               {FAQ.items.length} direct answers covering scope, cost, placement, and hardware limits.
             </p>
+            <button
+              type="button"
+              onClick={toggleAllFaqs}
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-4 text-[13.5px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+            >
+              {allFaqsOpen ? 'Collapse all' : 'Expand all'}
+            </button>
           </div>
 
           <div className="divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)]">
             {FAQ.items.map((item, idx) => {
-              const open = openFaq === idx
+              const open = openFaqs.includes(idx)
               const panelId = `v2-faq-panel-${idx}`
               const triggerId = `v2-faq-trigger-${idx}`
               return (
@@ -215,7 +231,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       type="button"
                       aria-expanded={open}
                       aria-controls={panelId}
-                      onClick={() => setOpenFaq(open ? null : idx)}
+                      onClick={() => toggleFaq(idx)}
                       className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[var(--v2-accent)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
                     >
                       <span className="text-[15.5px] font-medium text-[var(--v2-ink)]">
@@ -257,10 +273,10 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
         {/* Feedback Form Split */}
         <motion.div
           id="v2-feedback-form"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.35, ease: EASE }}
           className="grid scroll-mt-[84px] gap-10 pt-12 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:pt-14"
         >
           <div>
@@ -550,14 +566,14 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
 
         {/* Team Roster */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.35, ease: EASE }}
           className="mt-12 border-t border-[var(--v2-line)] pt-10 lg:mt-16 lg:pt-12"
         >
           <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
-            {CONTACT_PAGE.teamTitle}
+            The team behind MoldGuard.
           </h3>
 
           <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">

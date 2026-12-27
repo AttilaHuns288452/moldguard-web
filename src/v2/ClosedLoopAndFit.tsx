@@ -53,20 +53,20 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
     <>
       <section
         id="v2-compare"
-        className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
+        className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
       >
         <div className="v2-shell">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: EASE }}
-            className="flex flex-wrap items-end justify-between gap-6"
+            transition={{ duration: 0.35, ease: EASE }}
+            className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8"
           >
-            <h2 className="v2-h2 max-w-[540px] text-[var(--v2-ink)]">
+            <h2 className="v2-h2 lg:col-span-5 text-[var(--v2-ink)]">
               {COMPARISON.title}
             </h2>
-            <p className="max-w-[44ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
+            <p className="max-w-[54ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)] lg:col-span-7 lg:justify-self-end">
               {COMPARISON.lede}
             </p>
           </motion.div>
@@ -214,10 +214,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
           {/* Room Fit Check */}
           <motion.div
             id="v2-fit-check"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: EASE }}
+            transition={{ duration: 0.35, ease: EASE }}
             className="v2-surface-card mt-10 scroll-mt-[84px] overflow-hidden rounded-[20px]"
           >
             <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
@@ -231,9 +231,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </p>
                 </div>
 
-                <div className="space-y-4 border-t border-[var(--v2-line)] pt-5">
-                  <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0">
+                <div className="space-y-5 border-t border-[var(--v2-line)] pt-5">
+                  <fieldset>
+                    <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
                       Room type
                     </legend>
                     <div className="flex flex-wrap items-center gap-2">
@@ -265,9 +265,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     </div>
                   </fieldset>
 
-                  <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-7">
-                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0">
+                  <div className="grid gap-5 border-t border-[var(--v2-line)] pt-5 sm:grid-cols-2 lg:gap-8">
+                    <fieldset>
+                      <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
                         Enclosure
                       </legend>
                       <div className="flex flex-wrap items-center gap-2">
@@ -302,8 +302,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       </div>
                     </fieldset>
 
-                    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                      <legend className="mb-1 text-[13px] font-medium text-[var(--v2-ink-2)] sm:mb-0 sm:w-[116px] sm:shrink-0 xl:mr-2 xl:w-auto">
+                    <fieldset>
+                      <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
                         Visible mold
                       </legend>
                       <div className="flex flex-wrap items-center gap-2">
@@ -409,10 +409,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
         <div className="v2-shell">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, ease: EASE }}
+              transition={{ duration: 0.35, ease: EASE }}
             >
               <h2 className="v2-h2 max-w-[16ch] text-white">
                 {OWN.title}
@@ -430,6 +430,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </p>
                 <p className="mt-3 max-w-[44ch] text-[14.5px] leading-relaxed text-[var(--v2-anchor-ink)]">
                   {OWN.price.note}
+                </p>
+                <p className="mt-2.5 text-[13.5px] font-medium text-[var(--v2-anchor-check)]">
+                  {OFFER.specs.join(' · ')}
                 </p>
                 <p className="mt-2 text-[13px] text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.terms}
@@ -449,10 +452,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: 0.06, ease: EASE }}
+              transition={{ duration: 0.35, ease: EASE }}
               className="space-y-7"
             >
               <div>
