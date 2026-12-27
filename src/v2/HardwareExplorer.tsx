@@ -200,7 +200,7 @@ export default function HardwareExplorer({
   const effectiveExplode =
     panelMode === 'story' ? (currentStep.mode === 'explode' ? 1 : 0) : explodePct / 100
   const effectivePose = panelMode === 'story' ? currentStep.pose : null
-  const stageBackdrop = 'studio'
+  const stageBackdrop = theme === 'dark' ? 'studio' : 'daylight'
 
   // Keep desktop scroll-linked chapter switching active even under reduced motion
   // (V2DeviceScene handles reduced motion by avoiding smooth glides/inertia)
@@ -358,14 +358,12 @@ export default function HardwareExplorer({
 
         {/* Main Gallery Split: Sticky 3D Stage (PRESERVED!) + Guided Chapters / 12-Part Index */}
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left 7 cols: Sticky Deep Marine 3D Stage + Anodized Dark Dock */}
-          <div
-            className={`overflow-hidden rounded-[20px] border bg-[#09182d] shadow-[var(--v2-elev)] lg:sticky lg:top-[84px] lg:col-span-7 ${
-              theme === 'dark' ? 'border-[#eaf2fc]/18' : 'border-[#0f2744]/25'
-            }`}
-          >
+          {/* Left 7 cols: Sticky Theme-Aware 3D Stage + Clean Control Dock */}
+          <div className="v2-surface-stage overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7">
             <div
-              className={`v2-studio-stage relative w-full overflow-hidden ${
+              className={`${
+                stageBackdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
+              } relative w-full overflow-hidden ${
                 fallback
                   ? 'aspect-[4/3]'
                   : 'h-[320px] sm:h-[420px] lg:h-[clamp(380px,52vh,490px)]'
@@ -399,13 +397,13 @@ export default function HardwareExplorer({
             </div>
 
             {!fallback && (
-              <div className="v2-dark space-y-3 border-t border-[#eaf2fc]/14 bg-[#09182d] px-3 py-3 text-[#f0f6fe] sm:px-4">
+              <div className="space-y-3 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-3 sm:px-4">
                 {/* Primary Row: Mode Segmented Control + Airflow + Zoom/Reset */}
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div
                     role="group"
                     aria-label="3D view mode"
-                    className="grid w-full grid-cols-3 rounded-[10px] border border-[#eaf2fc]/16 bg-[#0d223d] p-0.5 sm:inline-flex sm:w-auto"
+                    className="grid w-full grid-cols-3 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-0.5 sm:inline-flex sm:w-auto"
                   >
                     {MODE_OPTIONS.map(({ id, label }) => {
                       const activeBtn = effectiveMode === id
@@ -417,8 +415,8 @@ export default function HardwareExplorer({
                           onClick={() => enterExploreWith(effectiveActive, id)}
                           className={`min-h-[44px] rounded-[8px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px] ${
                             activeBtn
-                              ? 'bg-white text-[#0b1d36]'
-                              : 'text-[#c9dbf0] hover:text-white'
+                              ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                              : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                           }`}
                         >
                           {label}
@@ -434,8 +432,8 @@ export default function HardwareExplorer({
                       onClick={handleToggleFlow}
                       className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
                         effectiveFlow
-                          ? 'border-[#3b82f6] bg-[#2563eb] text-white'
-                          : 'border-[#eaf2fc]/22 bg-[#112744] text-[#eaf2fc] hover:border-white'
+                          ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
+                          : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
                       }`}
                     >
                       <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -446,7 +444,7 @@ export default function HardwareExplorer({
                       <div
                         role="group"
                         aria-label="Hardware model zoom"
-                        className="inline-flex items-center rounded-[10px] border border-[#eaf2fc]/16 bg-[#0d223d]"
+                        className="inline-flex items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)]"
                       >
                         <button
                           type="button"
@@ -456,7 +454,7 @@ export default function HardwareExplorer({
                             setUserInteracted3D(true)
                             setZoom((z) => clampZoom(Number((z - 0.2).toFixed(2))))
                           }}
-                          className="grid size-11 place-items-center text-[#eaf2fc] transition-colors hover:bg-[#17365e] disabled:opacity-40"
+                          className="grid size-11 place-items-center text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                         >
                           <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
                         </button>
@@ -468,7 +466,7 @@ export default function HardwareExplorer({
                             setUserInteracted3D(true)
                             setZoom((z) => clampZoom(Number((z + 0.2).toFixed(2))))
                           }}
-                          className="grid size-11 place-items-center border-l border-[#eaf2fc]/16 text-[#eaf2fc] transition-colors hover:bg-[#17365e] disabled:opacity-40"
+                          className="grid size-11 place-items-center border-l border-[var(--v2-line)] text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                         >
                           <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
                         </button>
@@ -477,7 +475,7 @@ export default function HardwareExplorer({
                         type="button"
                         aria-label="Reset hardware view"
                         onClick={handleReset}
-                        className="grid size-11 place-items-center rounded-[10px] border border-[#eaf2fc]/22 bg-[#112744] text-[#eaf2fc] transition-colors hover:border-white"
+                        className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
                       >
                         <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -486,10 +484,10 @@ export default function HardwareExplorer({
                 </div>
 
                 {/* Explode layers fader */}
-                <div className="flex items-center gap-3 border-t border-[#eaf2fc]/14 pt-2">
+                <div className="flex items-center gap-3 border-t border-[var(--v2-line)] pt-2">
                   <label
                     htmlFor="v2-explode"
-                    className="shrink-0 text-[13px] font-medium text-[#c9dbf0]"
+                    className="shrink-0 text-[13px] font-medium text-[var(--v2-ink-2)]"
                   >
                     Explode layers
                   </label>
@@ -515,7 +513,7 @@ export default function HardwareExplorer({
                       { '--v2-pct': `${Math.round(effectiveExplode * 100)}%` } as CSSProperties
                     }
                   />
-                  <span className="w-[42px] shrink-0 text-right font-mono text-[12px] text-[#a6c0db] v2-tabular">
+                  <span className="w-[42px] shrink-0 text-right font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                     {Math.round(effectiveExplode * 100)}%
                   </span>
                 </div>

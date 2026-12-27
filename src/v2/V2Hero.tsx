@@ -40,7 +40,7 @@ export default function V2Hero({
   const [fallback, setFallback] = useState(false)
   const [userInteracted3D, setUserInteracted3D] = useState(false)
 
-  const backdrop: V2Backdrop = 'studio'
+  const backdrop: V2Backdrop = theme === 'dark' ? 'studio' : 'daylight'
   const bandDotColor =
     riskBand === 'Act'
       ? 'var(--v2-act)'
@@ -111,15 +111,13 @@ export default function V2Hero({
             </p>
           </motion.div>
 
-          {/* Block B: High-contrast Deep Marine 3D hardware chamber + anodized dark dock */}
+          {/* Block B: Theme-aware 3D hardware chamber + compact 1-row dock */}
           <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div
-              className={`overflow-hidden rounded-[20px] border bg-[#09182d] shadow-[var(--v2-elev)] ${
-                theme === 'dark' ? 'border-[#eaf2fc]/18' : 'border-[#0f2744]/25'
-              }`}
-            >
+            <div className="v2-surface-stage overflow-hidden rounded-[20px]">
               <div
-                className={`v2-studio-stage relative w-full overflow-hidden ${
+                className={`relative w-full overflow-hidden ${
+                  backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
+                } ${
                   fallback
                     ? 'aspect-[4/3] max-h-[250px] sm:max-h-none'
                     : 'h-[236px] sm:h-[360px] lg:h-[390px] xl:h-[430px]'
@@ -163,14 +161,14 @@ export default function V2Hero({
                 />
               </div>
 
-              {/* Anodized dark 1-row control dock */}
+              {/* Theme-aware 1-row control dock */}
               {!fallback && (
-                <div className="v2-dark flex flex-nowrap items-center justify-between gap-1.5 border-t border-[#eaf2fc]/14 bg-[#09182d] px-2 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
+                <div className="flex flex-nowrap items-center justify-between gap-1.5 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-2 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
                   <div className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2">
                     <div
                       role="group"
                       aria-label="Hero 3D view mode"
-                      className="inline-flex shrink-0 rounded-[10px] border border-[#eaf2fc]/16 bg-[#0d223d] p-0.5"
+                      className="inline-flex shrink-0 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-0.5"
                     >
                       {HERO_MODES.map(({ id, label }) => {
                         const active = heroMode === id
@@ -186,8 +184,8 @@ export default function V2Hero({
                             }}
                             className={`min-h-[44px] rounded-[8px] px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3 sm:text-[13px] ${
                               active
-                                ? 'bg-white text-[#0b1d36]'
-                                : 'text-[#c9dbf0] hover:text-white'
+                                ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                                : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                             }`}
                           >
                             {label}
@@ -209,8 +207,8 @@ export default function V2Hero({
                       }}
                       className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[10px] border px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:gap-1.5 sm:px-3 sm:text-[13px] ${
                         showFlow
-                          ? 'border-[#3b82f6] bg-[#2563eb] text-white'
-                          : 'border-[#eaf2fc]/22 bg-[#112744] text-[#eaf2fc] hover:border-white'
+                          ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
+                          : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
                       }`}
                     >
                       <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -228,8 +226,8 @@ export default function V2Hero({
                         }}
                         className={`inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border text-[13px] font-medium whitespace-nowrap transition-colors sm:w-auto sm:px-3 ${
                           heroSpin
-                            ? 'border-[#eaf2fc]/22 bg-[#112744] text-[#eaf2fc] hover:border-white'
-                            : 'border-[#eaf2fc]/16 bg-[#0d223d] text-[#c9dbf0] hover:text-white'
+                            ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
+                            : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                         }`}
                       >
                         {heroSpin ? (
@@ -246,7 +244,7 @@ export default function V2Hero({
                     <div
                       role="group"
                       aria-label="Hero 3D zoom"
-                      className="hidden items-center rounded-[10px] border border-[#eaf2fc]/16 bg-[#0d223d] sm:inline-flex"
+                      className="hidden items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] sm:inline-flex"
                     >
                       <button
                         type="button"
@@ -256,7 +254,7 @@ export default function V2Hero({
                           setUserInteracted3D(true)
                           setZoom((z) => clampZoom(Number((z - 0.2).toFixed(2))))
                         }}
-                        className="grid size-11 place-items-center text-[#eaf2fc] transition-colors hover:bg-[#17365e] disabled:opacity-40"
+                        className="grid size-11 place-items-center text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                       >
                         <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -268,7 +266,7 @@ export default function V2Hero({
                           setUserInteracted3D(true)
                           setZoom((z) => clampZoom(Number((z + 0.2).toFixed(2))))
                         }}
-                        className="grid size-11 place-items-center border-l border-[#eaf2fc]/16 text-[#eaf2fc] transition-colors hover:bg-[#17365e] disabled:opacity-40"
+                        className="grid size-11 place-items-center border-l border-[var(--v2-line)] text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                       >
                         <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -277,7 +275,7 @@ export default function V2Hero({
                       type="button"
                       aria-label="Reset 3D view"
                       onClick={handleReset}
-                      className="grid size-11 place-items-center rounded-[10px] border border-[#eaf2fc]/22 bg-[#112744] text-[#eaf2fc] transition-colors hover:border-white"
+                      className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
                     >
                       <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                     </button>

@@ -242,8 +242,8 @@ html[data-v2-theme='dark'] body {
 /* Airy daylight and marine dark 3D studio backdrops */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(64% 54% at 50% 42%, #f4f8fe 0%, rgba(226, 237, 250, 0.94) 58%, rgba(206, 223, 243, 0.92) 100%),
-    linear-gradient(180deg, #e7f0fb 0%, #eff5fd 52%, #d3e2f4 100%);
+    radial-gradient(62% 52% at 50% 42%, #dce8f7 0%, #c8daef 62%, #b5cbe6 100%),
+    linear-gradient(180deg, #cadbf0 0%, #d8e5f5 54%, #b4cae5 100%);
 }
 
 .mg-v2 .v2-studio-stage {

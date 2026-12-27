@@ -25,9 +25,9 @@ const ROOM_OPTIONS: { id: RoomType; label: string }[] = [
 ]
 
 const VERDICT_META = {
-  remediate: { color: '#fca5a5', Icon: AlertCircle },
-  outside: { color: '#fbbf24', Icon: HelpCircle },
-  fit: { color: '#5eead4', Icon: CheckCircle2 },
+  remediate: { color: 'var(--v2-act)', Icon: AlertCircle },
+  outside: { color: 'var(--v2-watch)', Icon: HelpCircle },
+  fit: { color: 'var(--v2-safe)', Icon: CheckCircle2 },
 } as const
 
 export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }: Props) {
@@ -342,9 +342,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
               </div>
 
-              <div className="v2-dark flex flex-col justify-between gap-6 bg-[#0b1d36] p-6 text-[#f0f6fe] lg:p-8">
+              <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
                 <div>
-                  <p className="text-[13px] font-medium text-[#a6c0db]">Room fit verdict</p>
+                  <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
                   <div
                     role="status"
                     aria-live="polite"
@@ -362,18 +362,18 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         {verdict.title}
                       </p>
                       {dualDisqualifier ? (
-                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[#dbe8f7]">
+                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
                           <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: '#fca5a5' }}>1.</span>
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
                             <span>Remediate existing visible mold first before relying on prevention.</span>
                           </li>
                           <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: '#fbbf24' }}>2.</span>
+                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
                             <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
                           </li>
                         </ul>
                       ) : (
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-[#dbe8f7]">
+                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
                           {verdict.body}
                         </p>
                       )}
@@ -386,7 +386,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.975 }}
                   onClick={sendProfile}
-                  className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-white px-5 py-2.5 text-[13.5px] font-medium text-[#0f2744] whitespace-nowrap transition-colors hover:bg-[#e4edf8]"
+                  className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
                 >
                   Send room profile
                   <ArrowRight
