@@ -21,13 +21,13 @@ type Props = {
 const BAND_COLORS: Record<V2Theme, Record<Band, string>> = {
   light: {
     Safe: '#156a63',
-    Watch: '#965c00',
+    Watch: '#8c5400',
     Act: '#b92927',
   },
   dark: {
     Safe: '#5eead4',
     Watch: '#fbbf24',
-    Act: '#f87171',
+    Act: '#fca5a5',
   },
 }
 
@@ -146,10 +146,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const activeTrendBand = bandForScore(activeTrend.risk)
 
   return (
-    <section
-      id="v2-simulator"
-      className="bg-[var(--v2-bg)] pt-10 pb-12 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-11 lg:pb-16"
-    >
+    <>
+      <section
+        id="v2-simulator"
+        className="border-t border-[var(--v2-line)] bg-[var(--v2-bg)] pt-9 pb-11 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-10 lg:pb-12"
+      >
       <div className="v2-shell">
         {/* Clean editorial intro (redundant header buttons removed) */}
         <div className="max-w-[60ch]">
@@ -473,7 +474,12 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 {/* 48-Hour Trajectory with real 12px HTML band labels */}
                 <div className="mt-5 border-t border-[var(--v2-line)] pt-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                    <span className="font-medium text-[var(--v2-ink)]">48-hour illustrative trajectory</span>
+                    <span className="font-medium text-[var(--v2-ink)]">
+                      48-hour illustrative trajectory
+                      <span className="ml-2 font-mono text-[12.5px] font-normal text-[var(--v2-ink-3)] v2-tabular">
+                        At {hours}h · {result.index}/100
+                      </span>
+                    </span>
                     <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="h-[2px] w-3.5" style={{ backgroundColor: activeColor }} />
@@ -492,9 +498,16 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     <div className="min-w-0 flex-1">
                       <svg
                         viewBox={`0 0 ${W} ${H}`}
-                        className="h-[116px] w-full"
+                        className="h-[116px] w-full cursor-pointer"
                         role="img"
-                        aria-label={`48-hour illustrative risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours`}
+                        aria-label={`48-hour illustrative risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours. Click anywhere along the curve to jump duration.`}
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect()
+                          if (rect.width <= 0) return
+                          const svgX = ((e.clientX - rect.left) / rect.width) * W
+                          const ratio = Math.max(0, Math.min(1, (svgX - padX) / plotW))
+                          setHours(Math.round(1 + ratio * 47))
+                        }}
                       >
                         <rect
                           x={padX}
@@ -625,19 +638,25 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             </div>
           </div>
         </div>
+        </div>
+      </section>
 
-        {/* Grounded Problem Context + Collapsible 30-Day Illustrative Log */}
-        <div className="mt-10 border-t border-[var(--v2-line)] pt-8 lg:mt-12 lg:pt-10">
-          <h3 className="text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
+      {/* Grounded Problem Context + Collapsible 30-Day Illustrative Log */}
+      <section
+        id="v2-why"
+        className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
+      >
+        <div className="v2-shell">
+          <h2 className="font-display text-[clamp(1.65rem,2.7vw,2.35rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[var(--v2-ink)]">
             Why single-point humidity checks miss damp rooms.
-          </h3>
-          <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {PROBLEM.items.map((item, idx) => (
-              <div key={item.title} className="border-t border-[var(--v2-line)] pt-3.5">
+              <div key={item.title} className="v2-surface-card rounded-[16px] p-5">
                 <p className="font-mono text-[12px] text-[var(--v2-accent)]">0{idx + 1}</p>
-                <h4 className="mt-1 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
+                <h3 className="mt-1.5 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
                   {item.title}
-                </h4>
+                </h3>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
                   {item.body}
                 </p>
@@ -645,7 +664,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             ))}
           </div>
 
-          <details className="group mt-7 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)]">
+          <details className="v2-surface-card group mt-7 rounded-[16px]">
             <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:px-5">
               <span>Inspect 30-day illustrative Bedroom log</span>
               <ChevronDown
@@ -671,7 +690,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       x2={TW - tPadX}
                       y1={tyFor(75)}
                       y2={tyFor(75)}
-                      stroke={isDark ? 'rgba(248, 113, 113, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
+                      stroke={isDark ? 'rgba(252, 165, 165, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
                       strokeDasharray="3 4"
                     />
                     <line
@@ -679,10 +698,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       x2={TW - tPadX}
                       y1={tyFor(50)}
                       y2={tyFor(50)}
-                      stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(150, 92, 0, 0.3)'}
+                      stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(140, 84, 0, 0.3)'}
                       strokeDasharray="3 4"
                     />
-                    <path d={trendArea} fill={isDark ? '#60a5fa' : '#1d4ed8'} fillOpacity="0.1" />
+                    <path d={trendArea} fill={isDark ? '#75b8ff' : '#1d4ed8'} fillOpacity="0.1" />
                     <path
                       d={trendPath}
                       fill="none"
@@ -702,10 +721,12 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           key={p.day}
                           cx={cx}
                           cy={cy}
-                          r={on ? 6 : 4}
+                          r={on ? 6 : 4.5}
                           fill={on ? col : isDark ? '#0c1a2e' : '#ffffff'}
                           stroke={col}
                           strokeWidth={on ? 2.4 : 1.8}
+                          className="cursor-pointer"
+                          onClick={() => setSelectedDayIdx(i)}
                         />
                       )
                     })}
@@ -762,7 +783,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             </div>
           </details>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

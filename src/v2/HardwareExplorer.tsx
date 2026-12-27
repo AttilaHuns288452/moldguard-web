@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Compass,
   Minus,
-  Play,
   Plus,
   RotateCcw,
   Wind,
@@ -30,7 +29,6 @@ type Props = {
   theme: V2Theme
   riskBand: Band
   externalFocus?: HardwareExternalFocus | null
-  onOpenFilm?: (triggerEl?: HTMLElement | null) => void
 }
 
 type Category = 'all' | 'sensing' | 'cooling' | 'control' | 'enclosure'
@@ -145,7 +143,6 @@ export default function HardwareExplorer({
   theme,
   riskBand,
   externalFocus = null,
-  onOpenFilm,
 }: Props) {
   const reducedMotion = useReducedMotion()
   const [panelMode, setPanelMode] = useState<PanelMode>('story')
@@ -304,7 +301,7 @@ export default function HardwareExplorer({
   return (
     <section
       id="v2-hardware"
-      className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
+      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
     >
       <div className="v2-shell">
         <span className="sr-only" role="status" aria-live="polite">
@@ -321,16 +318,6 @@ export default function HardwareExplorer({
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            {onOpenFilm && (
-              <button
-                type="button"
-                onClick={(e) => onOpenFilm(e.currentTarget)}
-                className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-3.5 text-[13px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)]"
-              >
-                <Play className="size-3.5 fill-current" aria-hidden="true" />
-                <span>Watch 20s film</span>
-              </button>
-            )}
             <div
               role="group"
               aria-label="Hardware explorer mode"
@@ -873,7 +860,7 @@ export default function HardwareExplorer({
                 const btnId = `v2-trust-btn-${row.n}`
                 return (
                   <div key={row.n} className="border-t border-[var(--v2-line)]">
-                    <h4>
+                    <h3>
                       <button
                         id={btnId}
                         type="button"
@@ -896,7 +883,7 @@ export default function HardwareExplorer({
                           aria-hidden="true"
                         />
                       </button>
-                    </h4>
+                    </h3>
                     {isOpen && (
                       <p
                         id={panelId}

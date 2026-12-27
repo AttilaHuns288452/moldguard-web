@@ -26,17 +26,17 @@ html[data-v2-theme='dark'] body {
   color-scheme: light;
   --v2-bg: #ffffff;
   --v2-bg-hero: #f6faff;
-  --v2-bg-alt: #edf4fc;
+  --v2-bg-alt: #e6effa;
   --v2-header-bg: rgba(246, 250, 255, 0.94);
-  --v2-surface: #f7fbff;
-  --v2-surface-strong: #e3eefb;
+  --v2-surface: #f5f9ff;
+  --v2-surface-strong: #dde9f8;
   --v2-card: #ffffff;
-  --v2-line: #d7e4f2;
-  --v2-line-hi: #b4cae2;
+  --v2-line: #cddced;
+  --v2-line-hi: #a5c0de;
 
   --v2-ink: #123052;
   --v2-ink-2: #435c78;
-  --v2-ink-3: #4c6683;
+  --v2-ink-3: #455f7c;
 
   --v2-accent: #1d4ed8;
   --v2-accent-btn: #1d4ed8;
@@ -48,10 +48,11 @@ html[data-v2-theme='dark'] body {
   --v2-inv-muted: #93c5fd;
 
   --v2-safe: #156a63;
-  --v2-watch: #965c00;
+  --v2-watch: #8c5400;
   --v2-act: #b92927;
 
-  /* Ownership anchor band */
+  /* Dark marine chapter pauses */
+  --v2-cinema-bg: #0f243f;
   --v2-anchor-bg: #133154;
   --v2-anchor-ink: #f0f6fe;
   --v2-anchor-ink-2: #c4d5e8;
@@ -79,23 +80,23 @@ html[data-v2-theme='dark'] body {
   /* Dark Mode: Nocturne Marine */
   color-scheme: dark;
   --v2-bg: #0c1a2e;
-  --v2-bg-hero: #0e1f36;
-  --v2-bg-alt: #11243e;
-  --v2-header-bg: rgba(14, 31, 54, 0.94);
-  --v2-surface: #152b49;
-  --v2-surface-strong: #1c3659;
-  --v2-card: #122640;
-  --v2-line: rgba(216, 232, 249, 0.14);
-  --v2-line-hi: rgba(216, 232, 249, 0.3);
+  --v2-bg-hero: #0f213a;
+  --v2-bg-alt: #132a47;
+  --v2-header-bg: rgba(15, 33, 58, 0.94);
+  --v2-surface: #1c3a60;
+  --v2-surface-strong: #234672;
+  --v2-card: #173254;
+  --v2-line: rgba(208, 226, 248, 0.16);
+  --v2-line-hi: rgba(208, 226, 248, 0.34);
 
   --v2-ink: #f1f6fd;
-  --v2-ink-2: #c2d4e7;
-  --v2-ink-3: #9cb5d0;
+  --v2-ink-2: #c8daee;
+  --v2-ink-3: #a5bed9;
 
-  --v2-accent: #60a5fa;
+  --v2-accent: #75b8ff;
   --v2-accent-btn: #2563eb;
   --v2-accent-btn-hover: #3b82f6;
-  --v2-accent-soft: rgba(96, 165, 250, 0.14);
+  --v2-accent-soft: rgba(117, 184, 255, 0.14);
 
   --v2-inv-bg: #f1f6fd;
   --v2-inv-ink: #0c1a2e;
@@ -103,9 +104,10 @@ html[data-v2-theme='dark'] body {
 
   --v2-safe: #5eead4;
   --v2-watch: #fbbf24;
-  --v2-act: #f87171;
+  --v2-act: #fca5a5;
 
-  --v2-anchor-bg: #081425;
+  --v2-cinema-bg: #071222;
+  --v2-anchor-bg: #081527;
   --v2-anchor-ink: #f1f6fd;
   --v2-anchor-ink-2: #c2d4e7;
   --v2-anchor-ink-3: #9cb5d0;
@@ -150,9 +152,7 @@ html[data-v2-theme='dark'] body {
 }
 
 .mg-v2 section[id],
-.mg-v2 [id='v2-feedback-form'],
-.mg-v2 [id='v2-fit-check'],
-.mg-v2 [id='v2-faq'] {
+.mg-v2 [id='v2-fit-check'] {
   scroll-margin-top: calc(var(--v2-header-h) + 12px);
 }
 
@@ -183,7 +183,8 @@ html[data-v2-theme='dark'] body {
 }
 
 .mg-v2 .v2-section {
-  padding-block: clamp(44px, 5vw, 76px);
+  border-top: 1px solid var(--v2-line);
+  padding-block: clamp(44px, 5vw, 74px);
 }
 
 .mg-v2 .v2-dark h1,
@@ -470,6 +471,23 @@ html[data-v2-theme='dark'] body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
+/* Crisp light-mode focus ring and responsive tap handling */
+.mg-v2 :focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 2px;
+}
+
+.mg-v2 button:not(:disabled),
+.mg-v2 summary,
+.mg-v2 [role='tab'] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mg-v2 a {
+  touch-action: manipulation;
+}
+
 /* Crisp light focus ring on dark surfaces and dark theme */
 .mg-v2[data-theme='dark'] :focus-visible,
 .mg-v2 .v2-dark :focus-visible {
@@ -582,23 +600,7 @@ html[data-v2-theme='dark'] body {
 }
 
 @media (prefers-contrast: more) {
-  /* Sync document root background to active /v2 theme so dark mode overscroll never flashes ice-blue.
-   Removed automatically when V2App unmounts so / stays untouched. */
-html[data-v2-theme='light'],
-html[data-v2-theme='light'] body {
-  background: #f6faff;
-  color-scheme: light;
-  overflow-x: clip;
-}
-
-html[data-v2-theme='dark'],
-html[data-v2-theme='dark'] body {
-  background: #0c1a2e;
-  color-scheme: dark;
-  overflow-x: clip;
-}
-
-.mg-v2 {
+  .mg-v2 {
     --v2-line: #8ba8c7;
     --v2-line-hi: #3b5f85;
     --v2-ink-2: #1f3c5c;

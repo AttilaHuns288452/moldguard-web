@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy, Mail, Phone } from 'lucide-react'
+import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Copy, Loader2, Mail, Phone } from 'lucide-react'
 import { CONTACT, CONTACT_PAGE, FAQ, TEAM, type TeamMember } from '../content'
 
 type Props = {
@@ -70,6 +70,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const [phone, setPhone] = useState('')
   const [role, setRole] = useState(ROLES[0])
   const [touched, setTouched] = useState(false)
+  const [blurred, setBlurred] = useState({ name: false, email: false, about: false })
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [offlineNote, setOfflineNote] = useState(false)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -77,12 +78,14 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const [focusErrorTarget, setFocusErrorTarget] = useState<{ id: string; seq: number } | null>(null)
   const memberBtnRefs = useRef<(HTMLButtonElement | null)[]>([])
   const sentHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const errorSummaryRef = useRef<HTMLDivElement | null>(null)
   const focusNameAfterResetRef = useRef(false)
 
   useEffect(() => {
     if (resetSeq === 0) return
     setState('idle')
     setTouched(false)
+    setBlurred({ name: false, email: false, about: false })
     setOfflineNote(false)
   }, [resetSeq])
 
@@ -114,11 +117,23 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
       ? 'Enter a valid email address.'
       : ''
   const aboutErr = about.trim().length < 6 ? 'Share a short note or question.' : ''
-  const valid = !nameErr && !emailErr && !aboutErr
+  const formErrors = [
+    ...(nameErr ? [{ id: 'v2-name', message: nameErr }] : []),
+    ...(emailErr ? [{ id: 'v2-email', message: emailErr }] : []),
+    ...(aboutErr ? [{ id: 'v2-about', message: aboutErr }] : []),
+  ]
+  const valid = formErrors.length === 0
+  const showNameErr = (touched || blurred.name) && Boolean(nameErr)
+  const showEmailErr = (touched || blurred.email) && Boolean(emailErr)
+  const showAboutErr = (touched || blurred.about) && Boolean(aboutErr)
 
-  // Focus the first invalid field ONCE per failed submit attempt (never while typing!)
+  // Focus error summary or single invalid field ONCE per failed submit attempt (never while typing!)
   useEffect(() => {
     if (!focusErrorTarget) return
+    if (focusErrorTarget.id === 'v2-form-error-summary') {
+      errorSummaryRef.current?.focus()
+      return
+    }
     document.getElementById(focusErrorTarget.id)?.focus()
   }, [focusErrorTarget])
 
@@ -142,8 +157,8 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
     setTouched(true)
     setOfflineNote(false)
     if (!valid) {
-      const firstId = nameErr ? 'v2-name' : emailErr ? 'v2-email' : 'v2-about'
-      setFocusErrorTarget((prev) => ({ id: firstId, seq: (prev?.seq ?? 0) + 1 }))
+      const targetId = formErrors.length > 1 ? 'v2-form-error-summary' : formErrors[0].id
+      setFocusErrorTarget((prev) => ({ id: targetId, seq: (prev?.seq ?? 0) + 1 }))
       return
     }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -188,20 +203,20 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
     'mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[16px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]'
 
   return (
-    <section
-      id="v2-feedback"
-      className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
-    >
-      <div className="v2-shell">
-        {/* FAQ Section: all questions shown directly, sticky desktop intro + expand all */}
-        <motion.div
-          id="v2-faq"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.35, ease: EASE }}
-          className="grid scroll-mt-[84px] gap-8 border-b border-[var(--v2-line)] pb-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-12"
-        >
+    <>
+      {/* 1. FAQ Section */}
+      <section
+        id="v2-faq"
+        className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
+      >
+        <div className="v2-shell">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
+          >
           <div className="lg:sticky lg:top-[96px] lg:self-start">
             <h2 className="v2-h2 text-[var(--v2-ink)]">
               {FAQ.title}
@@ -269,16 +284,22 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
             })}
           </div>
         </motion.div>
+        </div>
+      </section>
 
-        {/* Feedback Form Split */}
-        <motion.div
-          id="v2-feedback-form"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.35, ease: EASE }}
-          className="grid scroll-mt-[84px] gap-10 pt-12 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:pt-14"
-        >
+      {/* 2. Feedback Form Band */}
+      <section
+        id="v2-feedback-form"
+        className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
+      >
+        <div className="v2-shell">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="grid gap-10 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16"
+          >
           <div>
             <h2 className="v2-h2 text-[var(--v2-ink)]">
               Tell us what you think.
@@ -370,6 +391,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       focusNameAfterResetRef.current = true
                       onAboutChange('')
                       setTouched(false)
+                      setBlurred({ name: false, email: false, about: false })
                       setCopyStatus('idle')
                       setState('idle')
                     }}
@@ -394,6 +416,39 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 noValidate
                 className="space-y-5"
               >
+                {touched && formErrors.length > 0 && (
+                  <div
+                    id="v2-form-error-summary"
+                    ref={errorSummaryRef}
+                    role="alert"
+                    tabIndex={-1}
+                    className="rounded-[12px] border border-[var(--v2-act)]/40 bg-[var(--v2-surface)] p-4 text-[13.5px] text-[var(--v2-ink)]"
+                  >
+                    <p className="flex items-center gap-2 font-semibold text-[var(--v2-act)]">
+                      <AlertCircle className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span>
+                        Please fix {formErrors.length === 1 ? 'this field' : `these ${formErrors.length} fields`} before sending:
+                      </span>
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-6">
+                      {formErrors.map((err) => (
+                        <li key={err.id}>
+                          <a
+                            href={`#${err.id}`}
+                            onClick={(e) => {
+                              e.preventDefault()
+                              document.getElementById(err.id)?.focus()
+                            }}
+                            className="font-medium text-[var(--v2-ink)] underline underline-offset-2 hover:text-[var(--v2-accent)]"
+                          >
+                            {err.message}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
@@ -401,21 +456,25 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                     >
                       Name
+                      <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
                     </label>
                     <input
                       id="v2-name"
                       type="text"
+                      required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
+                      onBlur={() => setBlurred((b) => ({ ...b, name: true }))}
                       autoComplete="name"
                       placeholder="Your name"
-                      aria-invalid={touched && Boolean(nameErr)}
-                      aria-describedby={touched && nameErr ? 'v2-name-err' : undefined}
+                      aria-invalid={showNameErr}
+                      aria-describedby={showNameErr ? 'v2-name-err' : undefined}
                       className={inputClass}
                     />
-                    {touched && nameErr && (
-                      <p id="v2-name-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
-                        {nameErr}
+                    {showNameErr && (
+                      <p id="v2-name-err" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--v2-act)]">
+                        <AlertCircle className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <span>{nameErr}</span>
                       </p>
                     )}
                   </div>
@@ -425,21 +484,25 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                     >
                       Email
+                      <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
                     </label>
                     <input
                       id="v2-email"
                       type="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      onBlur={() => setBlurred((b) => ({ ...b, email: true }))}
                       autoComplete="email"
                       placeholder="you@example.com"
-                      aria-invalid={touched && Boolean(emailErr)}
-                      aria-describedby={touched && emailErr ? 'v2-email-err' : undefined}
+                      aria-invalid={showEmailErr}
+                      aria-describedby={showEmailErr ? 'v2-email-err' : undefined}
                       className={inputClass}
                     />
-                    {touched && emailErr && (
-                      <p id="v2-email-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
-                        {emailErr}
+                    {showEmailErr && (
+                      <p id="v2-email-err" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--v2-act)]">
+                        <AlertCircle className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <span>{emailErr}</span>
                       </p>
                     )}
                   </div>
@@ -503,6 +566,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
                     >
                       Message or room question
+                      <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
                     </label>
                     {about.trim().length > 0 && (
                       <button
@@ -518,16 +582,19 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   <textarea
                     id="v2-about"
                     rows={4}
+                    required
                     value={about}
                     onChange={(e) => onAboutChange(e.target.value)}
+                    onBlur={() => setBlurred((b) => ({ ...b, about: true }))}
                     placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
-                    aria-invalid={touched && Boolean(aboutErr)}
-                    aria-describedby={touched && aboutErr ? 'v2-about-err' : undefined}
+                    aria-invalid={showAboutErr}
+                    aria-describedby={showAboutErr ? 'v2-about-err' : undefined}
                     className="mt-1.5 w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                   />
-                  {touched && aboutErr && (
-                    <p id="v2-about-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
-                      {aboutErr}
+                  {showAboutErr && (
+                    <p id="v2-about-err" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--v2-act)]">
+                      <AlertCircle className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span>{aboutErr}</span>
                     </p>
                   )}
                 </div>
@@ -555,47 +622,62 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     disabled={state === 'sending'}
                     className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[14.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] disabled:opacity-60"
                   >
-                    {state === 'sending' ? 'Sending...' : 'Send feedback'}
-                    <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                    {state === 'sending' ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin motion-reduce:animate-none" strokeWidth={2} aria-hidden="true" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Send feedback</span>
+                        <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                      </>
+                    )}
                   </motion.button>
                 </div>
               </form>
             )}
           </div>
         </motion.div>
+        </div>
+      </section>
 
-        {/* Team Roster */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.35, ease: EASE }}
-          className="mt-12 border-t border-[var(--v2-line)] pt-10 lg:mt-16 lg:pt-12"
-        >
-          <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
-            The team behind MoldGuard.
-          </h3>
+      {/* 3. Team Roster Band */}
+      <section
+        id="v2-team"
+        className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
+      >
+        <div className="v2-shell">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.35, ease: EASE }}
+          >
+            <h2 className="v2-h2 text-[var(--v2-ink)]">
+              The team behind MoldGuard.
+            </h2>
 
-          <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
-            {TEAM.map((member) => {
-              const isSelected = member.id === activeMember.id
-              return (
-                <div
-                  key={member.id}
-                  id={`v2-team-panel-${member.id}`}
-                  role="tabpanel"
-                  aria-labelledby={`v2-team-tab-${member.id}`}
-                  hidden={!isSelected}
-                  className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
-                >
-                  <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
-                    <Portrait member={member} active={true} size="spotlight" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
-                        {member.name}
-                      </h4>
+            <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
+              {TEAM.map((member) => {
+                const isSelected = member.id === activeMember.id
+                return (
+                  <div
+                    key={member.id}
+                    id={`v2-team-panel-${member.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`v2-team-tab-${member.id}`}
+                    hidden={!isSelected}
+                    className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
+                  >
+                    <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
+                      <Portrait member={member} active={true} size="spotlight" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                          {member.name}
+                        </h3>
                       <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--v2-accent)]">
                         {member.role}
                       </span>
@@ -682,8 +764,9 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
               )
             })}
           </div>
-        </motion.div>
-      </div>
-    </section>
+          </motion.div>
+        </div>
+      </section>
+    </>
   )
 }

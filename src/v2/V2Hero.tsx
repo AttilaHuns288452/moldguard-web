@@ -13,7 +13,7 @@ type Props = {
   theme: V2Theme
   riskBand: Band
   riskIndex: number
-  onOpenFilm: (triggerEl?: HTMLElement | null) => void
+  onWatchFilm: () => void
   onJumpSection?: (id: string) => void
 }
 
@@ -28,7 +28,7 @@ export default function V2Hero({
   theme,
   riskBand,
   riskIndex,
-  onOpenFilm,
+  onWatchFilm,
   onJumpSection,
 }: Props) {
   const reducedMotion = useReducedMotion()
@@ -300,7 +300,7 @@ export default function V2Hero({
 
               <button
                 type="button"
-                onClick={(e) => onOpenFilm(e.currentTarget)}
+                onClick={onWatchFilm}
                 className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-5 py-3 text-[15px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)] sm:w-auto"
               >
                 <Play className="size-3.5 fill-current" aria-hidden="true" />

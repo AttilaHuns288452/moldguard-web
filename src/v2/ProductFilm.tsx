@@ -9,14 +9,11 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react'
 import type { PartId } from '../components/parts'
-import { useReducedMotion } from '../lib/motion'
 
 type Props = {
-  open: boolean
-  onClose: () => void
+  playRequestSeq?: number
   onInspectHardware?: (stepIndex: number, partId?: PartId | null) => void
 }
 
@@ -90,25 +87,22 @@ const CHAPTERS: Chapter[] = [
   },
 ]
 
-const SPEEDS = [1, 0.5] as const
-
 function fmt(sec: number) {
   const s = Math.max(0, Math.floor(sec))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-export default function ProductFilm({ open, onClose, onInspectHardware }: Props) {
-  const reducedMotion = useReducedMotion()
+export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: Props) {
+  const sectionRef = useRef<HTMLElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null)
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const lastPlaySeqRef = useRef(0)
 
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [buffering, setBuffering] = useState(false)
   const [duration, setDuration] = useState(20)
   const [currentTime, setCurrentTime] = useState(0)
-  const [playbackRate, setPlaybackRate] = useState<(typeof SPEEDS)[number]>(1)
+  const [playbackRate, setPlaybackRate] = useState<1 | 0.5>(1)
   const [failed, setFailed] = useState(false)
   const [canFullscreen, setCanFullscreen] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
@@ -121,59 +115,8 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
     return idx
   })()
 
+  // Detect fullscreen capability once on mount
   useEffect(() => {
-    if (!open) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    closeBtnRef.current?.focus({ preventScroll: true })
-
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-        return
-      }
-      if (e.key === 'Tab') {
-        const root = dialogRef.current
-        if (!root) return
-        const focusables = Array.from(
-          root.querySelectorAll<HTMLElement>(
-            'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-          ),
-        ).filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0)
-        if (focusables.length === 0) return
-        const first = focusables[0]
-        const last = focusables[focusables.length - 1]
-        const activeEl = document.activeElement as HTMLElement | null
-        if (e.shiftKey) {
-          if (!activeEl || activeEl === first || !root.contains(activeEl)) {
-            e.preventDefault()
-            last.focus()
-          }
-        } else if (!activeEl || activeEl === last || !root.contains(activeEl)) {
-          e.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    const onVisibility = () => {
-      if (document.hidden && videoRef.current) {
-        videoRef.current.pause()
-        setPlaying(false)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('visibilitychange', onVisibility)
-
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [open, onClose])
-
-  useEffect(() => {
-    if (!open) return
     const vid = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
     setCanFullscreen(
       Boolean(
@@ -182,22 +125,50 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
             typeof vid.webkitEnterFullscreen === 'function'),
       ),
     )
-    if (vid && !failed && !reducedMotion) {
-      vid.muted = muted
-      vid.playbackRate = playbackRate
-      vid.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
-    }
-    return () => {
-      if (vid) {
-        vid.pause()
-      }
-      setPlaying(false)
-      setBuffering(false)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, retryKey, failed, reducedMotion])
+  }, [retryKey])
 
-  if (!open) return null
+  // Pause automatically when scrolled offscreen or tab is hidden
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const onVisibility = () => {
+      if (document.hidden && videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause()
+        setPlaying(false)
+      }
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry && !entry.isIntersecting && videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause()
+          setPlaying(false)
+        }
+      },
+      { threshold: 0.05 },
+    )
+
+    io.observe(section)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  // Play inline when hero "Watch 20s film" explicitly triggers it
+  useEffect(() => {
+    if (playRequestSeq <= 0 || playRequestSeq === lastPlaySeqRef.current) return
+    lastPlaySeqRef.current = playRequestSeq
+    const vid = videoRef.current
+    if (!vid || failed) return
+    vid.muted = true
+    setMuted(true)
+    vid.playbackRate = playbackRate
+    vid.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+  }, [playRequestSeq, failed, playbackRate])
 
   const togglePlay = () => {
     const vid = videoRef.current
@@ -235,7 +206,7 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
   }
 
   const cycleSpeed = () => {
-    const next = playbackRate === 1 ? 0.5 : 1
+    const next: 1 | 0.5 = playbackRate === 1 ? 0.5 : 1
     setPlaybackRate(next)
     if (videoRef.current) videoRef.current.playbackRate = next
   }
@@ -251,7 +222,6 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
   }
 
   const handleStageKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // Never hijack Space/Enter/Arrow keys when a nested control is focused
     if (
       e.target instanceof HTMLElement &&
       e.target.closest('button, input, a, select, textarea')
@@ -280,143 +250,254 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
 
   return (
-    <div
+    <section
+      ref={sectionRef}
       id="v2-film"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="v2-film-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#061121]/82 p-3 sm:p-6"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
+      aria-labelledby="v2-film-title"
+      className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-cinema-bg)] py-10 text-[#f0f6fe] lg:py-12"
     >
       <div
-        ref={dialogRef}
-        className="v2-dark relative my-auto w-full max-w-[1040px] overflow-hidden rounded-[20px] border border-[#eaf2fc]/20 bg-[#0c1d34] shadow-[var(--v2-elev)]"
+        className="v2-shell grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8"
         onKeyDown={handleStageKeyDown}
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-[#eaf2fc]/14 bg-[#0f2440] px-4 py-3 sm:px-6">
-          <div className="min-w-0">
+        {/* Left 7 cols: Framed 16:9 cinema player + compact transport bar */}
+        <div className="min-w-0 lg:col-span-7">
+          <div className="overflow-hidden rounded-[18px] border border-[#eaf2fc]/18 bg-[#081425] shadow-[var(--v2-elev)]">
+            <div className="relative aspect-[16/9] w-full bg-[#081425]">
+              {failed ? (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-[#eaf2fc]">
+                  <img
+                    src="/v2-hero-poster.webp"
+                    alt="MoldGuard hardware preview"
+                    className="max-h-[200px] w-auto object-contain"
+                  />
+                  <p className="text-[14px] text-[#c4d5e8]">
+                    The film could not load. Check your connection and try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFailed(false)
+                      setRetryKey((k) => k + 1)
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[#eaf2fc]/30 bg-[#173860] px-4 text-[13.5px] font-medium text-white hover:border-white"
+                  >
+                    <RefreshCw className="size-4" strokeWidth={2} aria-hidden="true" />
+                    Retry film
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <video
+                    key={retryKey}
+                    ref={videoRef}
+                    src="/moldguard-teaser.mp4"
+                    poster="/moldguard-teaser-poster.jpg"
+                    muted={muted}
+                    loop
+                    playsInline
+                    preload="none"
+                    onClick={togglePlay}
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget
+                      if (Number.isFinite(v.duration) && v.duration > 0) setDuration(v.duration)
+                      v.playbackRate = playbackRate
+                      v.muted = muted
+                    }}
+                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                    onWaiting={() => setBuffering(true)}
+                    onCanPlay={() => setBuffering(false)}
+                    onPlaying={() => {
+                      setBuffering(false)
+                      setPlaying(true)
+                    }}
+                    onPause={() => setPlaying(false)}
+                    onError={() => {
+                      setBuffering(false)
+                      setFailed(true)
+                    }}
+                    aria-label="20-second MoldGuard hardware film showing the front status display, internal cooling stack, 1 L removable tank, and controller assembly"
+                    className="h-full w-full cursor-pointer object-cover"
+                  />
+
+                  {buffering && (
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className="pointer-events-none absolute top-3.5 left-3.5 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0f2747]/90 px-3 py-1.5 text-[12.5px] font-medium text-[#eaf2fc]"
+                    >
+                      Buffering...
+                    </span>
+                  )}
+
+                  {!playing && !buffering && (
+                    <button
+                      type="button"
+                      aria-label="Play 20-second hardware film"
+                      onClick={togglePlay}
+                      className="absolute inset-0 m-auto grid size-16 place-items-center rounded-full border border-white/45 bg-[#0c1d34]/78 text-white transition-transform hover:scale-105"
+                    >
+                      <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3 left-3.5 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0f2747]/88 px-2.5 py-1 font-mono text-[12px] text-[#eaf2fc] v2-tabular"
+                  >
+                    0{activeChapter + 1} / 0{CHAPTERS.length} · {activeChapterObj.label}
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* Compact Scrubber & Single-Row Transport Bar */}
+            <div className="border-t border-[#eaf2fc]/14 bg-[#091628] px-3.5 pt-0.5 pb-2.5 sm:px-4">
+              <div className="relative flex min-h-[44px] items-center rounded-[8px] focus-within:outline-2 focus-within:outline-[#93c5fd] focus-within:outline-offset-2">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/16"
+                >
+                  <div
+                    className="h-full bg-[#60a5fa]"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 20}
+                  step={0.1}
+                  value={currentTime}
+                  disabled={failed}
+                  aria-label="Film timeline scrubber"
+                  aria-valuetext={`${fmt(currentTime)} of ${fmt(duration)}`}
+                  onChange={(e) => seek(Number(e.target.value))}
+                  className="v2-film-scrubber relative z-10"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <span className="font-mono text-[12.5px] text-[#c4d5e8] v2-tabular whitespace-nowrap">
+                  {fmt(currentTime)} / {fmt(duration)}
+                </span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    disabled={failed}
+                    onClick={togglePlay}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 bg-[#112744] px-2.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40 sm:px-3"
+                  >
+                    {playing ? (
+                      <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    )}
+                    <span className="sr-only sm:not-sr-only">{playing ? 'Pause' : 'Play'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={failed}
+                    aria-pressed={!muted}
+                    aria-label={muted ? 'Unmute film' : 'Mute film'}
+                    onClick={toggleMute}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 bg-[#112744] px-2.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40 sm:px-3"
+                  >
+                    {muted ? (
+                      <VolumeX className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Volume2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    )}
+                    <span className="sr-only sm:not-sr-only">{muted ? 'Unmute' : 'Mute'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={failed}
+                    aria-label={`${playbackRate}× playback speed, toggle slow motion`}
+                    onClick={cycleSpeed}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 bg-[#112744] px-2.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40 sm:px-3"
+                  >
+                    <Gauge className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                    <span className="font-mono v2-tabular">{playbackRate}×</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={failed}
+                    aria-label="Replay film"
+                    onClick={() => jumpChapter(0)}
+                    className="grid size-11 place-items-center rounded-[9px] border border-[#eaf2fc]/22 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  >
+                    <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                  {canFullscreen && (
+                    <button
+                      type="button"
+                      disabled={failed}
+                      aria-label="Fullscreen film"
+                      onClick={openFullscreen}
+                      className="grid size-11 place-items-center rounded-[9px] border border-[#eaf2fc]/22 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                    >
+                      <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right 5 cols: Editorial intro + active chapter + 5 jump chips + 3D handoff */}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+          <div>
             <h2
-              id="v2-film-modal-title"
-              className="truncate font-display text-[17px] leading-tight font-semibold text-white sm:text-[19px]"
+              id="v2-film-title"
+              className="font-display text-[clamp(1.7rem,2.7vw,2.35rem)] leading-[1.06] font-bold tracking-[-0.03em] text-white"
             >
-              See the unit in motion · 20s
+              See the unit in motion.
             </h2>
-            <p className="mt-0.5 truncate font-mono text-[12px] text-[#93c5fd] v2-tabular">
-              {activeChapterObj.specTag}
+            <p className="mt-2.5 text-[14.5px] leading-[1.55] text-[#c4d5e8]">
+              20-second hardware walkthrough. Jump to any chapter or open that assembly directly in the 3D stage below.
             </p>
           </div>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close product film"
-            className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-[#eaf2fc]/24 bg-[#122640] text-[#eaf2fc] transition-colors hover:border-white hover:bg-[#1b3963]"
+
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="rounded-[14px] border border-[#eaf2fc]/16 bg-[#112744] p-4"
           >
-            <X className="size-5" strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Video Stage */}
-        <div className="relative aspect-[16/9] w-full bg-[#081425]">
-          {failed ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-[#eaf2fc]">
-              <img
-                src="/v2-hero-poster.webp"
-                alt="MoldGuard hardware preview"
-                className="max-h-[220px] w-auto object-contain"
-              />
-              <p className="text-[14px] text-[#c2d4e7]">
-                The film could not load. Check your connection and try again.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setFailed(false)
-                  setRetryKey((k) => k + 1)
-                }}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[#eaf2fc]/30 bg-[#173860] px-4 text-[13.5px] font-medium text-white hover:border-white"
-              >
-                <RefreshCw className="size-4" strokeWidth={2} aria-hidden="true" />
-                Retry film
-              </button>
-            </div>
-          ) : (
-            <>
-              <video
-                key={retryKey}
-                ref={videoRef}
-                src="/moldguard-teaser.mp4"
-                poster="/moldguard-teaser-poster.jpg"
-                muted={muted}
-                loop
-                playsInline
-                preload="metadata"
-                onClick={togglePlay}
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget
-                  if (Number.isFinite(v.duration) && v.duration > 0) setDuration(v.duration)
-                  v.playbackRate = playbackRate
-                  v.muted = muted
-                }}
-                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                onWaiting={() => setBuffering(true)}
-                onCanPlay={() => setBuffering(false)}
-                onPlaying={() => {
-                  setBuffering(false)
-                  setPlaying(true)
-                }}
-                onPause={() => setPlaying(false)}
-                onError={() => {
-                  setBuffering(false)
-                  setFailed(true)
-                }}
-                aria-label="20-second MoldGuard hardware film showing the front status display, internal cooling stack, 1 L removable tank, and controller assembly"
-                className="h-full w-full cursor-pointer object-contain"
-              />
-
-              {buffering && (
-                <span
-                  role="status"
-                  aria-live="polite"
-                  className="pointer-events-none absolute top-4 left-4 rounded-[8px] border border-[#eaf2fc]/22 bg-[#0f2747]/90 px-3 py-1.5 text-[12.5px] font-medium text-[#eaf2fc]"
-                >
-                  Buffering...
-                </span>
-              )}
-
-              {!playing && !buffering && (
-                <button
-                  type="button"
-                  aria-label="Play product film"
-                  onClick={togglePlay}
-                  className="absolute inset-0 m-auto grid size-16 place-items-center rounded-full border border-white/40 bg-[#0c1d34]/75 text-white transition-transform hover:scale-105"
-                >
-                  <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
-                </button>
-              )}
-
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 left-4 rounded-[8px] border border-[#eaf2fc]/20 bg-[#0f2747]/85 px-2.5 py-1 font-mono text-[12px] text-[#eaf2fc] v2-tabular"
-              >
-                0{activeChapter + 1} / 0{CHAPTERS.length} · {activeChapterObj.label}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* Chapter Narration + Direct 3D Handoff */}
-        <div className="flex flex-col gap-3 border-t border-[#eaf2fc]/14 bg-[#0f2440] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="min-w-0" aria-live="polite" aria-atomic="true">
             <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
-              {activeChapterObj.stamp} · {activeChapterObj.label}
+              {activeChapterObj.stamp} · {activeChapterObj.specTag}
             </p>
-            <p className="mt-0.5 text-[14.5px] leading-snug text-[#eef5fd]">
+            <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[#eef5fd]">
               {activeChapterObj.detail}
             </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Film chapters"
+            className="flex flex-wrap gap-2"
+          >
+            {CHAPTERS.map((ch, idx) => {
+              const active = idx === activeChapter
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  disabled={failed}
+                  aria-pressed={active}
+                  onClick={() => jumpChapter(ch.time)}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
+                    active
+                      ? 'border-white bg-white text-[#123052]'
+                      : 'border-[#eaf2fc]/20 bg-[#122a48] text-[#d6e5f5] hover:border-white/60 hover:text-white'
+                  }`}
+                >
+                  <span className="font-mono text-[12px] v2-tabular">{ch.stamp}</span>
+                  <span>{ch.label}</span>
+                </button>
+              )
+            })}
           </div>
 
           {onInspectHardware && (
@@ -425,135 +506,14 @@ export default function ProductFilm({ open, onClose, onInspectHardware }: Props)
               onClick={() =>
                 onInspectHardware(activeChapterObj.hardwareStep, activeChapterObj.hardwarePart)
               }
-              className="box-border inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#eaf2fc]/28 bg-[#173860] px-4 py-2 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:border-white hover:bg-[#2563eb]"
+              className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-white px-4 py-2.5 text-[13.5px] font-medium text-[#123052] whitespace-nowrap transition-colors hover:bg-[#eaf2fc]"
             >
               <Box className="size-4" strokeWidth={2} aria-hidden="true" />
               <span>{activeChapterObj.inspectLabel}</span>
             </button>
           )}
         </div>
-
-        {/* Scrubber & Transport Controls */}
-        <div className="border-t border-[#eaf2fc]/14 bg-[#0b1b30] px-4 pt-1 pb-4 sm:px-6">
-          <div className="relative flex min-h-[44px] items-center rounded-[8px] focus-within:outline-2 focus-within:outline-[#93c5fd] focus-within:outline-offset-2">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 overflow-hidden rounded-full bg-white/16"
-            >
-              <div
-                className="h-full bg-[#60a5fa]"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={duration || 20}
-              step={0.1}
-              value={currentTime}
-              disabled={failed}
-              aria-label="Film timeline scrubber"
-              aria-valuetext={`${fmt(currentTime)} of ${fmt(duration)}`}
-              onChange={(e) => seek(Number(e.target.value))}
-              className="v2-film-scrubber relative z-10"
-            />
-          </div>
-
-          <div className="mt-1 flex flex-col gap-2.5">
-            <div
-              role="group"
-              aria-label="Film chapters"
-              className="v2-no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
-            >
-              {CHAPTERS.map((ch, idx) => {
-                const active = idx === activeChapter
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    disabled={failed}
-                    aria-pressed={active}
-                    onClick={() => jumpChapter(ch.time)}
-                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[9px] border px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-40 sm:px-3 ${
-                      active
-                        ? 'border-white bg-white text-[#0c1a2e]'
-                        : 'border-[#eaf2fc]/18 bg-[#122640] text-[#c2d4e7] hover:border-white/50 hover:text-white'
-                    }`}
-                  >
-                    <span className="font-mono text-[12px] v2-tabular">{ch.stamp}</span>
-                    <span>{ch.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eaf2fc]/10 pt-2.5">
-              <span className="font-mono text-[12.5px] text-[#c2d4e7] v2-tabular">
-                {fmt(currentTime)} / {fmt(duration)}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={failed}
-                  aria-label={`${playbackRate}× playback speed, toggle slow motion`}
-                  onClick={cycleSpeed}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 px-3 text-[13px] font-medium text-[#eaf2fc] hover:border-white disabled:opacity-40"
-                >
-                  <Gauge className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  <span className="font-mono v2-tabular">{playbackRate}×</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={failed}
-                  onClick={togglePlay}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 px-3 text-[13px] font-medium text-[#eaf2fc] hover:border-white disabled:opacity-40"
-                >
-                  {playing ? (
-                    <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  ) : (
-                    <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  )}
-                  <span>{playing ? 'Pause' : 'Play'}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={failed}
-                  aria-pressed={!muted}
-                  onClick={toggleMute}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-[#eaf2fc]/22 px-3 text-[13px] font-medium text-[#eaf2fc] hover:border-white disabled:opacity-40"
-                >
-                  {muted ? (
-                    <VolumeX className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  ) : (
-                    <Volume2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                  )}
-                  <span>{muted ? 'Unmute' : 'Mute'}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={failed}
-                  aria-label="Replay film"
-                  onClick={() => jumpChapter(0)}
-                  className="grid size-11 place-items-center rounded-[9px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white disabled:opacity-40"
-                >
-                  <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
-                </button>
-                {canFullscreen && (
-                  <button
-                    type="button"
-                    disabled={failed}
-                    aria-label="Fullscreen film"
-                    onClick={openFullscreen}
-                    className="grid size-11 place-items-center rounded-[9px] border border-[#eaf2fc]/22 text-[#eaf2fc] hover:border-white disabled:opacity-40"
-                  >
-                    <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
+    </section>
   )
 }
