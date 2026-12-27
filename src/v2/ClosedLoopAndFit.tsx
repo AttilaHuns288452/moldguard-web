@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { AlertCircle, ArrowRight, Check, CheckCircle2, HelpCircle, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, HelpCircle, X } from 'lucide-react'
 import { COMPARISON, OFFER, OWN } from '../content'
 import {
   evaluateRoomFit,
@@ -34,6 +34,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
   const [roomType, setRoomType] = useState<RoomType>('bathroom')
   const [roomSize, setRoomSize] = useState<RoomSize>('small')
   const [visibleMold, setVisibleMold] = useState<VisibleMold>('no')
+  const [openAlt, setOpenAlt] = useState<string | null>(null)
 
   const evaluated = evaluateRoomFit(roomType, roomSize, visibleMold)
   const meta = VERDICT_META[evaluated.key]
@@ -70,41 +71,89 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </p>
           </motion.div>
 
-          {/* Mobile stacked comparison cards */}
-          <div role="group" className="mt-8 space-y-3 md:hidden" aria-label="MoldGuard comparison cards">
-            {COMPARISON.rows.map((row) => (
-              <article
-                key={row.option}
-                className={`rounded-[16px] border p-5 ${
-                  row.ours
-                    ? 'border-[var(--v2-accent)]/50 bg-[var(--v2-accent-soft)]'
-                    : 'border-[var(--v2-line)] bg-[var(--v2-card)]'
-                }`}
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-3">
-                  <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
-                  {row.ours && (
-                    <span className="v2-tabular text-[12px] font-semibold text-[var(--v2-accent)]">
-                      {OFFER.price} once
-                    </span>
+          {/* Mobile comparison: MoldGuard always expanded, 3 alternatives compact accordions */}
+          <div role="group" className="mt-7 space-y-2.5 md:hidden" aria-label="MoldGuard comparison cards">
+            {COMPARISON.rows.map((row) => {
+              const isOpen = row.ours || openAlt === row.option
+              return (
+                <article
+                  key={row.option}
+                  className={`rounded-[16px] border ${
+                    row.ours
+                      ? 'border-[var(--v2-accent)]/50 bg-[var(--v2-accent-soft)] p-5'
+                      : 'border-[var(--v2-line)] bg-[var(--v2-card)]'
+                  }`}
+                >
+                  {row.ours ? (
+                    <>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-3">
+                        <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
+                        <span className="v2-tabular text-[13px] font-semibold text-[var(--v2-accent)]">
+                          {OFFER.price} once
+                        </span>
+                      </div>
+                      <dl className="mt-3 space-y-3 text-[14px]">
+                        <div>
+                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
+                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
+                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
+                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
+                        </div>
+                      </dl>
+                    </>
+                  ) : (
+                    <>
+                      <h3>
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenAlt(isOpen ? null : row.option)}
+                          className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-[15px] font-semibold text-[var(--v2-ink)]">
+                              {row.option}
+                            </span>
+                            <span className="block truncate text-[13px] text-[var(--v2-ink-3)]">
+                              {row.cost}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            className={`size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 ${
+                              isOpen ? 'rotate-180 text-[var(--v2-accent)]' : ''
+                            }`}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </h3>
+                      {isOpen && (
+                        <dl className="space-y-3 border-t border-[var(--v2-line)] px-4 pt-3 pb-4 text-[14px]">
+                          <div>
+                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
+                            <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
+                          </div>
+                        </dl>
+                      )}
+                    </>
                   )}
-                </div>
-                <dl className="mt-3 space-y-3 text-[14px]">
-                  <div>
-                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
-                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
-                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[12px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
-                    <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
 
           {/* Desktop comparison table */}
@@ -142,7 +191,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     >
                       {row.option}
                       {row.ours && (
-                        <span className="v2-tabular mt-1 block text-[12px] font-medium text-[var(--v2-accent)]">
+                        <span className="v2-tabular mt-1 block text-[13px] font-medium text-[var(--v2-accent)]">
                           {OFFER.price} one-time · no subscription
                         </span>
                       )}
@@ -169,7 +218,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="v2-surface-card mt-12 scroll-mt-[84px] overflow-hidden rounded-[20px]"
+            className="v2-surface-card mt-10 scroll-mt-[84px] overflow-hidden rounded-[20px]"
           >
             <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
               <div className="bg-[var(--v2-card)] p-6 lg:p-8">
@@ -295,7 +344,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
 
               <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
                 <div>
-                  <p className="text-[12px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
+                  <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
                   <div
                     role="status"
                     aria-live="polite"
@@ -382,7 +431,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <p className="mt-3 max-w-[44ch] text-[14.5px] leading-relaxed text-[var(--v2-anchor-ink)]">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2 text-[12.5px] text-[var(--v2-anchor-ink-3)]">
+                <p className="mt-2 text-[13px] text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.terms}
                 </p>
               </div>
@@ -404,7 +453,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.45, delay: 0.06, ease: EASE }}
-              className="space-y-9"
+              className="space-y-7"
             >
               <div>
                 <h3 className="text-[14px] font-medium text-[var(--v2-anchor-ink-3)]">

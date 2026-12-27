@@ -155,7 +155,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
         <div className="max-w-[60ch]">
           <h2 className="v2-h2">Score the pattern, not a single spike.</h2>
           <p className="mt-3 text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
-            A hot shower pushes humidity high for minutes. Mold needs sustained hours. Select a preset or drag the sliders below to see how the index responds.
+            Brief spikes fade. Mold needs hours of damp air. Pick a preset or move the sliders to see how the index responds.
           </p>
         </div>
 
@@ -227,7 +227,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 {result.band}
               </span>
             </div>
-            <div className="text-right text-[12px] leading-tight">
+            <div className="text-right text-[12.5px] leading-tight">
               <p className="font-semibold" style={{ color: activeColor }}>
                 {result.dehumidifier}
               </p>
@@ -364,7 +364,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 <div className="mt-8 border-t border-[var(--v2-line)] pt-5">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                     <div>
-                      <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">Basic 65% switch</p>
+                      <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Basic 65% switch</p>
                       <p
                         className="mt-1 text-[15px] font-semibold"
                         style={{ color: result.basicSwitchOn ? palette.Act : 'var(--v2-ink-2)' }}
@@ -376,7 +376,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       </p>
                     </div>
                     <div className="border-t border-[var(--v2-line)] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">MoldGuard logic</p>
+                      <p className="text-[13px] font-medium text-[var(--v2-accent)]">MoldGuard logic</p>
                       <p className="mt-1 text-[15px] font-semibold" style={{ color: activeColor }}>
                         {result.dehumidifier}
                       </p>
@@ -450,7 +450,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     <div className="v2-tabular font-display text-[48px] leading-none font-bold text-[var(--v2-ink)]">
                       <AnimatedScore value={result.index} reduced={reducedMotion} />
                     </div>
-                    <div className="mt-2.5 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
+                    <div className="mt-2.5 text-[13px] font-medium text-[var(--v2-ink-3)]">
                       Illustrative index · out of 100
                     </div>
                   </div>
@@ -458,7 +458,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
                 {/* 48-Hour Trajectory with real 12px HTML band labels (never shrink below 12px on 320px!) */}
                 <div className="mt-7 border-t border-[var(--v2-line)] pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
                     <span className="font-medium text-[var(--v2-ink)]">48-hour illustrative trajectory</span>
                     <div className="flex items-center gap-4 text-[var(--v2-ink-2)]">
                       <span className="inline-flex items-center gap-1.5">
@@ -576,20 +576,20 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </div>
               </div>
 
-              {/* 3-metric psychrometric strip (dehumidifier readout shown once in verdict above on desktop, always visible in sticky bar on mobile) */}
+              {/* 3-metric psychrometric strip */}
               <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--v2-line)] pt-4 sm:grid-cols-3">
                 <div>
-                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew point</p>
+                  <p className="text-[13px] text-[var(--v2-ink-3)]">Dew point</p>
                   <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
                     {result.dewPointC.toFixed(1)}°C
                   </p>
                 </div>
                 <div className="border-l border-[var(--v2-line)] pl-3">
-                  <p className="text-[12px] text-[var(--v2-ink-3)]">Dew spread</p>
+                  <p className="text-[13px] text-[var(--v2-ink-3)]">Dew spread</p>
                   <p className="mt-1 v2-tabular font-mono text-[15px] font-semibold text-[var(--v2-ink)]">
                     {result.dewSpreadC.toFixed(1)}°C
                   </p>
-                  <p className="mt-0.5 text-[12px] text-[var(--v2-ink-3)]">
+                  <p className="mt-0.5 text-[13px] text-[var(--v2-ink-3)]">
                     {result.dewSpreadC < 2
                       ? 'Near condensation'
                       : result.dewSpreadC < 5
@@ -598,7 +598,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </p>
                 </div>
                 <div className="col-span-2 border-t border-[var(--v2-line)] pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-                  <p className="text-[12px] text-[var(--v2-ink-3)]">1 L tank status</p>
+                  <p className="text-[13px] text-[var(--v2-ink-3)]">1 L tank status</p>
                   <p className="mt-1 text-[14px] font-semibold text-[var(--v2-ink)]">
                     {result.tankStatus}
                   </p>
@@ -626,19 +626,39 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </div>
         </div>
 
-        {/* Grounded Proof Band: 30-Day Illustrative Log + Problem Context */}
-        <div className="mt-14 grid gap-10 border-t border-[var(--v2-line)] pt-12 lg:mt-16 lg:grid-cols-12 lg:items-start lg:gap-12">
-          {/* Left 5 cols: 30-day sample log with accessible 44px day stepper */}
-          <div className="lg:col-span-5">
-            <p className="text-[12.5px] font-medium text-[var(--v2-ink-3)]">
-              30-day illustrative log · Bedroom
-            </p>
-            <h3 className="mt-2 text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
-              A single damp week builds risk slowly.
-            </h3>
+        {/* Grounded Problem Context + Collapsible 30-Day Illustrative Log */}
+        <div className="mt-10 border-t border-[var(--v2-line)] pt-8 lg:mt-12 lg:pt-10">
+          <h3 className="text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
+            Why single-point humidity checks miss damp rooms.
+          </h3>
+          <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PROBLEM.items.map((item, idx) => (
+              <div key={item.title} className="border-t border-[var(--v2-line)] pt-3.5">
+                <p className="font-mono text-[12px] text-[var(--v2-accent)]">0{idx + 1}</p>
+                <h4 className="mt-1 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
+                  {item.title}
+                </h4>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
 
-            <div className="mt-5 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-4 sm:p-5">
-              <div className="flex items-stretch gap-2">
+          <details className="group mt-7 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)]">
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:px-5">
+              <span>Inspect 30-day illustrative Bedroom log</span>
+              <ChevronDown
+                className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 group-open:rotate-180 group-open:text-[var(--v2-accent)]"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="border-t border-[var(--v2-line)] p-4 sm:p-5">
+              <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
+                30-day illustrative log · Bedroom — a single damp week builds risk slowly.
+              </p>
+              <div className="mt-3 flex items-stretch gap-2">
                 <div className="min-w-0 flex-1">
                   <svg
                     viewBox={`0 0 ${TW} ${TH}`}
@@ -720,7 +740,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 <p
                   role="status"
                   aria-live="polite"
-                  className="v2-tabular text-center font-mono text-[12px] font-medium text-[var(--v2-ink)]"
+                  className="v2-tabular text-center font-mono text-[13px] font-medium text-[var(--v2-ink)]"
                 >
                   Day {activeTrend.day} · {activeTrend.rh}% RH ·{' '}
                   <span style={{ color: palette[activeTrendBand] }}>
@@ -740,27 +760,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Right 7 cols: bridged subheading + 2x2 problem truths */}
-          <div className="lg:col-span-7">
-            <h3 className="text-[21px] leading-[1.2] font-[650] text-[var(--v2-ink)]">
-              Why single-point humidity checks miss damp rooms.
-            </h3>
-            <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-              {PROBLEM.items.map((item, idx) => (
-                <div key={item.title} className="border-t border-[var(--v2-line)] pt-4">
-                  <p className="font-mono text-[12px] text-[var(--v2-accent)]">0{idx + 1}</p>
-                  <h4 className="mt-1.5 text-[16px] leading-snug font-[650] text-[var(--v2-ink)]">
-                    {item.title}
-                  </h4>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
-                    {item.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>

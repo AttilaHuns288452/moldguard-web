@@ -56,6 +56,7 @@ const faqSchema = readFileSync(resolve(DIST, 'faq.json'), 'utf8').trim().replace
 const FAQ_SCHEMA_SLOT = '<script type="application/ld+json" id="faq-schema"></script>'
 const FAQ_ROUTES = new Set([''])
 const HERO_PRELOAD = '    <link rel="preload" as="image" href="/pod-hero.webp" fetchpriority="high" />\n'
+const V2_HERO_PRELOAD = '    <link rel="preload" as="image" href="/v2-hero-poster.webp" fetchpriority="high" />\n'
 
 if (!src.includes(FAQ_SCHEMA_SLOT)) throw new Error('prerender: FAQ schema slot missing in index.html')
 // The template's own meta tags must already say what the home route swaps in,
@@ -69,9 +70,11 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   const url = `${HOST}/${route}`
   const faqMarkup = FAQ_ROUTES.has(route) ? `<script type="application/ld+json" id="faq-schema">${faqSchema}</script>` : ''
   let html = src.replace(FAQ_SCHEMA_SLOT, faqMarkup)
-  // The hero photo exists on the landing route only; other routes must not
-  // preload 33 KB of a photo they never show.
-  if (route !== '') {
+  // The landing hero photo belongs to / only; /v2 preloads its own matched CAD poster.
+  if (route === 'v2') {
+    if (!html.includes(HERO_PRELOAD)) throw new Error('prerender: hero preload missing in index.html')
+    html = html.replace(HERO_PRELOAD, V2_HERO_PRELOAD)
+  } else if (route !== '') {
     if (!html.includes(HERO_PRELOAD)) throw new Error('prerender: hero preload missing in index.html')
     html = html.replace(HERO_PRELOAD, '')
   }
@@ -110,8 +113,12 @@ for (const [route, meta] of Object.entries(ROUTES)) {
 
 // The hero image preload belongs to the landing route only.
 for (const file of ['index.html', 'features.html', 'how-it-works.html', 'contact.html', 'download.html', 'v2.html', 'v2/index.html', '404.html']) {
-  const has = readFileSync(resolve(DIST, file), 'utf8').includes('rel="preload" as="image" href="/pod-hero.webp"')
+  const html = readFileSync(resolve(DIST, file), 'utf8')
+  const has = html.includes('rel="preload" as="image" href="/pod-hero.webp"')
   if (has !== (file === 'index.html')) throw new Error(`prerender: hero preload presence wrong in ${file}`)
+  const hasV2 = html.includes('rel="preload" as="image" href="/v2-hero-poster.webp"')
+  const expectV2 = file === 'v2.html' || file === 'v2/index.html'
+  if (hasV2 !== expectV2) throw new Error(`prerender: v2 hero poster preload presence wrong in ${file}`)
 }
 
 // Two build-output canaries for the exact regressions seen in round 6:

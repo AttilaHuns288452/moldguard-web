@@ -210,7 +210,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                 />
               </div>
             </div>
-            <p className="v2-tabular mt-4 text-center text-[12px] text-[var(--v2-ink-3)]">
+            <p className="v2-tabular mt-4 text-center text-[13px] text-[var(--v2-ink-3)]">
               Risk Lab readings mirrored ({telemetry.rh}% RH · {telemetry.tempC}°C · {telemetry.riskIndex}/100 {telemetry.riskBand}); history, tank, and alerts are sample data.
             </p>
           </div>
@@ -222,7 +222,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="mt-14 grid gap-10 border-t border-[var(--v2-line)] pt-12 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:pt-16"
+          className="mt-10 grid gap-8 border-t border-[var(--v2-line)] pt-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:pt-12"
         >
           <div>
             <h3 className="text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.08] font-bold text-[var(--v2-ink)]">
@@ -271,7 +271,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                 />
               )}
             </div>
-            <figcaption className="mt-3 text-[12px] text-[var(--v2-ink-3)]">
+            <figcaption className="mt-3 text-[13px] text-[var(--v2-ink-3)]">
               {cleanPhotoCaption} · {SETUP.caption}
             </figcaption>
           </figure>

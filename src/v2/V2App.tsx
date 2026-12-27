@@ -52,7 +52,6 @@ const THEME_STORAGE_KEY = 'mg-v2-theme'
 
 const NAV_LINKS = [
   { id: 'v2-simulator', label: 'Risk Lab' },
-  { id: 'v2-film', label: 'Film' },
   { id: 'v2-hardware', label: 'Hardware' },
   { id: 'v2-app', label: 'App' },
   { id: 'v2-compare', label: 'Compare' },
@@ -72,12 +71,14 @@ function readInitialTheme(): V2Theme {
 export default function V2App() {
   const [theme, setTheme] = useState<V2Theme>(readInitialTheme)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [filmOpen, setFilmOpen] = useState(false)
   const [activeNav, setActiveNav] = useState<string>('')
   const [about, setAbout] = useState('')
   const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
   const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
   const [feedbackResetSeq, setFeedbackResetSeq] = useState(0)
   const menuBtnRef = useRef<HTMLButtonElement | null>(null)
+  const lastFilmTriggerRef = useRef<HTMLElement | null>(null)
   const scrollLockUntilRef = useRef(0)
   const reducedMotion = useReducedMotion()
 
@@ -110,7 +111,6 @@ export default function V2App() {
     const orderedIds = [
       'v2-top',
       'v2-simulator',
-      'v2-film',
       'v2-hardware',
       'v2-app',
       'v2-compare',
@@ -188,7 +188,22 @@ export default function V2App() {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
+  const openFilm = (triggerEl?: HTMLElement | null) => {
+    setMenuOpen(false)
+    if (triggerEl) lastFilmTriggerRef.current = triggerEl
+    setFilmOpen(true)
+  }
+
+  const closeFilm = () => {
+    setFilmOpen(false)
+    const trigger = lastFilmTriggerRef.current
+    if (trigger && trigger.isConnected) {
+      window.setTimeout(() => trigger.focus({ preventScroll: true }), 0)
+    }
+  }
+
   const handleInspectFromFilm = (stepIndex: number, partId?: PartId | null) => {
+    setFilmOpen(false)
     setHardwareFocus((prev) => ({
       stepIndex,
       partId: partId ?? null,
@@ -270,6 +285,13 @@ export default function V2App() {
                   </a>
                 )
               })}
+              <button
+                type="button"
+                onClick={(e) => openFilm(e.currentTarget)}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[14px] font-medium text-[var(--v2-ink-2)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--v2-ink)]"
+              >
+                Film
+              </button>
               <a
                 href="/"
                 onClick={(e) => {
@@ -358,6 +380,13 @@ export default function V2App() {
                         </a>
                       )
                     })}
+                    <button
+                      type="button"
+                      onClick={(e) => openFilm(e.currentTarget)}
+                      className="flex min-h-[46px] w-full items-center text-left text-[15px] font-medium text-[var(--v2-ink)]"
+                    >
+                      Film (20s)
+                    </button>
                     <a
                       href="/"
                       onClick={(e) => {
@@ -392,28 +421,25 @@ export default function V2App() {
             theme={theme}
             riskBand={telemetry.riskBand}
             riskIndex={telemetry.riskIndex}
-            onJumpFeedback={() => jumpTo('v2-feedback-form')}
-            onJumpFilm={() => jumpTo('v2-film')}
+            onOpenFilm={openFilm}
             onJumpSection={jumpTo}
           />
 
-          {/* 2. Live Psychrometric Risk Lab + 30-Day Proof */}
+          {/* 2. Live Psychrometric Risk Lab + Problem Context */}
           <RiskSimulator theme={theme} onTelemetryChange={setTelemetry} />
 
-          {/* 3. Product Film + 1-click "Inspect in 3D" handoff */}
-          <ProductFilm onInspectHardware={handleInspectFromFilm} />
-
-          {/* 4. Sticky 3D Scrollytelling Hardware Explorer */}
+          {/* 3. Sticky 3D Scrollytelling Hardware Explorer */}
           <HardwareExplorer
             theme={theme}
             riskBand={telemetry.riskBand}
             externalFocus={hardwareFocus}
+            onOpenFilm={openFilm}
           />
 
-          {/* 5. Theme-Aware Real Mobile App Showcase & Placement */}
+          {/* 4. Theme-Aware Real Mobile App Showcase & Placement */}
           <AppShowcase telemetry={telemetry} theme={theme} />
 
-          {/* 6. Comparison, Room Fit, Ownership, FAQ, Feedback & Team */}
+          {/* 5. Comparison, Room Fit, Ownership, FAQ, Feedback & Team */}
           <ClosedLoopAndFit
             onSendFitToFeedback={handleSendFit}
             onJumpFeedback={() => jumpTo('v2-feedback-form')}
@@ -459,6 +485,13 @@ export default function V2App() {
                   {link.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={(e) => openFilm(e.currentTarget)}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition-colors hover:text-[var(--v2-ink)]"
+              >
+                Film
+              </button>
               <a
                 href="/"
                 onClick={(e) => {
@@ -473,6 +506,12 @@ export default function V2App() {
             </nav>
           </div>
         </footer>
+
+        <ProductFilm
+          open={filmOpen}
+          onClose={closeFilm}
+          onInspectHardware={handleInspectFromFilm}
+        />
       </div>
     </MotionConfig>
   )

@@ -167,7 +167,7 @@
 }
 
 .mg-v2 .v2-section {
-  padding-block: clamp(56px, 6.5vw, 96px);
+  padding-block: clamp(44px, 5vw, 76px);
 }
 
 .mg-v2 .v2-dark h1,

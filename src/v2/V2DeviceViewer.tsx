@@ -87,6 +87,8 @@ type Props = {
   resetKey?: number
   hotspots?: boolean
   visibleHotspots?: PartId[]
+  eager?: boolean
+  forceMount?: boolean
   onFallback?: () => void
 }
 
@@ -113,6 +115,8 @@ export default function V2DeviceViewer({
   resetKey = 0,
   hotspots = false,
   visibleHotspots,
+  eager = false,
+  forceMount = false,
   onFallback,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -121,6 +125,10 @@ export default function V2DeviceViewer({
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [isSoftwareGl, setIsSoftwareGl] = useState(false)
+  const [softwareDeferred, setSoftwareDeferred] = useState(false)
+  const [userRequested3D, setUserRequested3D] = useState(false)
+  const userRequested3DRef = useRef(false)
+  const forceMountRef = useRef(forceMount)
   const [internalZoom, setInternalZoom] = useState(1)
   const [hovering, setHovering] = useState(false)
   const [armed, setArmed] = useState(false)
@@ -143,6 +151,8 @@ export default function V2DeviceViewer({
     armedRef.current = armed
     controlledZoomRef.current = controlledZoom
     onZoomChangeRef.current = onZoomChange
+    userRequested3DRef.current = userRequested3D
+    forceMountRef.current = forceMount
   })
 
   const applyZoom = useCallback((nextRaw: number) => {
@@ -196,6 +206,7 @@ export default function V2DeviceViewer({
     if (!el) return
     let disposed = false
     let scheduled = false
+    let rafId: number | null = null
     let idleId: number | null = null
     let timerId: number | null = null
 
@@ -205,6 +216,7 @@ export default function V2DeviceViewer({
     }
 
     const mount = () => {
+      rafId = null
       idleId = null
       timerId = null
       if (disposed) return
@@ -214,14 +226,26 @@ export default function V2DeviceViewer({
         return
       }
       setIsSoftwareGl(probe.isSoftware)
+      if (probe.isSoftware && !userRequested3DRef.current && !forceMountRef.current) {
+        setSoftwareDeferred(true)
+        return
+      }
+      setSoftwareDeferred(false)
       setMounted(true)
     }
 
     const scheduleMount = () => {
       if (disposed || scheduled) return
       scheduled = true
-      if (win.requestIdleCallback) idleId = win.requestIdleCallback(mount, { timeout: 600 })
-      else timerId = window.setTimeout(mount, 120)
+      if (eager) {
+        rafId = window.requestAnimationFrame(() => {
+          timerId = window.setTimeout(mount, 40)
+        })
+      } else if (win.requestIdleCallback) {
+        idleId = win.requestIdleCallback(mount, { timeout: 600 })
+      } else {
+        timerId = window.setTimeout(mount, 120)
+      }
     }
 
     const io = new IntersectionObserver(
@@ -239,9 +263,26 @@ export default function V2DeviceViewer({
       disposed = true
       alive.current = false
       io.disconnect()
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
       if (idleId !== null) win.cancelIdleCallback?.(idleId)
       if (timerId !== null) window.clearTimeout(timerId)
     }
+  }, [eager])
+
+  useEffect(() => {
+    if (forceMount && softwareDeferred && !mounted && !failed) {
+      userRequested3DRef.current = true
+      setUserRequested3D(true)
+      setSoftwareDeferred(false)
+      setMounted(true)
+    }
+  }, [forceMount, softwareDeferred, mounted, failed])
+
+  const handleLoadInteractive3D = useCallback(() => {
+    userRequested3DRef.current = true
+    setUserRequested3D(true)
+    setSoftwareDeferred(false)
+    setMounted(true)
   }, [])
 
   useEffect(() => {
@@ -438,23 +479,19 @@ export default function V2DeviceViewer({
   return (
     <div className="relative h-full w-full overflow-hidden">
       <img
-        src="/moldguard-teaser-poster.jpg"
+        src="/v2-hero-poster.webp"
         alt="MoldGuard hardware unit"
         referrerPolicy="no-referrer"
-        decoding="async"
+        fetchPriority={eager ? 'high' : 'auto'}
+        decoding={eager ? 'sync' : 'async'}
         data-print-still
         className={
           failed
-            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%]'
+            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-2 pt-9 pb-2 sm:p-2'
             : loaded
               ? 'pointer-events-none hidden'
-              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[50%_38%] opacity-100'
+              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-2 pt-9 pb-2 opacity-100 sm:p-2'
         }
-        style={{
-          maskImage: 'radial-gradient(ellipse 78% 76% at 50% 48%, #000 55%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 78% 76% at 50% 48%, #000 55%, transparent 100%)',
-        }}
       />
 
       <div
@@ -512,23 +549,6 @@ export default function V2DeviceViewer({
           </SceneBoundary>
         ) : null}
 
-        {/* Quiet unboxed hardware specification readout anchored top-left */}
-        {!failed && (
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-3.5 left-4 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular ${
-              showFlow ? 'hidden sm:flex' : 'flex'
-            } ${isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'}`}
-          >
-            <span>
-              Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
-            </span>
-            <span className={isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'}>
-              1 L removable tank
-            </span>
-          </div>
-        )}
-
         {/* Single stacked top-right group so Airflow legend and Zoom % never collide */}
         {!failed && (showFlow || (loaded && Math.abs(zoom - 1) > 0.04)) && (
           <div
@@ -564,7 +584,7 @@ export default function V2DeviceViewer({
         {loaded && !failed && !isSoftwareGl && (
           <p
             aria-hidden="true"
-            className={`pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-[12px] whitespace-nowrap transition-opacity duration-200 md:block ${
+            className={`pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-[12.5px] whitespace-nowrap transition-opacity duration-200 md:block ${
               isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'
             }`}
           >
@@ -575,12 +595,44 @@ export default function V2DeviceViewer({
         )}
       </div>
 
+      {/* Quiet unboxed hardware specification readout anchored top-left (always visible including poster/software-GL state) */}
+      {!failed && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-3 left-3.5 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular sm:top-3.5 sm:left-4 ${
+            showFlow ? 'hidden sm:flex' : 'flex'
+          } ${isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'}`}
+        >
+          <span>
+            Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
+          </span>
+          <span className={isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'}>
+            1 L removable tank
+          </span>
+        </div>
+      )}
+
+      {/* Sibling click-to-load button for software GL devices so hero renders immediately with zero stall */}
+      {softwareDeferred && !mounted && !failed && (
+        <button
+          type="button"
+          onClick={handleLoadInteractive3D}
+          className={`absolute bottom-3 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
+            isDaylight
+              ? 'border-[#b4cae2] bg-white/95 text-[#123052] hover:border-[#123052] hover:bg-white'
+              : 'border-[#eaf2fc]/30 bg-[#0f2747]/92 text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
+          }`}
+        >
+          Load interactive 3D
+        </button>
+      )}
+
       {/* Sibling loading pill OUTSIDE opacity-0 hostRef so users actually see loading status */}
-      {!loaded && !failed && visible && (
+      {mounted && !loaded && !failed && visible && (
         <span
           role="status"
           aria-live="polite"
-          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap ${
+          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${
             isDaylight
               ? 'border-[#d7e4f2] bg-white/95 text-[#123052]'
               : 'border-[#eaf2fc]/22 bg-[#0f2747]/92 text-[#eaf2fc]'

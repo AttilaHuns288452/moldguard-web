@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Compass,
   Minus,
+  Play,
   Plus,
   RotateCcw,
   Wind,
@@ -29,6 +30,7 @@ type Props = {
   theme: V2Theme
   riskBand: Band
   externalFocus?: HardwareExternalFocus | null
+  onOpenFilm?: (triggerEl?: HTMLElement | null) => void
 }
 
 type Category = 'all' | 'sensing' | 'cooling' | 'control' | 'enclosure'
@@ -143,6 +145,7 @@ export default function HardwareExplorer({
   theme,
   riskBand,
   externalFocus = null,
+  onOpenFilm,
 }: Props) {
   const reducedMotion = useReducedMotion()
   const [panelMode, setPanelMode] = useState<PanelMode>('story')
@@ -156,6 +159,7 @@ export default function HardwareExplorer({
   const [resetKey, setResetKey] = useState(0)
   const [openTrust, setOpenTrust] = useState<string | null>(PARTS_TRUST.rows[0]?.n ?? null)
   const [fallback, setFallback] = useState(false)
+  const [userInteracted3D, setUserInteracted3D] = useState(false)
   const [announce, setAnnounce] = useState('')
   const lastExternalSeqRef = useRef<number | null>(null)
 
@@ -165,6 +169,7 @@ export default function HardwareExplorer({
   useEffect(() => {
     if (!externalFocus || externalFocus.seq === lastExternalSeqRef.current) return
     lastExternalSeqRef.current = externalFocus.seq
+    setUserInteracted3D(true)
     const clampedIdx = Math.max(0, Math.min(STORY_STEPS.length - 1, externalFocus.stepIndex))
     if (externalFocus.partId) {
       setPanelMode('explore')
@@ -231,6 +236,7 @@ export default function HardwareExplorer({
     const wasStory = panelMode === 'story'
     const resolvedMode = nextMode ?? effectiveMode
     const resolvedFlow = nextFlow ?? effectiveFlow
+    setUserInteracted3D(true)
     setPanelMode('explore')
     setActive(id)
     setMode(resolvedMode)
@@ -284,6 +290,7 @@ export default function HardwareExplorer({
   }
 
   const selectStoryStep = (idx: number, scroll = false) => {
+    setUserInteracted3D(true)
     setStoryIndex(idx)
     setZoom(1)
     if (scroll && typeof window !== 'undefined' && window.innerWidth >= 1024) {
@@ -316,11 +323,22 @@ export default function HardwareExplorer({
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Hardware explorer mode"
-            className="grid w-full grid-cols-2 rounded-[12px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] p-1 sm:inline-flex sm:w-auto"
-          >
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            {onOpenFilm && (
+              <button
+                type="button"
+                onClick={(e) => onOpenFilm(e.currentTarget)}
+                className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-3.5 text-[13px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)]"
+              >
+                <Play className="size-3.5 fill-current" aria-hidden="true" />
+                <span>Watch 20s film</span>
+              </button>
+            )}
+            <div
+              role="group"
+              aria-label="Hardware explorer mode"
+              className="grid w-full grid-cols-2 rounded-[12px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] p-1 sm:inline-flex sm:w-auto"
+            >
             <button
               type="button"
               aria-pressed={panelMode === 'story'}
@@ -350,6 +368,7 @@ export default function HardwareExplorer({
               <Compass className="hidden size-3.5 sm:block" strokeWidth={2} aria-hidden="true" />
               <span>Explore 12 parts</span>
             </button>
+          </div>
           </div>
         </div>
 
@@ -389,6 +408,7 @@ export default function HardwareExplorer({
                 resetKey={resetKey}
                 hotspots={panelMode === 'explore' || Boolean(currentStep.related.length)}
                 visibleHotspots={panelMode === 'story' ? currentStep.related : undefined}
+                forceMount={userInteracted3D}
                 onFallback={() => setFallback(true)}
               />
             </div>
@@ -447,7 +467,10 @@ export default function HardwareExplorer({
                           type="button"
                           aria-label="Zoom out"
                           disabled={zoom <= ZOOM_MIN + 0.01}
-                          onClick={() => setZoom((z) => clampZoom(Number((z - 0.2).toFixed(2))))}
+                          onClick={() => {
+                            setUserInteracted3D(true)
+                            setZoom((z) => clampZoom(Number((z - 0.2).toFixed(2))))
+                          }}
                           className="grid size-11 place-items-center text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                         >
                           <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -456,7 +479,10 @@ export default function HardwareExplorer({
                           type="button"
                           aria-label="Zoom in"
                           disabled={zoom >= ZOOM_MAX - 0.01}
-                          onClick={() => setZoom((z) => clampZoom(Number((z + 0.2).toFixed(2))))}
+                          onClick={() => {
+                            setUserInteracted3D(true)
+                            setZoom((z) => clampZoom(Number((z + 0.2).toFixed(2))))
+                          }}
                           className="grid size-11 place-items-center border-l border-[var(--v2-line)] text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
                         >
                           <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -478,7 +504,7 @@ export default function HardwareExplorer({
                 <div className="flex items-center gap-3 border-t border-[var(--v2-line)] pt-2">
                   <label
                     htmlFor="v2-explode"
-                    className="shrink-0 text-[12.5px] font-medium text-[var(--v2-ink-2)]"
+                    className="shrink-0 text-[13px] font-medium text-[var(--v2-ink-2)]"
                   >
                     Explode layers
                   </label>
@@ -491,6 +517,7 @@ export default function HardwareExplorer({
                     value={Math.round(effectiveExplode * 100)}
                     onChange={(e) => {
                       const val = Number(e.target.value)
+                      setUserInteracted3D(true)
                       setPanelMode('explore')
                       setActive(effectiveActive)
                       setShowFlow(effectiveFlow)
@@ -630,7 +657,7 @@ export default function HardwareExplorer({
                         chapterRefs.current[idx] = el
                       }}
                       data-step-idx={idx}
-                      className="py-8"
+                      className="py-5"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <button
@@ -691,7 +718,7 @@ export default function HardwareExplorer({
                 {selected ? (
                   <div>
                     <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">
+                      <p className="text-[13px] font-medium text-[var(--v2-accent)]">
                         Selected · {CATEGORIES.find((c) => c.id === CATEGORY_MAP[selected.id])?.label}
                       </p>
                       <p className="font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
@@ -711,7 +738,7 @@ export default function HardwareExplorer({
                 ) : (
                   <div>
                     <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-[12.5px] font-medium text-[var(--v2-accent)]">
+                      <p className="text-[13px] font-medium text-[var(--v2-accent)]">
                         Complete assembly
                       </p>
                       <p className="font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
@@ -728,7 +755,7 @@ export default function HardwareExplorer({
                 )}
 
                 <div className="mt-4 flex items-center justify-between border-t border-[var(--v2-line)] pt-4">
-                  <span className="font-mono text-[12.5px] text-[var(--v2-ink-3)] v2-tabular">
+                  <span className="font-mono text-[13px] text-[var(--v2-ink-3)] v2-tabular">
                     {active ? `${PART_NO[active]} / 12` : `${filteredParts.length} components`}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -818,63 +845,76 @@ export default function HardwareExplorer({
           )}
         </div>
 
-        {/* Plain-English Subsystem Notes (PARTS_TRUST) */}
-        <div className="mt-14 border-t border-[var(--v2-line)] pt-12 lg:mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h3 className="text-[clamp(1.65rem,2.6vw,2.2rem)] leading-[1.08] font-bold text-[var(--v2-ink)]">
-              {PARTS_TRUST.title}
-            </h3>
-            <p className="max-w-[46ch] text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+        {/* Plain-English Subsystem Notes (PARTS_TRUST) collapsed by default to keep scroll calm */}
+        <details className="group mt-10 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] lg:mt-12">
+          <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-left hover:text-[var(--v2-accent)] sm:px-6">
+            <div>
+              <span className="block font-display text-[17px] leading-snug font-[650] text-[var(--v2-ink)] group-hover:text-[var(--v2-accent)]">
+                Plain-English subsystem notes ({PARTS_TRUST.rows.length})
+              </span>
+              <span className="mt-0.5 block text-[13px] text-[var(--v2-ink-2)]">
+                {PARTS_TRUST.title}
+              </span>
+            </div>
+            <ChevronDown
+              className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 group-open:rotate-180 group-open:text-[var(--v2-accent)]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </summary>
+
+          <div className="border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-4 pt-5 pb-3 sm:px-6">
+            <p className="max-w-[60ch] text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
               {PARTS_TRUST.lede}
             </p>
-          </div>
 
-          <div className="mt-7 grid gap-x-10 sm:grid-cols-2">
-            {PARTS_TRUST.rows.map((row) => {
-              const isOpen = openTrust === row.n
-              const panelId = `v2-trust-panel-${row.n}`
-              const btnId = `v2-trust-btn-${row.n}`
-              return (
-                <div key={row.n} className="border-t border-[var(--v2-line)]">
-                  <h4>
-                    <button
-                      id={btnId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenTrust(isOpen ? null : row.n)}
-                      className="flex min-h-[54px] w-full items-center justify-between gap-3 py-3.5 text-left text-[15px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">
-                          {row.n}
+            <div className="mt-5 grid gap-x-10 sm:grid-cols-2">
+              {PARTS_TRUST.rows.map((row) => {
+                const isOpen = openTrust === row.n
+                const panelId = `v2-trust-panel-${row.n}`
+                const btnId = `v2-trust-btn-${row.n}`
+                return (
+                  <div key={row.n} className="border-t border-[var(--v2-line)]">
+                    <h4>
+                      <button
+                        id={btnId}
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setOpenTrust(isOpen ? null : row.n)}
+                        className="flex min-h-[54px] w-full items-center justify-between gap-3 py-3.5 text-left text-[15px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">
+                            {row.n}
+                          </span>
+                          <span>{row.title}</span>
                         </span>
-                        <span>{row.title}</span>
-                      </span>
-                      <ChevronDown
-                        className={`size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform ${
-                          isOpen ? 'rotate-180 text-[var(--v2-accent)]' : ''
-                        }`}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </h4>
-                  {isOpen && (
-                    <p
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={btnId}
-                      className="pb-4 pl-7 text-[14px] leading-relaxed text-[var(--v2-ink-2)]"
-                    >
-                      {row.body}
-                    </p>
-                  )}
-                </div>
-              )
-            })}
+                        <ChevronDown
+                          className={`size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform ${
+                            isOpen ? 'rotate-180 text-[var(--v2-accent)]' : ''
+                          }`}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </h4>
+                    {isOpen && (
+                      <p
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={btnId}
+                        className="pb-4 pl-7 text-[14px] leading-relaxed text-[var(--v2-ink-2)]"
+                      >
+                        {row.body}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
-        </div>
+        </details>
       </div>
     </section>
   )

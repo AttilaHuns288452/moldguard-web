@@ -54,7 +54,7 @@ function Portrait({
 }
 
 export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: Props) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [openFaq, setOpenFaq] = useState<number | null>(null)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -191,7 +191,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="grid scroll-mt-[84px] gap-10 border-b border-[var(--v2-line)] pb-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-16"
+          className="grid scroll-mt-[84px] gap-8 border-b border-[var(--v2-line)] pb-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:pb-12"
         >
           <div>
             <h2 className="v2-h2 text-[var(--v2-ink)]">
@@ -261,7 +261,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="grid scroll-mt-[84px] gap-12 pt-16 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:pt-20"
+          className="grid scroll-mt-[84px] gap-10 pt-12 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:pt-14"
         >
           <div>
             <h2 className="v2-h2 text-[var(--v2-ink)]">
@@ -398,7 +398,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       className={inputClass}
                     />
                     {touched && nameErr && (
-                      <p id="v2-name-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                      <p id="v2-name-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
                         {nameErr}
                       </p>
                     )}
@@ -422,7 +422,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       className={inputClass}
                     />
                     {touched && emailErr && (
-                      <p id="v2-email-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                      <p id="v2-email-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
                         {emailErr}
                       </p>
                     )}
@@ -492,7 +492,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       <button
                         type="button"
                         onClick={() => onAboutChange('')}
-                        className="min-h-[44px] text-[12.5px] font-medium text-[var(--v2-accent)] underline-offset-2 hover:underline"
+                        className="min-h-[44px] text-[13px] font-medium text-[var(--v2-accent)] underline-offset-2 hover:underline"
                       >
                         Clear note
                       </button>
@@ -510,7 +510,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     className="mt-1.5 w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                   />
                   {touched && aboutErr && (
-                    <p id="v2-about-err" className="mt-1 text-[12.5px] font-medium text-[var(--v2-act)]">
+                    <p id="v2-about-err" className="mt-1 text-[13px] font-medium text-[var(--v2-act)]">
                       {aboutErr}
                     </p>
                   )}
@@ -529,7 +529,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                  <p className="max-w-[36ch] text-[12.5px] leading-relaxed text-[var(--v2-ink-3)]">
+                  <p className="max-w-[36ch] text-[13px] leading-relaxed text-[var(--v2-ink-3)]">
                     Sent via Google Forms to the MoldGuard team. We only use your contact details to reply to your message.
                   </p>
                   <motion.button
@@ -554,7 +554,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="mt-16 border-t border-[var(--v2-line)] pt-14 lg:mt-20 lg:pt-16"
+          className="mt-12 border-t border-[var(--v2-line)] pt-10 lg:mt-16 lg:pt-12"
         >
           <h3 className="text-[26px] font-bold tracking-[-0.028em] text-[var(--v2-ink)] sm:text-[30px]">
             {CONTACT_PAGE.teamTitle}
@@ -580,7 +580,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       <h4 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
                         {member.name}
                       </h4>
-                      <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[12.5px] font-medium text-[var(--v2-accent)]">
+                      <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--v2-accent)]">
                         {member.role}
                       </span>
                     </div>
@@ -596,7 +596,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
           <div
             role="tablist"
             aria-label="MoldGuard team members"
-            className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8"
+            className="v2-no-scrollbar mt-5 flex flex-nowrap items-start gap-2.5 overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-8"
             onKeyDown={(e) => {
               if (e.key === 'ArrowRight') {
                 e.preventDefault()
@@ -634,7 +634,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   aria-controls={`v2-team-panel-${member.id}`}
                   tabIndex={active ? 0 : -1}
                   onClick={() => setSelectedId(member.id)}
-                  className="group relative rounded-[14px] pb-2.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
+                  className="group relative w-[96px] shrink-0 snap-start rounded-[14px] pb-2.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:w-auto"
                 >
                   <div
                     className={`overflow-hidden rounded-[12px] border transition-all ${
@@ -652,7 +652,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   >
                     {member.firstName}
                   </p>
-                  <p className="text-[12px] leading-snug text-[var(--v2-ink-3)]">
+                  <p className="text-[12.5px] leading-snug text-[var(--v2-ink-3)] sm:text-[13px]">
                     {member.role}
                   </p>
                   {active && (
