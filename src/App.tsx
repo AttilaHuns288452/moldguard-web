@@ -132,7 +132,7 @@ export default function App() {
 
   if (page === 'home' || page === 'v2') {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#e4edf8]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[#eaf0f6]" />}>
         <V2App />
       </Suspense>
     )

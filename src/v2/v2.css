@@ -7,7 +7,7 @@
    Removed automatically when V2App unmounts so / stays untouched. */
 html[data-v2-theme='light'],
 html[data-v2-theme='light'] body {
-  background: #e4edf8;
+  background: #eaf0f6;
   color-scheme: light;
   overflow-x: clip;
 }
@@ -25,14 +25,14 @@ html[data-v2-theme='dark'] body {
   /* Light Mode: crisp architectural contrast with unmistakable band separation */
   color-scheme: light;
   --v2-bg: #ffffff;
-  --v2-bg-hero: #e4edf8;
-  --v2-bg-alt: #d9e5f4;
+  --v2-bg-hero: #eaf0f6;
+  --v2-bg-alt: #e1e8f1;
   --v2-header-bg: rgba(255, 255, 255, 0.92);
-  --v2-surface: #eef4fc;
-  --v2-surface-strong: #d0dfef;
+  --v2-surface: #f2f6fa;
+  --v2-surface-strong: #d5dfec;
   --v2-card: #ffffff;
-  --v2-line: #b8cde4;
-  --v2-line-hi: #89a8cb;
+  --v2-line: #c2cfe0;
+  --v2-line-hi: #94a9c4;
 
   --v2-ink: #0f2744;
   --v2-ink-2: #2f4763;
@@ -52,8 +52,8 @@ html[data-v2-theme='dark'] body {
   --v2-act: #b32422;
 
   /* Dark marine chapter pauses */
-  --v2-cinema-bg: #0a192f;
-  --v2-anchor-bg: #0e2340;
+  --v2-cinema-bg: #102541;
+  --v2-anchor-bg: #122947;
   --v2-anchor-ink: #f0f6fe;
   --v2-anchor-ink-2: #c4d5e8;
   --v2-anchor-ink-3: #a8c0da;
@@ -61,7 +61,7 @@ html[data-v2-theme='dark'] body {
   --v2-anchor-check: #7de2d8;
 
   /* Sliders & architectural elevation */
-  --v2-slider-track: #b8cde4;
+  --v2-slider-track: #c2cfe0;
   --v2-slider-thumb-bg: #0f2744;
   --v2-slider-thumb-border: #ffffff;
   --v2-elev: 0 2px 6px rgba(11, 29, 54, 0.08), 0 24px 48px -24px rgba(11, 29, 54, 0.26);
@@ -242,8 +242,8 @@ html[data-v2-theme='dark'] body {
 /* Airy daylight and marine dark 3D studio backdrops */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(62% 52% at 50% 42%, #dce8f7 0%, #c8daef 62%, #b5cbe6 100%),
-    linear-gradient(180deg, #cadbf0 0%, #d8e5f5 54%, #b4cae5 100%);
+    radial-gradient(62% 52% at 50% 42%, #dfe7f1 0%, #cdd8e6 62%, #bccad9 100%),
+    linear-gradient(180deg, #cfd9e7 0%, #dbe4ef 54%, #bbc9d9 100%);
 }
 
 .mg-v2 .v2-studio-stage {

@@ -463,7 +463,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
           <div
             aria-live="polite"
             aria-atomic="true"
-            className="rounded-[14px] border border-[#eaf2fc]/16 bg-[#112744] p-4"
+            className="rounded-[14px] border border-[#eaf2fc]/18 bg-[#163256] p-4"
           >
             <p className="font-mono text-[12px] text-[#93c5fd] v2-tabular">
               {activeChapterObj.stamp} · {activeChapterObj.specTag}
@@ -490,7 +490,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-40 ${
                     active
                       ? 'border-white bg-white text-[#123052]'
-                      : 'border-[#eaf2fc]/20 bg-[#122a48] text-[#d6e5f5] hover:border-white/60 hover:text-white'
+                      : 'border-[#eaf2fc]/22 bg-[#152f52] text-[#d6e5f5] hover:border-white/60 hover:text-white'
                   }`}
                 >
                   <span className="font-mono text-[12px] v2-tabular">{ch.stamp}</span>
