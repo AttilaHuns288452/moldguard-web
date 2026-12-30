@@ -93,7 +93,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   key={row.option}
                   className={
                     row.ours
-                      ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-accent-soft)] px-4 py-4'
+                      ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-card)] px-4 py-4'
                       : ''
                   }
                 >
@@ -197,7 +197,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     key={row.option}
                     className={
                       row.ours
-                        ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-accent-soft)]'
+                        ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-card)]'
                         : ''
                     }
                   >
@@ -275,15 +275,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                             }}
                             className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
-                                ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
+                                : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
                             }`}
                           >
                             {active && (
                               <motion.span
                                 layoutId="v2-fit-room"
                                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
+                                className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
                               />
                             )}
                             <span className="relative z-10">{opt.label}</span>
@@ -312,15 +312,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               onClick={() => setRoomSize(opt.id)}
                               className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                                 active
-                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                  : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                  ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
+                                  : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="v2-fit-size"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
+                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>
@@ -349,15 +349,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               onClick={() => setVisibleMold(opt.id)}
                               className={`relative min-h-[44px] min-w-[52px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                                 active
-                                  ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                  : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                  ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
+                                  : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="v2-fit-mold"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
+                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>

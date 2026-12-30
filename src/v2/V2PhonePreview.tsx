@@ -361,8 +361,8 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
         border: '#40576B',
         ink: '#F1F6FA',
         muted: '#B8C9D8',
-        accentPill: '#2A4257',
-        accentPillText: '#F1F6FA',
+        accentPill: '#1F54D6',
+        accentPillText: '#FFFFFF',
         weatherBg: 'linear-gradient(180deg, #223548 0%, #1B2A39 100%)',
         navBg: '#152332',
         navBorder: '#40576B',
@@ -378,7 +378,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
         safeBg: '#183C36',
         watch: '#FBBF24',
         watchBg: '#473522',
-        act: '#FCA5A5',
+        act: '#FF7A7A',
         actBg: '#4A1F24',
         drying: '#60A5FA',
         waterText: '#38BDF8',
@@ -407,7 +407,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
         switchOn: '#1D334A',
         safe: '#0F5E57',
         safeBg: '#E6F5F2',
-        watch: '#854D0E',
+        watch: '#9C5300',
         watchBg: '#FEF3C7',
         act: '#991B1B',
         actBg: '#FEE2E2',
@@ -515,7 +515,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 <span
                   aria-hidden="true"
                   className="grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold text-white"
-                  style={{ backgroundColor: '#1D334A' }}
+                  style={{ backgroundColor: dark ? '#1F54D6' : '#1D334A' }}
                 >
                   M
                 </span>
@@ -588,13 +588,13 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                   <div className="flex items-center gap-1">
                     <span
                       className="v2-tabular rounded-full px-2 py-0.5 text-[12px] font-semibold text-white"
-                      style={{ backgroundColor: '#3B5268' }}
+                      style={{ backgroundColor: dark ? '#284564' : '#1D334A' }}
                     >
                       32°
                     </span>
                     <span
                       className="v2-tabular rounded-full px-2 py-0.5 text-[12px] font-semibold text-white"
-                      style={{ backgroundColor: '#4A637A' }}
+                      style={{ backgroundColor: dark ? '#1F3955' : '#2C4661' }}
                     >
                       23°
                     </span>

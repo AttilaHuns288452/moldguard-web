@@ -232,7 +232,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const activeMember = TEAM[activeMemberIdx] ?? TEAM[0]
 
   const inputClass =
-    'mt-1.5 min-h-[46px] w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 text-[16px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]'
+    'mt-1.5 min-h-[46px] w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 text-[16px] text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]'
 
   return (
     <>
@@ -277,7 +277,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     value={faqQuery}
                     onChange={(e) => setFaqQuery(e.target.value)}
                     placeholder="Filter questions (e.g. tank, Wi-Fi, price)..."
-                    className="min-h-[46px] w-full bg-transparent pr-2 pl-2.5 text-[15px] text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus:outline-none sm:text-[14.5px]"
+                    className="min-h-[46px] w-full bg-transparent pr-2 pl-2.5 text-[15px] text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] focus:outline-none sm:text-[14.5px]"
                   />
                   {faqQuery.length > 0 && (
                     <button
@@ -615,7 +615,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                           id="v2-role"
                           value={role}
                           onChange={(e) => setRole(e.target.value)}
-                          className="min-h-[46px] w-full appearance-none rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] pr-10 pl-3.5 text-[16px] text-[var(--v2-ink)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
+                          className="min-h-[46px] w-full appearance-none rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] pr-10 pl-3.5 text-[16px] text-[var(--v2-ink)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                         >
                           {ROLES.map((r) => (
                             <option
@@ -666,7 +666,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
                       aria-invalid={showAboutErr}
                       aria-describedby={showAboutErr ? 'v2-about-err' : undefined}
-                      className="mt-1.5 w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
+                      className="mt-1.5 w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                     />
                     {showAboutErr && (
                       <p id="v2-about-err" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--v2-act)]">
@@ -796,7 +796,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                         <h3 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
                           {member.name}
                         </h3>
-                        <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--v2-accent)]">
+                        <span className="rounded-[8px] border border-[var(--v2-accent)]/35 bg-[var(--v2-bg-hero)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--v2-accent)]">
                           {member.role}
                         </span>
                       </div>

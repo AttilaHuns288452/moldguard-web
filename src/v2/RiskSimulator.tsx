@@ -20,14 +20,14 @@ type Props = {
 
 const BAND_COLORS: Record<V2Theme, Record<Band, string>> = {
   light: {
-    Safe: '#0f635c',
-    Watch: '#854d00',
-    Act: '#b32422',
+    Safe: '#0e6b62',
+    Watch: '#9c5300',
+    Act: '#b91c1c',
   },
   dark: {
     Safe: '#5eead4',
     Watch: '#fbbf24',
-    Act: '#fca5a5',
+    Act: '#ff7a7a',
   },
 }
 
@@ -185,13 +185,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         isSpike ? 'col-span-2 sm:col-span-1' : ''
                       } ${
                         active
-                          ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                          ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
                           : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)] hover:text-[var(--v2-ink)]'
                       }`}
                     >
                       {isSpike && (
                         <Droplets
-                          className={`size-3.5 ${active ? 'text-[var(--v2-inv-muted)]' : 'text-[var(--v2-accent)]'}`}
+                          className={`size-3.5 ${active ? 'text-white/85' : 'text-[var(--v2-accent)]'}`}
                           strokeWidth={2}
                           aria-hidden="true"
                         />
@@ -521,7 +521,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       </div>
                     </div>
 
-                    <div className="mt-3">
+                    <div className={`mt-3 rounded-[8px] border border-[var(--v2-line)] p-2 ${isDark ? 'bg-[#0a1628]' : 'bg-[var(--v2-surface)]/70'}`}>
                       <div className="flex items-stretch gap-2.5">
                         <div className="min-w-0 flex-1">
                           <svg
@@ -537,35 +537,43 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                               setHours(Math.round(1 + ratio * 47))
                             }}
                           >
-                            <rect
-                              x={padX}
-                              y={padY}
-                              width={plotW}
-                              height={yForS(75) - padY}
-                              fill={isDark ? 'rgba(252, 165, 165, 0.08)' : 'rgba(179, 36, 34, 0.05)'}
-                            />
-                            <rect
-                              x={padX}
-                              y={yForS(75)}
-                              width={plotW}
-                              height={yForS(50) - yForS(75)}
-                              fill={isDark ? 'rgba(251, 191, 36, 0.07)' : 'rgba(133, 77, 0, 0.05)'}
-                            />
+                            <defs>
+                              <linearGradient id="v2-traj-grad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={activeColor} stopOpacity={isDark ? 0.24 : 0.16} />
+                                <stop offset="100%" stopColor={activeColor} stopOpacity={0.01} />
+                              </linearGradient>
+                            </defs>
                             <line
                               x1={padX}
                               x2={padX + plotW}
                               y1={yForS(75)}
                               y2={yForS(75)}
-                              stroke={isDark ? 'rgba(252, 165, 165, 0.36)' : 'rgba(179, 36, 34, 0.3)'}
+                              stroke={isDark ? 'rgba(196, 220, 248, 0.20)' : 'rgba(15, 39, 68, 0.16)'}
                               strokeDasharray="3 4"
+                            />
+                            <line
+                              x1={padX + plotW - 6}
+                              x2={padX + plotW}
+                              y1={yForS(75)}
+                              y2={yForS(75)}
+                              stroke={palette.Act}
+                              strokeWidth="2"
                             />
                             <line
                               x1={padX}
                               x2={padX + plotW}
                               y1={yForS(50)}
                               y2={yForS(50)}
-                              stroke={isDark ? 'rgba(251, 191, 36, 0.36)' : 'rgba(133, 77, 0, 0.3)'}
+                              stroke={isDark ? 'rgba(196, 220, 248, 0.20)' : 'rgba(15, 39, 68, 0.16)'}
                               strokeDasharray="3 4"
+                            />
+                            <line
+                              x1={padX + plotW - 6}
+                              x2={padX + plotW}
+                              y1={yForS(50)}
+                              y2={yForS(50)}
+                              stroke={palette.Watch}
+                              strokeWidth="2"
                             />
 
                             {showCompare && (
@@ -574,13 +582,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                                 x2={padX + plotW}
                                 y1={basicY}
                                 y2={basicY}
-                                stroke={isDark ? '#a6c0db' : '#395270'}
+                                stroke={isDark ? '#a8c2de' : '#435c79'}
                                 strokeWidth="1.5"
                                 strokeDasharray="5 4"
                               />
                             )}
 
-                            <path d={areaPath} fill={activeColor} fillOpacity={isDark ? '0.16' : '0.1'} />
+                            <path d={areaPath} fill="url(#v2-traj-grad)" />
                             <path
                               d={linePath}
                               fill="none"
@@ -605,7 +613,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                               transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 28 }}
                               r="5.5"
                               fill={activeColor}
-                              stroke={isDark ? '#081322' : '#ffffff'}
+                              stroke={isDark ? '#0a1628' : '#f5f8fc'}
                               strokeWidth="2.2"
                             />
                           </svg>
@@ -731,12 +739,18 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       role="img"
                       aria-label={`Illustrative 30-day Bedroom mold risk trend. Selected day ${activeTrend.day}: ${activeTrend.rh}% RH, risk ${activeTrend.risk} out of 100 (${activeTrendBand}).`}
                     >
+                      <defs>
+                        <linearGradient id="v2-trend-grad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={isDark ? '#8cc4ff' : '#1745c2'} stopOpacity={isDark ? 0.22 : 0.14} />
+                          <stop offset="100%" stopColor={isDark ? '#8cc4ff' : '#1745c2'} stopOpacity={0.01} />
+                        </linearGradient>
+                      </defs>
                       <line
                         x1={tPadX}
                         x2={TW - tPadX}
                         y1={tyFor(75)}
                         y2={tyFor(75)}
-                        stroke={isDark ? 'rgba(252, 165, 165, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
+                        stroke={isDark ? 'rgba(196, 220, 248, 0.22)' : 'rgba(15, 39, 68, 0.18)'}
                         strokeDasharray="3 4"
                       />
                       <line
@@ -744,10 +758,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         x2={TW - tPadX}
                         y1={tyFor(50)}
                         y2={tyFor(50)}
-                        stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(140, 84, 0, 0.3)'}
+                        stroke={isDark ? 'rgba(196, 220, 248, 0.22)' : 'rgba(15, 39, 68, 0.18)'}
                         strokeDasharray="3 4"
                       />
-                      <path d={trendArea} fill={isDark ? '#75b8ff' : '#1745c2'} fillOpacity="0.1" />
+                      <path d={trendArea} fill="url(#v2-trend-grad)" />
                       <path
                         d={trendPath}
                         fill="none"

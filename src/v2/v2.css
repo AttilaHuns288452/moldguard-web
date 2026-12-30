@@ -12,7 +12,7 @@ html[data-v2-theme] {
 
 html[data-v2-theme='light'],
 html[data-v2-theme='light'] body {
-  background: #eaf0f6;
+  background: #f1f5fa;
   color-scheme: light;
   overflow-x: clip;
 }
@@ -27,35 +27,41 @@ html[data-v2-theme='dark'] body {
 .mg-v2 {
   --v2-header-h: 67px;
 
-  /* Light Mode: crisp architectural contrast with unmistakable band separation */
+  /* Light Mode: crisp architectural contrast with clean luminous ice-slate bands */
   color-scheme: light;
   --v2-bg: #ffffff;
-  --v2-bg-hero: #eaf0f6;
-  --v2-bg-alt: #e1e8f1;
+  --v2-bg-hero: #f1f5fa;
+  --v2-bg-alt: #eef3f8;
   --v2-header-bg: #ffffff;
-  --v2-header-bg-top: #eaf0f6;
-  --v2-surface: #f2f6fa;
-  --v2-surface-strong: #d5dfec;
+  --v2-header-bg-top: #f1f5fa;
+  --v2-surface: #f5f8fc;
+  --v2-surface-strong: #dce6f2;
   --v2-card: #ffffff;
-  --v2-line: #c2cfe0;
-  --v2-line-hi: #94a9c4;
+  --v2-input-bg: #f7fafd;
+  --v2-placeholder: #5a718c;
+  --v2-line: #cbd7e6;
+  --v2-line-hi: #93a9c4;
 
   --v2-ink: #0f2744;
-  --v2-ink-2: #2f4763;
-  --v2-ink-3: #395270;
+  --v2-ink-2: #2c4460;
+  --v2-ink-3: #435c79;
 
   --v2-accent: #1745c2;
   --v2-accent-btn: #1745c2;
   --v2-accent-btn-hover: #0f2d7d;
-  --v2-accent-soft: rgba(23, 69, 194, 0.09);
+  --v2-accent-soft: rgba(23, 69, 194, 0.08);
+
+  --v2-pill-active-bg: #0f2744;
+  --v2-pill-active-ink: #ffffff;
+  --v2-pill-active-border: #0f2744;
 
   --v2-inv-bg: #0f2744;
   --v2-inv-ink: #ffffff;
   --v2-inv-muted: #93c5fd;
 
-  --v2-safe: #0f635c;
-  --v2-watch: #854d00;
-  --v2-act: #b32422;
+  --v2-safe: #0e6b62;
+  --v2-watch: #9c5300;
+  --v2-act: #b91c1c;
 
   /* Dark marine chapter pauses */
   --v2-cinema-bg: #102541;
@@ -68,7 +74,7 @@ html[data-v2-theme='dark'] body {
   --v2-anchor-check: #7de2d8;
 
   /* Sliders & architectural elevation */
-  --v2-slider-track: #c2cfe0;
+  --v2-slider-track: #cbd7e6;
   --v2-slider-thumb-bg: #0f2744;
   --v2-slider-thumb-border: #ffffff;
   --v2-elev: 0 2px 6px rgba(11, 29, 54, 0.08), 0 24px 48px -24px rgba(11, 29, 54, 0.26);
@@ -84,35 +90,41 @@ html[data-v2-theme='dark'] body {
 }
 
 .mg-v2[data-theme='dark'] {
-  /* Dark Mode: Obsidian Nocturne Marine */
+  /* Dark Mode: Obsidian Nocturne Marine with crisp contrast hierarchy */
   color-scheme: dark;
   --v2-bg: #081322;
-  --v2-bg-hero: #0c1b30;
-  --v2-bg-alt: #122642;
+  --v2-bg-hero: #0b192d;
+  --v2-bg-alt: #0e1e34;
   --v2-header-bg: #081322;
-  --v2-header-bg-top: #0c1b30;
-  --v2-surface: #1b3860;
-  --v2-surface-strong: #234674;
-  --v2-card: #162e50;
-  --v2-line: rgba(208, 226, 248, 0.18);
-  --v2-line-hi: rgba(208, 226, 248, 0.36);
+  --v2-header-bg-top: #0b192d;
+  --v2-surface: #193457;
+  --v2-surface-strong: #21426d;
+  --v2-card: #142a48;
+  --v2-input-bg: #0a1628;
+  --v2-placeholder: #8aa6c7;
+  --v2-line: rgba(196, 220, 248, 0.16);
+  --v2-line-hi: rgba(196, 220, 248, 0.30);
 
   --v2-ink: #f2f7fe;
-  --v2-ink-2: #c9dbf0;
-  --v2-ink-3: #a6c0db;
+  --v2-ink-2: #cdddf0;
+  --v2-ink-3: #a8c2de;
 
-  --v2-accent: #75b8ff;
-  --v2-accent-btn: #2563eb;
-  --v2-accent-btn-hover: #3b82f6;
-  --v2-accent-soft: rgba(117, 184, 255, 0.14);
+  --v2-accent: #8cc4ff;
+  --v2-accent-btn: #1f54d6;
+  --v2-accent-btn-hover: #2a63eb;
+  --v2-accent-soft: rgba(140, 196, 255, 0.12);
 
-  --v2-inv-bg: #f2f7fe;
+  --v2-pill-active-bg: #1f54d6;
+  --v2-pill-active-ink: #ffffff;
+  --v2-pill-active-border: #5388f5;
+
+  --v2-inv-bg: #e6effa;
   --v2-inv-ink: #081322;
-  --v2-inv-muted: #1d4ed8;
+  --v2-inv-muted: #1745c2;
 
   --v2-safe: #5eead4;
   --v2-watch: #fbbf24;
-  --v2-act: #fca5a5;
+  --v2-act: #ff7a7a;
 
   --v2-cinema-bg: #040b16;
   --v2-anchor-bg: #050e1c;
@@ -124,7 +136,7 @@ html[data-v2-theme='dark'] body {
   --v2-anchor-check: #5eead4;
 
   --v2-slider-track: rgba(216, 232, 249, 0.22);
-  --v2-slider-thumb-bg: #f1f6fd;
+  --v2-slider-thumb-bg: #f2f7fe;
   --v2-slider-thumb-border: #0e1f36;
   --v2-elev: 0 2px 6px rgba(4, 10, 20, 0.35), 0 20px 44px -28px rgba(3, 8, 18, 0.72);
   --v2-elev-soft: 0 1px 4px rgba(4, 10, 20, 0.28), 0 12px 26px -22px rgba(3, 8, 18, 0.55);
@@ -247,11 +259,11 @@ html[data-v2-theme='dark'] body {
   display: none;
 }
 
-/* Airy daylight and marine dark 3D studio backdrops */
+/* Luminous daylight cyclorama and deep marine dark 3D studio backdrops */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(62% 52% at 50% 42%, #dfe7f1 0%, #cdd8e6 62%, #bccad9 100%),
-    linear-gradient(180deg, #cfd9e7 0%, #dbe4ef 54%, #bbc9d9 100%);
+    radial-gradient(64% 52% at 50% 42%, #ffffff 0%, #f1f6fb 56%, #dfe8f3 100%),
+    linear-gradient(180deg, #eef4fa 0%, #f8fbfe 52%, #d8e4f1 100%);
 }
 
 .mg-v2 .v2-studio-stage {
@@ -549,8 +561,8 @@ html[data-v2-theme='dark'] body {
 }
 
 .mg-v2[data-theme='dark'] .v2-phone-stage {
-  background: #1a3454;
-  border-color: rgba(216, 232, 249, 0.22);
+  background: #0b1728;
+  border-color: rgba(196, 220, 248, 0.22);
 }
 
 .mg-v2 .v2-phone-screen {

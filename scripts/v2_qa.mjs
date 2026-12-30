@@ -223,7 +223,7 @@ try {
         record(`${route} ${key}: zero text <12px`, m.smallTexts.length === 0, JSON.stringify(m.smallTexts.slice(0, 3)))
         record(`${route} ${key}: all controls >=44px`, m.smallControls.length === 0, JSON.stringify(m.smallControls.slice(0, 3)))
         record(`${route} ${key}: zero forbidden copy`, m.forbidden.length === 0, m.forbidden.join(','))
-        record(`${route} ${key}: hero poster + CTA + price + 0 hero WebGL`, m.heroImgLoaded && m.hasHeroCta && m.hasHeroPrice && m.heroCanvases === 0, `img=${m.heroImgLoaded} cta=${m.hasHeroCta} price=${m.hasHeroPrice} heroCanvas=${m.heroCanvases}`)
+        record(`${route} ${key}: hero poster + CTA + price + <=1 WebGL`, m.heroImgLoaded && m.hasHeroCta && m.hasHeroPrice && m.allCanvases <= 1, `img=${m.heroImgLoaded} cta=${m.hasHeroCta} price=${m.hasHeroPrice} allCanvas=${m.allCanvases} heroCanvas=${m.heroCanvases}`)
         if (vp.name === '1440x900') {
           record(`${route} ${key}: hero fits above 900px fold`, m.heroBottom <= 905, `heroBottom=${m.heroBottom}px`)
           record(`${route} ${key}: page height tighter than 10607px baseline`, m.scrollHeight < 10607, `scrollHeight=${m.scrollHeight}px`)
@@ -240,11 +240,47 @@ try {
     }
   }
 
-  // 2. Single WebGL context enforcement + 3D explorer + forced no-WebGL fallback
+  // 2. Hero interactive draggable 3D + single WebGL context handoff to Hardware Explorer + forced no-WebGL fallback
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
     const page = await ctx.newPage()
+    const heroGlErrors = []
+    page.on('console', (m) => { if (m.type() === 'error') heroGlErrors.push(m.text()) })
+    page.on('pageerror', (e) => heroGlErrors.push(String(e)))
     await page.goto(BASE + '/', { waitUntil: 'load' })
+    await page.waitForSelector('#v2-top')
+    await page.locator('#v2-top button', { hasText: 'Cutaway' }).click()
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#v2-top canvas').length === 1 &&
+        document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true',
+      { timeout: 20000 },
+    ).catch(() => {})
+    await page.waitForTimeout(300)
+    const canvasBox = await page.locator('#v2-top canvas').first().boundingBox()
+    if (canvasBox) {
+      const cx = canvasBox.x + canvasBox.width / 2
+      const cy = canvasBox.y + canvasBox.height / 2
+      await page.mouse.move(cx, cy)
+      await page.mouse.down()
+      await page.mouse.move(cx + 90, cy - 18, { steps: 6 })
+      await page.mouse.up()
+    }
+    await page.locator('#v2-top button', { hasText: 'Airflow' }).click()
+    await page.waitForTimeout(250)
+    const heroGl = await page.evaluate(() => ({
+      totalCanvases: document.querySelectorAll('canvas').length,
+      heroCanvases: document.querySelectorAll('#v2-top canvas').length,
+      hardwareCanvases: document.querySelectorAll('#v2-hardware canvas').length,
+      modelLoaded: document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded'),
+      airflowPressed: [...document.querySelectorAll('#v2-top button')].find((b) => /Airflow/i.test(b.textContent || ''))?.getAttribute('aria-pressed'),
+    }))
+    record(
+      'Hero 3D interactive drag + Airflow + single WebGL context',
+      heroGl.totalCanvases === 1 && heroGl.heroCanvases === 1 && heroGl.hardwareCanvases === 0 && heroGl.modelLoaded === 'true' && heroGl.airflowPressed === 'true' && heroGlErrors.length === 0,
+      JSON.stringify({ ...heroGl, errors: heroGlErrors.length }),
+    )
+
     await page.locator('#v2-hardware').scrollIntoViewIfNeeded()
     await page.waitForFunction(
       () =>
@@ -264,6 +300,7 @@ try {
     await page.waitForFunction(
       () =>
         document.querySelectorAll('#v2-hardware canvas').length === 1 &&
+        document.querySelectorAll('#v2-top canvas').length === 0 &&
         document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true',
       { timeout: 20000 },
     ).catch(() => {})
@@ -275,7 +312,7 @@ try {
       modelLoaded: document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded'),
       activeLayer: document.querySelector('#v2-hardware')?.innerText.match(/Layer 0\d \/ 05/)?.[0] || '',
     }))
-    record('1-WebGL-context enforcement (via desktop chapter <h3> click)', glCheck.totalCanvases === 1 && glCheck.heroCanvases === 0 && glCheck.hardwareCanvases === 1 && glCheck.activeLayer === 'Layer 03 / 05', JSON.stringify(glCheck))
+    record('1-WebGL-context handoff Hero -> Hardware Explorer', glCheck.totalCanvases === 1 && glCheck.heroCanvases === 0 && glCheck.hardwareCanvases === 1 && glCheck.activeLayer === 'Layer 03 / 05', JSON.stringify(glCheck))
     // Switch to Explore 12 parts and select a part, then click Assembled and confirm part clears
     await page.locator('#v2-hardware button', { hasText: 'Explore 12 parts' }).click()
     await page.waitForTimeout(250)
@@ -289,7 +326,7 @@ try {
     record('Hardware Explorer Assembled clears isolated part', /12 labeled assembly groups/i.test(assembledHeading || ''), assembledHeading || '')
     await ctx.close()
 
-    // Forced no-WebGL fallback
+    // Forced no-WebGL fallback (both Hero and Hardware Explorer)
     const ctxFb = await browser.newContext({ viewport: { width: 1440, height: 900 } })
     const pFb = await ctxFb.newPage()
     await pFb.addInitScript(() => {
@@ -300,6 +337,19 @@ try {
       }
     })
     await pFb.goto(BASE + '/', { waitUntil: 'load' })
+    await pFb.waitForFunction(
+      () => /Static technical view/i.test(document.getElementById('v2-top')?.innerText || ''),
+      { timeout: 6000 },
+    ).catch(() => {})
+    const heroFbCheck = await pFb.evaluate(() => {
+      const hero = document.getElementById('v2-top')
+      const img = hero?.querySelector('img[data-print-still]')
+      return {
+        canvases: document.querySelectorAll('canvas').length,
+        hasStaticNote: /Static technical view/i.test(hero?.innerText || ''),
+        imgOk: Boolean(img && img.complete && img.naturalWidth > 0),
+      }
+    })
     await pFb.locator('#v2-hardware').scrollIntoViewIfNeeded()
     await pFb.waitForTimeout(800)
     await pFb.locator('#v2-hardware button', { hasText: 'Explore 12 parts' }).click()
@@ -316,7 +366,7 @@ try {
         imgOk: Boolean(img && img.complete && img.naturalWidth > 0),
       }
     })
-    record('Forced no-WebGL fallback clean & truthful copy', fbCheck.canvases === 0 && fbCheck.hasStaticNote && fbCheck.noStaleSliderCopy && fbCheck.imgOk, JSON.stringify(fbCheck))
+    record('Forced no-WebGL fallback clean & truthful copy (Hero + Hardware)', heroFbCheck.canvases === 0 && heroFbCheck.hasStaticNote && heroFbCheck.imgOk && fbCheck.canvases === 0 && fbCheck.hasStaticNote && fbCheck.noStaleSliderCopy && fbCheck.imgOk, JSON.stringify({ heroFbCheck, fbCheck }))
     await ctxFb.close()
   }
 

@@ -46,7 +46,7 @@ const FINISH_PALETTE: Record<
     metalness: 0.06,
     roughness: 0.48,
     edgeDark: '#7ea6d6',
-    edgeLight: '#6b85a4',
+    edgeLight: '#516d8e',
   },
   slate: {
     shell: '#2d3f56',
@@ -135,8 +135,8 @@ function makeShadowTexture(daylight: boolean): THREE.CanvasTexture {
   const g = c.getContext('2d')!
   const grad = g.createRadialGradient(s / 2, s / 2, s * 0.05, s / 2, s / 2, s * 0.5)
   if (daylight) {
-    grad.addColorStop(0, 'rgba(17, 20, 25, 0.28)')
-    grad.addColorStop(0.38, 'rgba(17, 20, 25, 0.13)')
+    grad.addColorStop(0, 'rgba(17, 20, 25, 0.34)')
+    grad.addColorStop(0.38, 'rgba(17, 20, 25, 0.16)')
     grad.addColorStop(0.72, 'rgba(17, 20, 25, 0.04)')
     grad.addColorStop(1, 'rgba(17, 20, 25, 0)')
   } else {
@@ -1354,11 +1354,11 @@ export default function V2DeviceScene(props: Props) {
 
       {/* Calibrated 3-point raking light rig for crisp 3-plane shading without blown-out whites */}
       <hemisphereLight
-        args={isDaylight ? ['#ffffff', '#94b2d3', 0.56] : ['#d8e8ff', '#10243d', 0.4]}
+        args={isDaylight ? ['#ffffff', '#84a3c6', 0.52] : ['#d8e8ff', '#10243d', 0.4]}
       />
       <directionalLight
         position={[1.55, 1.85, 1.1]}
-        intensity={isDaylight ? 1.85 : 2.15}
+        intensity={isDaylight ? 1.95 : 2.15}
         color="#fff4e6"
       />
       <directionalLight

@@ -4,6 +4,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -21,6 +22,27 @@ import type {
 } from './V2DeviceScene'
 
 const StudioScene = lazy(() => import('./V2DeviceScene'))
+
+// Module-level single-owner WebGL coordinator: guarantees at most one active
+// <Canvas> exists across Hero and Hardware Explorer at any moment.
+let activeWebGlOwner: string | null = null
+const ownerListeners = new Set<(owner: string | null) => void>()
+
+function notifyWebGlOwner() {
+  for (const listener of ownerListeners) listener(activeWebGlOwner)
+}
+
+function claimWebGlOwner(id: string) {
+  if (activeWebGlOwner === id) return
+  activeWebGlOwner = id
+  notifyWebGlOwner()
+}
+
+function releaseWebGlOwner(id: string) {
+  if (activeWebGlOwner !== id) return
+  activeWebGlOwner = null
+  notifyWebGlOwner()
+}
 
 class SceneBoundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -90,6 +112,7 @@ type Props = {
   eager?: boolean
   forceMount?: boolean
   loadButtonLabel?: string
+  viewerLabel?: string
   onFallback?: () => void
 }
 
@@ -119,11 +142,14 @@ export default function V2DeviceViewer({
   eager = false,
   forceMount = false,
   loadButtonLabel = 'Load interactive 3D',
+  viewerLabel = 'Interactive 3D model of MoldGuard',
   onFallback,
 }: Props) {
+  const viewerId = useId()
   const hostRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [ownsGl, setOwnsGl] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [isSoftwareGl, setIsSoftwareGl] = useState(false)
@@ -131,6 +157,7 @@ export default function V2DeviceViewer({
   const [userRequested3D, setUserRequested3D] = useState(false)
   const userRequested3DRef = useRef(false)
   const forceMountRef = useRef(forceMount)
+  const visibleRef = useRef(false)
   const [internalZoom, setInternalZoom] = useState(1)
   const [hovering, setHovering] = useState(false)
   const [armed, setArmed] = useState(false)
@@ -203,6 +230,22 @@ export default function V2DeviceViewer({
   }, [onRequestReset, setZoom])
 
   useEffect(() => {
+    const onOwner = (owner: string | null) => {
+      const isOwner = owner === viewerId
+      setOwnsGl(isOwner)
+      if (!isOwner) {
+        setMounted(false)
+        setLoaded(false)
+      }
+    }
+    ownerListeners.add(onOwner)
+    return () => {
+      ownerListeners.delete(onOwner)
+      releaseWebGlOwner(viewerId)
+    }
+  }, [viewerId])
+
+  useEffect(() => {
     alive.current = true
     const el = hostRef.current
     if (!el) return
@@ -211,17 +254,37 @@ export default function V2DeviceViewer({
     let rafId: number | null = null
     let idleId: number | null = null
     let timerId: number | null = null
+    let unmountTimerId: number | null = null
 
     const win = window as unknown as {
       requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number
       cancelIdleCallback?: (id: number) => void
     }
 
+    const cancelPendingMount = () => {
+      scheduled = false
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      if (idleId !== null) {
+        win.cancelIdleCallback?.(idleId)
+        idleId = null
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId)
+        timerId = null
+      }
+    }
+
     const mount = () => {
       rafId = null
       idleId = null
       timerId = null
-      if (disposed) return
+      if (disposed || !visibleRef.current) {
+        scheduled = false
+        return
+      }
       const probe = probeWebGl()
       if (!probe.available) {
         setFailed(true)
@@ -233,6 +296,8 @@ export default function V2DeviceViewer({
         return
       }
       setSoftwareDeferred(false)
+      claimWebGlOwner(viewerId)
+      setOwnsGl(true)
       setMounted(true)
     }
 
@@ -254,10 +319,29 @@ export default function V2DeviceViewer({
       (entries) => {
         if (disposed) return
         const shown = entries.some((e) => e.isIntersecting)
+        visibleRef.current = shown
         setVisible(shown)
-        if (shown) scheduleMount()
+        if (shown) {
+          if (unmountTimerId !== null) {
+            window.clearTimeout(unmountTimerId)
+            unmountTimerId = null
+          }
+          scheduleMount()
+        } else {
+          cancelPendingMount()
+          if (unmountTimerId === null) {
+            unmountTimerId = window.setTimeout(() => {
+              unmountTimerId = null
+              if (disposed || visibleRef.current) return
+              setMounted(false)
+              setLoaded(false)
+              setOwnsGl(false)
+              releaseWebGlOwner(viewerId)
+            }, 140)
+          }
+        }
       },
-      { rootMargin: '200px' },
+      { rootMargin: '180px' },
     )
     io.observe(el)
 
@@ -265,27 +349,31 @@ export default function V2DeviceViewer({
       disposed = true
       alive.current = false
       io.disconnect()
-      if (rafId !== null) window.cancelAnimationFrame(rafId)
-      if (idleId !== null) win.cancelIdleCallback?.(idleId)
-      if (timerId !== null) window.clearTimeout(timerId)
+      cancelPendingMount()
+      if (unmountTimerId !== null) window.clearTimeout(unmountTimerId)
+      releaseWebGlOwner(viewerId)
     }
-  }, [eager])
+  }, [eager, viewerId])
 
   useEffect(() => {
-    if (forceMount && softwareDeferred && !mounted && !failed) {
+    if (forceMount && visibleRef.current && !mounted && !failed) {
       userRequested3DRef.current = true
       setUserRequested3D(true)
       setSoftwareDeferred(false)
+      claimWebGlOwner(viewerId)
+      setOwnsGl(true)
       setMounted(true)
     }
-  }, [forceMount, softwareDeferred, mounted, failed])
+  }, [forceMount, softwareDeferred, mounted, failed, viewerId])
 
   const handleLoadInteractive3D = useCallback(() => {
     userRequested3DRef.current = true
     setUserRequested3D(true)
     setSoftwareDeferred(false)
+    claimWebGlOwner(viewerId)
+    setOwnsGl(true)
     setMounted(true)
-  }, [])
+  }, [viewerId])
 
   useEffect(() => {
     if (failed) fallbackRef.current?.()
@@ -479,7 +567,14 @@ export default function V2DeviceViewer({
   const isDaylight = backdrop === 'daylight'
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div
+      className="relative h-full w-full overflow-hidden"
+      onPointerDown={(e) => {
+        if (softwareDeferred && !mounted && !failed && e.pointerType === 'mouse' && e.button === 0) {
+          handleLoadInteractive3D()
+        }
+      }}
+    >
       <img
         src="/v2-hero-poster.webp"
         alt="MoldGuard hardware unit"
@@ -513,10 +608,10 @@ export default function V2DeviceViewer({
         aria-label={
           failed
             ? undefined
-            : 'Interactive 3D model of MoldGuard. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.'
+            : `${viewerLabel}. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.`
         }
       >
-        {mounted && !failed ? (
+        {mounted && ownsGl && !failed ? (
           <SceneBoundary onError={handleError}>
             <Suspense fallback={null}>
               <StudioScene
@@ -556,7 +651,7 @@ export default function V2DeviceViewer({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute top-3.5 right-4 z-10 flex flex-col items-end gap-1 text-[12px] font-medium ${
-              isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'
+              isDaylight ? 'text-[#0f2744]' : 'text-[#eaf2fc]'
             }`}
           >
             {showFlow && (
@@ -587,7 +682,7 @@ export default function V2DeviceViewer({
           <p
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 text-[12.5px] whitespace-nowrap transition-opacity duration-200 md:block ${
-              isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'
+              isDaylight ? 'text-[#2c4460]' : 'text-[#c4d8ee]'
             }`}
           >
             {armed
@@ -603,12 +698,12 @@ export default function V2DeviceViewer({
           aria-hidden="true"
           className={`pointer-events-none absolute top-3 left-3.5 z-10 flex flex-col gap-0.5 font-mono text-[12px] leading-snug v2-tabular sm:top-3.5 sm:left-4 ${
             showFlow ? 'hidden sm:flex' : 'flex'
-          } ${isDaylight ? 'text-[#15385e]' : 'text-[#eaf2fc]'}`}
+          } ${isDaylight ? 'text-[#0f2744]' : 'text-[#eaf2fc]'}`}
         >
           <span>
             Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm
           </span>
-          <span className={isDaylight ? 'text-[#425a75]' : 'text-[#a8bcd4]'}>
+          <span className={isDaylight ? 'text-[#2c4460]' : 'text-[#c4d8ee]'}>
             1 L removable tank
           </span>
         </div>
@@ -621,8 +716,8 @@ export default function V2DeviceViewer({
           onClick={handleLoadInteractive3D}
           className={`absolute bottom-3.5 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
             isDaylight
-              ? 'border-[#8ea7c4] bg-white text-[#0f2744] hover:border-[#0f2744]'
-              : 'border-[#eaf2fc]/35 bg-[#0c1b30] text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
+              ? 'border-[#8ea7c4] bg-white text-[#0f2744] shadow-sm hover:border-[#0f2744]'
+              : 'border-[#8cc4ff]/45 bg-[#0e1f36] text-[#f2f7fe] hover:border-white hover:bg-[#1f54d6]'
           }`}
         >
           {loadButtonLabel}

@@ -441,7 +441,11 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback-form')}
-                className="hidden min-h-[44px] items-center rounded-[6px] bg-[var(--v2-inv-bg)] px-4 py-2 text-[13.5px] font-medium text-[var(--v2-inv-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--v2-accent-btn)] hover:text-white lg:inline-flex"
+                className={`hidden min-h-[44px] items-center rounded-[6px] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors lg:inline-flex ${
+                  theme === 'dark'
+                    ? 'border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-accent)] hover:bg-[var(--v2-accent-btn)] hover:text-white'
+                    : 'bg-[#0f2744] text-white hover:bg-[var(--v2-accent-btn)]'
+                }`}
               >
                 {OFFER.cta.label}
               </button>
@@ -526,8 +530,9 @@ export default function V2App() {
         </header>
 
         <main id="main" tabIndex={-1}>
-          {/* 1. Iconic Hardware Poster Hero (zero WebGL in hero; borderless real GLB poster) */}
+          {/* 1. Interactive 3D Hardware Hero (single-owner WebGL lease with Hardware Explorer) */}
           <V2Hero
+            theme={theme}
             riskBand={telemetry.riskBand}
             riskIndex={telemetry.riskIndex}
             onWatchFilm={handleWatchFilm}

@@ -344,7 +344,7 @@ export default function HardwareExplorer({
               }}
               className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'story'
-                  ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                  ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
                   : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
               }`}
             >
@@ -357,7 +357,7 @@ export default function HardwareExplorer({
               onClick={() => enterExploreWith(currentStep.active, currentStep.mode, currentStep.flow)}
               className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'explore'
-                  ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                  ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
                   : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
               }`}
             >
@@ -410,6 +410,7 @@ export default function HardwareExplorer({
                 visibleHotspots={panelMode === 'story' ? currentStep.related : undefined}
                 forceMount={userInteracted3D}
                 loadButtonLabel="Open interactive 3D cutaway"
+                viewerLabel="Hardware explorer interactive 3D model of MoldGuard"
                 onFallback={() => setFallback(true)}
               />
             </div>
@@ -439,7 +440,7 @@ export default function HardwareExplorer({
                           }
                           className={`min-h-[44px] rounded-[8px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px] ${
                             activeBtn
-                              ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                              ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
                               : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
                           }`}
                         >
@@ -564,7 +565,7 @@ export default function HardwareExplorer({
                       onClick={() => selectStoryStep(idx)}
                       className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
                         isOn
-                          ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
+                          ? 'border-[var(--v2-pill-active-border)] bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
                           : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)]'
                       }`}
                     >
@@ -645,7 +646,7 @@ export default function HardwareExplorer({
                         ? selectStoryStep(storyIndex + 1)
                         : enterExploreWith(PARTS[0].id, 'explode')
                     }
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--v2-inv-bg)] px-4 text-[13px] font-medium text-[var(--v2-inv-ink)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--v2-pill-active-bg)] px-4 text-[13px] font-medium text-[var(--v2-pill-active-ink)]"
                   >
                     {storyIndex < STORY_STEPS.length - 1 ? 'Next layer' : 'Explore all 12'}
                     <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />

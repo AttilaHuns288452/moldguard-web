@@ -374,7 +374,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   type="button"
                   disabled={failed}
                   onClick={togglePlay}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/22 bg-[#112744] px-3.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
                 >
                   {playing ? (
                     <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -419,7 +419,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   aria-pressed={!muted}
                   aria-label={muted ? 'Unmute film' : 'Mute film'}
                   onClick={toggleMute}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/22 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
                 >
                   {muted ? (
                     <VolumeX className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -433,7 +433,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   disabled={failed}
                   aria-label={`${playbackRate}× playback speed, toggle slow motion`}
                   onClick={cycleSpeed}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/22 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
                 >
                   <Gauge className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   <span className="font-mono v2-tabular">{playbackRate}×</span>
@@ -443,7 +443,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   disabled={failed}
                   aria-label="Replay film"
                   onClick={() => jumpChapter(0)}
-                  className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/22 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
                 >
                   <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -453,7 +453,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                     disabled={failed}
                     aria-label="Fullscreen film"
                     onClick={openFullscreen}
-                    className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/22 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                    className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
                   >
                     <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -497,7 +497,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                       idx % 2 === 1 ? 'border-l border-[var(--v2-anchor-line)] md:border-l-0' : ''
                     } ${
                       idx > 0 ? 'md:border-l md:border-[var(--v2-anchor-line)]' : 'md:pl-0'
-                    } ${active ? 'bg-white/[0.06] text-white' : 'text-[#c4d5e8] hover:bg-white/[0.03] hover:text-white'}`}
+                    } ${active ? 'bg-white/[0.09] text-white' : 'text-[#c4d5e8] hover:bg-white/[0.04] hover:text-white'}`}
                   >
                     {active && (
                       <span
