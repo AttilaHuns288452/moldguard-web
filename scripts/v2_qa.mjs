@@ -391,7 +391,9 @@ try {
 
     // Theme toggle switches light <-> dark
     await page.locator('header button[aria-label="Switch to dark mode"]').click()
-    await page.waitForTimeout(250)
+    await page
+      .waitForFunction(() => document.querySelector('.mg-v2')?.getAttribute('data-theme') === 'dark', null, { timeout: 3000 })
+      .catch(() => {})
     const darkAttr = await page.locator('.mg-v2').getAttribute('data-theme')
     record('Theme toggle switches to dark', darkAttr === 'dark', darkAttr || '')
     await page.locator('header button[aria-label="Switch to light mode"]').click()
@@ -630,7 +632,7 @@ try {
               if (Math.abs(y - lastY) <= 0.5) stable++
               else stable = 0
               lastY = y
-              if ((Date.now() - start >= 400 && stable >= 5) || Date.now() - start >= 3500) {
+              if ((Date.now() - start >= 400 && stable >= 5) || Date.now() - start >= 8000) {
                 resolve(undefined)
                 return
               }

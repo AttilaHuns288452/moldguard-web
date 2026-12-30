@@ -302,11 +302,15 @@ export default function HardwareExplorer({
       (entries) => {
         if (Date.now() < storyScrollLockUntilRef.current) {
           const target = storyScrollTargetRef.current
+          // Arrival means the target is the chapter the band would pick, not just
+          // touching it mid-glide where the outgoing chapter still wins on ratio.
+          const hit = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
           const arrived =
             target !== null &&
-            entries.some(
-              (e) => e.isIntersecting && Number((e.target as HTMLElement).dataset.stepIdx) === target,
-            )
+            hit !== undefined &&
+            Number((hit.target as HTMLElement).dataset.stepIdx) === target
           if (arrived) {
             // Grace beat after arrival so the last pixels of the glide (or a stray
             // wheel notch) cannot hand the band to the neighbouring chapter.
@@ -329,7 +333,23 @@ export default function HardwareExplorer({
     for (const el of chapterRefs.current) {
       if (el) io.observe(el)
     }
-    return () => io.disconnect()
+    // An interrupted glide (the user grabs the wheel) never reaches its target, so
+    // release the lock once scrolling has been idle for a beat.
+    let idle: number | undefined
+    const onScroll = () => {
+      if (Date.now() >= storyScrollLockUntilRef.current) return
+      window.clearTimeout(idle)
+      idle = window.setTimeout(() => {
+        storyScrollLockUntilRef.current = 0
+        storyScrollTargetRef.current = null
+      }, 450)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      io.disconnect()
+      window.clearTimeout(idle)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [panelMode])
 
   const enterExploreWith = (
@@ -458,7 +478,7 @@ export default function HardwareExplorer({
     setUserInteracted3D(true)
     setStoryIndex(idx)
     setZoom(1)
-    storyScrollLockUntilRef.current = Date.now() + 1600
+    storyScrollLockUntilRef.current = Date.now() + 4000
     storyScrollTargetRef.current = idx
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
       const el = chapterRefs.current[idx]
