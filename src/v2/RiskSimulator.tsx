@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useSpring, useTransform } from 'motion/react'
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Droplets, Flame } from 'lucide-react'
-import { PROBLEM, RISK_SCENARIOS, type Band } from '../content'
+import { PROBLEM, type Band } from '../content'
 import { useReducedMotion } from '../lib/motion'
 import {
   LAB_PRESETS,
@@ -15,7 +15,7 @@ import type { V2LiveTelemetry, V2Theme } from './V2App'
 
 type Props = {
   theme: V2Theme
-  onTelemetryChange?: (telemetry: V2LiveTelemetry) => void
+  onTelemetryChange?: (telemetry: V2LiveTelemetry, userTriggered: boolean) => void
 }
 
 const BAND_COLORS: Record<V2Theme, Record<Band, string>> = {
@@ -66,11 +66,17 @@ function AnimatedScore({ value, reduced }: { value: number; reduced: boolean }) 
 
 export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const reducedMotion = useReducedMotion()
-  const [rh, setRh] = useState(RISK_SCENARIOS[0].rh)
-  const [temp, setTemp] = useState(RISK_SCENARIOS[0].temp)
-  const [hours, setHours] = useState(RISK_SCENARIOS[0].hours)
+  const [rh, setRh] = useState(SHOWER_SPIKE_PRESET.rh)
+  const [temp, setTemp] = useState(SHOWER_SPIKE_PRESET.temp)
+  const [hours, setHours] = useState(SHOWER_SPIKE_PRESET.hours)
   const [showCompare, setShowCompare] = useState(true)
   const [selectedDayIdx, setSelectedDayIdx] = useState(4)
+  const [interactionSeq, setInteractionSeq] = useState(0)
+  const userInteractedRef = useRef(false)
+  const onTelemetryChangeRef = useRef(onTelemetryChange)
+  useEffect(() => {
+    onTelemetryChangeRef.current = onTelemetryChange
+  })
 
   const matchedPreset = useMemo(
     () => LAB_PRESETS.find((s) => s.rh === rh && s.temp === temp && s.hours === hours) ?? null,
@@ -85,20 +91,23 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const moldGuardOn = result.dehumidifier === 'Active drying'
 
   useEffect(() => {
-    onTelemetryChange?.({
-      rh,
-      tempC: temp,
-      hours,
-      riskIndex: result.index,
-      riskBand: result.band,
-      dewPointC: result.dewPointC,
-      dewSpreadC: result.dewSpreadC,
-      dehumidifierState: result.dehumidifier,
-      tankStatus: result.tankStatus,
-      presetLabel: matchedPreset?.label ?? 'Custom room',
-      roomName: matchedPreset?.roomName ?? 'Your room',
-    })
-  }, [rh, temp, hours, result, matchedPreset, onTelemetryChange])
+    onTelemetryChangeRef.current?.(
+      {
+        rh,
+        tempC: temp,
+        hours,
+        riskIndex: result.index,
+        riskBand: result.band,
+        dewPointC: result.dewPointC,
+        dewSpreadC: result.dewSpreadC,
+        dehumidifierState: result.dehumidifier,
+        tankStatus: result.tankStatus,
+        presetLabel: matchedPreset?.label ?? 'Custom room',
+        roomName: matchedPreset?.roomName ?? 'Your room',
+      },
+      userInteractedRef.current,
+    )
+  }, [rh, temp, hours, result, matchedPreset, interactionSeq])
 
   const palette = BAND_COLORS[theme]
   const activeColor = palette[result.band]
@@ -108,9 +117,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
   const applyPreset = (label: string) => {
     const p = LAB_PRESETS.find((s) => s.label === label)
     if (!p) return
+    userInteractedRef.current = true
     setRh(p.rh)
     setTemp(p.temp)
     setHours(p.hours)
+    setInteractionSeq((n) => n + 1)
   }
 
   // 48-hour trajectory plot geometry (qualitative Safe / Watch / Act HTML gutter; zero numeric cutoff labels)
@@ -155,11 +166,11 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
         <div className="v2-shell">
           <div className="max-w-[680px]">
             <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
-              01 · Psychrometric Risk Lab
+              01 · See how it decides
             </p>
             <h2 className="v2-h2 mt-2">Score the pattern, not a single spike.</h2>
-            <p className="mt-3 max-w-[58ch] text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
-              Brief humidity spikes fade on their own. Mold needs sustained damp air. Pick an illustrative preset or move the faders to see how the qualitative index responds.
+            <p className="mt-3 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--v2-ink-2)]">
+              Brief humidity spikes fade on their own. Mold needs sustained damp air. Pick a sample room or move the sliders to see how MoldGuard weighs dampness over time.
             </p>
           </div>
 
@@ -243,13 +254,13 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
 
             {/* Asymmetric 5/7 Architectural Instrument Split */}
             <div className="grid lg:grid-cols-12">
-              {/* Left 5 cols: Precision Faders + Basic-Switch Contrast */}
+              {/* Left 5 cols: Precision Sliders + Basic-Switch Contrast */}
               <div className="flex flex-col justify-between gap-3 py-4 lg:col-span-5 lg:gap-4 lg:border-r lg:border-[var(--v2-line)] lg:py-5 lg:pr-8">
                 <div className="space-y-2 lg:space-y-3">
                   {/* Relative Humidity */}
                   <div>
                     <div className="flex items-baseline justify-between gap-4">
-                      <label htmlFor="v2-rh" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
+                      <label htmlFor="v2-rh" className="text-[15px] font-medium text-[var(--v2-ink)]">
                         Relative humidity
                       </label>
                       <output
@@ -275,7 +286,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         max={95}
                         step={1}
                         value={rh}
-                        onChange={(e) => setRh(Number(e.target.value))}
+                        onChange={(e) => {
+                          userInteractedRef.current = true
+                          setRh(Number(e.target.value))
+                        }}
                         aria-valuetext={`${rh} percent relative humidity`}
                         className="v2-slider"
                         style={{ '--v2-pct': `${((rh - 35) / 60) * 100}%` } as CSSProperties}
@@ -294,7 +308,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   {/* Room Temperature */}
                   <div>
                     <div className="flex items-baseline justify-between gap-4">
-                      <label htmlFor="v2-temp" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
+                      <label htmlFor="v2-temp" className="text-[15px] font-medium text-[var(--v2-ink)]">
                         Room temperature
                       </label>
                       <output
@@ -312,7 +326,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         max={38}
                         step={1}
                         value={temp}
-                        onChange={(e) => setTemp(Number(e.target.value))}
+                        onChange={(e) => {
+                          userInteractedRef.current = true
+                          setTemp(Number(e.target.value))
+                        }}
                         aria-valuetext={`${temp} degrees Celsius`}
                         className="v2-slider"
                         style={{ '--v2-pct': `${((temp - 16) / 22) * 100}%` } as CSSProperties}
@@ -328,7 +345,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   {/* Duration Held Damp */}
                   <div>
                     <div className="flex items-baseline justify-between gap-4">
-                      <label htmlFor="v2-hours" className="text-[14.5px] font-medium text-[var(--v2-ink)]">
+                      <label htmlFor="v2-hours" className="text-[15px] font-medium text-[var(--v2-ink)]">
                         Duration held damp
                       </label>
                       <output
@@ -349,7 +366,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         max={48}
                         step={1}
                         value={hours}
-                        onChange={(e) => setHours(Number(e.target.value))}
+                        onChange={(e) => {
+                          userInteractedRef.current = true
+                          setHours(Number(e.target.value))
+                        }}
                         aria-valuetext={`${hours} ${hours === 1 ? 'hour' : 'hours'} held damp`}
                         className="v2-slider"
                         style={{ '--v2-pct': `${((hours - 1) / 47) * 100}%` } as CSSProperties}
@@ -378,23 +398,23 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           >
                             {result.basicSwitchOn ? 'Switches on immediately' : 'Stays off'}
                           </p>
-                          <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
+                          <p className="mt-1 text-[14.5px] leading-snug text-[var(--v2-ink-2)]">
                             Reacts to one humidity level; ignores duration
                           </p>
                         </div>
                         <div className="border-t border-[var(--v2-line)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
                           <p className="font-mono text-[12px] text-[var(--v2-accent)]">
-                            MoldGuard qualitative logic
+                            MoldGuard time-aware logic
                           </p>
                           <p className="mt-1 text-[15px] font-semibold" style={{ color: activeColor }}>
                             {result.dehumidifier}
                           </p>
-                          <p className="mt-1 text-[13px] leading-snug text-[var(--v2-ink-2)]">
+                          <p className="mt-1 text-[14.5px] leading-snug text-[var(--v2-ink-2)]">
                             Weighs humidity, temperature, and hours
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2.5 text-[13.5px] leading-relaxed text-[var(--v2-ink)] lg:mt-3.5">
+                      <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--v2-ink)] lg:mt-3.5">
                         <span className="font-semibold">Contrast: </span>
                         {result.basicSwitchOn && !moldGuardOn
                           ? 'An illustrative basic 65% humidity switch triggers on brief moisture; MoldGuard stays in Watch until dampness persists.'
@@ -406,7 +426,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   )}
 
                   <details className="group border-t border-[var(--v2-line)] pt-2">
-                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]">
+                    <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[14px] font-medium text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]">
                       <span>How this illustrative model works</span>
                       <ChevronDown
                         className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-180"
@@ -414,7 +434,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         aria-hidden="true"
                       />
                     </summary>
-                    <p className="pb-1 text-[13px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <p className="pb-1 text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
                       Dew point uses the Magnus-Tetens approximation (a = 17.625, b = 243.04°C) to compute air-to-dew-point spread (T - Td). The score blends humidity, temperature suitability, and exposure duration continuously to illustrate why brief spikes differ from lingering dampness. Exact hardware activation thresholds are calibrated on the device and are not published here.
                     </p>
                   </details>
@@ -492,7 +512,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       >
                         {result.dehumidifier}
                       </p>
-                      <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--v2-ink-2)]">
+                      <p className="mt-2 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
                         {result.note}
                       </p>
                     </div>
@@ -648,20 +668,20 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </div>
                 </div>
 
-                {/* 3-Column Hairline Psychrometric Telemetry Ledger */}
+                {/* 3-Column Hairline Dew-Point & Tank Telemetry Ledger */}
                 <div className="grid grid-cols-2 gap-3 border-t border-[var(--v2-line)] pt-3 sm:grid-cols-3 sm:gap-4 lg:pt-4">
                   <div>
-                    <p className="text-[12.5px] text-[var(--v2-ink-3)]">Dew point</p>
+                    <p className="text-[13px] text-[var(--v2-ink-3)]">Dew point</p>
                     <p className="mt-1 v2-tabular font-mono text-[16px] font-semibold text-[var(--v2-ink)]">
                       {result.dewPointC.toFixed(1)}°C
                     </p>
                   </div>
                   <div className="border-l border-[var(--v2-line)] pl-4">
-                    <p className="text-[12.5px] text-[var(--v2-ink-3)]">Dew spread</p>
+                    <p className="text-[13px] text-[var(--v2-ink-3)]">Dew spread</p>
                     <p className="mt-1 v2-tabular font-mono text-[16px] font-semibold text-[var(--v2-ink)]">
                       {result.dewSpreadC.toFixed(1)}°C
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--v2-ink-3)]">
+                    <p className="mt-0.5 text-[13px] text-[var(--v2-ink-3)]">
                       {result.dewSpreadC < 2
                         ? 'Near condensation'
                         : result.dewSpreadC < 5
@@ -670,8 +690,8 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                     </p>
                   </div>
                   <div className="col-span-2 border-t border-[var(--v2-line)] pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                    <p className="text-[12.5px] text-[var(--v2-ink-3)]">1 L tank status</p>
-                    <p className="mt-1 text-[14.5px] font-semibold text-[var(--v2-ink)]">
+                    <p className="text-[13px] text-[var(--v2-ink-3)]">1 L tank status</p>
+                    <p className="mt-1 text-[15px] font-semibold text-[var(--v2-ink)]">
                       {result.tankStatus}
                     </p>
                   </div>
@@ -700,10 +720,10 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 <p className="border-b border-[var(--v2-line)] pb-2.5 font-mono text-[12px] font-semibold text-[var(--v2-accent)] v2-tabular">
                   0{idx + 1}
                 </p>
-                <h3 className="mt-3 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
+                <h3 className="mt-3 text-[16px] leading-snug font-[650] text-[var(--v2-ink)]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                   {item.body}
                 </p>
               </div>
@@ -711,7 +731,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
           </div>
 
           <details className="v2-surface-card group mt-7 rounded-[16px]">
-            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:px-5">
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:px-5">
               <span>Inspect 30-day illustrative Bedroom log</span>
               <ChevronDown
                 className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 group-open:rotate-180 group-open:text-[var(--v2-accent)]"
@@ -720,7 +740,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               />
             </summary>
             <div className="border-t border-[var(--v2-line)] p-4 sm:p-5">
-              <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
+              <p className="text-[14px] font-medium text-[var(--v2-ink-3)]">
                 30-day illustrative log · Bedroom: a single damp week builds risk slowly.
               </p>
               <div className="mt-3">

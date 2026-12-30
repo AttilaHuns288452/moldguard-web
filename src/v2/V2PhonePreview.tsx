@@ -532,7 +532,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 type="button"
                 aria-label={
                   activeAlertCount > 0
-                    ? `Open notifications (${activeAlertCount} active)`
+                    ? `Open notifications, ${activeAlertCount} active`
                     : 'Open notifications'
                 }
                 onClick={() => {

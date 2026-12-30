@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -1329,6 +1329,22 @@ function StudioHotspot({
 export default function V2DeviceScene(props: Props) {
   const isSoftware = Boolean(props.isSoftwareGl)
   const isDaylight = props.backdrop === 'daylight'
+  const unmountedRef = useRef(false)
+  const onContextLostRef = useRef(props.onContextLost)
+  const contextCleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    onContextLostRef.current = props.onContextLost
+  }, [props.onContextLost])
+
+  useLayoutEffect(() => {
+    unmountedRef.current = false
+    return () => {
+      unmountedRef.current = true
+      contextCleanupRef.current?.()
+      contextCleanupRef.current = null
+    }
+  }, [])
 
   return (
     <Canvas
@@ -1341,14 +1357,19 @@ export default function V2DeviceScene(props: Props) {
         gl.outputColorSpace = THREE.SRGBColorSpace
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = isDaylight ? 0.92 : 0.94
-        gl.domElement.addEventListener(
-          'webglcontextlost',
-          (e) => {
-            e.preventDefault()
-            props.onContextLost?.()
-          },
-          false,
-        )
+        contextCleanupRef.current?.()
+        const canvas = gl.domElement
+        const handleLost = (e: Event) => {
+          e.preventDefault()
+          // Ignore intentional context loss emitted by R3F's gl.forceContextLoss()
+          // when this canvas is unmounted during scroll or single-owner lease handoff.
+          if (unmountedRef.current || !canvas.isConnected) return
+          onContextLostRef.current?.()
+        }
+        canvas.addEventListener('webglcontextlost', handleLost, false)
+        contextCleanupRef.current = () => {
+          canvas.removeEventListener('webglcontextlost', handleLost, false)
+        }
       }}
       camera={{ fov: 30, near: 0.02, far: 20, position: [-0.46, 0.24, 0.72] }}
     >

@@ -508,8 +508,11 @@ export default function HardwareExplorer({
         {/* Section Header + Mode Switcher */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-[580px]">
-            <h2 className="v2-h2">Look inside before you trust it.</h2>
-            <p className="mt-3 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
+            <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
+              03 · Interactive 3D Hardware
+            </p>
+            <h2 className="v2-h2 mt-2">Look inside before you trust it.</h2>
+            <p className="mt-3 text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
               {fallback
                 ? 'Read through the five layers beside the technical view, or switch to Explore 12 parts to inspect each assembly group.'
                 : 'Scroll through the five layers beside the sticky 3D model, or switch to Explore 12 parts to inspect each assembly group.'}
@@ -693,7 +696,7 @@ export default function HardwareExplorer({
                   </div>
                 </div>
 
-                {/* Explode layers fader */}
+                {/* Explode layers slider */}
                 <div className="flex items-center gap-3 border-t border-[var(--v2-line)] pt-2">
                   <label
                     htmlFor="v2-explode"
@@ -882,7 +885,7 @@ export default function HardwareExplorer({
                           </span>
                         </button>
                       </h3>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                      <p className="mt-2.5 text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
                         {s.body}
                       </p>
 
@@ -914,7 +917,7 @@ export default function HardwareExplorer({
                 <p className="mt-2 font-display text-[22px] leading-[1.16] font-[650] text-[var(--v2-ink)]">
                   Now take it apart yourself.
                 </p>
-                <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                <p className="mt-2.5 text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
                   The guided layers end here. Open the 12-part index to isolate any component, drag
                   the explode slider, or read the same story in plain English.
                 </p>
@@ -957,10 +960,10 @@ export default function HardwareExplorer({
                     <h3 className="mt-2 font-display text-[23px] leading-tight font-[650] text-[var(--v2-ink)]">
                       {V2_PARTS_META[selected.id].name}
                     </h3>
-                    <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                       {V2_PARTS_META[selected.id].what}
                     </p>
-                    <p className="mt-2.5 text-[14.5px] leading-relaxed font-medium text-[var(--v2-ink)]">
+                    <p className="mt-2.5 text-[15px] leading-relaxed font-medium text-[var(--v2-ink)]">
                       {V2_PARTS_META[selected.id].role}
                     </p>
                   </div>
@@ -977,7 +980,7 @@ export default function HardwareExplorer({
                     <h3 className="mt-2 font-display text-[23px] leading-tight font-[650] text-[var(--v2-ink)]">
                       12 labeled assembly groups
                     </h3>
-                    <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                       {fallback
                         ? 'Select any numbered component below to inspect its measured size and role in the assembly.'
                         : 'Drag the Explode layers slider or select any numbered component below to isolate and inspect it on the 3D stage.'}
@@ -1086,7 +1089,7 @@ export default function HardwareExplorer({
               <span className="block font-display text-[17px] leading-snug font-[650] text-[var(--v2-ink)] group-hover:text-[var(--v2-accent)]">
                 Plain-English subsystem notes ({PARTS_TRUST.rows.length})
               </span>
-              <span className="mt-0.5 block text-[13px] text-[var(--v2-ink-2)]">
+              <span className="mt-0.5 block text-[14px] text-[var(--v2-ink-2)]">
                 {PARTS_TRUST.title}
               </span>
             </div>
@@ -1098,7 +1101,7 @@ export default function HardwareExplorer({
           </summary>
 
           <div className="border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-4 pt-5 pb-3 sm:px-6">
-            <p className="max-w-[60ch] text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+            <p className="max-w-[60ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
               {PARTS_TRUST.lede}
             </p>
 
@@ -1138,7 +1141,7 @@ export default function HardwareExplorer({
                         id={panelId}
                         role="region"
                         aria-labelledby={btnId}
-                        className="pb-4 pl-7 text-[14px] leading-relaxed text-[var(--v2-ink-2)]"
+                        className="pb-4 pl-7 text-[15px] leading-relaxed text-[var(--v2-ink-2)]"
                       >
                         {row.body}
                       </p>

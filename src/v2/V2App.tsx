@@ -7,7 +7,7 @@ import type { PartId } from '../components/parts'
 import { CONTACT, type Band } from '../content'
 import { navigate } from '../lib/route'
 import { prefersReducedMotion, useReducedMotion } from '../lib/motion'
-import { simulateRoomRisk } from './riskModel'
+import { SHOWER_SPIKE_PRESET, simulateRoomRisk } from './riskModel'
 import V2Hero from './V2Hero'
 import RiskSimulator from './RiskSimulator'
 import ProductFilm from './ProductFilm'
@@ -33,19 +33,39 @@ export type V2LiveTelemetry = {
   roomName: string
 }
 
-const DEFAULT_SIM = simulateRoomRisk(55, 28, 2, 'Bedroom')
-const DEFAULT_TELEMETRY: V2LiveTelemetry = {
+const DEFAULT_HERO_SIM = simulateRoomRisk(55, 28, 2, 'Bedroom')
+const DEFAULT_HERO_TELEMETRY: V2LiveTelemetry = {
   rh: 55,
   tempC: 28,
   hours: 2,
-  riskIndex: DEFAULT_SIM.index,
-  riskBand: DEFAULT_SIM.band,
-  dewPointC: DEFAULT_SIM.dewPointC,
-  dewSpreadC: DEFAULT_SIM.dewSpreadC,
-  dehumidifierState: DEFAULT_SIM.dehumidifier,
-  tankStatus: DEFAULT_SIM.tankStatus,
+  riskIndex: DEFAULT_HERO_SIM.index,
+  riskBand: DEFAULT_HERO_SIM.band,
+  dewPointC: DEFAULT_HERO_SIM.dewPointC,
+  dewSpreadC: DEFAULT_HERO_SIM.dewSpreadC,
+  dehumidifierState: DEFAULT_HERO_SIM.dehumidifier,
+  tankStatus: DEFAULT_HERO_SIM.tankStatus,
   presetLabel: 'Bedroom',
   roomName: 'Bedroom',
+}
+
+const DEFAULT_LAB_SIM = simulateRoomRisk(
+  SHOWER_SPIKE_PRESET.rh,
+  SHOWER_SPIKE_PRESET.temp,
+  SHOWER_SPIKE_PRESET.hours,
+  SHOWER_SPIKE_PRESET.label,
+)
+const DEFAULT_LAB_TELEMETRY: V2LiveTelemetry = {
+  rh: SHOWER_SPIKE_PRESET.rh,
+  tempC: SHOWER_SPIKE_PRESET.temp,
+  hours: SHOWER_SPIKE_PRESET.hours,
+  riskIndex: DEFAULT_LAB_SIM.index,
+  riskBand: DEFAULT_LAB_SIM.band,
+  dewPointC: DEFAULT_LAB_SIM.dewPointC,
+  dewSpreadC: DEFAULT_LAB_SIM.dewSpreadC,
+  dehumidifierState: DEFAULT_LAB_SIM.dehumidifier,
+  tankStatus: DEFAULT_LAB_SIM.tankStatus,
+  presetLabel: SHOWER_SPIKE_PRESET.label,
+  roomName: SHOWER_SPIKE_PRESET.roomName,
 }
 
 const THEME_STORAGE_KEY = 'mg-v2-theme'
@@ -86,7 +106,8 @@ export default function V2App() {
   const [activeNav, setActiveNav] = useState<string>('')
   const [scrolled, setScrolled] = useState(false)
   const [about, setAbout] = useState('')
-  const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_TELEMETRY)
+  const [telemetry, setTelemetry] = useState<V2LiveTelemetry>(DEFAULT_LAB_TELEMETRY)
+  const [heroSynced, setHeroSynced] = useState(false)
   const [hardwareFocus, setHardwareFocus] = useState<HardwareExternalFocus | null>(null)
   const [feedbackResetSeq, setFeedbackResetSeq] = useState(0)
   const menuBtnRef = useRef<HTMLButtonElement | null>(null)
@@ -409,17 +430,6 @@ export default function V2App() {
                   </a>
                 )
               })}
-              <a
-                href="/original"
-                onClick={(e) => {
-                  e.preventDefault()
-                  navigate('original')
-                }}
-                className="inline-flex min-h-[44px] items-center gap-1 border-l border-[var(--v2-line)] pl-5 text-[14px] font-medium text-[var(--v2-ink-2)] whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-[var(--v2-ink)] hover:underline"
-              >
-                Original site
-                <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              </a>
             </nav>
 
             <div className="flex items-center gap-2.5 shrink-0">
@@ -441,9 +451,9 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback-form')}
-                className="hidden min-h-[44px] items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] lg:inline-flex"
+                className="hidden min-h-[44px] items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-4 py-2 text-[14px] font-medium whitespace-nowrap shrink-0 text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] lg:inline-flex"
               >
-                Ask a question
+                Ask about a unit
               </button>
 
               <button
@@ -497,18 +507,6 @@ export default function V2App() {
                         </a>
                       )
                     })}
-                    <a
-                      href="/original"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        setMenuOpen(false)
-                        navigate('original')
-                      }}
-                      className="flex min-h-[46px] items-center justify-between text-[15px] font-medium text-[var(--v2-ink-2)]"
-                    >
-                      Original site
-                      <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden="true" />
-                    </a>
                     <div className="pt-3 pb-1">
                       <button
                         type="button"
@@ -529,14 +527,21 @@ export default function V2App() {
           {/* 1. Interactive 3D Hardware Hero (single-owner WebGL lease with Hardware Explorer) */}
           <V2Hero
             theme={theme}
-            riskBand={telemetry.riskBand}
-            riskIndex={telemetry.riskIndex}
+            riskBand={heroSynced ? telemetry.riskBand : DEFAULT_HERO_TELEMETRY.riskBand}
+            riskIndex={heroSynced ? telemetry.riskIndex : DEFAULT_HERO_TELEMETRY.riskIndex}
+            synced={heroSynced}
             onWatchFilm={handleWatchFilm}
             onJumpSection={jumpTo}
           />
 
-          {/* 2. Live Psychrometric Risk Lab + Problem Context */}
-          <RiskSimulator theme={theme} onTelemetryChange={setTelemetry} />
+          {/* 2. Live Risk Lab + Problem Context */}
+          <RiskSimulator
+            theme={theme}
+            onTelemetryChange={(next, userTriggered) => {
+              setTelemetry(next)
+              if (userTriggered) setHeroSynced(true)
+            }}
+          />
 
           {/* 3. Centered Dark Marine cinema plate */}
           <ProductFilm
@@ -581,7 +586,7 @@ export default function V2App() {
                 <Logo className="size-5" />
                 <span>MoldGuard</span>
               </a>
-              <p className="max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <p className="max-w-[46ch] text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
                 Autonomous dehumidification for one small enclosed room. {CONTACT.disclaimer}
               </p>
             </div>

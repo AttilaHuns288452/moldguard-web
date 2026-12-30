@@ -116,6 +116,7 @@ type Props = {
   forceMount?: boolean
   loadButtonLabel?: string
   viewerLabel?: string
+  onSoftwareGlChange?: (isSoftware: boolean) => void
   onFallback?: () => void
 }
 
@@ -147,6 +148,7 @@ export default function V2DeviceViewer({
   forceMount = false,
   loadButtonLabel = 'Load interactive 3D',
   viewerLabel = 'Interactive 3D model of MoldGuard',
+  onSoftwareGlChange,
   onFallback,
 }: Props) {
   const viewerId = useId()
@@ -154,6 +156,8 @@ export default function V2DeviceViewer({
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
   const [ownsGl, setOwnsGl] = useState(false)
+  const mountedRef = useRef(false)
+  const ownsGlRef = useRef(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [isSoftwareGl, setIsSoftwareGl] = useState(false)
@@ -170,6 +174,7 @@ export default function V2DeviceViewer({
   const [prevResetKey, setPrevResetKey] = useState(resetKey)
   const alive = useRef(true)
   const fallbackRef = useRef(onFallback)
+  const softwareGlCbRef = useRef(onSoftwareGlChange)
   const nudgeSeq = useRef(0)
   const lastTouchAtRef = useRef(0)
 
@@ -215,13 +220,24 @@ export default function V2DeviceViewer({
 
   useEffect(() => {
     fallbackRef.current = onFallback
+    softwareGlCbRef.current = onSoftwareGlChange
   })
+
+  useEffect(() => {
+    softwareGlCbRef.current?.(isSoftwareGl)
+  }, [isSoftwareGl])
 
   const handleLoaded = useCallback(() => {
     if (alive.current) setLoaded(true)
   }, [])
   const handleError = useCallback(() => {
     if (alive.current) setFailed(true)
+  }, [])
+  const handleContextLost = useCallback(() => {
+    // Ignore expected context losses emitted by R3F's gl.forceContextLoss()
+    // when this viewer intentionally unmounts offscreen or hands off WebGL.
+    if (!alive.current || !mountedRef.current || !ownsGlRef.current) return
+    setFailed(true)
   }, [])
   const handleHover = useCallback(() => {
     if (alive.current) setHovering(true)
@@ -236,8 +252,10 @@ export default function V2DeviceViewer({
   useEffect(() => {
     const onOwner = (owner: string | null) => {
       const isOwner = owner === viewerId
+      ownsGlRef.current = isOwner
       setOwnsGl(isOwner)
       if (!isOwner) {
+        mountedRef.current = false
         setMounted(false)
         setLoaded(false)
       }
@@ -245,6 +263,8 @@ export default function V2DeviceViewer({
     ownerListeners.add(onOwner)
     return () => {
       ownerListeners.delete(onOwner)
+      mountedRef.current = false
+      ownsGlRef.current = false
       releaseWebGlOwner(viewerId)
     }
   }, [viewerId])
@@ -301,6 +321,8 @@ export default function V2DeviceViewer({
       }
       setSoftwareDeferred(false)
       claimWebGlOwner(viewerId)
+      ownsGlRef.current = true
+      mountedRef.current = true
       setOwnsGl(true)
       setMounted(true)
     }
@@ -337,6 +359,8 @@ export default function V2DeviceViewer({
             unmountTimerId = window.setTimeout(() => {
               unmountTimerId = null
               if (disposed || visibleRef.current) return
+              mountedRef.current = false
+              ownsGlRef.current = false
               setMounted(false)
               setLoaded(false)
               setOwnsGl(false)
@@ -352,6 +376,8 @@ export default function V2DeviceViewer({
     return () => {
       disposed = true
       alive.current = false
+      mountedRef.current = false
+      ownsGlRef.current = false
       io.disconnect()
       cancelPendingMount()
       if (unmountTimerId !== null) window.clearTimeout(unmountTimerId)
@@ -361,20 +387,36 @@ export default function V2DeviceViewer({
 
   useEffect(() => {
     if (forceMount && visibleRef.current && !mounted && !failed) {
+      const probe = probeWebGl()
+      if (!probe.available) {
+        setFailed(true)
+        return
+      }
+      setIsSoftwareGl(probe.isSoftware)
       userRequested3DRef.current = true
       setUserRequested3D(true)
       setSoftwareDeferred(false)
       claimWebGlOwner(viewerId)
+      ownsGlRef.current = true
+      mountedRef.current = true
       setOwnsGl(true)
       setMounted(true)
     }
   }, [forceMount, softwareDeferred, mounted, failed, viewerId])
 
   const handleLoadInteractive3D = useCallback(() => {
+    const probe = probeWebGl()
+    if (!probe.available) {
+      setFailed(true)
+      return
+    }
+    setIsSoftwareGl(probe.isSoftware)
     userRequested3DRef.current = true
     setUserRequested3D(true)
     setSoftwareDeferred(false)
     claimWebGlOwner(viewerId)
+    ownsGlRef.current = true
+    mountedRef.current = true
     setOwnsGl(true)
     setMounted(true)
   }, [viewerId])
@@ -570,6 +612,7 @@ export default function V2DeviceViewer({
 
   const isDaylight = backdrop === 'daylight'
   const isLive3D = mounted && ownsGl && !failed
+  const posterIsCutaway = mode === 'cutaway' || mode === 'explode'
 
   return (
     <div
@@ -581,8 +624,8 @@ export default function V2DeviceViewer({
       }}
     >
       <img
-        src="/v2-hero-poster.webp"
-        alt="MoldGuard hardware unit"
+        src={posterIsCutaway ? '/v2-hero-cutaway.webp' : '/v2-hero-poster.webp'}
+        alt={posterIsCutaway ? 'MoldGuard hardware cutaway view' : 'MoldGuard hardware unit'}
         referrerPolicy="no-referrer"
         fetchPriority={eager ? 'high' : 'auto'}
         decoding={eager ? 'sync' : 'async'}
@@ -641,7 +684,7 @@ export default function V2DeviceViewer({
                 riskBand={riskBand}
                 onLoaded={handleLoaded}
                 onHoverHotspot={handleHover}
-                onContextLost={handleError}
+                onContextLost={handleContextLost}
                 hotspots={hotspots}
                 visibleHotspots={visibleHotspots}
                 portal={hostRef as RefObject<HTMLElement>}

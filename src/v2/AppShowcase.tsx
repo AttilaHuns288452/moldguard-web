@@ -28,7 +28,7 @@ const SCREENS: {
     label: 'Home',
     headline: 'Room humidity and pod status on one screen.',
     summary:
-      'See sample outdoor context beside your indoor RH, dew spread, qualitative risk band, and a direct power switch.',
+      'See sample outdoor context beside your indoor RH, dew spread, Safe / Watch / Act risk band, and a direct power switch.',
     points: [
       'Indoor RH, dew spread, and Safe / Watch / Act risk band',
       'Direct pod power toggle on the room card',
@@ -56,7 +56,7 @@ const SCREENS: {
     summary:
       'Page across sample days and switch between Mold Risk, Dehumidifier, Water Tank, and Duty Cycle views.',
     points: [
-      'Qualitative Safe / Watch / Act Risk Grade bar',
+      'Safe / Watch / Act Risk Grade bar',
       '4-hour risk index bars, peak reading, and dew spread',
       'Drying timeline, tank reset control, and standby duty state',
     ],
@@ -201,7 +201,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                       {s.points.map((pt, idx) => (
                         <li
                           key={pt}
-                          className="flex items-baseline gap-3 py-2 text-[14.5px] leading-snug text-[var(--v2-ink-2)] lg:py-2.5"
+                          className="flex items-baseline gap-3 py-2 text-[15px] leading-snug text-[var(--v2-ink-2)] lg:py-2.5"
                         >
                           <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">
                             0{idx + 1}
@@ -268,7 +268,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                   />
                 )}
               </div>
-              <figcaption className="mt-3 font-mono text-[12px] leading-relaxed text-[var(--v2-ink-3)]">
+              <figcaption className="mt-3 font-mono text-[13px] leading-relaxed text-[var(--v2-ink-3)]">
                 {cleanPhotoCaption} · {SETUP.caption}
               </figcaption>
             </figure>
@@ -281,7 +281,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
               <h2 className="mt-2 font-display text-[clamp(1.75rem,2.8vw,2.5rem)] leading-[1.06] font-bold tracking-[-0.03em] text-[var(--v2-ink)]">
                 {PLACEMENT.title}
               </h2>
-              <p className="mt-3.5 text-[15px] leading-[1.64] text-[var(--v2-ink-2)]">
+              <p className="mt-3.5 text-[15.5px] leading-[1.64] text-[var(--v2-ink-2)]">
                 {PLACEMENT.lede}
               </p>
 
@@ -292,8 +292,8 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                       0{step.n}
                     </span>
                     <div>
-                      <h3 className="text-[15.5px] font-semibold text-[var(--v2-ink)]">{step.title}</h3>
-                      <p className="mt-1 text-[14px] leading-[1.58] text-[var(--v2-ink-2)]">
+                      <h3 className="text-[16px] font-semibold text-[var(--v2-ink)]">{step.title}</h3>
+                      <p className="mt-1 text-[15px] leading-[1.58] text-[var(--v2-ink-2)]">
                         {step.body}
                       </p>
                     </div>

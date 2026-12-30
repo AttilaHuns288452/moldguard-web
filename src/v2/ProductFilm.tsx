@@ -474,7 +474,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
               <p className="font-mono text-[12px] text-[#93c5fd] whitespace-nowrap v2-tabular">
                 0{activeChapter + 1} / 0{CHAPTERS.length} · {activeChapterObj.stamp} · {activeChapterObj.label}
               </p>
-              <p className="text-[14px] leading-snug text-[#c4d5e8]">
+              <p className="text-[15px] leading-snug text-[#c4d5e8]">
                 {activeChapterObj.detail}
               </p>
             </div>

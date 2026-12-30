@@ -251,7 +251,18 @@ try {
     page.on('pageerror', (e) => heroGlErrors.push(String(e)))
     await page.goto(BASE + '/', { waitUntil: 'load' })
     await page.waitForSelector('#v2-top')
+    await page.waitForTimeout(350)
+    const swPosterBefore = await page.evaluate(() => ({
+      src: document.querySelector('#v2-top img[data-print-still]')?.getAttribute('src') || '',
+      hasPauseBtn: [...document.querySelectorAll('#v2-top button')].some((b) => /Pause 3D rotation|Resume 3D rotation/i.test(b.getAttribute('aria-label') || '')),
+    }))
     await page.locator('#v2-top button', { hasText: 'Cutaway' }).click()
+    const swPosterImmediate = await page.evaluate(() => document.querySelector('#v2-top img[data-print-still]')?.getAttribute('src') || '')
+    record(
+      'Software-GL Hero Cutaway swaps still image immediately & hides dead spin control',
+      swPosterBefore.src === '/v2-hero-poster.webp' && !swPosterBefore.hasPauseBtn && swPosterImmediate === '/v2-hero-cutaway.webp',
+      JSON.stringify({ swPosterBefore, swPosterImmediate }),
+    )
     await page.waitForFunction(
       () =>
         document.querySelectorAll('#v2-top canvas').length === 1 &&
@@ -327,6 +338,90 @@ try {
     const assembledHeading = await page.locator('#v2-hardware h3').first().textContent()
     record('Hardware Explorer Assembled clears isolated part', /12 labeled assembly groups/i.test(assembledHeading || ''), assembledHeading || '')
     await ctx.close()
+
+    // Real-GPU spoof: scrolling Hero -> Hardware -> Hero -> Hardware must NEVER drop into "Static technical view"
+    {
+      const ctxGpu = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+      const pGpu = await ctxGpu.newPage()
+      const gpuErrors = []
+      pGpu.on('console', (m) => { if (m.type() === 'error') gpuErrors.push(m.text()) })
+      pGpu.on('pageerror', (e) => gpuErrors.push(String(e)))
+      await pGpu.addInitScript(() => {
+        const patch = (proto) => {
+          if (!proto) return
+          const orig = proto.getParameter
+          proto.getParameter = function (p) {
+            if (p === 37446) return 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU Direct3D11 vs_5_0 ps_5_0)'
+            return orig.call(this, p)
+          }
+        }
+        patch(WebGLRenderingContext?.prototype)
+        patch(WebGL2RenderingContext?.prototype)
+      })
+      await pGpu.goto(BASE + '/', { waitUntil: 'load' })
+      await pGpu.waitForFunction(
+        () => document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true',
+        { timeout: 20000 },
+      ).catch(() => {})
+      const step1 = await pGpu.evaluate(() => ({
+        heroLoaded: document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded'),
+        heroCanvases: document.querySelectorAll('#v2-top canvas').length,
+        heroStatic: /Static technical view/i.test(document.getElementById('v2-top')?.innerText || ''),
+      }))
+      await pGpu.locator('#v2-hardware').scrollIntoViewIfNeeded()
+      await pGpu.waitForFunction(
+        () =>
+          document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true' &&
+          document.querySelectorAll('#v2-top canvas').length === 0,
+        { timeout: 20000 },
+      ).catch(() => {})
+      await pGpu.waitForTimeout(300)
+      const step2 = await pGpu.evaluate(() => ({
+        hwLoaded: document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded'),
+        hwCanvases: document.querySelectorAll('#v2-hardware canvas').length,
+        totalCanvases: document.querySelectorAll('canvas').length,
+        heroStatic: /Static technical view/i.test(document.getElementById('v2-top')?.innerText || ''),
+        hwStatic: /Static technical view/i.test(document.getElementById('v2-hardware')?.innerText || ''),
+      }))
+      await pGpu.evaluate(() => window.scrollTo(0, 0))
+      await pGpu.waitForFunction(
+        () =>
+          document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true' &&
+          document.querySelectorAll('#v2-hardware canvas').length === 0,
+        { timeout: 20000 },
+      ).catch(() => {})
+      await pGpu.waitForTimeout(300)
+      const step3 = await pGpu.evaluate(() => ({
+        heroLoaded: document.querySelector('#v2-top [data-model-loaded]')?.getAttribute('data-model-loaded'),
+        heroCanvases: document.querySelectorAll('#v2-top canvas').length,
+        totalCanvases: document.querySelectorAll('canvas').length,
+        heroStatic: /Static technical view/i.test(document.getElementById('v2-top')?.innerText || ''),
+        hwStatic: /Static technical view/i.test(document.getElementById('v2-hardware')?.innerText || ''),
+      }))
+      await pGpu.locator('#v2-hardware').scrollIntoViewIfNeeded()
+      await pGpu.waitForFunction(
+        () =>
+          document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded') === 'true' &&
+          document.querySelectorAll('#v2-top canvas').length === 0,
+        { timeout: 20000 },
+      ).catch(() => {})
+      const step4 = await pGpu.evaluate(() => ({
+        hwLoaded: document.querySelector('#v2-hardware [data-model-loaded]')?.getAttribute('data-model-loaded'),
+        hwCanvases: document.querySelectorAll('#v2-hardware canvas').length,
+        heroStatic: /Static technical view/i.test(document.getElementById('v2-top')?.innerText || ''),
+        hwStatic: /Static technical view/i.test(document.getElementById('v2-hardware')?.innerText || ''),
+      }))
+      record(
+        'Real-GPU scroll round-trip Hero <-> Hardware preserves live 3D (zero false context-loss fallback)',
+        step1.heroLoaded === 'true' && !step1.heroStatic &&
+          step2.hwLoaded === 'true' && step2.totalCanvases === 1 && !step2.heroStatic && !step2.hwStatic &&
+          step3.heroLoaded === 'true' && step3.totalCanvases === 1 && !step3.heroStatic && !step3.hwStatic &&
+          step4.hwLoaded === 'true' && !step4.heroStatic && !step4.hwStatic &&
+          gpuErrors.length === 0,
+        JSON.stringify({ step1, step2, step3, step4, errors: gpuErrors.length }),
+      )
+      await ctxGpu.close()
+    }
 
     // Forced no-WebGL fallback (both Hero and Hardware Explorer)
     const ctxFb = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -465,7 +560,7 @@ try {
       JSON.stringify(filmJump),
     )
 
-    await page.locator('header button', { hasText: 'Ask a question' }).click()
+    await page.locator('header button', { hasText: 'Ask about a unit' }).click()
     await waitScrollSettle()
     const formJump = await page.evaluate(() => {
       const r = document.getElementById('v2-feedback-form')?.getBoundingClientRect()
@@ -514,15 +609,59 @@ try {
       JSON.stringify(ownAccents),
     )
 
-    // Risk Lab preset sync to Hero ledger & App preview
-    await page.locator('#v2-simulator button', { hasText: 'Shower spike' }).click()
-    await page.waitForTimeout(250)
-    const syncCheck = await page.evaluate(() => ({
+    // Header has no "Original site" link; section eyebrows run 01..09 sequentially; contact CTAs unified
+    const detailsAudit = await page.evaluate(() => {
+      const headerText = document.querySelector('header')?.innerText || ''
+      const eyebrows = [...document.querySelectorAll('main section p')]
+        .filter((p) => p.offsetParent !== null && getComputedStyle(p).textTransform === 'uppercase')
+        .map((p) => p.textContent?.trim() || '')
+        .filter((t) => /^0\d · /.test(t))
+      const nums = eyebrows.map((t) => t.slice(0, 2))
+      const headerCta = [...document.querySelectorAll('header button')].find((b) => /Ask about a unit/i.test(b.textContent || ''))?.textContent?.trim() || ''
+      const heroCta = [...document.querySelectorAll('#v2-top button')].find((b) => /Ask about a unit/i.test(b.textContent || ''))?.textContent?.trim() || ''
+      const ownCta = [...document.querySelectorAll('#v2-own button')].find((b) => /Ask about a unit/i.test(b.textContent || ''))?.textContent?.trim() || ''
+      const submitCta = document.querySelector('#v2-feedback-form button[type="submit"]')?.textContent?.trim() || ''
+      return {
+        headerHasOriginal: /Original site/i.test(headerText),
+        nums,
+        headerCta,
+        heroCta,
+        ownCta,
+        submitCta,
+      }
+    })
+    record(
+      'Header omits Original site, eyebrows 01..09 sequential, contact CTAs unified',
+      !detailsAudit.headerHasOriginal &&
+        detailsAudit.nums.join(',') === '01,02,03,04,05,06,07,08,09' &&
+        detailsAudit.headerCta === 'Ask about a unit' &&
+        detailsAudit.heroCta === 'Ask about a unit' &&
+        detailsAudit.ownCta === 'Ask about a unit' &&
+        detailsAudit.submitCta === 'Ask about a unit',
+      JSON.stringify(detailsAudit),
+    )
+
+    // Risk Lab defaults to Shower spike (showing basic-switch contrast) while Hero opens calm on Bedroom (38/100 Safe); clicking a preset syncs Hero + App
+    const initialLab = await page.evaluate(() => ({
       heroText: document.getElementById('v2-top')?.innerText || '',
       simText: document.getElementById('v2-simulator')?.innerText || '',
       appText: document.getElementById('v2-app')?.innerText || '',
     }))
-    record('Risk Lab Shower spike syncs Hero + App', /Watch/.test(syncCheck.heroText) && /82% RH/.test(syncCheck.appText), 'synced Watch & 82% RH')
+    record(
+      'Risk Lab opens on Shower spike (basic switch ON vs Monitoring) while Hero stays calm Bedroom (38/100 Safe)',
+      /38 \/ 100 · Safe/.test(initialLab.heroText) &&
+        /Switches on immediately/.test(initialLab.simText) &&
+        /Monitoring/.test(initialLab.simText) &&
+        /82% RH/.test(initialLab.appText),
+      'Hero=38/100 Safe, Lab=Shower spike, App=82% RH',
+    )
+    await page.locator('#v2-simulator button', { hasText: 'Closet' }).click()
+    await page.waitForTimeout(250)
+    const syncCheck = await page.evaluate(() => ({
+      heroText: document.getElementById('v2-top')?.innerText || '',
+      appText: document.getElementById('v2-app')?.innerText || '',
+    }))
+    record('Risk Lab interaction syncs Hero + App live', /Act/.test(syncCheck.heroText) && /79% RH/.test(syncCheck.appText), 'synced Act & 79% RH')
 
     // App Showcase tabs including Duty Cycle (not Power Saved)
     await page.locator('#v2-app-tab-analytics').click()

@@ -105,7 +105,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           {OFFER.price} once
                         </span>
                       </div>
-                      <dl className="mt-2.5 space-y-2 text-[14.5px]">
+                      <dl className="mt-2.5 space-y-2 text-[15px]">
                         <div>
                           <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[1]}</dt>
                           <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink)]">{row.does}</dd>
@@ -133,7 +133,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                             <span className="block text-[15.5px] font-semibold text-[var(--v2-ink)]">
                               {row.option}
                             </span>
-                            <span className="block truncate text-[13px] text-[var(--v2-ink-3)]">
+                            <span className="block truncate text-[13.5px] text-[var(--v2-ink-3)]">
                               {row.cost}
                             </span>
                           </span>
@@ -147,7 +147,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         </button>
                       </h3>
                       {isOpen && (
-                        <dl className="space-y-3 border-t border-[var(--v2-line)] pt-3 pb-4 text-[14px]">
+                        <dl className="space-y-3 border-t border-[var(--v2-line)] pt-3 pb-4 text-[15px]">
                           <div>
                             <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[1]}</dt>
                             <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
@@ -214,29 +214,29 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                             <span className="font-display text-[21px] leading-none font-bold tracking-[-0.02em] text-[var(--v2-ink)]">
                               {OFFER.price}
                             </span>
-                            <span className="text-[12.5px] font-medium text-[var(--v2-ink-2)]">one-time</span>
+                            <span className="text-[13px] font-medium text-[var(--v2-ink-2)]">one-time</span>
                           </span>
-                          <span className="mt-1 block text-[12.5px] font-normal text-[var(--v2-ink-2)]">
+                          <span className="mt-1 block text-[13px] font-normal text-[var(--v2-ink-2)]">
                             no subscription · companion app included
                           </span>
                         </>
                       )}
                     </th>
                     <td
-                      className={`px-5 py-4 align-top text-[14.5px] leading-[1.6] ${
+                      className={`px-5 py-4 align-top text-[15px] leading-[1.6] ${
                         row.ours ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
                       }`}
                     >
                       {row.does}
                     </td>
                     <td
-                      className={`px-5 py-4 align-top text-[14.5px] leading-[1.6] ${
+                      className={`px-5 py-4 align-top text-[15px] leading-[1.6] ${
                         row.ours ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
                       }`}
                     >
                       {row.cost}
                     </td>
-                    <td className="px-5 py-4 align-top text-[14.5px] leading-[1.6] text-[var(--v2-ink-2)]">
+                    <td className="px-5 py-4 align-top text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
                       {row.drawbacks}
                     </td>
                   </tr>
@@ -404,7 +404,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         {verdict.title}
                       </p>
                       {dualDisqualifier ? (
-                        <ul className="mt-2.5 space-y-2 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <ul className="mt-2.5 space-y-2 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                           <li className="flex gap-2">
                             <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
                             <span>Remediate existing visible mold first before relying on prevention.</span>
@@ -415,7 +415,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           </li>
                         </ul>
                       ) : (
-                        <p className="mt-2 text-[14.5px] leading-[1.62] text-[var(--v2-ink-2)]">
+                        <p className="mt-2 text-[15px] leading-[1.62] text-[var(--v2-ink-2)]">
                           {verdict.body}
                         </p>
                       )}
@@ -478,10 +478,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-[var(--v2-anchor-ink)] lg:mt-4">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2.5 font-mono text-[12.5px] font-medium text-[var(--v2-anchor-accent)] lg:mt-3">
+                <p className="mt-2.5 font-mono text-[13px] font-medium text-[var(--v2-anchor-accent)] lg:mt-3">
                   {OFFER.specs.join(' · ')}
                 </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-[var(--v2-anchor-ink-3)]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.terms}
                 </p>
               </div>
@@ -519,8 +519,8 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         0{idx + 1}
                       </span>
                       <div>
-                        <p className="text-[15.5px] font-semibold text-white">{inc.title}</p>
-                        <p className="mt-1 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink-2)]">
+                        <p className="text-[16px] font-semibold text-white">{inc.title}</p>
+                        <p className="mt-1 text-[15px] leading-[1.6] text-[var(--v2-anchor-ink-2)]">
                           {inc.body}
                         </p>
                       </div>
@@ -534,7 +534,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   <p className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[var(--v2-anchor-check)] uppercase">
                     {OWN.fitYesTitle}
                   </p>
-                  <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink)] lg:mt-3.5 lg:space-y-3">
+                  <ul className="mt-2.5 space-y-2 text-[15px] leading-[1.6] text-[var(--v2-anchor-ink)] lg:mt-3.5 lg:space-y-3">
                     {OWN.fitYes.map((line) => (
                       <li key={line} className="flex gap-2.5">
                         <Check
@@ -551,7 +551,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   <p className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[var(--v2-anchor-ink-3)] uppercase">
                     {OWN.fitNoTitle}
                   </p>
-                  <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink-2)] lg:mt-3.5 lg:space-y-3">
+                  <ul className="mt-2.5 space-y-2 text-[15px] leading-[1.6] text-[var(--v2-anchor-ink-2)] lg:mt-3.5 lg:space-y-3">
                     {OWN.fitNo.map((line) => (
                       <li key={line} className="flex gap-2.5">
                         <X

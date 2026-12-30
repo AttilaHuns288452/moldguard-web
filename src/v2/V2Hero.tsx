@@ -12,6 +12,7 @@ type Props = {
   theme: V2Theme
   riskBand: Band
   riskIndex: number
+  synced?: boolean
   onWatchFilm: () => void
   onJumpSection?: (id: string) => void
 }
@@ -25,6 +26,7 @@ export default function V2Hero({
   theme,
   riskBand,
   riskIndex,
+  synced = false,
   onWatchFilm,
   onJumpSection,
 }: Props) {
@@ -35,6 +37,7 @@ export default function V2Hero({
   const [heroSpin, setHeroSpin] = useState(() => !reducedMotion)
   const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
+  const [isSoftwareGl, setIsSoftwareGl] = useState(false)
   const [userInteracted3D, setUserInteracted3D] = useState(false)
 
   const backdrop: V2Backdrop = theme === 'dark' ? 'studio' : 'daylight'
@@ -58,7 +61,7 @@ export default function V2Hero({
       index: '01',
       label: 'Mold risk index',
       value: `${riskIndex} / 100 · ${riskBand}`,
-      sub: 'Demo reading · adjust it in the Risk Lab',
+      sub: synced ? 'Synced with Risk Lab' : 'Bedroom sample · test rooms in Risk Lab',
       target: 'v2-simulator',
       dot: bandColor,
     },
@@ -156,6 +159,7 @@ export default function V2Hero({
                   forceMount={userInteracted3D}
                   loadButtonLabel="Open interactive 3D"
                   viewerLabel="Hero interactive 3D model of MoldGuard"
+                  onSoftwareGlChange={setIsSoftwareGl}
                   onFallback={() => setFallback(true)}
                 />
               </div>
@@ -213,7 +217,7 @@ export default function V2Hero({
                       <span>Airflow</span>
                     </button>
 
-                    {!reducedMotion && (
+                    {!reducedMotion && !isSoftwareGl && (
                       <button
                         type="button"
                         aria-pressed={heroSpin}
@@ -313,8 +317,8 @@ export default function V2Hero({
               <span className="v2-tabular font-display text-[30px] leading-none font-bold tracking-[-0.02em] text-[var(--v2-ink)]">
                 {OFFER.price}
               </span>
-              <span className="v2-tabular text-[13.5px] font-semibold text-[var(--v2-ink)]">one-time</span>
-              <span className="text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <span className="v2-tabular text-[14.5px] font-semibold text-[var(--v2-ink)]">one-time</span>
+              <span className="text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
                 no subscription · companion app included
               </span>
             </div>
@@ -336,7 +340,7 @@ export default function V2Hero({
                 idx > 0 ? 'lg:border-l lg:border-[var(--v2-line)] lg:pl-5' : 'lg:pl-0'
               } lg:pr-5`}
             >
-              <span className="flex w-full items-baseline justify-between gap-2 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
+              <span className="flex w-full items-baseline justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
                 <span className="flex items-baseline gap-1.5">
                   <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">{item.index}</span>
                   <span>{item.label}</span>
@@ -356,7 +360,7 @@ export default function V2Hero({
                 )}
                 <span>{item.value}</span>
               </span>
-              <span className="mt-1 block text-[12.5px] leading-snug text-[var(--v2-ink-2)]">
+              <span className="mt-1 block text-[13.5px] leading-snug text-[var(--v2-ink-2)]">
                 {item.sub}
               </span>
             </button>

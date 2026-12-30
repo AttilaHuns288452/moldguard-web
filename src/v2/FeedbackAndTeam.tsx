@@ -320,8 +320,8 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   <p className="text-[15.5px] font-medium text-[var(--v2-ink)]">
                     No questions match &ldquo;{faqQuery.trim()}&rdquo;.
                   </p>
-                  <p className="mt-1.5 text-[14px] text-[var(--v2-ink-2)]">
-                    Try another keyword or ask us directly in the feedback form below.
+                  <p className="mt-1.5 text-[15px] text-[var(--v2-ink-2)]">
+                    Try another keyword or ask us directly in the form below.
                   </p>
                   <button
                     type="button"
@@ -411,7 +411,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 09 · Feedback & Questions
               </p>
               <h2 className="v2-h2 mt-2 text-[var(--v2-ink)]">
-                Tell us what you think.
+                Ask about a unit.
               </h2>
               <p className="mt-3 text-[15.5px] leading-[1.62] text-[var(--v2-ink-2)]">
                 {CONTACT_PAGE.lede}
@@ -530,7 +530,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <div>
                       <label
                         htmlFor="v2-name"
-                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
+                        className="block text-[14.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Name
                         <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
@@ -558,7 +558,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <div>
                       <label
                         htmlFor="v2-email"
-                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
+                        className="block text-[14.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Email
                         <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
@@ -589,7 +589,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <div>
                       <label
                         htmlFor="v2-phone"
-                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
+                        className="block text-[14.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Phone <span className="font-normal text-[var(--v2-ink-3)]">(optional)</span>
                       </label>
@@ -606,7 +606,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <div>
                       <label
                         htmlFor="v2-role"
-                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
+                        className="block text-[14.5px] font-medium text-[var(--v2-ink)]"
                       >
                         I am a
                       </label>
@@ -640,7 +640,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <label
                         htmlFor="v2-about"
-                        className="block text-[13.5px] font-medium text-[var(--v2-ink)]"
+                        className="block text-[14.5px] font-medium text-[var(--v2-ink)]"
                       >
                         Message or room question
                         <span aria-hidden="true" className="ml-0.5 text-[var(--v2-act)]">*</span>
@@ -689,13 +689,13 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--v2-line)] pt-5">
-                    <p className="max-w-[38ch] text-[13px] leading-relaxed text-[var(--v2-ink-3)]">
+                    <p className="max-w-[38ch] text-[14px] leading-relaxed text-[var(--v2-ink-3)]">
                       Sent via Google Forms to the MoldGuard team. We only use your contact details to reply to your message.
                     </p>
                     <button
                       type="submit"
                       disabled={state === 'sending'}
-                      className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[14.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] disabled:opacity-60 sm:w-auto"
+                      className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] disabled:opacity-60 sm:w-auto"
                     >
                       {state === 'sending' ? (
                         <>
@@ -704,7 +704,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                         </>
                       ) : (
                         <>
-                          <span>Send feedback</span>
+                          <span>Ask about a unit</span>
                           <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                         </>
                       )}
@@ -719,7 +719,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 <p className="font-mono text-[12px] font-medium tracking-[0.1em] text-[var(--v2-ink-3)] uppercase">
                   {CONTACT_PAGE.directTitle}
                 </p>
-                <div className="mt-3 space-y-1 border-t border-[var(--v2-line)] pt-4 text-[14.5px]">
+                <div className="mt-3 space-y-1 border-t border-[var(--v2-line)] pt-4 text-[15px]">
                   <a
                     href={`mailto:${CONTACT.email}`}
                     className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
@@ -746,8 +746,8 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                         {step.n}
                       </span>
                       <div>
-                        <p className="text-[14.5px] font-medium text-[var(--v2-ink)]">{step.title}</p>
-                        <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <p className="text-[15.5px] font-medium text-[var(--v2-ink)]">{step.title}</p>
+                        <p className="mt-0.5 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
                           {step.body}
                         </p>
                       </div>
@@ -862,7 +862,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       <Portrait member={member} active={active} size="thumb" />
                     </div>
                     <p
-                      className={`mt-2 truncate text-[13px] ${
+                      className={`mt-2 truncate text-[13.5px] ${
                         active ? 'font-semibold text-[var(--v2-ink)]' : 'font-medium text-[var(--v2-ink-2)]'
                       }`}
                     >
