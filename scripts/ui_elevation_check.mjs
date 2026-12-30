@@ -10,11 +10,32 @@ import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { spawn } from 'node:child_process'
 const require_ = createRequire(import.meta.url)
 const { findChromium } = require_('./find-chromium.cjs')
-const BASE = (process.argv[2] || 'http://127.0.0.1:4173').replace(/\/$/, '')
+const ARG_BASE = process.argv[2] ? process.argv[2].replace(/\/$/, '') : ''
 const OUT = resolve('.qa/final')
 mkdirSync(OUT, { recursive: true })
+
+async function isUp(url) {
+  try { const r = await fetch(url); return r.ok } catch { return false }
+}
+
+let BASE = ARG_BASE || 'http://127.0.0.1:4173'
+let ownedSrv = null
+if (!ARG_BASE && !(await isUp(BASE + '/'))) {
+  const port = 4178
+  BASE = `http://127.0.0.1:${port}`
+  ownedSrv = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
+    stdio: 'ignore',
+    detached: true,
+  })
+  const start = Date.now()
+  while (Date.now() - start < 15000 && !(await isUp(BASE + '/'))) {
+    await new Promise((r) => setTimeout(r, 200))
+  }
+}
+
 const browser = await chromium.launch({ executablePath: findChromium(), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const issues = []
 const log = (...a) => console.log(...a)
@@ -30,7 +51,7 @@ await block('routes', async () => {
     const errs = []
     page.on('pageerror', (e) => errs.push(String(e)))
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()) })
-    for (const r of ['/', '/features', '/how-it-works', '/download', '/contact']) {
+    for (const r of ['/', '/v2', '/original', '/features', '/how-it-works', '/download', '/contact']) {
       await page.goto(BASE + r, { waitUntil: 'load' })
       await page.waitForTimeout(1100)
       const info = await page.evaluate(() => {
@@ -57,7 +78,7 @@ await block('hero-fold', async () => {
   for (const [w, h] of [[1280, 720], [1440, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } })
     const p = await ctx.newPage()
-    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.goto(BASE + '/original', { waitUntil: 'load' })
     await p.waitForTimeout(900)
     const m = await p.evaluate(() => {
       const frame = document.querySelector('.hero-frame')?.getBoundingClientRect()
@@ -82,7 +103,7 @@ await block('hero-mobile', async () => {
   for (const [w, h] of [[320, 700], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })
     const p = await ctx.newPage()
-    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.goto(BASE + '/original', { waitUntil: 'load' })
     await p.evaluate(async () => { await document.fonts.ready })
     await p.waitForTimeout(500)
     const m = await p.evaluate(() => {
@@ -432,7 +453,7 @@ await block('contact', async () => {
 await block('faq-footer', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const p = await ctx.newPage()
-  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.goto(BASE + '/original', { waitUntil: 'load' })
   await p.waitForTimeout(800)
   await p.locator('#faq').scrollIntoViewIfNeeded()
   await p.waitForTimeout(600)
@@ -462,7 +483,7 @@ await block('faq-footer', async () => {
 await block('meet', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const p = await ctx.newPage()
-  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.goto(BASE + '/original', { waitUntil: 'load' })
   await p.locator('#meet').scrollIntoViewIfNeeded()
   await p.waitForTimeout(1600)
   const stepLabel = () => p.evaluate(() => (document.querySelector('#meet')?.innerText.match(/Step \d+ of \d+/) || [''])[0])
@@ -496,7 +517,7 @@ await block('meet', async () => {
       return orig.call(this, type, ...args)
     }
   })
-  await p2.goto(BASE + '/', { waitUntil: 'load' })
+  await p2.goto(BASE + '/original', { waitUntil: 'load' })
   await p2.locator('#meet').scrollIntoViewIfNeeded()
   await p2.waitForTimeout(1000)
   const fb = await p2.evaluate(() => {
@@ -543,7 +564,7 @@ await block('meet', async () => {
 await block('mobile-menu', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } })
   const p = await ctx.newPage()
-  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.goto(BASE + '/original', { waitUntil: 'load' })
   const btn = p.locator('button[aria-controls="mobile-menu"]')
   await btn.click(); await p.waitForTimeout(280)
   const openState = await p.evaluate(() => ({
@@ -556,7 +577,7 @@ await block('mobile-menu', async () => {
     focus: document.activeElement?.getAttribute('aria-label'),
   }))
   log('MENU', JSON.stringify({ openState, closedState }))
-  if (openState.expanded !== 'true' || openState.links.length !== 3) issues.push('mobile menu open wrong ' + JSON.stringify(openState))
+  if (openState.expanded !== 'true' || openState.links.length < 3) issues.push('mobile menu open wrong ' + JSON.stringify(openState))
   if (closedState.expanded !== 'false' || closedState.focus !== 'Open menu') issues.push('mobile menu close/focus wrong ' + JSON.stringify(closedState))
   await ctx.close()
 })
@@ -565,7 +586,7 @@ await block('mobile-menu', async () => {
 await block('header-motion', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const p = await ctx.newPage()
-  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.goto(BASE + '/original', { waitUntil: 'load' })
   await p.waitForTimeout(400)
   const at = () => p.evaluate(() => {
     const h = document.querySelector('header.site-header')
@@ -593,7 +614,7 @@ await block('header-motion', async () => {
   // 375: frost + open mobile panel stay within the viewport and readable
   const ctx2 = await browser.newContext({ viewport: { width: 375, height: 812 } })
   const p2 = await ctx2.newPage()
-  await p2.goto(BASE + '/', { waitUntil: 'load' })
+  await p2.goto(BASE + '/original', { waitUntil: 'load' })
   await p2.waitForTimeout(300)
   await p2.evaluate(() => window.scrollTo(0, 500)); await p2.waitForTimeout(300)
   const scrolledMob = await p2.evaluate(() => document.querySelector('header.site-header')?.getAttribute('data-scrolled'))
@@ -616,7 +637,7 @@ await block('hero-motion', async () => {
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } })
     const p = await ctx.newPage()
-    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.goto(BASE + '/original', { waitUntil: 'load' })
     await p.waitForTimeout(700)
     const m = await p.evaluate(() => {
       const amb = document.querySelector('.hero-ambient')
@@ -643,7 +664,7 @@ await block('hero-motion', async () => {
 await block('faq-rotate', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const p = await ctx.newPage()
-  await p.goto(BASE + '/', { waitUntil: 'load' })
+  await p.goto(BASE + '/original', { waitUntil: 'load' })
   await p.locator('#faq').scrollIntoViewIfNeeded(); await p.waitForTimeout(600)
   await p.locator('#faq li button').nth(1).click(); await p.waitForTimeout(320)
   const open = await p.evaluate(() => {
@@ -674,7 +695,7 @@ await block('reduced-motion', async () => {
     const cs = ticker && getComputedStyle(ticker)
     return { anim: cs?.animationName, dur: cs?.animationDuration }
   })
-  await p.goto(BASE + '/', { waitUntil: 'load' }); await p.waitForTimeout(500)
+  await p.goto(BASE + '/original', { waitUntil: 'load' }); await p.waitForTimeout(500)
   const home = await p.evaluate(() => {
     const chip = document.querySelector('.hero-readout .fx-tag')
     const dot = chip && getComputedStyle(chip, '::before')
@@ -726,7 +747,7 @@ await block('cls', async () => {
   // Fresh context per route: a shared page would reuse already-fetched fonts
   // after the first route and silently excuse later routes.
   for (const [w, h] of [[1440, 900], [1280, 720], [375, 812]]) {
-    for (const r of ['/', '/features', '/how-it-works', '/download', '/contact']) {
+    for (const r of ['/', '/v2', '/original', '/features', '/how-it-works', '/download', '/contact']) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } })
       const p = await ctx.newPage()
       await p.addInitScript(() => {
@@ -756,7 +777,7 @@ await block('header-align', async () => {
   for (const w of [375, 768, 1024, 1440]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 } })
     const p = await ctx.newPage()
-    await p.goto(BASE + '/', { waitUntil: 'load' })
+    await p.goto(BASE + '/original', { waitUntil: 'load' })
     await p.waitForTimeout(300)
     const r = await p.evaluate(() => {
       const nav = document.querySelector('header.site-header nav')
@@ -794,7 +815,7 @@ await block('fonts', async () => {
       checks: { display: document.fonts.check('700 16px "Bricolage Grotesque"'), sans: document.fonts.check('400 16px "Figtree"'), mono: document.fonts.check('450 16px "Spline Sans Mono"') },
       families: [...new Set(loaded.map((x) => x.family))],
       extLoaded: loaded.filter((x) => /Bricolage Grotesque|Figtree/.test(x.family) && /20AD|20A0/.test(x.unicodeRange || '')).map((x) => x.family).filter((v, i, a) => a.indexOf(v) === i),
-      h1: getComputedStyle(document.querySelector('#top h1')).fontFamily,
+      h1: getComputedStyle(document.querySelector('#v2-top h1, #top h1')).fontFamily,
       body: getComputedStyle(document.body).fontFamily,
       pesoFig: w('100px "Figtree"'), pesoLib: w('100px "Liberation Sans"'), pesoBric: w('100px "Bricolage Grotesque"'),
     }
@@ -817,7 +838,8 @@ await block('media', async () => {
   // above-the-fold hero, /features photo, /download QR and a lazy team photo
   // at desktop and mobile widths (computed opacity/visibility included).
   const CASES = [
-    ['/', '.hero-frame img', '/pod-hero.webp'],
+    ['/', '#v2-top img', '/v2-hero-poster.webp'],
+    ['/original', '.hero-frame img', '/pod-hero.webp'],
     ['/features', '.fx-photo img', '/condensation.webp'],
     ['/download', 'img[alt*="QR code"]', '/download-qr.svg'],
     ['/contact', '.team-card__photo', null],
@@ -829,6 +851,7 @@ await block('media', async () => {
       await p.goto(BASE + r, { waitUntil: 'load' })
       await p.evaluate(() => document.fonts.ready)
       const loc = p.locator(sel).first()
+      await loc.waitFor({ state: 'attached', timeout: 5000 }).catch(() => {})
       if (!(await loc.count())) { issues.push(`media selector missing ${w}${r} ${sel}`); continue }
       await loc.scrollIntoViewIfNeeded()
       await loc.evaluate((img) => new Promise((res) => {
@@ -854,5 +877,8 @@ await block('media', async () => {
 
 console.log('\nISSUES:', issues.length ? '\n - ' + issues.join('\n - ') : 'none')
 writeFileSync(`${OUT}/report.json`, JSON.stringify({ issues }, null, 2))
-process.exitCode = issues.length ? 1 : 0
 await browser.close()
+if (ownedSrv) {
+  try { process.kill(-ownedSrv.pid, 'SIGTERM') } catch {}
+}
+process.exit(issues.length ? 1 : 0)

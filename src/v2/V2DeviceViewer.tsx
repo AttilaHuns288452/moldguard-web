@@ -244,7 +244,7 @@ export default function V2DeviceViewer({
           timerId = window.setTimeout(mount, 40)
         })
       } else if (win.requestIdleCallback) {
-        idleId = win.requestIdleCallback(mount, { timeout: 600 })
+        idleId = win.requestIdleCallback(mount, { timeout: 220 })
       } else {
         timerId = window.setTimeout(mount, 120)
       }
@@ -489,7 +489,7 @@ export default function V2DeviceViewer({
         data-print-still
         className={
           failed
-            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-2 pt-9 pb-2 sm:p-2'
+            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-3 pt-4 pb-11 sm:px-6 sm:pt-4 sm:pb-12'
             : loaded
               ? 'pointer-events-none hidden'
               : 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-2 pt-9 pb-2 opacity-100 sm:p-2'
@@ -614,30 +614,42 @@ export default function V2DeviceViewer({
         </div>
       )}
 
-      {/* Sibling click-to-load button for software GL devices so hero renders immediately with zero stall */}
+      {/* Sibling click-to-load button for software GL devices so page renders immediately with zero stall */}
       {softwareDeferred && !mounted && !failed && (
         <button
           type="button"
           onClick={handleLoadInteractive3D}
-          className={`absolute bottom-3 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
+          className={`absolute bottom-3.5 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[6px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
             isDaylight
-              ? 'border-[#b4cae2] bg-white/95 text-[#123052] hover:border-[#123052] hover:bg-white'
-              : 'border-[#eaf2fc]/30 bg-[#0f2747]/92 text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
+              ? 'border-[#8ea7c4] bg-white text-[#0f2744] hover:border-[#0f2744]'
+              : 'border-[#eaf2fc]/35 bg-[#0c1b30] text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
           }`}
         >
           {loadButtonLabel}
         </button>
       )}
 
-      {/* Sibling loading pill OUTSIDE opacity-0 hostRef so users actually see loading status */}
+      {/* Truthful static specification bar when WebGL is unavailable */}
+      {failed && (
+        <p
+          role="status"
+          className={`absolute bottom-3 left-3.5 right-3.5 z-10 text-center font-mono text-[12px] v2-tabular ${
+            isDaylight ? 'text-[#2f4763]' : 'text-[#c4d5e8]'
+          }`}
+        >
+          Static technical view · Approx. {mm(MODEL_SIZE[0])} × {mm(MODEL_SIZE[1])} × {mm(MODEL_SIZE[2])} mm · Select parts from the index
+        </p>
+      )}
+
+      {/* Sibling loading status OUTSIDE opacity-0 hostRef so users actually see loading status */}
       {mounted && !loaded && !failed && visible && (
         <span
           role="status"
           aria-live="polite"
-          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${
+          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[6px] border px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${
             isDaylight
-              ? 'border-[#d7e4f2] bg-white/95 text-[#123052]'
-              : 'border-[#eaf2fc]/22 bg-[#0f2747]/92 text-[#eaf2fc]'
+              ? 'border-[#c2cfe0] bg-white text-[#0f2744]'
+              : 'border-[#eaf2fc]/22 bg-[#0c1b30] text-[#eaf2fc]'
           }`}
         >
           Loading interactive 3D...

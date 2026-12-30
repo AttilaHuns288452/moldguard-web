@@ -1,85 +1,56 @@
-import { useState } from 'react'
-import { motion } from 'motion/react'
-import { ArrowRight, Minus, Pause, Play, Plus, RotateCcw, Wind } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Play } from 'lucide-react'
 import { HERO, OFFER, type Band } from '../content'
 import { MODEL_SIZE } from '../components/parts'
-import { useReducedMotion } from '../lib/motion'
-import V2DeviceViewer from './V2DeviceViewer'
-import type { V2Backdrop, V2ViewerMode } from './V2DeviceScene'
-import { ZOOM_MAX, ZOOM_MIN, clampZoom, mm } from './v2ViewerConfig'
-import type { V2Theme } from './V2App'
+import { mm } from './v2ViewerConfig'
 
 type Props = {
-  theme: V2Theme
   riskBand: Band
   riskIndex: number
   onWatchFilm: () => void
   onJumpSection?: (id: string) => void
 }
 
-const EASE = [0.16, 1, 0.3, 1] as const
-
-const HERO_MODES: { id: V2ViewerMode; label: string }[] = [
-  { id: 'tour', label: 'Assembled' },
-  { id: 'cutaway', label: 'Cutaway' },
-]
-
 export default function V2Hero({
-  theme,
   riskBand,
   riskIndex,
   onWatchFilm,
   onJumpSection,
 }: Props) {
-  const reducedMotion = useReducedMotion()
-  const [heroMode, setHeroMode] = useState<V2ViewerMode>('tour')
-  const [showFlow, setShowFlow] = useState(false)
-  const [zoom, setZoom] = useState(1)
-  const [heroSpin, setHeroSpin] = useState(() => !reducedMotion)
-  const [resetKey, setResetKey] = useState(0)
-  const [fallback, setFallback] = useState(false)
-  const [userInteracted3D, setUserInteracted3D] = useState(false)
-
-  const backdrop: V2Backdrop = theme === 'dark' ? 'studio' : 'daylight'
-  const bandDotColor =
+  const bandColor =
     riskBand === 'Act'
       ? 'var(--v2-act)'
       : riskBand === 'Watch'
         ? 'var(--v2-watch)'
         : 'var(--v2-safe)'
 
-  const handleReset = () => {
-    setHeroMode('tour')
-    setShowFlow(false)
-    setHeroSpin(false)
-    setZoom(1)
-    setResetKey((k) => k + 1)
-  }
-
   const specs = [
     {
-      label: 'Sample risk index',
+      index: '01',
+      label: 'Illustrative risk index',
       value: `${riskIndex} / 100 · ${riskBand}`,
-      sub: 'Synced with Risk Lab below',
+      sub: 'Synced live with Risk Lab',
       target: 'v2-simulator',
-      dot: bandDotColor,
+      dot: bandColor,
     },
     {
-      label: 'Built-in tank',
+      index: '02',
+      label: 'Built-in dehumidifier',
       value: '1 L removable tank',
-      sub: 'Documented fill-level alert',
+      sub: 'Thermoelectric stack · fill alert',
       target: 'v2-hardware',
     },
     {
-      label: 'Approx. size',
-      value: `${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm`,
-      sub: '12 modeled assembly groups',
+      index: '03',
+      label: 'Source-model size',
+      value: `Approx. ${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm`,
+      sub: 'Measured from source 3D assembly',
       target: 'v2-hardware',
     },
     {
-      label: 'Ownership',
-      value: `${OFFER.price} once`,
-      sub: 'Hardware & app · no subscription',
+      index: '04',
+      label: 'Room scope',
+      value: 'One small enclosed room',
+      sub: 'Tabletop or wall-mounted · app included',
       target: 'v2-own',
     },
   ]
@@ -87,213 +58,63 @@ export default function V2Hero({
   return (
     <section
       id="v2-top"
-      className="v2-hero-grid pt-5 pb-7 text-[var(--v2-ink)] transition-colors duration-200 lg:pt-6 lg:pb-8 xl:pt-9 xl:pb-10"
+      className="v2-hero-grid pt-5 pb-7 text-[var(--v2-ink)] transition-colors duration-200 sm:pt-8 lg:pt-9 lg:pb-9"
     >
       <div className="v2-shell">
-        {/* True DOM-order mobile-first grid: Headline -> Hardware Visual -> CTAs on phone,
-            2-column architectural split on desktop with zero CSS order mismatch. */}
-        <div className="grid gap-5 lg:grid-cols-12 lg:grid-rows-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-x-12 lg:gap-y-5">
-          {/* Block A: Headline & problem lede */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.44, ease: EASE }}
-            className="lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end"
-          >
-            <p className="mb-2.5 font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
-              MoldGuard · Series 01 · Autonomous Dehumidifier
+        {/* Asymmetric Hardware Poster Composition:
+            Mobile: Headline -> Borderless Hardware -> CTAs
+            Desktop: Monumental Typography & Actions Left (6 cols) / Borderless Hardware Sculpture Right (6 cols) */}
+        <div className="grid items-center gap-4 sm:gap-5 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-5">
+          {/* Block A: Monumental Display Headline & Lede (immediate first paint, zero opacity-0 flash) */}
+          <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
+            <p className="font-mono text-[12px] font-medium tracking-[0.14em] text-[var(--v2-accent)] uppercase">
+              MoldGuard · Single-room hardware
             </p>
-            <h1 className="text-[clamp(2.2rem,4.5vw,4.25rem)] leading-[0.96] font-bold tracking-[-0.038em] text-[var(--v2-ink)]">
+            <h1 className="mt-2.5 text-[clamp(2.15rem,4.9vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.038em] text-[var(--v2-ink)]">
               Keep one damp room under control.
             </h1>
-            <p className="mt-2.5 max-w-[42ch] text-[15px] leading-[1.55] text-[var(--v2-ink-2)] lg:mt-3.5 lg:text-[16px]">
+            <p className="mt-3.5 max-w-[46ch] text-[15.5px] leading-[1.58] text-[var(--v2-ink-2)] lg:mt-4 lg:text-[16.5px]">
               {HERO.lede}
             </p>
-          </motion.div>
-
-          {/* Block B: Theme-aware 3D hardware chamber + compact 1-row dock */}
-          <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div className="v2-surface-stage overflow-hidden rounded-[20px]">
-              <div
-                className={`relative w-full overflow-hidden ${
-                  backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
-                } ${
-                  fallback
-                    ? 'aspect-[4/3] max-h-[250px] sm:max-h-none'
-                    : 'h-[236px] sm:h-[360px] lg:h-[390px] xl:h-[430px]'
-                }`}
-              >
-                <V2DeviceViewer
-                  active={null}
-                  onSelect={() => {}}
-                  mode={heroMode}
-                  cameraPreset="hero"
-                  backdrop={backdrop}
-                  showFlow={showFlow}
-                  zoom={zoom}
-                  riskBand={riskBand}
-                  onZoomChange={setZoom}
-                  onModeShortcut={(m) => {
-                    setUserInteracted3D(true)
-                    if (m === 'tour') {
-                      setHeroMode('tour')
-                      setShowFlow(false)
-                      return
-                    }
-                    setHeroMode('cutaway')
-                    if (m === 'explode') setHeroSpin(false)
-                  }}
-                  onToggleFlow={() => {
-                    setUserInteracted3D(true)
-                    setShowFlow((v) => {
-                      const next = !v
-                      if (next && heroMode === 'tour') setHeroMode('cutaway')
-                      return next
-                    })
-                  }}
-                  onRequestReset={handleReset}
-                  autoSpin={heroSpin && !reducedMotion}
-                  resetKey={resetKey}
-                  hotspots={false}
-                  eager={true}
-                  forceMount={userInteracted3D}
-                  onFallback={() => setFallback(true)}
-                />
-              </div>
-
-              {/* Theme-aware 1-row control dock */}
-              {!fallback && (
-                <div className="flex flex-nowrap items-center justify-between gap-1.5 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-2 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
-                  <div className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2">
-                    <div
-                      role="group"
-                      aria-label="Hero 3D view mode"
-                      className="inline-flex shrink-0 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-0.5"
-                    >
-                      {HERO_MODES.map(({ id, label }) => {
-                        const active = heroMode === id
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => {
-                              setUserInteracted3D(true)
-                              setHeroMode(id)
-                              if (id === 'tour') setShowFlow(false)
-                            }}
-                            className={`min-h-[44px] rounded-[8px] px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3 sm:text-[13px] ${
-                              active
-                                ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-pressed={showFlow}
-                      onClick={() => {
-                        setUserInteracted3D(true)
-                        setShowFlow((v) => {
-                          const next = !v
-                          if (next && heroMode === 'tour') setHeroMode('cutaway')
-                          return next
-                        })
-                      }}
-                      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[10px] border px-2 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:gap-1.5 sm:px-3 sm:text-[13px] ${
-                        showFlow
-                          ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
-                          : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
-                      }`}
-                    >
-                      <Wind className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                      <span>Airflow</span>
-                    </button>
-
-                    {!reducedMotion && (
-                      <button
-                        type="button"
-                        aria-pressed={heroSpin}
-                        aria-label={heroSpin ? 'Pause 3D rotation' : 'Resume 3D rotation'}
-                        onClick={() => {
-                          setUserInteracted3D(true)
-                          setHeroSpin((v) => !v)
-                        }}
-                        className={`inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border text-[13px] font-medium whitespace-nowrap transition-colors sm:w-auto sm:px-3 ${
-                          heroSpin
-                            ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
-                            : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
-                        }`}
-                      >
-                        {heroSpin ? (
-                          <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                        ) : (
-                          <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
-                        )}
-                        <span className="hidden sm:inline">{heroSpin ? 'Pause' : 'Rotate'}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    <div
-                      role="group"
-                      aria-label="Hero 3D zoom"
-                      className="hidden items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] sm:inline-flex"
-                    >
-                      <button
-                        type="button"
-                        aria-label="Zoom out"
-                        disabled={zoom <= ZOOM_MIN + 0.01}
-                        onClick={() => {
-                          setUserInteracted3D(true)
-                          setZoom((z) => clampZoom(Number((z - 0.2).toFixed(2))))
-                        }}
-                        className="grid size-11 place-items-center text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
-                      >
-                        <Minus className="size-4" strokeWidth={2} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Zoom in"
-                        disabled={zoom >= ZOOM_MAX - 0.01}
-                        onClick={() => {
-                          setUserInteracted3D(true)
-                          setZoom((z) => clampZoom(Number((z + 0.2).toFixed(2))))
-                        }}
-                        className="grid size-11 place-items-center border-l border-[var(--v2-line)] text-[var(--v2-ink)] transition-colors hover:bg-[var(--v2-card)] disabled:opacity-40"
-                      >
-                        <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Reset 3D view"
-                      onClick={handleReset}
-                      className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
-                    >
-                      <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
 
-          {/* Block C: Focused CTAs (room fit + 20s film; feedback lives in header & ownership band) */}
-          <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start">
+          {/* Block B: Borderless Sculptural Hardware Poster (Zero CAD box, Zero WebGL context) */}
+          <figure className="relative flex flex-col items-center lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2">
+            <div className="relative flex w-full items-center justify-center py-0.5 sm:py-2 lg:py-0">
+              <img
+                src="/v2-hero-poster.webp"
+                alt="MoldGuard hardware assembly showing the front status display, enclosed housing, and rear cooling exhaust"
+                width={648}
+                height={448}
+                fetchPriority="high"
+                decoding="sync"
+                className="v2-hero-poster-img h-auto max-h-[195px] w-auto max-w-full object-contain select-none sm:max-h-[320px] lg:max-h-[400px] xl:max-h-[430px]"
+              />
+            </div>
+
+            {/* Quiet architectural specimen caption directly below silhouette (zero duplicate dimensions) */}
+            <figcaption className="mt-1 flex w-full max-w-[460px] flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--v2-line)] pt-2 font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+              <span>3D assembly · 12 parts</span>
+              <button
+                type="button"
+                onClick={() => onJumpSection?.('v2-hardware')}
+                className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[13px] font-medium text-[var(--v2-ink)] transition-colors hover:text-[var(--v2-accent)]"
+              >
+                <span>Inspect 3D cutaway</span>
+                <ArrowDownRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+              </button>
+            </figcaption>
+          </figure>
+
+          {/* Block C: Canonical Feedback CTA + Crisp Film Trigger + Plain Offer Line */}
+          <div className="lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <button
                 type="button"
-                onClick={() => onJumpSection?.('v2-fit-check')}
-                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] sm:w-auto"
+                onClick={() => onJumpSection?.('v2-feedback-form')}
+                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] sm:w-auto"
               >
-                Check if it fits your room
+                <span>{OFFER.cta.label}</span>
                 <ArrowRight
                   className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   strokeWidth={2}
@@ -304,48 +125,56 @@ export default function V2Hero({
               <button
                 type="button"
                 onClick={onWatchFilm}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-5 py-3 text-[15px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)] sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] border border-[var(--v2-line-hi)] bg-transparent px-5 py-3 text-[15px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:w-auto"
               >
                 <Play className="size-3.5 fill-current" aria-hidden="true" />
-                Watch 20s film
+                <span>Watch 20s film</span>
               </button>
             </div>
 
-            <p className="mt-3 text-[13px] leading-relaxed text-[var(--v2-ink-3)]">
-              Companion app included · No payment taken on this site
+            <p className="v2-tabular mt-3 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+              <span className="font-semibold text-[var(--v2-ink)]">{OFFER.price} one-time</span>
+              {' · no subscription · companion app included'}
             </p>
           </div>
         </div>
 
-        {/* 4 Architectural Specification Cards */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:mt-6">
-          {specs.map((item) => (
+        {/* Unboxed Architectural Hairline Specification Ledger (consistent 01-04 indices, zero cards) */}
+        <div className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] lg:mt-8 lg:grid-cols-4">
+          {specs.map((item, idx) => (
             <button
               key={item.label}
               type="button"
               onClick={() => onJumpSection?.(item.target)}
-              className="group flex h-full w-full flex-col justify-between rounded-[14px] border border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5 text-left shadow-[var(--v2-elev-soft)] transition-all hover:border-[var(--v2-accent)] lg:px-4 lg:py-3.5"
+              className={`group flex min-h-[44px] flex-col justify-between py-3.5 text-left transition-colors hover:bg-[var(--v2-surface)]/70 lg:py-4 ${
+                idx % 2 === 1 ? 'border-l border-[var(--v2-line)] pl-4' : 'pr-4'
+              } ${
+                idx >= 2 ? 'border-t border-[var(--v2-line)] lg:border-t-0' : ''
+              } ${
+                idx > 0 ? 'lg:border-l lg:border-[var(--v2-line)] lg:pl-5' : 'lg:pl-0'
+              } lg:pr-5`}
             >
-              <span className="flex w-full items-center justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
-                <span className="flex items-center gap-1.5">
-                  {item.dot && (
-                    <span
-                      aria-hidden="true"
-                      className="size-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.dot }}
-                    />
-                  )}
+              <span className="flex w-full items-baseline justify-between gap-2 text-[12.5px] font-medium text-[var(--v2-ink-3)]">
+                <span className="flex items-baseline gap-1.5">
+                  <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">{item.index}</span>
                   <span>{item.label}</span>
                 </span>
                 <ArrowRight
                   aria-hidden="true"
-                  className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                  className="size-3.5 shrink-0 self-center text-[var(--v2-accent)] opacity-0 transition-opacity group-hover:opacity-100"
                 />
               </span>
-              <span className="mt-1.5 block font-display text-[17px] leading-tight font-bold text-[var(--v2-ink)] transition-colors group-hover:text-[var(--v2-accent)] v2-tabular lg:text-[18px]">
-                {item.value}
+              <span className="v2-tabular mt-1.5 flex items-center gap-2 font-display text-[16px] leading-tight font-bold text-[var(--v2-ink)] transition-colors group-hover:text-[var(--v2-accent)] lg:text-[17px]">
+                {item.dot && (
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: item.dot }}
+                  />
+                )}
+                <span>{item.value}</span>
               </span>
-              <span className="mt-1 block text-[13px] leading-snug text-[var(--v2-ink-2)]">
+              <span className="mt-1 block text-[12.5px] leading-snug text-[var(--v2-ink-2)]">
                 {item.sub}
               </span>
             </button>

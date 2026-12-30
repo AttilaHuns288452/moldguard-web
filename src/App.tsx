@@ -131,8 +131,16 @@ export default function App() {
   }, [])
 
   if (page === 'home' || page === 'v2') {
+    let fallbackBg = 'bg-[#eaf0f6]'
+    try {
+      if (typeof window !== 'undefined' && window.localStorage.getItem('mg-v2-theme') === 'dark') {
+        fallbackBg = 'bg-[#081322]'
+      }
+    } catch {
+      // Ignore storage errors
+    }
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#eaf0f6]" />}>
+      <Suspense fallback={<div className={`min-h-screen ${fallbackBg}`} />}>
         <V2App />
       </Suspense>
     )

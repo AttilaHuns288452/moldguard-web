@@ -20,7 +20,7 @@ import type { V2LiveTelemetry, V2Theme } from './V2App'
 
 export type PhoneScreenId = 'home' | 'detail' | 'analytics' | 'alerts'
 
-type AnalyticsTab = 'Mold Risk' | 'Dehumidifier' | 'Water Tank' | 'Power Saved'
+type AnalyticsTab = 'Mold Risk' | 'Dehumidifier' | 'Water Tank' | 'Duty Cycle'
 type AlertsView = 'sheet' | 'feed'
 type AlertBand = 'watch-and-act' | 'act-only'
 
@@ -31,7 +31,7 @@ type Props = {
   theme: V2Theme
 }
 
-const ANALYTICS_TABS: AnalyticsTab[] = ['Mold Risk', 'Dehumidifier', 'Water Tank', 'Power Saved']
+const ANALYTICS_TABS: AnalyticsTab[] = ['Mold Risk', 'Dehumidifier', 'Water Tank', 'Duty Cycle']
 
 const HOURS_LABELS = ['12a', '4a', '8a', '12p', '4p', '8p']
 
@@ -727,14 +727,14 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
               {/* 3 Compact Metric Tiles */}
               <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                 <div
-                  className="rounded-[10px] px-2 py-2"
+                  className="rounded-[10px] px-1.5 py-2"
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       RH
                     </span>
-                    <Droplets className="size-3" style={{ color: p.muted }} aria-hidden="true" />
+                    <Droplets className="size-3 shrink-0" style={{ color: p.muted }} aria-hidden="true" />
                   </div>
                   <p className="v2-tabular mt-1 text-[12.5px] font-bold" style={{ color: p.ink }}>
                     {podPowerOn ? `${telemetry.rh}%` : 'Off'}
@@ -742,16 +742,16 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 </div>
 
                 <div
-                  className="rounded-[10px] px-2 py-2"
+                  className="rounded-[10px] px-1.5 py-2"
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Spread
                     </span>
                     <span
                       aria-hidden="true"
-                      className="size-2 rounded-full"
+                      className="size-2 shrink-0 rounded-full"
                       style={{ backgroundColor: spreadColor }}
                     />
                   </div>
@@ -761,15 +761,15 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
                 </div>
 
                 <div
-                  className="rounded-[10px] px-2 py-2"
+                  className="rounded-[10px] px-1.5 py-2"
                   style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <span className="text-[12px] font-medium" style={{ color: p.muted }}>
                       Risk
                     </span>
                     <AlertTriangle
-                      className="size-3"
+                      className="size-3 shrink-0"
                       style={{ color: podPowerOn ? riskColor : p.muted }}
                       aria-hidden="true"
                     />
@@ -1227,7 +1227,7 @@ export default function V2PhonePreview({ screen, onSelectScreen, telemetry, them
               </div>
             )}
 
-            {analyticsTab === 'Power Saved' && (
+            {analyticsTab === 'Duty Cycle' && (
               <div
                 className="space-y-3 rounded-[15px] p-3.5"
                 style={{ backgroundColor: p.surface, border: `1px solid ${p.border}` }}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, HelpCircle, X } from 'lucide-react'
 import { COMPARISON, OFFER, OWN } from '../content'
+import { useReducedMotion } from '../lib/motion'
 import {
   evaluateRoomFit,
   type RoomSize,
@@ -31,6 +32,7 @@ const VERDICT_META = {
 } as const
 
 export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }: Props) {
+  const reducedMotion = useReducedMotion()
   const [roomType, setRoomType] = useState<RoomType>('bathroom')
   const [roomSize, setRoomSize] = useState<RoomSize>('small')
   const [visibleMold, setVisibleMold] = useState<VisibleMold>('no')
@@ -45,7 +47,11 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
     visibleMold === 'yes' && (roomType === 'open-plan' || roomSize === 'large')
 
   const sendProfile = () => {
-    const text = `Room fit check: ${roomLabel} (${roomSize === 'small' ? 'small enclosed' : 'larger / open'}), visible mold: ${visibleMold}. Verdict: ${verdict.title}.\n\nMy question or feedback: `
+    const scopeSummary =
+      roomType === 'open-plan'
+        ? 'Open-plan space'
+        : `${roomLabel} (${roomSize === 'small' ? 'small enclosed' : 'larger / open'})`
+    const text = `Room fit check: ${scopeSummary}, visible mold: ${visibleMold}. Verdict: ${verdict.title}.\n\nMy question or feedback: `
     onSendFitToFeedback(text)
   }
 
@@ -57,52 +63,59 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
       >
         <div className="v2-shell">
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8"
+            className="max-w-[680px]"
           >
-            <h2 className="v2-h2 lg:col-span-5 text-[var(--v2-ink)]">
+            <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
+              06 · Comparison & Scope
+            </p>
+            <h2 className="v2-h2 mt-2 text-[var(--v2-ink)]">
               {COMPARISON.title}
             </h2>
-            <p className="max-w-[54ch] text-[15px] leading-relaxed text-[var(--v2-ink-2)] lg:col-span-7 lg:justify-self-end">
+            <p className="mt-3 max-w-[58ch] text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
               {COMPARISON.lede}
             </p>
           </motion.div>
 
-          {/* Mobile comparison: MoldGuard always expanded, 3 alternatives compact accordions */}
-          <div role="group" className="mt-7 space-y-2.5 md:hidden" aria-label="MoldGuard comparison cards">
+          {/* Mobile comparison: Unboxed hairline ledger (MoldGuard always expanded, alternatives collapsible) */}
+          <div
+            role="group"
+            className="mt-5 divide-y divide-[var(--v2-line)] border-t-2 border-b border-t-[var(--v2-ink)] border-b-[var(--v2-line)] md:hidden"
+            aria-label="MoldGuard comparison list"
+          >
             {COMPARISON.rows.map((row) => {
               const isOpen = row.ours || openAlt === row.option
               return (
                 <article
                   key={row.option}
-                  className={`rounded-[16px] border ${
+                  className={
                     row.ours
-                      ? 'border-[var(--v2-accent)]/50 bg-[var(--v2-accent-soft)] p-5'
-                      : 'border-[var(--v2-line)] bg-[var(--v2-card)]'
-                  }`}
+                      ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-accent-soft)] px-4 py-4'
+                      : ''
+                  }
                 >
                   {row.ours ? (
                     <>
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-3">
-                        <h3 className="text-[16px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
-                        <span className="v2-tabular text-[13px] font-semibold text-[var(--v2-accent)]">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--v2-line)] pb-2.5">
+                        <h3 className="text-[16.5px] font-bold text-[var(--v2-ink)]">{row.option}</h3>
+                        <span className="v2-tabular font-mono text-[12.5px] font-semibold text-[var(--v2-accent)]">
                           {OFFER.price} once
                         </span>
                       </div>
-                      <dl className="mt-3 space-y-3 text-[14px]">
+                      <dl className="mt-2.5 space-y-2 text-[14.5px]">
                         <div>
-                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
-                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
+                          <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[1]}</dt>
+                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink)]">{row.does}</dd>
                         </div>
                         <div>
-                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
-                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
+                          <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[2]}</dt>
+                          <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink)]">{row.cost}</dd>
                         </div>
                         <div>
-                          <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
+                          <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[3]}</dt>
                           <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
                         </div>
                       </dl>
@@ -114,10 +127,10 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setOpenAlt(isOpen ? null : row.option)}
-                          className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                          className="flex min-h-[48px] w-full items-center justify-between gap-3 py-2.5 text-left"
                         >
                           <span className="min-w-0">
-                            <span className="block text-[15px] font-semibold text-[var(--v2-ink)]">
+                            <span className="block text-[15.5px] font-semibold text-[var(--v2-ink)]">
                               {row.option}
                             </span>
                             <span className="block truncate text-[13px] text-[var(--v2-ink-3)]">
@@ -134,17 +147,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                         </button>
                       </h3>
                       {isOpen && (
-                        <dl className="space-y-3 border-t border-[var(--v2-line)] px-4 pt-3 pb-4 text-[14px]">
+                        <dl className="space-y-3 border-t border-[var(--v2-line)] pt-3 pb-4 text-[14px]">
                           <div>
-                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[1]}</dt>
+                            <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[1]}</dt>
                             <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.does}</dd>
                           </div>
                           <div>
-                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[2]}</dt>
+                            <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[2]}</dt>
                             <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.cost}</dd>
                           </div>
                           <div>
-                            <dt className="text-[13px] font-medium text-[var(--v2-ink-3)]">{COMPARISON.columns[3]}</dt>
+                            <dt className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">{COMPARISON.columns[3]}</dt>
                             <dd className="mt-0.5 leading-relaxed text-[var(--v2-ink-2)]">{row.drawbacks}</dd>
                           </div>
                         </dl>
@@ -156,22 +169,21 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             })}
           </div>
 
-          {/* Desktop comparison table */}
+          {/* Desktop unboxed full-width Swiss hairline comparison table */}
           <div
-            tabIndex={0}
             role="region"
             aria-label="MoldGuard comparison table"
-            className="v2-surface-stage mt-10 hidden overflow-x-auto rounded-[16px] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 md:block"
+            className="mt-8 hidden overflow-x-auto border-t-2 border-b border-t-[var(--v2-ink)] border-b-[var(--v2-line)] md:block"
           >
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[var(--v2-line)] bg-[var(--v2-surface)]">
+                <tr className="border-b border-[var(--v2-line-hi)]">
                   {COMPARISON.columns.map((col, i) => (
                     <th
                       key={col}
                       scope="col"
-                      className={`px-6 py-4 text-[13px] font-medium text-[var(--v2-ink-2)] ${
-                        i === 0 ? 'min-w-[220px]' : ''
+                      className={`py-3.5 font-mono text-[12px] font-medium tracking-[0.06em] text-[var(--v2-ink-3)] uppercase ${
+                        i === 0 ? 'min-w-[230px] pr-6 pl-4' : 'px-5'
                       }`}
                     >
                       {col}
@@ -183,26 +195,40 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 {COMPARISON.rows.map((row) => (
                   <tr
                     key={row.option}
-                    className={row.ours ? 'bg-[var(--v2-accent-soft)]' : 'bg-[var(--v2-card)]'}
+                    className={
+                      row.ours
+                        ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-accent-soft)]'
+                        : ''
+                    }
                   >
                     <th
                       scope="row"
-                      className="px-6 py-5 align-top text-[15.5px] font-medium text-[var(--v2-ink)]"
+                      className={`py-4 pr-6 pl-4 align-top text-[16px] text-[var(--v2-ink)] ${
+                        row.ours ? 'font-bold' : 'font-medium'
+                      }`}
                     >
                       {row.option}
                       {row.ours && (
-                        <span className="v2-tabular mt-1 block text-[13px] font-medium text-[var(--v2-accent)]">
+                        <span className="v2-tabular mt-1 block font-mono text-[12px] font-semibold text-[var(--v2-accent)]">
                           {OFFER.price} one-time · no subscription
                         </span>
                       )}
                     </th>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <td
+                      className={`px-5 py-4 align-top text-[14.5px] leading-[1.6] ${
+                        row.ours ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
+                      }`}
+                    >
                       {row.does}
                     </td>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <td
+                      className={`px-5 py-4 align-top text-[14.5px] leading-[1.6] ${
+                        row.ours ? 'font-medium text-[var(--v2-ink)]' : 'text-[var(--v2-ink-2)]'
+                      }`}
+                    >
                       {row.cost}
                     </td>
-                    <td className="px-6 py-5 align-top text-[14.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                    <td className="px-5 py-4 align-top text-[14.5px] leading-[1.6] text-[var(--v2-ink-2)]">
                       {row.drawbacks}
                     </td>
                   </tr>
@@ -211,29 +237,28 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             </table>
           </div>
 
-          {/* Room Fit Check */}
+          {/* Seamless Architectural Split: Quick Room Fit Check (zero outer card, zero nested boxes) */}
           <motion.div
             id="v2-fit-check"
-            initial={{ opacity: 0 }}
+            initial={reducedMotion ? false : { opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="v2-surface-stage mt-10 scroll-mt-[84px] overflow-hidden rounded-[20px]"
+            className="mt-5 border-t border-[var(--v2-line)] pt-5 lg:mt-8 lg:pt-7"
           >
-            <div className="grid divide-y divide-[var(--v2-line)] lg:grid-cols-[minmax(0,1.42fr)_minmax(0,0.78fr)] lg:divide-x lg:divide-y-0">
-              <div className="bg-[var(--v2-card)] p-6 lg:p-8">
-                <div className="pb-5">
-                  <h3 className="text-[20px] leading-tight font-bold text-[var(--v2-ink)]">
-                    Room fit check
-                  </h3>
-                  <p className="mt-1 text-[13.5px] text-[var(--v2-ink-2)]">
-                    Select your room details to see if a single pod fits.
-                  </p>
-                </div>
+            <div className="grid gap-5 lg:grid-cols-12 lg:gap-0">
+              {/* Left 7 cols: Selector Controls */}
+              <div className="lg:col-span-7 lg:border-r lg:border-[var(--v2-line)] lg:pr-10">
+                <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
+                  Quick room fit check
+                </p>
+                <h3 className="mt-1.5 font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)] sm:text-[24px]">
+                  Check if a single unit matches your room.
+                </h3>
 
-                <div className="space-y-5 border-t border-[var(--v2-line)] pt-5">
+                <div className="mt-4 space-y-3.5 border-t border-[var(--v2-line)] pt-4 lg:mt-6 lg:space-y-5 lg:pt-5">
                   <fieldset>
-                    <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
+                    <legend className="mb-2.5 font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
                       Room type
                     </legend>
                     <div className="flex flex-wrap items-center gap-2">
@@ -244,18 +269,21 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                             key={opt.id}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => setRoomType(opt.id)}
-                            className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                            onClick={() => {
+                              setRoomType(opt.id)
+                              if (opt.id === 'open-plan') setRoomSize('large')
+                            }}
+                            className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
                                 ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
                             }`}
                           >
                             {active && (
                               <motion.span
                                 layoutId="v2-fit-room"
                                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
                               />
                             )}
                             <span className="relative z-10">{opt.label}</span>
@@ -265,9 +293,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     </div>
                   </fieldset>
 
-                  <div className="grid gap-5 border-t border-[var(--v2-line)] pt-5 sm:grid-cols-2 lg:gap-8">
+                  <div className="grid gap-3.5 border-t border-[var(--v2-line)] pt-3.5 sm:grid-cols-2 lg:gap-8 lg:pt-5">
                     <fieldset>
-                      <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
+                      <legend className="mb-2.5 font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
                         Enclosure
                       </legend>
                       <div className="flex flex-wrap items-center gap-2">
@@ -282,17 +310,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               type="button"
                               aria-pressed={active}
                               onClick={() => setRoomSize(opt.id)}
-                              className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                              className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                                 active
                                   ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="v2-fit-size"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>
@@ -303,7 +331,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     </fieldset>
 
                     <fieldset>
-                      <legend className="mb-2 text-[13px] font-medium text-[var(--v2-ink-2)]">
+                      <legend className="mb-2.5 font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
                         Visible mold
                       </legend>
                       <div className="flex flex-wrap items-center gap-2">
@@ -319,17 +347,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               type="button"
                               aria-pressed={active}
                               onClick={() => setVisibleMold(opt.id)}
-                              className={`relative min-h-[44px] min-w-[48px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                              className={`relative min-h-[44px] min-w-[52px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                                 active
                                   ? 'border-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
-                                  : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
+                                  : 'border-[var(--v2-line-hi)] bg-transparent text-[var(--v2-ink-2)] hover:border-[var(--v2-ink)] hover:text-[var(--v2-ink)]'
                               }`}
                             >
                               {active && (
                                 <motion.span
                                   layoutId="v2-fit-mold"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-inv-bg)]"
+                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-inv-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>
@@ -342,14 +370,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-6 bg-[var(--v2-surface)] p-6 lg:p-8">
+              {/* Right 5 cols: Live Scope Verdict */}
+              <div className="flex flex-col justify-between gap-4 border-t border-[var(--v2-line)] pt-4 lg:col-span-5 lg:gap-6 lg:border-t-0 lg:pt-0 lg:pl-10">
                 <div>
-                  <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">Room fit verdict</p>
+                  <p className="font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
+                    Live fit verdict
+                  </p>
                   <div
                     role="status"
                     aria-live="polite"
                     aria-atomic="true"
-                    className="mt-3 flex items-start gap-2.5"
+                    className="mt-4 flex items-start gap-3"
                   >
                     <VerdictIcon
                       className="mt-0.5 size-5 shrink-0"
@@ -358,11 +389,11 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-[16px] leading-snug font-semibold" style={{ color: verdict.color }}>
+                      <p className="font-display text-[20px] leading-snug font-bold" style={{ color: verdict.color }}>
                         {verdict.title}
                       </p>
                       {dualDisqualifier ? (
-                        <ul className="mt-2 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <ul className="mt-2.5 space-y-2 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
                           <li className="flex gap-2">
                             <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
                             <span>Remediate existing visible mold first before relying on prevention.</span>
@@ -373,7 +404,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           </li>
                         </ul>
                       ) : (
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                        <p className="mt-2 text-[14.5px] leading-[1.62] text-[var(--v2-ink-2)]">
                           {verdict.body}
                         </p>
                       )}
@@ -381,98 +412,104 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   </div>
                 </div>
 
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.975 }}
-                  onClick={sendProfile}
-                  className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-[10px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[13.5px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
-                >
-                  Send room profile
-                  <ArrowRight
-                    className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </motion.button>
+                <div className="border-t border-[var(--v2-line)] pt-4 lg:pt-5">
+                  <button
+                    type="button"
+                    onClick={sendProfile}
+                    className="group inline-flex min-h-[46px] w-fit items-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
+                  >
+                    <span>Send room profile to feedback form</span>
+                    <ArrowRight
+                      className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Deep Navy Ownership & Scope Band */}
+      {/* High-Contrast Deep Marine Ownership Climax (unboxed monumental hairline ledger) */}
       <section
         id="v2-own"
-        className="v2-dark v2-section border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] text-[var(--v2-anchor-ink)]"
+        className="v2-dark v2-section border-y border-[var(--v2-anchor-line)] bg-[var(--v2-anchor-bg)] py-8 text-[var(--v2-anchor-ink)] lg:py-16"
       >
         <div className="v2-shell">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-16">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-14">
+            {/* Left 5 cols: Monumental Price Climax & Primary CTA */}
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={reducedMotion ? false : { opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.35, ease: EASE }}
+              className="lg:col-span-5"
             >
-              <h2 className="v2-h2 max-w-[16ch] text-white">
+              <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-anchor-accent)] uppercase">
+                07 · Ownership
+              </p>
+              <h2 className="v2-h2 mt-2 max-w-[15ch] text-white">
                 {OWN.title}
               </h2>
-              <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.64] text-[var(--v2-anchor-ink-2)]">
+              <p className="mt-3 max-w-[44ch] text-[15.5px] leading-[1.64] text-[var(--v2-anchor-ink-2)] lg:mt-4">
                 {OWN.lede}
               </p>
 
-              <div className="mt-8 border-t border-[var(--v2-anchor-line)] pt-6">
-                <p className="text-[13px] font-medium text-[var(--v2-anchor-ink-3)]">
+              <div className="mt-5 border-t border-[var(--v2-anchor-line)] pt-5 lg:mt-8 lg:pt-7">
+                <p className="font-mono text-[12px] font-medium tracking-[0.08em] text-[var(--v2-anchor-ink-3)] uppercase">
                   {OWN.price.label}
                 </p>
-                <p className="v2-tabular mt-2 font-display text-[clamp(2.8rem,4.6vw,3.9rem)] leading-none font-bold text-white">
+                <p className="v2-tabular mt-2 font-display text-[clamp(3.4rem,5.8vw,5rem)] leading-[0.95] font-bold tracking-[-0.04em] text-white">
                   {OWN.price.figure}
                 </p>
-                <p className="mt-3 max-w-[44ch] text-[14.5px] leading-relaxed text-[var(--v2-anchor-ink)]">
+                <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-[var(--v2-anchor-ink)] lg:mt-4">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2.5 text-[13.5px] font-medium text-[var(--v2-anchor-check)]">
+                <p className="mt-2.5 font-mono text-[12.5px] font-medium text-[var(--v2-anchor-accent)] lg:mt-3">
                   {OFFER.specs.join(' · ')}
                 </p>
-                <p className="mt-2 text-[13px] text-[var(--v2-anchor-ink-3)]">
+                <p className="mt-2 text-[13px] leading-relaxed text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.terms}
                 </p>
               </div>
 
-              <motion.button
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.985 }}
+              <button
                 type="button"
                 onClick={onJumpFeedback}
-                className="mt-8 inline-flex min-h-[48px] items-center gap-2 rounded-[10px] bg-white px-6 py-3 text-[14.5px] font-medium text-[#123052] whitespace-nowrap transition-colors hover:bg-[#eaf2fc]"
+                className="group mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-white px-6 py-3 text-[15px] font-semibold text-[#0f2744] whitespace-nowrap transition-colors hover:bg-[#eaf0f6] sm:w-auto lg:mt-7"
               >
-                {OFFER.cta.label}
-                <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
-              </motion.button>
+                <span>{OFFER.cta.label}</span>
+                <ArrowRight
+                  className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </button>
             </motion.div>
 
+            {/* Right 7 cols: Pure Unboxed Hairline Spec & Scope Ledgers */}
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={reducedMotion ? false : { opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.35, ease: EASE }}
-              className="space-y-5"
+              className="lg:col-span-7 lg:border-l lg:border-[var(--v2-anchor-line)] lg:pl-12"
             >
-              <div className="rounded-[16px] border border-white/14 bg-white/[0.04] p-5 sm:p-6">
-                <h3 className="text-[14px] font-medium text-[var(--v2-anchor-ink-3)]">
+              <div>
+                <h3 className="font-mono text-[12px] font-medium tracking-[0.1em] text-[var(--v2-anchor-ink-3)] uppercase">
                   {OWN.includesTitle}
                 </h3>
-                <ul className="mt-3 divide-y divide-[var(--v2-anchor-line)] border-t border-b border-[var(--v2-anchor-line)]">
-                  {OWN.includes.map((inc) => (
-                    <li key={inc.title} className="flex gap-3 py-3.5">
-                      <Check
-                        className="mt-0.5 size-4 shrink-0 text-[var(--v2-anchor-check)]"
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
+                <ul className="mt-3 divide-y divide-[var(--v2-anchor-line)] border-t border-b border-[var(--v2-anchor-line)] lg:mt-4">
+                  {OWN.includes.map((inc, idx) => (
+                    <li key={inc.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 py-3 lg:py-4">
+                      <span className="font-mono text-[12px] font-semibold text-[var(--v2-anchor-accent)] v2-tabular">
+                        0{idx + 1}
+                      </span>
                       <div>
-                        <p className="text-[14.5px] font-medium text-white">{inc.title}</p>
-                        <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--v2-anchor-ink-2)]">
+                        <p className="text-[15.5px] font-semibold text-white">{inc.title}</p>
+                        <p className="mt-1 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink-2)]">
                           {inc.body}
                         </p>
                       </div>
@@ -481,16 +518,16 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </ul>
               </div>
 
-              <div className="grid gap-5 rounded-[16px] border border-white/14 bg-white/[0.04] p-5 sm:grid-cols-2 sm:p-6">
-                <div>
-                  <p className="text-[13.5px] font-medium text-[var(--v2-anchor-check)]">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-0 lg:mt-8">
+                <div className="sm:pr-7">
+                  <p className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[var(--v2-anchor-check)] uppercase">
                     {OWN.fitYesTitle}
                   </p>
-                  <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--v2-anchor-ink)]">
+                  <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink)] lg:mt-3.5 lg:space-y-3">
                     {OWN.fitYes.map((line) => (
-                      <li key={line} className="flex gap-2">
+                      <li key={line} className="flex gap-2.5">
                         <Check
-                          className="mt-0.5 size-3.5 shrink-0 text-[var(--v2-anchor-check)]"
+                          className="mt-1 size-4 shrink-0 text-[var(--v2-anchor-check)]"
                           strokeWidth={2.4}
                           aria-hidden="true"
                         />
@@ -499,15 +536,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <p className="text-[13.5px] font-medium text-[var(--v2-anchor-ink-3)]">
+                <div className="border-t border-[var(--v2-anchor-line)] pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-7">
+                  <p className="font-mono text-[12px] font-semibold tracking-[0.08em] text-[var(--v2-anchor-ink-3)] uppercase">
                     {OWN.fitNoTitle}
                   </p>
-                  <ul className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[var(--v2-anchor-ink-2)]">
+                  <ul className="mt-2.5 space-y-2 text-[14px] leading-[1.6] text-[var(--v2-anchor-ink-2)] lg:mt-3.5 lg:space-y-3">
                     {OWN.fitNo.map((line) => (
-                      <li key={line} className="flex gap-2">
+                      <li key={line} className="flex gap-2.5">
                         <X
-                          className="mt-0.5 size-3.5 shrink-0 text-[var(--v2-anchor-ink-3)]"
+                          className="mt-1 size-4 shrink-0 text-[var(--v2-anchor-ink-3)]"
                           strokeWidth={2.4}
                           aria-hidden="true"
                         />
