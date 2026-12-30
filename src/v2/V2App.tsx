@@ -439,7 +439,7 @@ export default function V2App() {
                 onClick={toggleTheme}
                 aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
                 title={theme === 'light' ? 'Dark mode' : 'Light mode'}
-                className="grid size-11 place-items-center overflow-hidden rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+                className="v2-btn-secondary grid size-11 place-items-center overflow-hidden rounded-[10px]"
               >
                 {theme === 'light' ? (
                   <Moon className="size-4" strokeWidth={1.9} aria-hidden="true" />
@@ -451,7 +451,7 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback-form')}
-                className="hidden min-h-[44px] items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-4 py-2 text-[14px] font-medium whitespace-nowrap shrink-0 text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] lg:inline-flex"
+                className="v2-btn-secondary hidden min-h-[44px] items-center rounded-[10px] px-4 py-2 text-[14px] font-medium whitespace-nowrap shrink-0 lg:inline-flex"
               >
                 Ask about a unit
               </button>
@@ -463,7 +463,7 @@ export default function V2App() {
                 aria-expanded={menuOpen}
                 aria-controls="v2-mobile-nav"
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                className="grid size-11 place-items-center rounded-[6px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] lg:hidden"
+                className="v2-btn-secondary grid size-11 place-items-center rounded-[10px] lg:hidden"
               >
                 {menuOpen ? <X className="size-5" strokeWidth={2} /> : <Menu className="size-5" strokeWidth={2} />}
               </button>
@@ -511,7 +511,7 @@ export default function V2App() {
                       <button
                         type="button"
                         onClick={() => jumpTo('v2-feedback-form')}
-                        className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[6px] bg-[var(--v2-accent-btn)] px-4 text-[14.5px] font-medium text-white"
+                        className="v2-btn-primary inline-flex min-h-[46px] w-full items-center justify-center rounded-[10px] px-4 text-[14.5px] font-medium"
                       >
                         Ask about a unit
                       </button>

@@ -50,6 +50,13 @@ function describeArc(cx: number, cy: number, r: number, start: number, end: numb
 }
 
 const FULL_GAUGE_ARC = describeArc(120, 114, 88, -112, 112)
+const GAUGE_TICKS = Array.from({ length: 19 }, (_, i) => {
+  const deg = -112 + (i / 18) * 224
+  const major = i % 6 === 0
+  const inner = polar(120, 114, major ? 70 : 73, deg)
+  const outer = polar(120, 114, 77, deg)
+  return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y, major }
+})
 
 function AnimatedScore({ value, reduced }: { value: number; reduced: boolean }) {
   const spring = useSpring(value, { stiffness: 180, damping: 24, mass: 0.7 })
@@ -181,7 +188,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
               <div
                 role="group"
                 aria-label="Sample room presets"
-                className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-1"
+                className="grid grid-cols-2 gap-1.5 sm:inline-flex sm:flex-wrap sm:items-center sm:gap-1 sm:rounded-[12px] sm:border sm:border-[var(--v2-line)] sm:bg-[var(--v2-surface)] sm:p-1"
               >
                 {LAB_PRESETS.map((s) => {
                   const active = matchedPreset?.label === s.label
@@ -192,12 +199,12 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => applyPreset(s.label)}
-                      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[6px] px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-all duration-150 ${
                         isSpike ? 'col-span-2 sm:col-span-1' : ''
                       } ${
                         active
-                          ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
-                          : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)] hover:text-[var(--v2-ink)]'
+                          ? 'border-[var(--v2-pill-active-border)] bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)] shadow-xs'
+                          : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink-2)] hover:border-[var(--v2-line-hi)] hover:bg-[var(--v2-card)] hover:text-[var(--v2-ink)] sm:border-transparent sm:bg-transparent'
                       }`}
                     >
                       {isSpike && (
@@ -383,38 +390,51 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </div>
                 </div>
 
-                {/* Hairline Contrast: Illustrative Basic 65% Switch vs MoldGuard */}
-                <div className="space-y-3 lg:space-y-4">
+                {/* Machined Contrast Tray: Illustrative Basic 65% Switch vs MoldGuard */}
+                <div className="space-y-2.5 lg:space-y-3">
                   {showCompare && (
-                    <div className="border-t border-[var(--v2-line)] pt-3.5 lg:pt-5">
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
-                        <div>
+                    <div className="overflow-hidden rounded-[12px] border border-[var(--v2-line)] bg-[var(--v2-card)] shadow-[var(--v2-elev-soft)]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2">
+                        <div className="bg-[var(--v2-surface)]/55 p-3.5">
                           <p className="font-mono text-[12px] text-[var(--v2-ink-3)]">
                             Basic 65% switch (illustrative)
                           </p>
                           <p
-                            className="mt-1 text-[15px] font-semibold"
+                            className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold"
                             style={{ color: result.basicSwitchOn ? palette.Act : 'var(--v2-ink-2)' }}
                           >
-                            {result.basicSwitchOn ? 'Switches on immediately' : 'Stays off'}
+                            <span
+                              aria-hidden="true"
+                              className="size-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: result.basicSwitchOn ? palette.Act : 'var(--v2-ink-3)' }}
+                            />
+                            <span>{result.basicSwitchOn ? 'Switches on immediately' : 'Stays off'}</span>
                           </p>
                           <p className="mt-1 text-[14.5px] leading-snug text-[var(--v2-ink-2)]">
                             Reacts to one humidity level; ignores duration
                           </p>
                         </div>
-                        <div className="border-t border-[var(--v2-line)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-                          <p className="font-mono text-[12px] text-[var(--v2-accent)]">
+                        <div className="border-t border-[var(--v2-line)] bg-[var(--v2-card)] p-3.5 sm:border-t-0 sm:border-l">
+                          <p className="font-mono text-[12px] font-medium text-[var(--v2-accent)]">
                             MoldGuard time-aware logic
                           </p>
-                          <p className="mt-1 text-[15px] font-semibold" style={{ color: activeColor }}>
-                            {result.dehumidifier}
+                          <p
+                            className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold"
+                            style={{ color: activeColor }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="size-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: activeColor }}
+                            />
+                            <span>{result.dehumidifier}</span>
                           </p>
                           <p className="mt-1 text-[14.5px] leading-snug text-[var(--v2-ink-2)]">
                             Weighs humidity, temperature, and hours
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--v2-ink)] lg:mt-3.5">
+                      <p className="border-t border-[var(--v2-line)] bg-[var(--v2-surface)]/75 px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[var(--v2-ink)]">
                         <span className="font-semibold">Contrast: </span>
                         {result.basicSwitchOn && !moldGuardOn
                           ? 'An illustrative basic 65% humidity switch triggers on brief moisture; MoldGuard stays in Watch until dampness persists.'
@@ -477,6 +497,18 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                           strokeWidth="10"
                           strokeLinecap="round"
                         />
+                        {GAUGE_TICKS.map((t, idx) => (
+                          <line
+                            key={idx}
+                            x1={t.x1.toFixed(1)}
+                            y1={t.y1.toFixed(1)}
+                            x2={t.x2.toFixed(1)}
+                            y2={t.y2.toFixed(1)}
+                            stroke={isDark ? 'rgba(216, 232, 249, 0.28)' : 'rgba(15, 39, 68, 0.22)'}
+                            strokeWidth={t.major ? '1.5' : '1'}
+                            strokeLinecap="round"
+                          />
+                        ))}
                         <motion.path
                           d={FULL_GAUGE_ARC}
                           fill="none"
@@ -541,7 +573,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                       </div>
                     </div>
 
-                    <div className={`mt-3 rounded-[8px] border border-[var(--v2-line)] p-2 ${isDark ? 'bg-[#0a1628]' : 'bg-[var(--v2-surface)]/70'}`}>
+                    <div className={`mt-3 rounded-[12px] border border-[var(--v2-line)] p-2.5 ${isDark ? 'bg-[#0a1628]' : 'bg-[var(--v2-surface)]/80'}`}>
                       <div className="flex items-stretch gap-2.5">
                         <div className="min-w-0 flex-1">
                           <svg
@@ -669,16 +701,16 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                 </div>
 
                 {/* 3-Column Hairline Dew-Point & Tank Telemetry Ledger */}
-                <div className="grid grid-cols-2 gap-3 border-t border-[var(--v2-line)] pt-3 sm:grid-cols-3 sm:gap-4 lg:pt-4">
+                <div className="grid grid-cols-2 gap-3 border-t border-[var(--v2-line)] pt-3.5 sm:grid-cols-3 sm:gap-4 lg:pt-4">
                   <div>
                     <p className="text-[13px] text-[var(--v2-ink-3)]">Dew point</p>
-                    <p className="mt-1 v2-tabular font-mono text-[16px] font-semibold text-[var(--v2-ink)]">
+                    <p className="mt-1 v2-tabular font-mono text-[20px] leading-tight font-bold text-[var(--v2-ink)]">
                       {result.dewPointC.toFixed(1)}°C
                     </p>
                   </div>
                   <div className="border-l border-[var(--v2-line)] pl-4">
                     <p className="text-[13px] text-[var(--v2-ink-3)]">Dew spread</p>
-                    <p className="mt-1 v2-tabular font-mono text-[16px] font-semibold text-[var(--v2-ink)]">
+                    <p className="mt-1 v2-tabular font-mono text-[20px] leading-tight font-bold text-[var(--v2-ink)]">
                       {result.dewSpreadC.toFixed(1)}°C
                     </p>
                     <p className="mt-0.5 text-[13px] text-[var(--v2-ink-3)]">
@@ -691,7 +723,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                   </div>
                   <div className="col-span-2 border-t border-[var(--v2-line)] pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
                     <p className="text-[13px] text-[var(--v2-ink-3)]">1 L tank status</p>
-                    <p className="mt-1 text-[15px] font-semibold text-[var(--v2-ink)]">
+                    <p className="mt-1 text-[16px] leading-snug font-semibold text-[var(--v2-ink)]">
                       {result.tankStatus}
                     </p>
                   </div>
@@ -715,7 +747,7 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
             {PROBLEM.items.map((item, idx) => (
               <div
                 key={item.title}
-                className="v2-surface-card rounded-[16px] p-5 shadow-[var(--v2-elev-soft)]"
+                className="v2-surface-card rounded-[16px] p-5 shadow-[var(--v2-elev-soft)] transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--v2-line-hi)]"
               >
                 <p className="border-b border-[var(--v2-line)] pb-2.5 font-mono text-[12px] font-semibold text-[var(--v2-accent)] v2-tabular">
                   0{idx + 1}

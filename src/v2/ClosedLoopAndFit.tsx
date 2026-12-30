@@ -169,21 +169,22 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
             })}
           </div>
 
-          {/* Desktop unboxed full-width Swiss hairline comparison table */}
+          {/* Desktop architectural Swiss hairline comparison table */}
           <div
             role="region"
             aria-label="MoldGuard comparison table"
-            className="mt-8 hidden overflow-x-auto border-t-2 border-b border-t-[var(--v2-ink)] border-b-[var(--v2-line)] md:block"
+            className="v2-surface-card mt-7 hidden overflow-hidden rounded-[16px] shadow-[var(--v2-elev-soft)] md:block"
           >
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[var(--v2-line-hi)]">
+                <tr className="border-b border-[var(--v2-line-hi)] bg-[var(--v2-surface)]">
                   {COMPARISON.columns.map((col, i) => (
                     <th
                       key={col}
                       scope="col"
                       className={`py-3.5 font-mono text-[12px] font-medium tracking-[0.06em] text-[var(--v2-ink-3)] uppercase ${
-                        i === 0 ? 'w-[26%] min-w-[240px] pr-6 pl-4' : 'w-[24.6%] px-5'
+                        i === 0 ? 'w-[26%] min-w-[240px] pr-6 pl-5' : 'w-[24.6%] px-5'
                       }`}
                     >
                       {col}
@@ -197,14 +198,16 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     key={row.option}
                     className={
                       row.ours
-                        ? 'border-l-[3px] border-l-[var(--v2-accent)] bg-[var(--v2-card)]'
-                        : ''
+                        ? 'bg-[var(--v2-accent-soft)]'
+                        : 'bg-[var(--v2-card)]'
                     }
                   >
                     <th
                       scope="row"
-                      className={`py-4 pr-6 pl-4 align-top text-[16px] leading-snug text-[var(--v2-ink)] ${
-                        row.ours ? 'font-bold' : 'font-medium'
+                      className={`py-4 pr-6 pl-5 align-top text-[16px] leading-snug text-[var(--v2-ink)] ${
+                        row.ours
+                          ? 'font-bold shadow-[inset_3px_0_0_var(--v2-accent)]'
+                          : 'font-medium'
                       }`}
                     >
                       {row.option}
@@ -243,6 +246,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Seamless Architectural Split: Quick Room Fit Check (zero outer card, zero nested boxes) */}
@@ -282,7 +286,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               else if (roomType === 'open-plan') setRoomSize('small')
                               setRoomType(opt.id)
                             }}
-                            className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                            className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
                                 ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
                                 : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
@@ -292,7 +296,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               <motion.span
                                 layoutId="v2-fit-room"
                                 transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
+                                className="absolute inset-0 rounded-[9px] bg-[var(--v2-pill-active-bg)]"
                               />
                             )}
                             <span className="relative z-10">{opt.label}</span>
@@ -321,7 +325,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               disabled={lockedOpen}
                               aria-pressed={active}
                               onClick={() => setRoomSize(opt.id)}
-                              className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                              className={`relative min-h-[44px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                 active
                                   ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
                                   : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
@@ -331,7 +335,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                                 <motion.span
                                   layoutId="v2-fit-size"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-pill-active-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>
@@ -358,7 +362,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                               type="button"
                               aria-pressed={active}
                               onClick={() => setVisibleMold(opt.id)}
-                              className={`relative min-h-[44px] min-w-[52px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                              className={`relative min-h-[44px] min-w-[52px] rounded-[10px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                                 active
                                   ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
                                   : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'
@@ -368,7 +372,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                                 <motion.span
                                   layoutId="v2-fit-mold"
                                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute inset-0 rounded-[5px] bg-[var(--v2-pill-active-bg)]"
+                                  className="absolute inset-0 rounded-[9px] bg-[var(--v2-pill-active-bg)]"
                                 />
                               )}
                               <span className="relative z-10">{opt.label}</span>
@@ -381,61 +385,68 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 </div>
               </div>
 
-              {/* Right 5 cols: Live Scope Verdict */}
-              <div className="flex flex-col justify-between gap-4 border-t border-[var(--v2-line)] pt-4 lg:col-span-5 lg:gap-6 lg:border-t-0 lg:pt-0 lg:pl-10">
-                <div>
-                  <p className="font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
-                    Live fit verdict
-                  </p>
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    aria-atomic="true"
-                    className="mt-4 flex items-start gap-3"
-                  >
-                    <VerdictIcon
-                      className="mt-0.5 size-5 shrink-0"
-                      style={{ color: verdict.color }}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-display text-[20px] leading-snug font-bold" style={{ color: verdict.color }}>
-                        {verdict.title}
-                      </p>
-                      {dualDisqualifier ? (
-                        <ul className="mt-2.5 space-y-2 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
-                          <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
-                            <span>Remediate existing visible mold first before relying on prevention.</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
-                            <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
-                          </li>
-                        </ul>
-                      ) : (
-                        <p className="mt-2 text-[15px] leading-[1.62] text-[var(--v2-ink-2)]">
-                          {verdict.body}
+              {/* Right 5 cols: Anchored Live Scope Verdict Panel */}
+              <div className="flex flex-col justify-between gap-4 border-t border-[var(--v2-line)] pt-4 lg:col-span-5 lg:border-t-0 lg:pt-0 lg:pl-10">
+                <div className="v2-surface-card relative flex h-full flex-col justify-between gap-5 overflow-hidden rounded-[14px] p-5 pl-6 shadow-[var(--v2-elev-soft)]">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-[3px]"
+                    style={{ backgroundColor: verdict.color }}
+                  />
+                  <div>
+                    <p className="font-mono text-[12px] font-medium text-[var(--v2-ink-3)] uppercase">
+                      Live fit verdict
+                    </p>
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      aria-atomic="true"
+                      className="mt-3.5 flex items-start gap-3"
+                    >
+                      <VerdictIcon
+                        className="mt-0.5 size-5 shrink-0"
+                        style={{ color: verdict.color }}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-display text-[20px] leading-snug font-bold" style={{ color: verdict.color }}>
+                          {verdict.title}
                         </p>
-                      )}
+                        {dualDisqualifier ? (
+                          <ul className="mt-2.5 space-y-2 text-[15px] leading-relaxed text-[var(--v2-ink-2)]">
+                            <li className="flex gap-2">
+                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-act)' }}>1.</span>
+                              <span>Remediate existing visible mold first before relying on prevention.</span>
+                            </li>
+                            <li className="flex gap-2">
+                              <span className="font-mono text-[12px] font-semibold" style={{ color: 'var(--v2-watch)' }}>2.</span>
+                              <span>Space exceeds single-unit scope. MoldGuard is built for one small enclosed room.</span>
+                            </li>
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-[15px] leading-[1.62] text-[var(--v2-ink-2)]">
+                            {verdict.body}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="border-t border-[var(--v2-line)] pt-4 lg:pt-5">
-                  <button
-                    type="button"
-                    onClick={sendProfile}
-                    className="group inline-flex min-h-[46px] w-fit items-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
-                  >
-                    <span>Send this room profile</span>
-                    <ArrowRight
-                      className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <div className="border-t border-[var(--v2-line)] pt-4">
+                    <button
+                      type="button"
+                      onClick={sendProfile}
+                      className="v2-btn-primary group inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-[14.5px] font-medium whitespace-nowrap sm:w-fit"
+                    >
+                      <span>Send this room profile</span>
+                      <ArrowRight
+                        className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -478,10 +489,17 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-[var(--v2-anchor-ink)] lg:mt-4">
                   {OWN.price.note}
                 </p>
-                <p className="mt-2.5 font-mono text-[13px] font-medium text-[var(--v2-anchor-accent)] lg:mt-3">
-                  {OFFER.specs.join(' · ')}
+                <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] font-medium text-[var(--v2-anchor-accent)] lg:mt-3.5">
+                  {OFFER.specs.map((spec, idx) => (
+                    <span key={spec} className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <span>{spec}</span>
+                      {idx < OFFER.specs.length - 1 && (
+                        <span aria-hidden="true" className="opacity-50">·</span>
+                      )}
+                    </span>
+                  ))}
                 </p>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--v2-anchor-ink-3)]">
+                <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--v2-anchor-ink-3)]">
                   {OWN.price.terms}
                 </p>
               </div>
@@ -489,7 +507,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
               <button
                 type="button"
                 onClick={onJumpFeedback}
-                className="group mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-white px-6 py-3 text-[15px] font-semibold text-[#0f2744] whitespace-nowrap transition-colors hover:bg-[#eaf0f6] sm:w-auto lg:mt-7"
+                className="group mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] bg-white px-6 py-3 text-[15px] font-semibold text-[#0f2744] whitespace-nowrap shadow-[0_2px_10px_rgba(2,8,18,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eaf0f6] active:scale-[0.985] sm:w-auto lg:mt-7"
               >
                 <span>Ask about a unit</span>
                 <ArrowRight

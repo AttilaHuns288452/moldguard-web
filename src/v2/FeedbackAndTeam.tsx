@@ -232,7 +232,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
   const activeMember = TEAM[activeMemberIdx] ?? TEAM[0]
 
   const inputClass =
-    'mt-1.5 min-h-[46px] w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 text-[16px] text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]'
+    'mt-1.5 min-h-[46px] w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 text-[16px] text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] transition-colors hover:border-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]'
 
   return (
     <>
@@ -260,12 +260,12 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 {FAQ.items.length} plain answers covering scope, price, placement, and hardware limits.
               </p>
 
-              {/* Hairline Search Filter */}
+              {/* Tactile Search Filter */}
               <div className="mt-4 lg:mt-6">
                 <label htmlFor="v2-faq-search" className="sr-only">
                   Search frequently asked questions
                 </label>
-                <div className="relative flex items-center border-b border-[var(--v2-line-hi)] focus-within:border-[var(--v2-accent)]">
+                <div className="relative flex items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] pl-3.5 pr-1 transition-colors focus-within:border-[var(--v2-accent)] focus-within:bg-[var(--v2-card)]">
                   <Search
                     className="pointer-events-none size-4 shrink-0 text-[var(--v2-ink-3)]"
                     strokeWidth={2}
@@ -347,10 +347,14 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                             aria-expanded={open}
                             aria-controls={open ? panelId : undefined}
                             onClick={() => toggleFaq(item.idx)}
-                            className="flex min-h-[48px] w-full items-center justify-between gap-4 py-2.5 text-left transition-colors hover:text-[var(--v2-accent)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 lg:min-h-[58px] lg:py-4"
+                            className="flex min-h-[48px] w-full items-center justify-between gap-4 rounded-[10px] px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--v2-surface)]/80 hover:text-[var(--v2-accent)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 lg:min-h-[58px] lg:px-3 lg:py-4"
                           >
                             <span className="flex items-baseline gap-3.5">
-                              <span className="font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+                              <span
+                                className={`font-mono text-[12px] v2-tabular transition-colors ${
+                                  open ? 'font-semibold text-[var(--v2-accent)]' : 'text-[var(--v2-ink-3)]'
+                                }`}
+                              >
                                 {num}
                               </span>
                               <span className="text-[15.5px] font-medium text-[var(--v2-ink)]">
@@ -378,7 +382,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                               transition={{ duration: 0.22, ease: EASE }}
                               className="overflow-hidden"
                             >
-                              <p className="max-w-[64ch] pb-5 pl-8 text-[15px] leading-[1.66] text-[var(--v2-ink-2)]">
+                              <p className="max-w-[64ch] pb-5 pl-11 pr-3 text-[15px] leading-[1.66] text-[var(--v2-ink-2)]">
                                 {item.a}
                               </p>
                             </motion.div>
@@ -419,7 +423,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
             </div>
 
             <div className="mt-5 grid gap-6 lg:mt-7 lg:grid-cols-12 lg:items-start lg:gap-12">
-              <div className="v2-surface-card rounded-[8px] p-4 sm:p-7 lg:col-span-7 lg:p-9">
+              <div className="v2-surface-card rounded-[16px] p-5 shadow-[var(--v2-elev-soft)] sm:p-7 lg:col-span-7 lg:p-9">
               {state === 'sent' ? (
                 <div
                   key="sent"
@@ -615,7 +619,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                           id="v2-role"
                           value={role}
                           onChange={(e) => setRole(e.target.value)}
-                          className="min-h-[46px] w-full appearance-none rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] pr-10 pl-3.5 text-[16px] text-[var(--v2-ink)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
+                          className="min-h-[46px] w-full appearance-none rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] pr-10 pl-3.5 text-[16px] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                         >
                           {ROLES.map((r) => (
                             <option
@@ -666,7 +670,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       placeholder="Share thoughts on the hardware, companion app, setup, or your room..."
                       aria-invalid={showAboutErr}
                       aria-describedby={showAboutErr ? 'v2-about-err' : undefined}
-                      className="mt-1.5 w-full rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
+                      className="mt-1.5 w-full rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-input-bg)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--v2-ink)] placeholder:text-[var(--v2-placeholder)] transition-colors hover:border-[var(--v2-ink-3)] focus-visible:border-[var(--v2-accent)] focus-visible:bg-[var(--v2-card)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:text-[14.5px]"
                     />
                     {showAboutErr && (
                       <p id="v2-about-err" className="mt-1.5 flex items-start gap-1.5 text-[13px] font-medium text-[var(--v2-act)]">
@@ -695,7 +699,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     <button
                       type="submit"
                       disabled={state === 'sending'}
-                      className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] disabled:opacity-60 sm:w-auto"
+                      className="v2-btn-primary group inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-[15px] font-medium whitespace-nowrap disabled:opacity-60 sm:w-auto"
                     >
                       {state === 'sending' ? (
                         <>
@@ -705,7 +709,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                       ) : (
                         <>
                           <span>Ask about a unit</span>
-                          <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                          <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
                         </>
                       )}
                     </button>
@@ -719,20 +723,26 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                 <p className="font-mono text-[12px] font-medium tracking-[0.1em] text-[var(--v2-ink-3)] uppercase">
                   {CONTACT_PAGE.directTitle}
                 </p>
-                <div className="mt-3 space-y-1 border-t border-[var(--v2-line)] pt-4 text-[15px]">
+                <div className="mt-3 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)] text-[15px]">
                   <a
                     href={`mailto:${CONTACT.email}`}
-                    className="flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
+                    className="group flex min-h-[48px] items-center justify-between gap-3 py-1 font-medium text-[var(--v2-ink)] transition-colors hover:text-[var(--v2-accent)]"
                   >
-                    <Mail className="size-4 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
-                    {CONTACT.email}
+                    <span className="flex items-center gap-2.5 truncate">
+                      <Mail className="size-4 shrink-0 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
+                      <span className="truncate">{CONTACT.email}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
                   </a>
                   <a
                     href={`tel:${CONTACT.phoneHref}`}
-                    className="v2-tabular flex min-h-[44px] w-fit items-center gap-2.5 font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]"
+                    className="v2-tabular group flex min-h-[48px] items-center justify-between gap-3 py-1 font-medium text-[var(--v2-ink)] transition-colors hover:text-[var(--v2-accent)]"
                   >
-                    <Phone className="size-4 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
-                    {CONTACT.phone}
+                    <span className="flex items-center gap-2.5">
+                      <Phone className="size-4 shrink-0 text-[var(--v2-accent)]" strokeWidth={1.8} aria-hidden="true" />
+                      <span>{CONTACT.phone}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--v2-accent)]" strokeWidth={2} aria-hidden="true" />
                   </a>
                 </div>
 
@@ -776,7 +786,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
               The team behind MoldGuard.
             </h2>
 
-            <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
+            <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 shadow-[var(--v2-elev-soft)] sm:p-6">
               {TEAM.map((member) => {
                 const isSelected = member.id === activeMember.id
                 return (

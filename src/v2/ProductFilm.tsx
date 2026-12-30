@@ -289,7 +289,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
               tabIndex={0}
               onKeyDown={handleStageKeyDown}
               aria-label="Hardware film player. Press Space or K to play or pause, Left or Right arrows to seek 2 seconds, M to mute, or F for fullscreen."
-              className="mt-3.5 overflow-hidden rounded-[6px] border border-[var(--v2-anchor-line)] bg-[#060f1d] focus-visible:outline-2 focus-visible:outline-[#93c5fd] focus-visible:outline-offset-2 lg:mt-4"
+              className="mt-3.5 overflow-hidden rounded-[14px] border border-[var(--v2-anchor-line)] bg-[#060f1d] shadow-[0_24px_56px_-24px_rgba(2,8,18,0.85)] focus-visible:outline-2 focus-visible:outline-[#93c5fd] focus-visible:outline-offset-2 lg:mt-4"
             >
           <div className="relative aspect-[16/9] w-full bg-[#060f1d]">
             {failed ? (
@@ -363,7 +363,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                     type="button"
                     aria-label="Play 20-second hardware film"
                     onClick={togglePlay}
-                    className="absolute inset-0 m-auto grid size-[68px] place-items-center rounded-full border border-white/55 bg-[#081322]/85 text-white transition-transform hover:scale-105 motion-reduce:hover:scale-100"
+                    className="absolute inset-0 m-auto grid size-[72px] place-items-center rounded-full border border-white/65 bg-[#081322]/90 text-white shadow-[0_12px_32px_rgba(2,8,18,0.65)] ring-4 ring-white/10 transition-all duration-200 hover:scale-105 hover:bg-[#1745c2] hover:ring-white/25 active:scale-95 motion-reduce:hover:scale-100"
                   >
                     <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
                   </button>
@@ -373,14 +373,14 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
           </div>
 
           {/* Restrained Attached Cinema Transport Bar */}
-          <div className="border-t border-[var(--v2-anchor-line)] bg-[#081322] px-4 py-2 sm:px-5">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-              <div className="flex items-center justify-between gap-2 sm:justify-start">
+          <div className="border-t border-[var(--v2-anchor-line)] bg-[#081322] px-3.5 py-2 sm:px-5">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+              <div className="order-2 flex flex-wrap items-center justify-between gap-2 sm:order-1 sm:justify-start">
                 <button
                   type="button"
                   disabled={failed}
                   onClick={togglePlay}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/28 bg-[#112744] px-3.5 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white hover:bg-[#17365e] disabled:opacity-40"
                 >
                   {playing ? (
                     <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -394,7 +394,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                 </span>
               </div>
 
-              <div className="relative flex min-h-[44px] flex-1 items-center rounded-[4px] focus-within:outline-2 focus-within:outline-[#93c5fd] focus-within:outline-offset-2">
+              <div className="order-1 relative flex min-h-[44px] flex-1 items-center rounded-[4px] focus-within:outline-2 focus-within:outline-[#93c5fd] focus-within:outline-offset-2 sm:order-2">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden bg-white/16"
@@ -418,14 +418,14 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-1.5">
+              <div className="order-3 flex items-center justify-between gap-1.5 sm:justify-end">
                 <button
                   type="button"
                   disabled={failed}
                   aria-pressed={!muted}
                   aria-label={muted ? 'Unmute film' : 'Mute film'}
                   onClick={toggleMute}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white hover:bg-[#17365e] disabled:opacity-40"
                 >
                   {muted ? (
                     <VolumeX className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -439,7 +439,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   disabled={failed}
                   aria-label={`${playbackRate}× playback speed, toggle slow motion`}
                   onClick={cycleSpeed}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] border border-[#eaf2fc]/28 bg-[#112744] px-3 text-[13px] font-medium text-[#f0f6fe] transition-colors hover:border-white hover:bg-[#17365e] disabled:opacity-40"
                 >
                   <Gauge className="size-3.5" strokeWidth={2} aria-hidden="true" />
                   <span className="font-mono v2-tabular">{playbackRate}×</span>
@@ -449,7 +449,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                   disabled={failed}
                   aria-label="Replay film"
                   onClick={() => jumpChapter(0)}
-                  className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                  className="grid size-11 place-items-center rounded-[8px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white hover:bg-[#17365e] disabled:opacity-40"
                 >
                   <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -459,7 +459,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                     disabled={failed}
                     aria-label="Fullscreen film"
                     onClick={openFullscreen}
-                    className="grid size-11 place-items-center rounded-[6px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white disabled:opacity-40"
+                    className="grid size-11 place-items-center rounded-[8px] border border-[#eaf2fc]/28 bg-[#112744] text-[#f0f6fe] transition-colors hover:border-white hover:bg-[#17365e] disabled:opacity-40"
                   >
                     <Maximize2 className="size-4" strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -493,12 +493,12 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                     disabled={failed}
                     aria-pressed={active}
                     onClick={() => jumpChapter(ch.time)}
-                    className={`group relative flex min-h-[54px] flex-col items-start justify-between border-b border-[var(--v2-anchor-line)] px-3 py-2.5 text-left transition-colors disabled:opacity-40 md:border-b-0 ${
+                    className={`group relative flex min-h-[54px] flex-col items-start justify-between border-b border-[var(--v2-anchor-line)] px-3.5 py-2.5 text-left transition-colors disabled:opacity-40 md:border-b-0 ${
                       idx === CHAPTERS.length - 1 ? 'col-span-2 md:col-span-1' : ''
                     } ${
                       idx % 2 === 1 ? 'border-l border-[var(--v2-anchor-line)] md:border-l-0' : ''
                     } ${
-                      idx > 0 ? 'md:border-l md:border-[var(--v2-anchor-line)]' : 'md:pl-0'
+                      idx > 0 ? 'md:border-l md:border-[var(--v2-anchor-line)]' : ''
                     } ${active ? 'bg-white/[0.14] text-white' : 'text-[#d3e1f0] hover:bg-white/[0.06] hover:text-white'}`}
                   >
                     {active && (

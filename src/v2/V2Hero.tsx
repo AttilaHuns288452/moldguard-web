@@ -3,7 +3,7 @@ import { ArrowRight, Minus, Pause, Play, Plus, RotateCcw, Wind } from 'lucide-re
 import { HERO, OFFER, type Band } from '../content'
 import { MODEL_SIZE } from '../components/parts'
 import { useReducedMotion } from '../lib/motion'
-import V2DeviceViewer from './V2DeviceViewer'
+import V2DeviceViewer, { isSoftwareWebGl } from './V2DeviceViewer'
 import type { V2Backdrop, V2ViewerMode } from './V2DeviceScene'
 import { ZOOM_MAX, ZOOM_MIN, clampZoom, mm } from './v2ViewerConfig'
 import type { V2Theme } from './V2App'
@@ -37,7 +37,7 @@ export default function V2Hero({
   const [heroSpin, setHeroSpin] = useState(() => !reducedMotion)
   const [resetKey, setResetKey] = useState(0)
   const [fallback, setFallback] = useState(false)
-  const [isSoftwareGl, setIsSoftwareGl] = useState(false)
+  const [isSoftwareGl, setIsSoftwareGl] = useState(() => isSoftwareWebGl())
   const [userInteracted3D, setUserInteracted3D] = useState(false)
 
   const backdrop: V2Backdrop = theme === 'dark' ? 'studio' : 'daylight'
@@ -111,16 +111,17 @@ export default function V2Hero({
             </p>
           </div>
 
-          {/* Block B: Interactive Theme-Aware 3D Chamber + Compact Control Dock */}
+          {/* Block B: Machined Double-Bezel Interactive 3D Chamber + Compact Control Dock */}
           <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div className="v2-surface-stage overflow-hidden rounded-[20px]">
+            <div className="v2-surface-stage overflow-hidden rounded-[22px] p-1.5 sm:p-2">
+              <div className="overflow-hidden rounded-[16px] border border-[var(--v2-line)]/80 bg-[var(--v2-card)]">
               <div
                 className={`relative w-full overflow-hidden ${
                   backdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
                 } ${
                   fallback
                     ? 'aspect-[4/3] max-h-[260px] sm:max-h-none'
-                    : 'h-[244px] sm:h-[340px] lg:h-[364px] xl:h-[396px]'
+                    : 'h-[244px] sm:h-[340px] lg:h-[364px] xl:h-[392px]'
                 }`}
               >
                 <V2DeviceViewer
@@ -226,7 +227,7 @@ export default function V2Hero({
                           setUserInteracted3D(true)
                           setHeroSpin((v) => !v)
                         }}
-                        className={`inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border text-[13px] font-medium whitespace-nowrap transition-colors sm:w-auto sm:px-3 ${
+                        className={`hidden min-[400px]:inline-flex min-h-[44px] w-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border text-[13px] font-medium whitespace-nowrap transition-colors sm:w-auto sm:px-3 ${
                           heroSpin
                             ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
                             : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -284,20 +285,21 @@ export default function V2Hero({
                   </div>
                 </div>
               )}
+              </div>
             </div>
           </div>
 
-          {/* Block C: Canonical Feedback CTA + Crisp Film Trigger + Plain Offer Line */}
+          {/* Block C: Canonical Feedback CTA + Crisp Film Trigger + Anchored Price Line */}
           <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-start">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={() => onJumpSection?.('v2-feedback-form')}
-                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] sm:w-auto"
+                className="v2-btn-primary group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-[15px] font-medium whitespace-nowrap sm:w-auto"
               >
                 <span>Ask about a unit</span>
                 <ArrowRight
-                  className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
@@ -306,15 +308,15 @@ export default function V2Hero({
               <button
                 type="button"
                 onClick={onWatchFilm}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-5 py-3 text-[15px] font-medium text-[var(--v2-ink)] whitespace-nowrap transition-colors hover:border-[var(--v2-ink)] hover:bg-[var(--v2-surface)] sm:w-auto"
+                className="v2-btn-secondary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] px-5 py-3 text-[15px] font-medium whitespace-nowrap sm:w-auto"
               >
-                <Play className="size-3.5 fill-current" aria-hidden="true" />
+                <Play className="size-3.5 fill-current text-[var(--v2-accent)]" aria-hidden="true" />
                 <span>Watch 20s film</span>
               </button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="v2-tabular font-display text-[30px] leading-none font-bold tracking-[-0.02em] text-[var(--v2-ink)]">
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-[var(--v2-line)] pt-3.5">
+              <span className="v2-tabular font-display text-[32px] leading-none font-bold tracking-[-0.025em] text-[var(--v2-ink)]">
                 {OFFER.price}
               </span>
               <span className="v2-tabular text-[14.5px] font-semibold text-[var(--v2-ink)]">one-time</span>
@@ -325,14 +327,14 @@ export default function V2Hero({
           </div>
         </div>
 
-        {/* Unboxed Architectural Hairline Specification Ledger (consistent 01-04 indices, zero cards) */}
+        {/* Unboxed Architectural Hairline Specification Ledger (consistent 01-04 indices, interactive top-rule sweep) */}
         <div className="mt-6 grid grid-cols-2 border-t border-[var(--v2-line)] lg:mt-7 lg:grid-cols-4">
           {specs.map((item, idx) => (
             <button
               key={item.label}
               type="button"
               onClick={() => onJumpSection?.(item.target)}
-              className={`group flex min-h-[44px] flex-col justify-between py-3.5 text-left transition-colors hover:bg-[var(--v2-surface)]/70 lg:py-4 ${
+              className={`group relative flex min-h-[44px] flex-col justify-between py-3.5 text-left transition-colors duration-200 hover:bg-[var(--v2-card)]/85 lg:py-4 ${
                 idx % 2 === 1 ? 'border-l border-[var(--v2-line)] pl-4' : 'pr-4'
               } ${
                 idx >= 2 ? 'border-t border-[var(--v2-line)] lg:border-t-0' : ''
@@ -340,22 +342,26 @@ export default function V2Hero({
                 idx > 0 ? 'lg:border-l lg:border-[var(--v2-line)] lg:pl-5' : 'lg:pl-0'
               } lg:pr-5`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-[-1px] h-[2px] origin-left scale-x-0 bg-[var(--v2-accent)] transition-transform duration-200 ease-out group-hover:scale-x-100"
+              />
               <span className="flex w-full items-baseline justify-between gap-2 text-[13px] font-medium text-[var(--v2-ink-3)]">
                 <span className="flex items-baseline gap-1.5">
-                  <span className="font-mono text-[12px] text-[var(--v2-accent)] v2-tabular">{item.index}</span>
+                  <span className="font-mono text-[12px] font-semibold text-[var(--v2-accent)] v2-tabular">{item.index}</span>
                   <span>{item.label}</span>
                 </span>
                 <ArrowRight
                   aria-hidden="true"
-                  className="size-3.5 shrink-0 self-center text-[var(--v2-accent)] opacity-0 transition-opacity group-hover:opacity-100"
+                  className="size-3.5 shrink-0 self-center text-[var(--v2-accent)] opacity-35 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
                 />
               </span>
-              <span className="v2-tabular mt-1.5 flex items-center gap-2 font-display text-[16px] leading-tight font-bold text-[var(--v2-ink)] transition-colors group-hover:text-[var(--v2-accent)] lg:text-[17px]">
+              <span className="v2-tabular mt-1.5 flex items-center gap-2 font-display text-[16px] leading-tight font-bold text-[var(--v2-ink)] transition-colors group-hover:text-[var(--v2-accent)] lg:text-[17.5px]">
                 {item.dot && (
                   <span
                     aria-hidden="true"
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: item.dot }}
+                    className="size-2.5 shrink-0 rounded-full ring-2 ring-current/15"
+                    style={{ backgroundColor: item.dot, color: item.dot }}
                   />
                 )}
                 <span>{item.value}</span>

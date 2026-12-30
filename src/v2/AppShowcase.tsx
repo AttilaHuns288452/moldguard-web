@@ -159,8 +159,8 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                         i % 2 === 1 ? 'border-l border-[var(--v2-line)] sm:border-l-0' : ''
                       } ${
                         selected
-                          ? 'text-[var(--v2-ink)]'
-                          : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
+                          ? 'bg-[var(--v2-card)] text-[var(--v2-ink)] sm:bg-transparent'
+                          : 'text-[var(--v2-ink-2)] hover:bg-[var(--v2-card)]/50 hover:text-[var(--v2-ink)] sm:hover:bg-transparent'
                       }`}
                     >
                       <span className="v2-tabular font-mono text-[12px] text-[var(--v2-accent)]">
@@ -248,9 +248,10 @@ export default function AppShowcase({ telemetry, theme }: Props) {
             transition={{ duration: 0.35, ease: EASE }}
             className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-14"
           >
-            {/* Left 7 cols: Full-height Architectural Room Plate */}
+            {/* Left 7 cols: Machined Architectural Room Plate */}
             <figure className="lg:col-span-7">
-              <div className="overflow-hidden rounded-[8px] border border-[var(--v2-line)] bg-[var(--v2-surface-strong)]">
+              <div className="v2-surface-card rounded-[18px] p-1.5 shadow-[var(--v2-elev-soft)] sm:p-2">
+                <div className="overflow-hidden rounded-[12px] bg-[var(--v2-surface-strong)]">
                 {photoBroken ? (
                   <div className="grid aspect-[3/2] w-full place-items-center bg-[var(--v2-surface-strong)] p-6 text-center text-[14px] font-medium text-[var(--v2-ink)]">
                     {cleanPhotoCaption}
@@ -267,6 +268,7 @@ export default function AppShowcase({ telemetry, theme }: Props) {
                     className="aspect-[3/2] w-full object-cover"
                   />
                 )}
+                </div>
               </div>
               <figcaption className="mt-3 font-mono text-[13px] leading-relaxed text-[var(--v2-ink-3)]">
                 {cleanPhotoCaption} · {SETUP.caption}
@@ -287,8 +289,8 @@ export default function AppShowcase({ telemetry, theme }: Props) {
 
               <ol className="mt-4 divide-y divide-[var(--v2-line)] border-t border-b border-[var(--v2-line)] lg:mt-5">
                 {SETUP.steps.map((step) => (
-                  <li key={step.n} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 py-2.5 lg:py-3">
-                    <span className="v2-tabular pt-0.5 font-mono text-[12px] font-semibold text-[var(--v2-accent)]">
+                  <li key={step.n} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-3.5 py-3 lg:py-3.5">
+                    <span className="v2-tabular mt-0.5 grid size-7 place-items-center rounded-[8px] border border-[var(--v2-line)] bg-[var(--v2-surface)] font-mono text-[12px] font-semibold text-[var(--v2-accent)]">
                       0{step.n}
                     </span>
                     <div>

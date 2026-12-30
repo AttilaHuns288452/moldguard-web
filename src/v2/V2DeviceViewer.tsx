@@ -86,6 +86,10 @@ function probeWebGl(): { available: boolean; isSoftware: boolean } {
   }
 }
 
+export function isSoftwareWebGl(): boolean {
+  return probeWebGl().isSoftware
+}
+
 const mm = (m: number) => Math.round(m * 1000)
 
 type Props = {
@@ -160,7 +164,7 @@ export default function V2DeviceViewer({
   const ownsGlRef = useRef(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [isSoftwareGl, setIsSoftwareGl] = useState(false)
+  const [isSoftwareGl, setIsSoftwareGl] = useState(() => probeWebGl().isSoftware)
   const [softwareDeferred, setSoftwareDeferred] = useState(false)
   const [userRequested3D, setUserRequested3D] = useState(false)
   const userRequested3DRef = useRef(false)
