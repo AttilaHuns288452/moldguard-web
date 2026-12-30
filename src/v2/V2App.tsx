@@ -4,7 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'mot
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { Logo } from '../components/Marks'
 import type { PartId } from '../components/parts'
-import { CONTACT, OFFER, type Band } from '../content'
+import { CONTACT, type Band } from '../content'
 import { navigate } from '../lib/route'
 import { prefersReducedMotion, useReducedMotion } from '../lib/motion'
 import { simulateRoomRisk } from './riskModel'
@@ -441,9 +441,9 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback-form')}
-                className="hidden min-h-[44px] items-center rounded-[6px] bg-[var(--v2-accent-btn)] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 text-white transition-colors hover:bg-[var(--v2-accent-btn-hover)] lg:inline-flex"
+                className="hidden min-h-[44px] items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] lg:inline-flex"
               >
-                {OFFER.cta.label}
+                Ask a question
               </button>
 
               <button
@@ -515,7 +515,7 @@ export default function V2App() {
                         onClick={() => jumpTo('v2-feedback-form')}
                         className="inline-flex min-h-[46px] w-full items-center justify-center rounded-[6px] bg-[var(--v2-accent-btn)] px-4 text-[14.5px] font-medium text-white"
                       >
-                        {OFFER.cta.label}
+                        Ask about a unit
                       </button>
                     </div>
                   </div>

@@ -720,7 +720,7 @@ export default function V2DeviceViewer({
         <button
           type="button"
           onClick={handleLoadInteractive3D}
-          className={`absolute bottom-3.5 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
+          className={`absolute bottom-3.5 left-3.5 z-20 inline-flex min-h-[44px] items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap shadow-sm transition-colors sm:left-4 ${
             isDaylight
               ? 'border-[#8ea7c4] bg-white text-[#0f2744] shadow-sm hover:border-[#0f2744]'
               : 'border-[#8cc4ff]/45 bg-[#0e1f36] text-[#f2f7fe] hover:border-white hover:bg-[#1f54d6]'

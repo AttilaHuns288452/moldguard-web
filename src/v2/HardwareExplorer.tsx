@@ -506,7 +506,7 @@ export default function HardwareExplorer({
         </span>
 
         {/* Section Header + Mode Switcher */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-[580px]">
             <h2 className="v2-h2">Look inside before you trust it.</h2>
             <p className="mt-3 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
@@ -845,7 +845,7 @@ export default function HardwareExplorer({
                       className={`rounded-[16px] border p-5 transition-colors ${
                         isActive
                           ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] shadow-[var(--v2-elev-soft)]'
-                          : 'border-transparent hover:border-[var(--v2-line)] hover:bg-[var(--v2-surface)]'
+                          : 'border-[var(--v2-line)] bg-transparent hover:border-[var(--v2-line-hi)] hover:bg-[var(--v2-surface)]'
                       }`}
                     >
                       <h3 className="m-0">

@@ -56,9 +56,9 @@ export default function V2Hero({
   const specs = [
     {
       index: '01',
-      label: 'Illustrative risk index',
+      label: 'Mold risk index',
       value: `${riskIndex} / 100 · ${riskBand}`,
-      sub: 'Synced live with Risk Lab',
+      sub: 'Demo reading · adjust it in the Risk Lab',
       target: 'v2-simulator',
       dot: bandColor,
     },
@@ -71,16 +71,16 @@ export default function V2Hero({
     },
     {
       index: '03',
-      label: 'Source-model size',
+      label: 'Unit size',
       value: `Approx. ${mm(MODEL_SIZE[0])} × ${mm(MODEL_SIZE[1])} × ${mm(MODEL_SIZE[2])} mm`,
-      sub: 'Measured from source 3D assembly',
+      sub: 'Tabletop or wall-mounted',
       target: 'v2-hardware',
     },
     {
       index: '04',
       label: 'Room scope',
       value: 'One small enclosed room',
-      sub: 'Tabletop or wall-mounted · app included',
+      sub: 'Companion app included',
       target: 'v2-own',
     },
   ]
@@ -154,15 +154,15 @@ export default function V2Hero({
                   hotspots={false}
                   eager={true}
                   forceMount={userInteracted3D}
-                  loadButtonLabel="Drag or open 3D model"
+                  loadButtonLabel="Open interactive 3D"
                   viewerLabel="Hero interactive 3D model of MoldGuard"
                   onFallback={() => setFallback(true)}
                 />
               </div>
 
               {!fallback && (
-                <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-2 py-2 min-[380px]:flex-nowrap sm:gap-2 sm:px-3.5 sm:py-2.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-1 min-[380px]:flex-nowrap sm:gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-2 py-2 sm:flex-nowrap sm:gap-2 sm:px-3.5 sm:py-2.5">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-2">
                     <div
                       role="group"
                       aria-label="Hero 3D view mode"
@@ -291,7 +291,7 @@ export default function V2Hero({
                 onClick={() => onJumpSection?.('v2-feedback-form')}
                 className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)] sm:w-auto"
               >
-                <span>{OFFER.cta.label}</span>
+                <span>Ask about a unit</span>
                 <ArrowRight
                   className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   strokeWidth={2}
@@ -309,10 +309,15 @@ export default function V2Hero({
               </button>
             </div>
 
-            <p className="v2-tabular mt-3 text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
-              <span className="font-semibold text-[var(--v2-ink)]">{OFFER.price} one-time</span>
-              {' · no subscription · companion app included'}
-            </p>
+            <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="v2-tabular font-display text-[30px] leading-none font-bold tracking-[-0.02em] text-[var(--v2-ink)]">
+                {OFFER.price}
+              </span>
+              <span className="v2-tabular text-[13.5px] font-semibold text-[var(--v2-ink)]">one-time</span>
+              <span className="text-[13.5px] leading-relaxed text-[var(--v2-ink-2)]">
+                no subscription · companion app included
+              </span>
+            </div>
           </div>
         </div>
 

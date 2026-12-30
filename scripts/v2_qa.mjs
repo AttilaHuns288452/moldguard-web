@@ -162,7 +162,7 @@ try {
             /\bESP32\b/i,
             /\bSHT41\b/i,
           ].filter((rx) => rx.test(bodyText)).map((rx) => rx.source)
-          const hasHeroCta = /Tell us what you think/.test(hero?.innerText || '')
+          const hasHeroCta = /Ask about a unit/.test(hero?.innerText || '')
           const hasHeroPrice = /₱9,994/.test(hero?.innerText || '')
           const footerNavLinks = [...document.querySelectorAll('footer nav a')].map((a) => ({
             text: a.textContent?.trim() || '',
@@ -465,7 +465,7 @@ try {
       JSON.stringify(filmJump),
     )
 
-    await page.locator('header button', { hasText: 'Tell us what you think' }).click()
+    await page.locator('header button', { hasText: 'Ask a question' }).click()
     await waitScrollSettle()
     const formJump = await page.evaluate(() => {
       const r = document.getElementById('v2-feedback-form')?.getBoundingClientRect()
@@ -537,7 +537,7 @@ try {
     await page.locator('#v2-fit-check button', { hasText: 'Yes' }).click()
     await page.waitForTimeout(200)
     const dualVerdict = /Remediate existing visible mold first/i.test(await page.locator('#v2-fit-check').innerText())
-    await page.locator('#v2-fit-check button', { hasText: /Send room profile/i }).click()
+    await page.locator('#v2-fit-check button', { hasText: /Send this room profile/i }).click()
     await page.waitForTimeout(300)
     const prefilled = await page.locator('#v2-about').inputValue()
     record('Room Fit dual verdict + honest Open-plan prefill', dualVerdict && /Open-plan space/.test(prefilled) && !/Open-plan \(small enclosed\)/.test(prefilled), prefilled.slice(0, 70))
@@ -646,7 +646,7 @@ try {
     for (const target of [
       { label: 'Film', id: 'v2-film', isBtn: false },
       { label: 'Hardware', id: 'v2-hardware', isBtn: false },
-      { label: 'Tell us what you think', id: 'v2-feedback-form', isBtn: true },
+      { label: 'Ask about a unit', id: 'v2-feedback-form', isBtn: true },
     ]) {
       const ctxMob = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
       const pMob = await ctxMob.newPage()

@@ -183,7 +183,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                       key={col}
                       scope="col"
                       className={`py-3.5 font-mono text-[12px] font-medium tracking-[0.06em] text-[var(--v2-ink-3)] uppercase ${
-                        i === 0 ? 'min-w-[230px] pr-6 pl-4' : 'px-5'
+                        i === 0 ? 'w-[26%] min-w-[240px] pr-6 pl-4' : 'w-[24.6%] px-5'
                       }`}
                     >
                       {col}
@@ -203,15 +203,23 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                   >
                     <th
                       scope="row"
-                      className={`py-4 pr-6 pl-4 align-top text-[16px] text-[var(--v2-ink)] ${
+                      className={`py-4 pr-6 pl-4 align-top text-[16px] leading-snug text-[var(--v2-ink)] ${
                         row.ours ? 'font-bold' : 'font-medium'
                       }`}
                     >
                       {row.option}
                       {row.ours && (
-                        <span className="v2-tabular mt-1 block font-mono text-[12px] font-semibold text-[var(--v2-accent)]">
-                          {OFFER.price} one-time · no subscription
-                        </span>
+                        <>
+                          <span className="v2-tabular mt-1.5 flex items-baseline gap-1.5">
+                            <span className="font-display text-[21px] leading-none font-bold tracking-[-0.02em] text-[var(--v2-ink)]">
+                              {OFFER.price}
+                            </span>
+                            <span className="text-[12.5px] font-medium text-[var(--v2-ink-2)]">one-time</span>
+                          </span>
+                          <span className="mt-1 block text-[12.5px] font-normal text-[var(--v2-ink-2)]">
+                            no subscription · companion app included
+                          </span>
+                        </>
                       )}
                     </th>
                     <td
@@ -421,7 +429,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                     onClick={sendProfile}
                     className="group inline-flex min-h-[46px] w-fit items-center gap-2 rounded-[6px] bg-[var(--v2-accent-btn)] px-5 py-2.5 text-[14px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[var(--v2-accent-btn-hover)]"
                   >
-                    <span>Send room profile to feedback form</span>
+                    <span>Send this room profile</span>
                     <ArrowRight
                       className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                       strokeWidth={2}
@@ -483,7 +491,7 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                 onClick={onJumpFeedback}
                 className="group mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] bg-white px-6 py-3 text-[15px] font-semibold text-[#0f2744] whitespace-nowrap transition-colors hover:bg-[#eaf0f6] sm:w-auto lg:mt-7"
               >
-                <span>{OFFER.cta.label}</span>
+                <span>Ask about a unit</span>
                 <ArrowRight
                   className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   strokeWidth={2}

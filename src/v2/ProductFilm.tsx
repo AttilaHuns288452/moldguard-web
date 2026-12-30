@@ -499,17 +499,17 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
                       idx % 2 === 1 ? 'border-l border-[var(--v2-anchor-line)] md:border-l-0' : ''
                     } ${
                       idx > 0 ? 'md:border-l md:border-[var(--v2-anchor-line)]' : 'md:pl-0'
-                    } ${active ? 'bg-white/[0.09] text-white' : 'text-[#c4d5e8] hover:bg-white/[0.04] hover:text-white'}`}
+                    } ${active ? 'bg-white/[0.14] text-white' : 'text-[#d3e1f0] hover:bg-white/[0.06] hover:text-white'}`}
                   >
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 top-[-1px] h-[2px] bg-[#75b8ff]"
+                        className="absolute inset-x-0 top-[-1px] h-[3px] bg-[#8cc6ff]"
                       />
                     )}
-                    <span className="font-mono text-[12px] text-[#93c5fd] v2-tabular">{ch.stamp}</span>
+                    <span className={`font-mono text-[12px] v2-tabular ${active ? 'text-[#a5d2ff]' : 'text-[#8fb8e6]'}`}>{ch.stamp}</span>
                     <span className="mt-1 text-[13.5px] font-semibold leading-snug">{ch.label}</span>
-                    <span className="mt-0.5 text-[12px] leading-snug text-[#a8c0da]">{ch.specTag}</span>
+                    <span className={`mt-0.5 text-[12px] leading-snug ${active ? 'text-[#dbe8f6]' : 'text-[#b9cee2]'}`}>{ch.specTag}</span>
                   </button>
                 )
               })}
