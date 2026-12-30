@@ -259,11 +259,12 @@ html[data-v2-theme='dark'] body {
   display: none;
 }
 
-/* Luminous daylight cyclorama and deep marine dark 3D studio backdrops */
+/* Luminous daylight cyclorama: deep enough at the centre that the white
+   hardware silhouette holds an edge, without losing the airy light theme. */
 .mg-v2 .v2-studio-daylight {
   background:
-    radial-gradient(64% 52% at 50% 42%, #ffffff 0%, #f1f6fb 56%, #dfe8f3 100%),
-    linear-gradient(180deg, #eef4fa 0%, #f8fbfe 52%, #d8e4f1 100%);
+    radial-gradient(62% 50% at 50% 44%, #e6f0fa 0%, #d7e5f4 56%, #c3d7eb 100%),
+    linear-gradient(180deg, #e2eef8 0%, #eef5fb 52%, #cbdcee 100%);
 }
 
 .mg-v2 .v2-studio-stage {
@@ -272,13 +273,14 @@ html[data-v2-theme='dark'] body {
     linear-gradient(180deg, #0b1c34 0%, #112a4b 54%, #081527 100%);
 }
 
-/* Crisp hardware poster silhouette lift on dark marine without glowing orbs */
+/* Crisp hardware poster silhouette lift: hairline edge + soft floor shadow */
 .mg-v2 .v2-hero-poster-img {
-  filter: drop-shadow(0 18px 28px rgba(15, 39, 68, 0.14));
+  filter: drop-shadow(0 0 1px rgba(15, 39, 68, 0.42)) drop-shadow(0 16px 26px rgba(15, 39, 68, 0.2));
 }
 
 .mg-v2[data-theme='dark'] .v2-hero-poster-img {
-  filter: brightness(0.95) contrast(1.04) drop-shadow(0 22px 32px rgba(2, 8, 18, 0.52));
+  filter: brightness(0.95) contrast(1.04) drop-shadow(0 0 1px rgba(2, 8, 18, 0.6))
+    drop-shadow(0 22px 32px rgba(2, 8, 18, 0.52));
 }
 
 .mg-v2 .v2-surface-card {
@@ -392,6 +394,15 @@ html[data-v2-theme='dark'] body {
 .mg-v2 .v2-hotspot-btn[aria-pressed='true'] .v2-hotspot-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* Guided layers already name the part in the chapter column, so a pinned pill
+   would sit on the model: keep it available on hover/focus only. */
+.mg-v2 [data-quiet-tips='true']
+  .v2-hotspot-btn[aria-pressed='true']:not(:hover):not(:focus-visible)
+  .v2-hotspot-tip {
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
 }
 
 .mg-v2 .v2-hotspot-btn:focus-visible {

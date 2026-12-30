@@ -34,6 +34,20 @@ type Props = {
 type Category = 'all' | 'sensing' | 'cooling' | 'control' | 'enclosure'
 type PanelMode = 'story' | 'explore'
 
+// Manual view settings layered on top of the active Guided layer. Keeping the
+// overrides separate from the chapter data means dock controls never have to
+// leave Guided mode (which would unmount the chapter column and collapse the
+// sticky stage) just to preview a mode, airflow, or explode amount.
+type StoryOverride = {
+  mode: V2ViewerMode
+  active: PartId | null
+  flow: boolean
+  explode: number
+}
+
+// Offset of the sticky stage under the V2 header when pinned.
+const STICKY_STAGE_TOP = 84
+
 const CATEGORY_MAP: Record<PartId, Exclude<Category, 'all'>> = {
   sensor: 'sensing',
   display: 'sensing',
@@ -147,6 +161,12 @@ export default function HardwareExplorer({
   const reducedMotion = useReducedMotion()
   const [panelMode, setPanelMode] = useState<PanelMode>('story')
   const [storyIndex, setStoryIndex] = useState(0)
+  // Keyed by the layer it was made on, so activating another layer drops it
+  // automatically without an extra effect (and without a flash of stale view).
+  const [storyOverride, setStoryOverride] = useState<{ step: number; view: StoryOverride } | null>(null)
+  const [storyTailPad, setStoryTailPad] = useState(0)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const stageColRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<PartId | null>(null)
   const [category, setCategory] = useState<Category>('all')
   const [mode, setMode] = useState<V2ViewerMode>('cutaway')
@@ -160,8 +180,13 @@ export default function HardwareExplorer({
   const [announce, setAnnounce] = useState('')
   const lastExternalSeqRef = useRef<number | null>(null)
   const storyScrollLockUntilRef = useRef(0)
+  // The chapter a dot click is scrolling to: the lock releases as soon as that
+  // chapter reaches the observer band instead of relying on a fixed timeout,
+  // so a slow smooth scroll can never let an intermediate chapter win the band.
+  const storyScrollTargetRef = useRef<number | null>(null)
 
   const chapterRefs = useRef<(HTMLDivElement | null)[]>([])
+  const notesRef = useRef<HTMLDetailsElement>(null)
 
   // Handle 1-click "Inspect in 3D" handoffs from ProductFilm reliably inside an effect
   useEffect(() => {
@@ -195,13 +220,78 @@ export default function HardwareExplorer({
   }, [externalFocus])
 
   const currentStep = STORY_STEPS[storyIndex]
-  const effectiveMode: V2ViewerMode = panelMode === 'story' ? currentStep.mode : mode
-  const effectiveActive: PartId | null = panelMode === 'story' ? currentStep.active : active
-  const effectiveFlow = panelMode === 'story' ? currentStep.flow : showFlow
-  const effectiveExplode =
-    panelMode === 'story' ? (currentStep.mode === 'explode' ? 1 : 0) : explodePct / 100
+  const storyView = panelMode === 'story' && storyOverride?.step === storyIndex ? storyOverride.view : null
+  const effectiveMode: V2ViewerMode = storyView ? storyView.mode : panelMode === 'story' ? currentStep.mode : mode
+  const effectiveActive: PartId | null = storyView
+    ? storyView.active
+    : panelMode === 'story'
+      ? currentStep.active
+      : active
+  const effectiveFlow = storyView ? storyView.flow : panelMode === 'story' ? currentStep.flow : showFlow
+  const effectiveExplode = storyView
+    ? storyView.explode
+    : panelMode === 'story'
+      ? currentStep.mode === 'explode'
+        ? 1
+        : 0
+      : explodePct / 100
   const effectivePose = panelMode === 'story' ? currentStep.pose : null
   const stageBackdrop = theme === 'dark' ? 'studio' : 'daylight'
+
+  // Keep the sticky stage pinned for the whole chapter column: without a tail
+  // spacer the grid ends while the final chapter is still being read, so the
+  // stage scrolls out of view whenever layer 05 becomes active (and squashes
+  // the canvas framing with it). Pad by exactly the distance needed for the
+  // sticky release to coincide with the last chapter leaving the
+  // IntersectionObserver band (28% from the top of the viewport).
+  useEffect(() => {
+    if (panelMode !== 'story' || typeof window === 'undefined' || window.innerWidth < 1024) {
+      setStoryTailPad(0)
+      return
+    }
+    const el = stageColRef.current
+    if (!el) return
+    const measure = () => {
+      const pad = Math.round(el.offsetHeight + STICKY_STAGE_TOP - window.innerHeight * 0.28)
+      setStoryTailPad(Math.max(0, pad))
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [panelMode])
+
+  // Re-anchor to the top of the gallery grid (stage pinned) when the right-hand
+  // column swaps between the chapter list and the 12-part index. The two
+  // columns have very different heights, so keeping the raw scroll offset would
+  // leave the section half scrolled away after the swap.
+  const reanchorToGrid = () => {
+    if (typeof window === 'undefined' || window.innerWidth < 1024) return
+    const grid = gridRef.current
+    if (!grid) return
+    const top = Math.max(0, window.scrollY + grid.getBoundingClientRect().top - STICKY_STAGE_TOP)
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top, behavior: 'instant' })
+    })
+  }
+
+  // Apply a manual view change while staying in Guided mode.
+  const applyStoryOverride = (patch: Partial<StoryOverride>) => {
+    setUserInteracted3D(true)
+    setStoryOverride({
+      step: storyIndex,
+      view: {
+        mode: patch.mode ?? effectiveMode,
+        active: patch.active !== undefined ? patch.active : effectiveActive,
+        flow: patch.flow ?? effectiveFlow,
+        explode: patch.explode ?? effectiveExplode,
+      },
+    })
+  }
 
   // Keep desktop scroll-linked chapter switching active even under reduced motion
   // (V2DeviceScene handles reduced motion by avoiding smooth glides/inertia)
@@ -210,7 +300,22 @@ export default function HardwareExplorer({
     if (typeof window === 'undefined' || window.innerWidth < 1024) return
     const io = new IntersectionObserver(
       (entries) => {
-        if (Date.now() < storyScrollLockUntilRef.current) return
+        if (Date.now() < storyScrollLockUntilRef.current) {
+          const target = storyScrollTargetRef.current
+          const arrived =
+            target !== null &&
+            entries.some(
+              (e) => e.isIntersecting && Number((e.target as HTMLElement).dataset.stepIdx) === target,
+            )
+          if (arrived) {
+            // Grace beat after arrival so the last pixels of the glide (or a stray
+            // wheel notch) cannot hand the band to the neighbouring chapter.
+            storyScrollLockUntilRef.current = Date.now() + 400
+            storyScrollTargetRef.current = null
+          }
+          return
+        }
+        storyScrollTargetRef.current = null
         const hit = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
@@ -243,7 +348,51 @@ export default function HardwareExplorer({
     setShowFlow(resolvedFlow)
     if (wasStory) {
       setAnnounce('Switched to Explorer mode to inspect custom hardware settings')
+      reanchorToGrid()
     }
+  }
+
+  // Switch the right-hand panel explicitly (tab buttons).
+  const switchPanel = (next: PanelMode) => {
+    if (next === panelMode) return
+    if (next === 'explore') {
+      enterExploreWith(effectiveActive, effectiveMode, effectiveFlow)
+      return
+    }
+    setPanelMode('story')
+    setStoryIndex(0)
+    setStoryOverride(null)
+    reanchorToGrid()
+  }
+
+  // Segmented view-mode control: preview modes in place during Guided layers,
+  // and switch the explorer itself when the 12-part index is already open.
+  const handleViewMode = (nextMode: V2ViewerMode) => {
+    const nextActive = nextMode === 'tour' ? null : effectiveActive
+    const nextFlow = nextMode === 'tour' ? false : effectiveFlow
+    if (panelMode === 'story') {
+      applyStoryOverride({
+        mode: nextMode,
+        active: nextActive,
+        flow: nextFlow,
+        explode: nextMode === 'explode' ? 1 : 0,
+      })
+      return
+    }
+    enterExploreWith(nextActive, nextMode, nextFlow)
+  }
+
+  const handleExplodeChange = (val: number) => {
+    const nextMode: V2ViewerMode = val > 4 ? 'explode' : 'cutaway'
+    if (panelMode === 'story') {
+      applyStoryOverride({ mode: nextMode, explode: val / 100 })
+      return
+    }
+    setUserInteracted3D(true)
+    setActive(effectiveActive)
+    setShowFlow(effectiveFlow)
+    setExplodePct(val)
+    setMode(nextMode)
   }
 
   const handleToggleFlow = () => {
@@ -251,15 +400,32 @@ export default function HardwareExplorer({
     // Preserve Exploded view when toggling airflow; only upgrade 'tour' -> 'cutaway'
     const nextMode: V2ViewerMode =
       nextFlow && effectiveMode === 'tour' ? 'cutaway' : effectiveMode
-    enterExploreWith(effectiveActive, nextMode, nextFlow)
+    if (panelMode === 'story') {
+      applyStoryOverride({ mode: nextMode, flow: nextFlow })
+      return
+    }
+    setUserInteracted3D(true)
+    setMode(nextMode)
+    setShowFlow(nextFlow)
+  }
+
+  const openNotes = () => {
+    const el = notesRef.current
+    if (!el) return
+    el.open = true
+    window.requestAnimationFrame(() => {
+      const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 96)
+      window.scrollTo({ top, behavior: reducedMotion ? 'instant' : 'smooth' })
+    })
   }
 
   const handleReset = () => {
     if (panelMode === 'story') {
-      setStoryIndex(0)
+      // Back to the active layer's choreographed camera and defaults.
+      setStoryOverride(null)
       setZoom(1)
       setResetKey((k) => k + 1)
-      setAnnounce('Reset 3D camera to Layer 01')
+      setAnnounce(`Reset 3D view to layer ${currentStep.n}`)
       return
     }
     setActive(null)
@@ -292,7 +458,8 @@ export default function HardwareExplorer({
     setUserInteracted3D(true)
     setStoryIndex(idx)
     setZoom(1)
-    storyScrollLockUntilRef.current = Date.now() + 900
+    storyScrollLockUntilRef.current = Date.now() + 1600
+    storyScrollTargetRef.current = idx
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
       const el = chapterRefs.current[idx]
       if (el) {
@@ -338,10 +505,7 @@ export default function HardwareExplorer({
             <button
               type="button"
               aria-pressed={panelMode === 'story'}
-              onClick={() => {
-                setPanelMode('story')
-                setActive(null)
-              }}
+              onClick={() => switchPanel('story')}
               className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'story'
                   ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
@@ -354,7 +518,7 @@ export default function HardwareExplorer({
             <button
               type="button"
               aria-pressed={panelMode === 'explore'}
-              onClick={() => enterExploreWith(currentStep.active, currentStep.mode, currentStep.flow)}
+              onClick={() => switchPanel('explore')}
               className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'explore'
                   ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
@@ -369,9 +533,15 @@ export default function HardwareExplorer({
         </div>
 
         {/* Main Gallery Split: Sticky 3D Stage (Sole WebGL Context) + Guided Chapters / 12-Part Index */}
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+        <div
+          ref={gridRef}
+          className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10"
+        >
           {/* Left 7 cols: Sticky Theme-Aware 3D Stage + Clean Control Dock */}
-          <div className="v2-surface-stage overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7">
+          <div
+            ref={stageColRef}
+            className="v2-surface-stage overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7"
+          >
             <div
               className={`${
                 stageBackdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
@@ -384,8 +554,14 @@ export default function HardwareExplorer({
               <V2DeviceViewer
                 active={effectiveActive}
                 onSelect={(id) => {
-                  if (id) enterExploreWith(id)
-                  else setActive(null)
+                  if (panelMode === 'story') {
+                    applyStoryOverride({
+                      active: id,
+                      mode: id && effectiveMode === 'tour' ? 'cutaway' : effectiveMode,
+                    })
+                    return
+                  }
+                  setActive(id)
                 }}
                 autoSpin={false}
                 mode={effectiveMode}
@@ -396,18 +572,13 @@ export default function HardwareExplorer({
                 explodeAmount={effectiveExplode}
                 riskBand={riskBand}
                 onZoomChange={setZoom}
-                onModeShortcut={(m) =>
-                  enterExploreWith(
-                    m === 'tour' ? null : effectiveActive,
-                    m,
-                    m === 'tour' ? false : effectiveFlow,
-                  )
-                }
+                onModeShortcut={handleViewMode}
                 onToggleFlow={handleToggleFlow}
                 onRequestReset={handleReset}
                 resetKey={resetKey}
                 hotspots={panelMode === 'explore' || Boolean(currentStep.related.length)}
                 visibleHotspots={panelMode === 'story' ? currentStep.related : undefined}
+                quietPinnedTips={panelMode === 'story'}
                 forceMount={userInteracted3D}
                 loadButtonLabel="Open interactive 3D cutaway"
                 viewerLabel="Hardware explorer interactive 3D model of MoldGuard"
@@ -431,13 +602,7 @@ export default function HardwareExplorer({
                           key={id}
                           type="button"
                           aria-pressed={activeBtn}
-                          onClick={() =>
-                            enterExploreWith(
-                              id === 'tour' ? null : effectiveActive,
-                              id,
-                              id === 'tour' ? false : effectiveFlow,
-                            )
-                          }
+                          onClick={() => handleViewMode(id)}
                           className={`min-h-[44px] rounded-[8px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px] ${
                             activeBtn
                               ? 'bg-[var(--v2-pill-active-bg)] text-[var(--v2-pill-active-ink)]'
@@ -523,15 +688,7 @@ export default function HardwareExplorer({
                     max={100}
                     step={1}
                     value={Math.round(effectiveExplode * 100)}
-                    onChange={(e) => {
-                      const val = Number(e.target.value)
-                      setUserInteracted3D(true)
-                      setPanelMode('explore')
-                      setActive(effectiveActive)
-                      setShowFlow(effectiveFlow)
-                      setExplodePct(val)
-                      setMode(val > 4 ? 'explode' : 'cutaway')
-                    }}
+                    onChange={(e) => handleExplodeChange(Number(e.target.value))}
                     aria-valuetext={`${Math.round(effectiveExplode * 100)} percent exploded`}
                     className="v2-slider"
                     style={
@@ -728,6 +885,40 @@ export default function HardwareExplorer({
                   )
                 })}
               </div>
+
+              {/* End cap: gives the column a conclusion at the moment layer 05 releases */}
+              <div className="hidden rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-5 lg:block">
+                <p className="font-mono text-[12px] font-medium tracking-wide text-[var(--v2-accent)]">
+                  Next · 12-part explorer
+                </p>
+                <p className="mt-2 font-display text-[22px] leading-[1.16] font-[650] text-[var(--v2-ink)]">
+                  Now take it apart yourself.
+                </p>
+                <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                  The guided layers end here. Open the 12-part index to isolate any component, drag
+                  the explode slider, or read the same story in plain English.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => switchPanel('explore')}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--v2-inv-bg)] px-4 text-[13.5px] font-medium text-[var(--v2-inv-ink)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
+                  >
+                    Open the 12-part index
+                    <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openNotes}
+                    className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-card)] px-4 text-[13.5px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] hover:bg-[var(--v2-surface-strong)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2"
+                  >
+                    Plain-English notes
+                  </button>
+                </div>
+              </div>
+
+              {/* Tail spacer: keeps the sticky stage pinned until the last layer leaves the scroll band */}
+              <div aria-hidden="true" className="hidden lg:block" style={{ height: storyTailPad }} />
             </div>
           ) : (
             /* Free 12-Part Technical Index */
@@ -866,7 +1057,10 @@ export default function HardwareExplorer({
         </div>
 
         {/* Plain-English Subsystem Notes (PARTS_TRUST) collapsed by default to keep scroll calm */}
-        <details className="group mt-10 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] lg:mt-12">
+        <details
+          ref={notesRef}
+          className="group mt-10 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] lg:mt-12"
+        >
           <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-left hover:text-[var(--v2-accent)] sm:px-6">
             <div>
               <span className="block font-display text-[17px] leading-snug font-[650] text-[var(--v2-ink)] group-hover:text-[var(--v2-accent)]">

@@ -176,9 +176,9 @@ function makeReticleTexture(daylight: boolean): THREE.CanvasTexture {
   g.arc(cx, cy, s * 0.48, 0, Math.PI * 2)
   g.fill()
 
-  const lineHi = daylight ? 'rgba(17, 20, 25, 0.18)' : 'rgba(244, 243, 239, 0.22)'
-  const lineLo = daylight ? 'rgba(17, 20, 25, 0.09)' : 'rgba(244, 243, 239, 0.11)'
-  const tickCol = daylight ? 'rgba(17, 20, 25, 0.22)' : 'rgba(244, 243, 239, 0.24)'
+  const lineHi = daylight ? 'rgba(17, 20, 25, 0.26)' : 'rgba(244, 243, 239, 0.3)'
+  const lineLo = daylight ? 'rgba(17, 20, 25, 0.15)' : 'rgba(244, 243, 239, 0.17)'
+  const tickCol = daylight ? 'rgba(17, 20, 25, 0.34)' : 'rgba(244, 243, 239, 0.36)'
 
   g.strokeStyle = lineHi
   g.lineWidth = 1.25
@@ -849,7 +849,9 @@ function StudioRig({
     drag.current.velYaw = 0
     drag.current.velPitch = 0
     drag.current.glide = true
-  }, [storyYaw, storyPitch])
+    // resetKey lets the dock Reset button (and hero reset) re-frame the guided
+    // pose even though the active layer's yaw/pitch did not change.
+  }, [storyYaw, storyPitch, resetKey])
 
   // Keyboard orbit nudge support
   useEffect(() => {

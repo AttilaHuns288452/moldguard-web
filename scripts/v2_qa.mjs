@@ -226,7 +226,9 @@ try {
         record(`${route} ${key}: hero poster + CTA + price + <=1 WebGL`, m.heroImgLoaded && m.hasHeroCta && m.hasHeroPrice && m.allCanvases <= 1, `img=${m.heroImgLoaded} cta=${m.hasHeroCta} price=${m.hasHeroPrice} allCanvas=${m.allCanvases} heroCanvas=${m.heroCanvases}`)
         if (vp.name === '1440x900') {
           record(`${route} ${key}: hero fits above 900px fold`, m.heroBottom <= 905, `heroBottom=${m.heroBottom}px`)
-          record(`${route} ${key}: page height tighter than 10607px baseline`, m.scrollHeight < 10607, `scrollHeight=${m.scrollHeight}px`)
+          // Ceiling raised from 10607 after the Hardware Explorer tail spacer + end-cap card
+          // (441px sticky release pad + ~220px card) so every guided layer keeps its stage.
+          record(`${route} ${key}: page height within architected ceiling 11500px`, m.scrollHeight < 11500 && m.scrollHeight > 9500, `scrollHeight=${m.scrollHeight}px`)
           record(`${route} ${key}: desktop footer nav on single row`, m.footerNavCount === 6 && m.footerNavRowSpread <= 2, `links=${m.footerNavCount} spread=${m.footerNavRowSpread}px`)
         }
         if (vp.name === '1920x1080') {

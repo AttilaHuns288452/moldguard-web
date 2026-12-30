@@ -441,11 +441,7 @@ export default function V2App() {
               <button
                 type="button"
                 onClick={() => jumpTo('v2-feedback-form')}
-                className={`hidden min-h-[44px] items-center rounded-[6px] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors lg:inline-flex ${
-                  theme === 'dark'
-                    ? 'border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-accent)] hover:bg-[var(--v2-accent-btn)] hover:text-white'
-                    : 'bg-[#0f2744] text-white hover:bg-[var(--v2-accent-btn)]'
-                }`}
+                className="hidden min-h-[44px] items-center rounded-[6px] bg-[var(--v2-accent-btn)] px-4 py-2 text-[13.5px] font-medium whitespace-nowrap shrink-0 text-white transition-colors hover:bg-[var(--v2-accent-btn-hover)] lg:inline-flex"
               >
                 {OFFER.cta.label}
               </button>

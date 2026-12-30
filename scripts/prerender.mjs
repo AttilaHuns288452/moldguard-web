@@ -16,14 +16,14 @@ const HOST = 'https://moldguard-web.vercel.app'
 
 const ROUTES = {
   '': {
-    title: 'MoldGuard - less guessing, more control over damp rooms',
+    title: 'MoldGuard - keep one damp room under control',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity and temperature, then runs its built-in dehumidifier when risk stays high. ₱9,994, no subscription.',
   },
   original: {
     title: 'MoldGuard - Original site',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity and temperature, then runs its built-in dehumidifier when risk stays high. ₱9,994, no subscription.',
   },
   features: {
     title: 'Features - MoldGuard',
@@ -79,6 +79,10 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   if (!html.includes(V2_HERO_PRELOAD)) throw new Error('prerender: v2 hero poster preload missing in index.html')
   if (route === 'original') {
     html = html.replace(V2_HERO_PRELOAD, HERO_PRELOAD)
+    // /original is the archived first design, so its unfurl keeps the first share card.
+    html = html
+      .replace(/<meta property="og:image" content="[^"]*"/, '<meta property="og:image" content="https://moldguard-web.vercel.app/og-v1.png"')
+      .replace(/<meta name="twitter:image" content="[^"]*"/, '<meta name="twitter:image" content="https://moldguard-web.vercel.app/og-v1.png"')
   } else if (route !== '' && route !== 'v2') {
     html = html.replace(V2_HERO_PRELOAD, '')
   }
@@ -123,6 +127,10 @@ for (const file of ['index.html', 'original.html', 'features.html', 'how-it-work
   const hasV2 = html.includes('rel="preload" as="image" href="/v2-hero-poster.webp"')
   const expectV2 = file === 'index.html' || file === 'v2.html' || file === 'v2/index.html'
   if (hasV2 !== expectV2) throw new Error(`prerender: v2 hero poster preload presence wrong in ${file}`)
+  const ogCard = file === 'original.html' ? 'og-v1.png' : 'og.png'
+  if (!html.includes(`<meta property="og:image" content="https://moldguard-web.vercel.app/${ogCard}"`)) {
+    throw new Error(`prerender: og:image should be ${ogCard} in ${file}`)
+  }
 }
 
 // Two build-output canaries for the exact regressions seen in round 6:

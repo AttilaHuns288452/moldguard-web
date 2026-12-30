@@ -109,6 +109,9 @@ type Props = {
   resetKey?: number
   hotspots?: boolean
   visibleHotspots?: PartId[]
+  // Guided mode: keep the selected part's label hidden until hover/focus so the
+  // pill never sits on top of the model while a chapter is narrating it.
+  quietPinnedTips?: boolean
   eager?: boolean
   forceMount?: boolean
   loadButtonLabel?: string
@@ -139,6 +142,7 @@ export default function V2DeviceViewer({
   resetKey = 0,
   hotspots = false,
   visibleHotspots,
+  quietPinnedTips = false,
   eager = false,
   forceMount = false,
   loadButtonLabel = 'Load interactive 3D',
@@ -583,13 +587,13 @@ export default function V2DeviceViewer({
         fetchPriority={eager ? 'high' : 'auto'}
         decoding={eager ? 'sync' : 'async'}
         data-print-still
-        className={
+        className={`v2-hero-poster-img select-none object-contain ${
           failed
-            ? 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-3 pt-4 pb-11 sm:px-6 sm:pt-4 sm:pb-12'
+            ? 'pointer-events-none absolute inset-0 h-full w-full px-3 pt-4 pb-11 sm:px-6 sm:pt-4 sm:pb-12'
             : loaded
               ? 'pointer-events-none hidden'
-              : 'pointer-events-none absolute inset-0 h-full w-full select-none object-contain px-2 pt-9 pb-2 opacity-100 sm:p-2'
-        }
+              : 'pointer-events-none absolute inset-0 h-full w-full px-2 pt-9 pb-12 opacity-100 sm:pb-14'
+        }`}
       />
 
       <div
@@ -597,6 +601,7 @@ export default function V2DeviceViewer({
         tabIndex={isLive3D ? 0 : undefined}
         onKeyDown={handleKeyDown}
         data-model-loaded={loaded ? 'true' : 'false'}
+        data-quiet-tips={quietPinnedTips ? 'true' : undefined}
         data-zoom={Math.round(zoom * 100)}
         className={`relative h-full w-full overflow-hidden cursor-grab select-none transition-opacity duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--v2-accent)] active:cursor-grabbing ${
           loaded || failed ? 'opacity-100' : 'opacity-0'

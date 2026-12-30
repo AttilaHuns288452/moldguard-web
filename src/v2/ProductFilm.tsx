@@ -80,7 +80,7 @@ const CHAPTERS: Chapter[] = [
     stamp: '0:18',
     label: 'Assembly',
     detail: 'One compact enclosure combining sensing, risk scoring, and automatic dehumidifying for one small room.',
-    specTag: 'Approx. 318 × 255 × 159 mm',
+    specTag: '318 × 255 × 159 mm',
     hardwareStep: 4,
     hardwarePart: null,
     inspectLabel: 'Explore exploded view in 3D',

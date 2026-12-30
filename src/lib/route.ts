@@ -54,14 +54,14 @@ export function navigate(page: Page | 'v2') {
  */
 const HEAD: Record<Location_, { title: string; description: string }> = {
   home: {
-    title: 'MoldGuard - less guessing, more control over damp rooms',
+    title: 'MoldGuard - keep one damp room under control',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity and temperature, then runs its built-in dehumidifier when risk stays high. ₱9,994, no subscription.',
   },
   original: {
     title: 'MoldGuard - Original site',
     description:
-      'One device for one small enclosed room: it watches humidity, temperature and sustained damp conditions, then runs its built-in dehumidifier. One-time price ₱9,994, no subscription. Tell us what you think.',
+      'One device for one small enclosed room: it watches humidity and temperature, then runs its built-in dehumidifier when risk stays high. ₱9,994, no subscription.',
   },
   features: {
     title: 'Features - MoldGuard',
