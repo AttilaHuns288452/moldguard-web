@@ -565,6 +565,7 @@ export default function V2DeviceViewer({
   }
 
   const isDaylight = backdrop === 'daylight'
+  const isLive3D = mounted && ownsGl && !failed
 
   return (
     <div
@@ -593,7 +594,7 @@ export default function V2DeviceViewer({
 
       <div
         ref={hostRef}
-        tabIndex={failed ? undefined : 0}
+        tabIndex={isLive3D ? 0 : undefined}
         onKeyDown={handleKeyDown}
         data-model-loaded={loaded ? 'true' : 'false'}
         data-zoom={Math.round(zoom * 100)}
@@ -603,12 +604,12 @@ export default function V2DeviceViewer({
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' && !armed) setArmed(true)
         }}
-        role={failed ? undefined : 'region'}
-        aria-roledescription={failed ? undefined : '3D hardware viewer'}
+        role={isLive3D ? 'region' : undefined}
+        aria-roledescription={isLive3D ? '3D hardware viewer' : undefined}
         aria-label={
-          failed
-            ? undefined
-            : `${viewerLabel}. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.`
+          isLive3D
+            ? `${viewerLabel}. Drag or use arrow keys to orbit, pinch or double-tap to zoom, double-click or press R to reset.`
+            : undefined
         }
       >
         {mounted && ownsGl && !failed ? (

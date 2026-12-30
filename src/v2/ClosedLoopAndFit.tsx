@@ -270,8 +270,9 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                             type="button"
                             aria-pressed={active}
                             onClick={() => {
-                              setRoomType(opt.id)
                               if (opt.id === 'open-plan') setRoomSize('large')
+                              else if (roomType === 'open-plan') setRoomSize('small')
+                              setRoomType(opt.id)
                             }}
                             className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
                               active
@@ -304,13 +305,15 @@ export default function ClosedLoopAndFit({ onSendFitToFeedback, onJumpFeedback }
                           { id: 'large' as const, label: 'Large / open' },
                         ].map((opt) => {
                           const active = roomSize === opt.id
+                          const lockedOpen = roomType === 'open-plan'
                           return (
                             <button
                               key={opt.id}
                               type="button"
+                              disabled={lockedOpen}
                               aria-pressed={active}
                               onClick={() => setRoomSize(opt.id)}
-                              className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                              className={`relative min-h-[44px] rounded-[6px] border px-3.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                                 active
                                   ? 'border-[var(--v2-pill-active-border)] text-[var(--v2-pill-active-ink)]'
                                   : 'border-[var(--v2-line)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink-2)] hover:bg-[var(--v2-surface)]'

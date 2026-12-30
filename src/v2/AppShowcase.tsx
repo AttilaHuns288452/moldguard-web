@@ -86,16 +86,25 @@ export default function AppShowcase({ telemetry, theme }: Props) {
   const current = SCREENS[index] ?? SCREENS[0]
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') {
+    const isTwoCol = typeof window !== 'undefined' && window.innerWidth < 640
+    if (
+      e.key !== 'ArrowRight' &&
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'Home' &&
+      e.key !== 'End' &&
+      !(isTwoCol && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))
+    ) {
       return
     }
     e.preventDefault()
+    const step =
+      e.key === 'ArrowDown' ? 2 : e.key === 'ArrowUp' ? -2 : e.key === 'ArrowRight' ? 1 : -1
     const next =
       e.key === 'Home'
         ? 0
         : e.key === 'End'
           ? SCREENS.length - 1
-          : (index + (e.key === 'ArrowRight' ? 1 : -1) + SCREENS.length) % SCREENS.length
+          : (index + step + SCREENS.length) % SCREENS.length
     setActive(SCREENS[next].id)
     tabRefs.current[next]?.focus()
   }

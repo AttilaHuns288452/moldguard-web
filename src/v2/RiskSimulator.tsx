@@ -526,16 +526,9 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
                         <div className="min-w-0 flex-1">
                           <svg
                             viewBox={`0 0 ${W} ${H}`}
-                            className="block aspect-[520/132] h-auto w-full cursor-pointer"
+                            className="block aspect-[520/132] h-auto w-full"
                             role="img"
-                            aria-label={`48-hour illustrative risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours. Click anywhere along the curve to set duration.`}
-                            onClick={(e) => {
-                              const rect = e.currentTarget.getBoundingClientRect()
-                              if (rect.width <= 0) return
-                              const svgX = ((e.clientX - rect.left) / rect.width) * W
-                              const ratio = Math.max(0, Math.min(1, (svgX - padX) / plotW))
-                              setHours(Math.round(1 + ratio * 47))
-                            }}
+                            aria-label={`48-hour illustrative risk curve at ${rh}% humidity and ${temp} degrees Celsius, currently ${result.index} out of 100 (${result.band}) at ${hours} hours. Use the Duration held damp slider to adjust hours.`}
                           >
                             <defs>
                               <linearGradient id="v2-traj-grad" x1="0" y1="0" x2="0" y2="1">

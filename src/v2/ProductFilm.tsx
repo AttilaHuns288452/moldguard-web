@@ -253,7 +253,7 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
         aria-labelledby="v2-film-title"
         className="v2-dark border-y border-[var(--v2-anchor-line)] bg-[var(--v2-cinema-bg)] py-6 text-[#f0f6fe] lg:py-7"
       >
-        <div className="v2-shell" onKeyDown={handleStageKeyDown}>
+        <div className="v2-shell">
           <div className="mx-auto max-w-[780px]">
             {/* Compact Cinema Masthead: Title left, 3D Hardware Handoff right */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -284,7 +284,13 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
             </div>
 
             {/* Framed 16:9 Cinema Plate (fits comfortably inside a single 900px viewport with controls & chapters) */}
-            <div className="mt-3.5 overflow-hidden rounded-[6px] border border-[var(--v2-anchor-line)] bg-[#060f1d] lg:mt-4">
+            <div
+              role="region"
+              tabIndex={0}
+              onKeyDown={handleStageKeyDown}
+              aria-label="Hardware film player. Press Space or K to play or pause, Left or Right arrows to seek 2 seconds, M to mute, or F for fullscreen."
+              className="mt-3.5 overflow-hidden rounded-[6px] border border-[var(--v2-anchor-line)] bg-[#060f1d] focus-visible:outline-2 focus-visible:outline-[#93c5fd] focus-visible:outline-offset-2 lg:mt-4"
+            >
           <div className="relative aspect-[16/9] w-full bg-[#060f1d]">
             {failed ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-[#eaf2fc]">
@@ -463,12 +469,8 @@ export default function ProductFilm({ playRequestSeq = 0, onInspectHardware }: P
           </div>
         </div>
 
-            {/* Live Chapter Caption + 5-Column Hairline Chapter Index */}
-            <div
-              aria-live="polite"
-              aria-atomic="true"
-              className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-            >
+            {/* Chapter Caption + 5-Column Hairline Chapter Index */}
+            <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
               <p className="font-mono text-[12px] text-[#93c5fd] whitespace-nowrap v2-tabular">
                 0{activeChapter + 1} / 0{CHAPTERS.length} · {activeChapterObj.stamp} · {activeChapterObj.label}
               </p>

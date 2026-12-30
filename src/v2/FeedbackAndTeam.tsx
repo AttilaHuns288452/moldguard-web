@@ -345,7 +345,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                             id={triggerId}
                             type="button"
                             aria-expanded={open}
-                            aria-controls={panelId}
+                            aria-controls={open ? panelId : undefined}
                             onClick={() => toggleFaq(item.idx)}
                             className="flex min-h-[48px] w-full items-center justify-between gap-4 py-2.5 text-left transition-colors hover:text-[var(--v2-accent)] focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 lg:min-h-[58px] lg:py-4"
                           >
