@@ -681,188 +681,169 @@ export default function RiskSimulator({ theme, onTelemetryChange }: Props) {
         </div>
       </section>
 
-      {/* Asymmetric 4/8 Editorial Damp-Room Context + Collapsible 30-Day Illustrative Log */}
+      {/* Smooth 4-card damp-room context + rounded 30-day illustrative log */}
       <section
         id="v2-why"
         className="v2-section bg-[var(--v2-bg-alt)] text-[var(--v2-ink)] transition-colors duration-200"
       >
         <div className="v2-shell">
-          <div className="grid gap-5 lg:grid-cols-12 lg:items-start lg:gap-12">
-            {/* Left 4 cols: Editorial Anchor & Collapsible 30-Day Log */}
-            <div className="lg:col-span-4">
-              <h2 className="font-display text-[clamp(1.7rem,2.7vw,2.35rem)] leading-[1.06] font-bold tracking-[-0.03em] text-[var(--v2-ink)]">
-                Why single-point humidity checks miss damp rooms.
-              </h2>
-              <p className="mt-3 text-[15px] leading-[1.62] text-[var(--v2-ink-2)] lg:mt-3.5">
-                {PROBLEM.bridge}
-              </p>
-            </div>
-
-            {/* Right 8 cols: 2x2 Unboxed Hairline Editorial Ledger (distinct from full-width 4-col bands) */}
-            <div className="lg:col-span-8">
-              <div className="grid border-t border-[var(--v2-line)] sm:grid-cols-2">
-                {PROBLEM.items.map((item, idx) => (
-                  <div
-                    key={item.title}
-                    className={`py-3 lg:py-5 ${
-                      idx > 0 ? 'border-t border-[var(--v2-line)]' : ''
-                    } ${
-                      idx === 1 ? 'sm:border-t-0' : ''
-                    } ${
-                      idx % 2 === 1 ? 'sm:border-l sm:border-[var(--v2-line)] sm:pl-6' : 'sm:pr-6'
-                    }`}
-                  >
-                    <p className="font-mono text-[12px] font-semibold text-[var(--v2-accent)] v2-tabular">
-                      0{idx + 1}
-                    </p>
-                    <h3 className="mt-2 text-[16px] leading-snug font-[650] text-[var(--v2-ink)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-[14.5px] leading-[1.58] text-[var(--v2-ink-2)]">
-                      {item.body}
-                    </p>
-                  </div>
-                ))}
+          <h2 className="font-display text-[clamp(1.65rem,2.7vw,2.35rem)] leading-[1.08] font-bold tracking-[-0.03em] text-[var(--v2-ink)]">
+            Why single-point humidity checks miss damp rooms.
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {PROBLEM.items.map((item, idx) => (
+              <div
+                key={item.title}
+                className="v2-surface-card rounded-[16px] p-5 shadow-[var(--v2-elev-soft)]"
+              >
+                <p className="border-b border-[var(--v2-line)] pb-2.5 font-mono text-[12px] font-semibold text-[var(--v2-accent)] v2-tabular">
+                  0{idx + 1}
+                </p>
+                <h3 className="mt-3 text-[15.5px] leading-snug font-[650] text-[var(--v2-ink)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
+                  {item.body}
+                </p>
               </div>
+            ))}
+          </div>
 
-              {/* Unboxed Hairline 30-Day Illustrative Log Disclosure */}
-              <details className="group border-t border-b border-[var(--v2-line)]">
-                <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-[14.5px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)]">
-                  <span>Inspect 30-day illustrative Bedroom log</span>
-                  <ChevronDown
-                    className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 group-open:rotate-180 group-open:text-[var(--v2-accent)]"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="border-t border-[var(--v2-line)] py-5">
-                  <p className="font-mono text-[12px] text-[var(--v2-ink-3)] uppercase">
-                    30-day illustrative log · Bedroom: a single damp week builds risk slowly
-                  </p>
-                  <div className="mt-3.5">
-                    <div className="flex items-stretch gap-2.5">
-                      <div className="min-w-0 flex-1">
-                        <svg
-                          viewBox={`0 0 ${TW} ${TH}`}
-                          className="block aspect-[460/116] h-auto w-full"
-                          role="img"
-                          aria-label={`Illustrative 30-day Bedroom mold risk trend. Selected day ${activeTrend.day}: ${activeTrend.rh}% RH, risk ${activeTrend.risk} out of 100 (${activeTrendBand}).`}
-                        >
-                          <line
-                            x1={tPadX}
-                            x2={TW - tPadX}
-                            y1={tyFor(75)}
-                            y2={tyFor(75)}
-                            stroke={isDark ? 'rgba(252, 165, 165, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
-                            strokeDasharray="3 4"
+          <details className="v2-surface-card group mt-7 rounded-[16px]">
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-medium text-[var(--v2-ink)] hover:text-[var(--v2-accent)] sm:px-5">
+              <span>Inspect 30-day illustrative Bedroom log</span>
+              <ChevronDown
+                className="size-4 shrink-0 text-[var(--v2-ink-3)] transition-transform duration-150 group-open:rotate-180 group-open:text-[var(--v2-accent)]"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="border-t border-[var(--v2-line)] p-4 sm:p-5">
+              <p className="text-[13px] font-medium text-[var(--v2-ink-3)]">
+                30-day illustrative log · Bedroom: a single damp week builds risk slowly.
+              </p>
+              <div className="mt-3">
+                <div className="flex items-stretch gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <svg
+                      viewBox={`0 0 ${TW} ${TH}`}
+                      className="block aspect-[460/116] h-auto w-full"
+                      role="img"
+                      aria-label={`Illustrative 30-day Bedroom mold risk trend. Selected day ${activeTrend.day}: ${activeTrend.rh}% RH, risk ${activeTrend.risk} out of 100 (${activeTrendBand}).`}
+                    >
+                      <line
+                        x1={tPadX}
+                        x2={TW - tPadX}
+                        y1={tyFor(75)}
+                        y2={tyFor(75)}
+                        stroke={isDark ? 'rgba(252, 165, 165, 0.35)' : 'rgba(185, 41, 39, 0.3)'}
+                        strokeDasharray="3 4"
+                      />
+                      <line
+                        x1={tPadX}
+                        x2={TW - tPadX}
+                        y1={tyFor(50)}
+                        y2={tyFor(50)}
+                        stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(140, 84, 0, 0.3)'}
+                        strokeDasharray="3 4"
+                      />
+                      <path d={trendArea} fill={isDark ? '#75b8ff' : '#1745c2'} fillOpacity="0.1" />
+                      <path
+                        d={trendPath}
+                        fill="none"
+                        stroke={isDark ? '#f2f7fe' : '#0f2744'}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {TREND_DAYS_SAMPLE.map((p, i) => {
+                        const cx = txFor(p.day)
+                        const cy = tyFor(p.risk)
+                        const on = i === selectedDayIdx
+                        const b = bandForScore(p.risk)
+                        const col = palette[b]
+                        return (
+                          <circle
+                            key={p.day}
+                            cx={cx}
+                            cy={cy}
+                            r={on ? 6 : 4.5}
+                            fill={on ? col : isDark ? '#122642' : '#e1e8f1'}
+                            stroke={col}
+                            strokeWidth={on ? 2.4 : 1.8}
+                            className="cursor-pointer"
+                            onClick={() => setSelectedDayIdx(i)}
                           />
-                          <line
-                            x1={tPadX}
-                            x2={TW - tPadX}
-                            y1={tyFor(50)}
-                            y2={tyFor(50)}
-                            stroke={isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(140, 84, 0, 0.3)'}
-                            strokeDasharray="3 4"
-                          />
-                          <path d={trendArea} fill={isDark ? '#75b8ff' : '#1745c2'} fillOpacity="0.1" />
-                          <path
-                            d={trendPath}
-                            fill="none"
-                            stroke={isDark ? '#f2f7fe' : '#0f2744'}
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          {TREND_DAYS_SAMPLE.map((p, i) => {
-                            const cx = txFor(p.day)
-                            const cy = tyFor(p.risk)
-                            const on = i === selectedDayIdx
-                            const b = bandForScore(p.risk)
-                            const col = palette[b]
-                            return (
-                              <circle
-                                key={p.day}
-                                cx={cx}
-                                cy={cy}
-                                r={on ? 6 : 4.5}
-                                fill={on ? col : isDark ? '#122642' : '#e1e8f1'}
-                                stroke={col}
-                                strokeWidth={on ? 2.4 : 1.8}
-                                className="cursor-pointer"
-                                onClick={() => setSelectedDayIdx(i)}
-                              />
-                            )
-                          })}
-                        </svg>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="relative w-[44px] shrink-0 font-mono text-[12px] font-medium"
-                      >
-                        <span
-                          className="absolute left-0 -translate-y-1/2"
-                          style={{ top: '20.3%', color: palette.Act }}
-                        >
-                          Act
-                        </span>
-                        <span
-                          className="absolute left-0 -translate-y-1/2"
-                          style={{ top: '40.1%', color: palette.Watch }}
-                        >
-                          Watch
-                        </span>
-                        <span
-                          className="absolute left-0 -translate-y-1/2"
-                          style={{ top: '69.8%', color: palette.Safe }}
-                        >
-                          Safe
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-1.5 flex justify-between pr-[54px] pl-[3%] font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
-                      <span>Day 1</span>
-                      <span>Day 15</span>
-                      <span>Day 30</span>
-                    </div>
+                        )
+                      })}
+                    </svg>
                   </div>
-
-                  {/* Accessible 44px day stepper + live readout */}
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--v2-line)] pt-3.5">
-                    <button
-                      type="button"
-                      aria-label="Previous sample day"
-                      disabled={selectedDayIdx <= 0}
-                      onClick={() => setSelectedDayIdx((i) => Math.max(0, i - 1))}
-                      className="grid size-11 shrink-0 place-items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)] disabled:opacity-40"
+                  <div
+                    aria-hidden="true"
+                    className="relative w-[44px] shrink-0 font-mono text-[12px] font-medium"
+                  >
+                    <span
+                      className="absolute left-0 -translate-y-1/2"
+                      style={{ top: '20.3%', color: palette.Act }}
                     >
-                      <ChevronLeft className="size-4" strokeWidth={2} aria-hidden="true" />
-                    </button>
-                    <p
-                      role="status"
-                      aria-live="polite"
-                      className="v2-tabular text-center font-mono text-[13px] font-medium text-[var(--v2-ink)]"
+                      Act
+                    </span>
+                    <span
+                      className="absolute left-0 -translate-y-1/2"
+                      style={{ top: '40.1%', color: palette.Watch }}
                     >
-                      Day {activeTrend.day} · {activeTrend.rh}% RH ·{' '}
-                      <span style={{ color: palette[activeTrendBand] }}>
-                        {activeTrend.risk}/100 {activeTrendBand}
-                      </span>
-                    </p>
-                    <button
-                      type="button"
-                      aria-label="Next sample day"
-                      disabled={selectedDayIdx >= TREND_DAYS_SAMPLE.length - 1}
-                      onClick={() =>
-                        setSelectedDayIdx((i) => Math.min(TREND_DAYS_SAMPLE.length - 1, i + 1))
-                      }
-                      className="grid size-11 shrink-0 place-items-center rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)] disabled:opacity-40"
+                      Watch
+                    </span>
+                    <span
+                      className="absolute left-0 -translate-y-1/2"
+                      style={{ top: '69.8%', color: palette.Safe }}
                     >
-                      <ChevronRight className="size-4" strokeWidth={2} aria-hidden="true" />
-                    </button>
+                      Safe
+                    </span>
                   </div>
                 </div>
-              </details>
+                <div className="mt-1.5 flex justify-between pr-[54px] pl-[3%] font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
+                  <span>Day 1</span>
+                  <span>Day 15</span>
+                  <span>Day 30</span>
+                </div>
+              </div>
+
+              {/* Accessible 44px day stepper + live readout */}
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--v2-line)] pt-3.5">
+                <button
+                  type="button"
+                  aria-label="Previous sample day"
+                  disabled={selectedDayIdx <= 0}
+                  onClick={() => setSelectedDayIdx((i) => Math.max(0, i - 1))}
+                  className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)] disabled:opacity-40"
+                >
+                  <ChevronLeft className="size-4" strokeWidth={2} aria-hidden="true" />
+                </button>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="v2-tabular text-center font-mono text-[13px] font-medium text-[var(--v2-ink)]"
+                >
+                  Day {activeTrend.day} · {activeTrend.rh}% RH ·{' '}
+                  <span style={{ color: palette[activeTrendBand] }}>
+                    {activeTrend.risk}/100 {activeTrendBand}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  aria-label="Next sample day"
+                  disabled={selectedDayIdx >= TREND_DAYS_SAMPLE.length - 1}
+                  onClick={() =>
+                    setSelectedDayIdx((i) => Math.min(TREND_DAYS_SAMPLE.length - 1, i + 1))
+                  }
+                  className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)] disabled:opacity-40"
+                >
+                  <ChevronRight className="size-4" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
       </section>
     </>

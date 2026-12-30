@@ -760,7 +760,7 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
         </div>
       </section>
 
-      {/* 3. Centered Editorial Team Colophon & Gallery Strip */}
+      {/* 3. Team Spotlight & 8-Portrait Strip (preserved 91607b3 layout) */}
       <section
         id="v2-team"
         className="v2-section bg-[var(--v2-bg)] text-[var(--v2-ink)] transition-colors duration-200"
@@ -772,21 +772,12 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.35, ease: EASE }}
           >
-            <div className="mx-auto max-w-[640px] text-center">
-              <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
-                10 · Team Colophon
-              </p>
-              <h2 className="v2-h2 mt-2 text-[var(--v2-ink)]">
-                The team behind MoldGuard.
-              </h2>
-              <p className="mt-3 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
-                {CONTACT_PAGE.teamLede}
-              </p>
-            </div>
+            <h2 className="v2-h2 text-[var(--v2-ink)]">
+              The team behind MoldGuard.
+            </h2>
 
-            {/* Unboxed Featured Member Bio (zero rounded-20px box, zero role pill badge) */}
-            <div className="mt-5 border-t border-b border-[var(--v2-line)] py-4 lg:mt-7 lg:py-6">
-              {TEAM.map((member, idx) => {
+            <div className="v2-surface-card mt-7 overflow-hidden rounded-[20px] p-5 sm:p-6">
+              {TEAM.map((member) => {
                 const isSelected = member.id === activeMember.id
                 return (
                   <div
@@ -795,19 +786,21 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     role="tabpanel"
                     aria-labelledby={`v2-team-tab-${member.id}`}
                     hidden={!isSelected}
-                    className="grid gap-4 sm:grid-cols-[120px_minmax(0,1fr)] sm:items-center sm:gap-8"
+                    className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7"
                   >
-                    <div className="w-[108px] shrink-0 overflow-hidden rounded-[4px] border border-[var(--v2-line)] sm:w-[120px]">
+                    <div className="w-[108px] shrink-0 overflow-hidden rounded-[14px] border border-[var(--v2-line)] sm:w-[128px]">
                       <Portrait member={member} active={true} size="spotlight" />
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[12px] font-medium tracking-[0.08em] text-[var(--v2-accent)] uppercase v2-tabular">
-                        0{idx + 1} / 0{TEAM.length} · {member.role}
-                      </p>
-                      <h3 className="mt-1.5 font-display text-[24px] leading-tight font-bold text-[var(--v2-ink)] sm:text-[26px]">
-                        {member.name}
-                      </h3>
-                      <p className="mt-2.5 max-w-[62ch] text-[15.5px] leading-[1.65] text-[var(--v2-ink-2)]">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="font-display text-[22px] leading-tight font-bold text-[var(--v2-ink)]">
+                          {member.name}
+                        </h3>
+                        <span className="rounded-[8px] border border-[var(--v2-accent)]/30 bg-[var(--v2-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--v2-accent)]">
+                          {member.role}
+                        </span>
+                      </div>
+                      <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.65] text-[var(--v2-ink-2)]">
                         {member.bio}
                       </p>
                     </div>
@@ -816,11 +809,10 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
               })}
             </div>
 
-            {/* Refined 8-Portrait Gallery Strip */}
             <div
               role="tablist"
               aria-label="MoldGuard team members"
-              className="v2-no-scrollbar mt-4 flex flex-nowrap items-start gap-3 overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:pb-0 lg:mt-6 lg:grid-cols-8"
+              className="v2-no-scrollbar mt-5 flex flex-nowrap items-start gap-2.5 overflow-x-auto pb-2 snap-x sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0 lg:grid-cols-8"
               onKeyDown={(e) => {
                 if (e.key === 'ArrowRight') {
                   e.preventDefault()
@@ -858,34 +850,34 @@ export default function FeedbackAndTeam({ about, onAboutChange, resetSeq = 0 }: 
                     aria-controls={`v2-team-panel-${member.id}`}
                     tabIndex={active ? 0 : -1}
                     onClick={() => setSelectedId(member.id)}
-                    className="group relative w-[104px] shrink-0 snap-start pb-1 text-left focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:w-auto"
+                    className="group relative w-[96px] shrink-0 snap-start rounded-[14px] pb-2.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-2 sm:w-auto"
                   >
                     <div
-                      className={`relative overflow-hidden rounded-[4px] border transition-colors ${
+                      className={`overflow-hidden rounded-[12px] border transition-all ${
                         active
-                          ? 'border-[var(--v2-accent)] opacity-100'
-                          : 'border-[var(--v2-line)] opacity-80 group-hover:border-[var(--v2-line-hi)] group-hover:opacity-100'
+                          ? 'border-[var(--v2-accent)] opacity-100 ring-2 ring-[var(--v2-accent)]/25'
+                          : 'border-[var(--v2-line)] opacity-85 group-hover:border-[var(--v2-line-hi)] group-hover:opacity-100'
                       }`}
                     >
                       <Portrait member={member} active={active} size="thumb" />
-                      {active && (
-                        <motion.span
-                          layoutId="v2-team-underline"
-                          transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                          className="absolute inset-x-0 bottom-0 h-[3px] bg-[var(--v2-accent)]"
-                        />
-                      )}
                     </div>
                     <p
-                      className={`mt-2.5 truncate text-[13.5px] ${
+                      className={`mt-2 truncate text-[13px] ${
                         active ? 'font-semibold text-[var(--v2-ink)]' : 'font-medium text-[var(--v2-ink-2)]'
                       }`}
                     >
                       {member.firstName}
                     </p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-[var(--v2-ink-3)]">
+                    <p className="text-[12.5px] leading-snug text-[var(--v2-ink-3)] sm:text-[13px]">
                       {member.role}
                     </p>
+                    {active && (
+                      <motion.span
+                        layoutId="v2-team-underline"
+                        transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--v2-accent)]"
+                      />
+                    )}
                   </button>
                 )
               })}

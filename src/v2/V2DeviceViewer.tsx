@@ -619,7 +619,7 @@ export default function V2DeviceViewer({
         <button
           type="button"
           onClick={handleLoadInteractive3D}
-          className={`absolute bottom-3.5 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[6px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
+          className={`absolute bottom-3.5 left-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 items-center rounded-[10px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
             isDaylight
               ? 'border-[#8ea7c4] bg-white text-[#0f2744] hover:border-[#0f2744]'
               : 'border-[#eaf2fc]/35 bg-[#0c1b30] text-[#eaf2fc] hover:border-white hover:bg-[#173860]'
@@ -646,7 +646,7 @@ export default function V2DeviceViewer({
         <span
           role="status"
           aria-live="polite"
-          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[6px] border px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${
+          className={`pointer-events-none absolute bottom-3.5 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap ${
             isDaylight
               ? 'border-[#c2cfe0] bg-white text-[#0f2744]'
               : 'border-[#eaf2fc]/22 bg-[#0c1b30] text-[#eaf2fc]'

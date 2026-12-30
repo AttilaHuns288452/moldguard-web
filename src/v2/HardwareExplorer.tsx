@@ -319,16 +319,13 @@ export default function HardwareExplorer({
         </span>
 
         {/* Section Header + Mode Switcher */}
-        <div className="flex flex-col gap-3.5 border-b border-[var(--v2-line)] pb-4 lg:flex-row lg:items-end lg:justify-between lg:gap-5 lg:pb-6">
-          <div className="max-w-[600px]">
-            <p className="font-mono text-[12px] font-medium tracking-[0.12em] text-[var(--v2-accent)] uppercase">
-              03 · Interactive 3D Assembly
-            </p>
-            <h2 className="v2-h2 mt-2">Look inside before you trust it.</h2>
-            <p className="mt-3 text-[15.5px] leading-[1.6] text-[var(--v2-ink-2)]">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-[580px]">
+            <h2 className="v2-h2">Look inside before you trust it.</h2>
+            <p className="mt-3 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
               {fallback
                 ? 'Read through the five layers beside the technical view, or switch to Explore 12 parts to inspect each assembly group.'
-                : 'Scroll through the five layers beside the sticky 3D model, or switch to Explore 12 parts to isolate each assembly group.'}
+                : 'Scroll through the five layers beside the sticky 3D model, or switch to Explore 12 parts to inspect each assembly group.'}
             </p>
           </div>
 
@@ -336,7 +333,7 @@ export default function HardwareExplorer({
             <div
               role="group"
               aria-label="Hardware explorer mode"
-              className="grid w-full grid-cols-2 rounded-[6px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] p-0.5 sm:inline-flex sm:w-auto"
+              className="grid w-full grid-cols-2 rounded-[12px] border border-[var(--v2-line-hi)] bg-[var(--v2-surface)] p-1 sm:inline-flex sm:w-auto"
             >
             <button
               type="button"
@@ -345,7 +342,7 @@ export default function HardwareExplorer({
                 setPanelMode('story')
                 setActive(null)
               }}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[5px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'story'
                   ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                   : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -358,7 +355,7 @@ export default function HardwareExplorer({
               type="button"
               aria-pressed={panelMode === 'explore'}
               onClick={() => enterExploreWith(currentStep.active, currentStep.mode, currentStep.flow)}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[5px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[9px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 ${
                 panelMode === 'explore'
                   ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                   : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -371,17 +368,17 @@ export default function HardwareExplorer({
           </div>
         </div>
 
-        {/* Main Blueprint Split: Sticky 3D Stage (Sole WebGL Context) + Hairline Chapters / 12-Part Index */}
-        <div className="mt-4 grid items-start gap-5 lg:mt-6 lg:grid-cols-12 lg:gap-10">
-          {/* Left 7 cols: Sticky Architectural 3D Stage + Precision Control Dock */}
-          <div className="overflow-hidden rounded-[8px] border border-[var(--v2-line)] bg-[var(--v2-card)] lg:sticky lg:top-[84px] lg:col-span-7">
+        {/* Main Gallery Split: Sticky 3D Stage (Sole WebGL Context) + Guided Chapters / 12-Part Index */}
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left 7 cols: Sticky Theme-Aware 3D Stage + Clean Control Dock */}
+          <div className="v2-surface-stage overflow-hidden rounded-[20px] lg:sticky lg:top-[84px] lg:col-span-7">
             <div
               className={`${
                 stageBackdrop === 'daylight' ? 'v2-studio-daylight' : 'v2-studio-stage'
               } relative w-full overflow-hidden ${
                 fallback
                   ? 'aspect-[4/3]'
-                  : 'h-[280px] sm:h-[420px] lg:h-[clamp(390px,54vh,500px)]'
+                  : 'h-[320px] sm:h-[420px] lg:h-[clamp(380px,52vh,490px)]'
               }`}
             >
               <V2DeviceViewer
@@ -418,13 +415,13 @@ export default function HardwareExplorer({
             </div>
 
             {!fallback && (
-              <div className="space-y-2.5 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-3 sm:px-4">
+              <div className="space-y-3 border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-3 py-3 sm:px-4">
                 {/* Primary Row: Mode Segmented Control + Airflow + Zoom/Reset */}
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div
                     role="group"
                     aria-label="3D view mode"
-                    className="grid w-full grid-cols-3 rounded-[6px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-0.5 sm:inline-flex sm:w-auto"
+                    className="grid w-full grid-cols-3 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] p-0.5 sm:inline-flex sm:w-auto"
                   >
                     {MODE_OPTIONS.map(({ id, label }) => {
                       const activeBtn = effectiveMode === id
@@ -440,7 +437,7 @@ export default function HardwareExplorer({
                               id === 'tour' ? false : effectiveFlow,
                             )
                           }
-                          className={`min-h-[44px] rounded-[5px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px] ${
+                          className={`min-h-[44px] rounded-[8px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-[13px] ${
                             activeBtn
                               ? 'bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                               : 'text-[var(--v2-ink-2)] hover:text-[var(--v2-ink)]'
@@ -457,7 +454,7 @@ export default function HardwareExplorer({
                       type="button"
                       aria-pressed={effectiveFlow}
                       onClick={handleToggleFlow}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
                         effectiveFlow
                           ? 'border-[var(--v2-accent-btn)] bg-[var(--v2-accent-btn)] text-white'
                           : 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]'
@@ -471,7 +468,7 @@ export default function HardwareExplorer({
                       <div
                         role="group"
                         aria-label="Hardware model zoom"
-                        className="inline-flex items-center rounded-[6px] border border-[var(--v2-line)] bg-[var(--v2-surface)]"
+                        className="inline-flex items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)]"
                       >
                         <button
                           type="button"
@@ -502,7 +499,7 @@ export default function HardwareExplorer({
                         type="button"
                         aria-label="Reset hardware view"
                         onClick={handleReset}
-                        className="grid size-11 place-items-center rounded-[6px] border border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
+                        className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)]"
                       >
                         <RotateCcw className="size-4" strokeWidth={2} aria-hidden="true" />
                       </button>
@@ -555,7 +552,7 @@ export default function HardwareExplorer({
               <div
                 role="group"
                 aria-label="Hardware breakdown layers"
-                className="v2-no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto border-b border-[var(--v2-line)] pb-2 snap-x lg:hidden"
+                className="v2-no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-2 snap-x lg:hidden"
               >
                 {STORY_STEPS.map((s, idx) => {
                   const isOn = idx === storyIndex
@@ -565,7 +562,7 @@ export default function HardwareExplorer({
                       type="button"
                       aria-pressed={isOn}
                       onClick={() => selectStoryStep(idx)}
-                      className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-[6px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                      className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 rounded-[10px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
                         isOn
                           ? 'border-[var(--v2-inv-bg)] bg-[var(--v2-inv-bg)] text-[var(--v2-inv-ink)]'
                           : 'border-[var(--v2-line)] bg-[var(--v2-surface)] text-[var(--v2-ink-2)]'
@@ -579,7 +576,7 @@ export default function HardwareExplorer({
               </div>
 
               {/* Desktop quiet chapter progress bar */}
-              <div className="mb-1 hidden items-center justify-between border-b border-[var(--v2-line)] pb-2.5 lg:flex">
+              <div className="mb-3 hidden items-center justify-between lg:flex">
                 <span className="font-mono text-[12px] text-[var(--v2-ink-3)] v2-tabular">
                   Layer {currentStep.n} / 0{STORY_STEPS.length}
                 </span>
@@ -591,14 +588,14 @@ export default function HardwareExplorer({
                       aria-label={`Jump to layer ${s.n}: ${s.kicker}`}
                       aria-pressed={idx === storyIndex}
                       onClick={() => selectStoryStep(idx, true)}
-                      className="group grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-[-4px]"
+                      className="group grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-[var(--v2-accent)] focus-visible:outline-offset-[-4px]"
                     >
                       <span
                         aria-hidden="true"
-                        className={`block h-[2px] transition-all ${
+                        className={`block rounded-full transition-all ${
                           idx === storyIndex
-                            ? 'w-6 bg-[var(--v2-accent)]'
-                            : 'w-2.5 bg-[var(--v2-line-hi)] group-hover:bg-[var(--v2-ink-3)]'
+                            ? 'h-1.5 w-6 bg-[var(--v2-accent)]'
+                            : 'size-1.5 bg-[var(--v2-line-hi)] group-hover:bg-[var(--v2-ink-3)]'
                         }`}
                       />
                     </button>
@@ -617,13 +614,13 @@ export default function HardwareExplorer({
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--v2-ink-2)]">
                   {currentStep.body}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--v2-line)] pt-2">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {currentStep.related.map((pid) => (
                     <button
                       key={pid}
                       type="button"
                       onClick={() => enterExploreWith(pid, currentStep.mode === 'explode' ? 'explode' : 'cutaway')}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 border-b border-transparent text-[13px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-3 text-[13px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] hover:bg-[var(--v2-surface-strong)]"
                     >
                       <span className="font-mono text-[12px] text-[var(--v2-accent)]">{PART_NO[pid]}</span>
                       <span>{V2_PARTS_META[pid].name}</span>
@@ -631,12 +628,12 @@ export default function HardwareExplorer({
                   ))}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-[var(--v2-line)] pt-3">
+                <div className="mt-5 flex items-center justify-between border-t border-[var(--v2-line)] pt-4">
                   <button
                     type="button"
                     disabled={storyIndex === 0}
                     onClick={() => selectStoryStep(Math.max(0, storyIndex - 1))}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-[var(--v2-line-hi)] px-3.5 text-[13px] font-medium text-[var(--v2-ink)] disabled:opacity-40"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line-hi)] px-3.5 text-[13px] font-medium text-[var(--v2-ink)] disabled:opacity-40"
                   >
                     <ArrowLeft className="size-3.5" strokeWidth={2} aria-hidden="true" />
                     Previous
@@ -648,7 +645,7 @@ export default function HardwareExplorer({
                         ? selectStoryStep(storyIndex + 1)
                         : enterExploreWith(PARTS[0].id, 'explode')
                     }
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] bg-[var(--v2-inv-bg)] px-4 text-[13px] font-medium text-[var(--v2-inv-ink)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--v2-inv-bg)] px-4 text-[13px] font-medium text-[var(--v2-inv-ink)]"
                   >
                     {storyIndex < STORY_STEPS.length - 1 ? 'Next layer' : 'Explore all 12'}
                     <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -656,8 +653,8 @@ export default function HardwareExplorer({
                 </div>
               </div>
 
-              {/* Desktop unboxed hairline chapters with architectural left accent indicator */}
-              <div className="hidden divide-y divide-[var(--v2-line)] border-b border-[var(--v2-line)] lg:block">
+              {/* Desktop scroll-linked chapters with elevated active frame */}
+              <div className="hidden space-y-3 lg:block">
                 {STORY_STEPS.map((s, idx) => {
                   const isActive = idx === storyIndex
                   return (
@@ -667,10 +664,10 @@ export default function HardwareExplorer({
                         chapterRefs.current[idx] = el
                       }}
                       data-step-idx={idx}
-                      className={`border-l-2 py-3 pr-3 pl-4 transition-colors ${
+                      className={`rounded-[16px] border p-5 transition-colors ${
                         isActive
-                          ? 'border-l-[var(--v2-accent)] bg-[var(--v2-surface)]/55'
-                          : 'border-l-transparent hover:border-l-[var(--v2-line-hi)]'
+                          ? 'border-[var(--v2-line-hi)] bg-[var(--v2-card)] shadow-[var(--v2-elev-soft)]'
+                          : 'border-transparent hover:border-[var(--v2-line)] hover:bg-[var(--v2-surface)]'
                       }`}
                     >
                       <h3 className="m-0">
@@ -697,7 +694,7 @@ export default function HardwareExplorer({
                             )}
                           </span>
                           <span
-                            className={`mt-1.5 block font-display text-[19.5px] leading-[1.18] font-[650] tracking-[-0.02em] transition-colors ${
+                            className={`mt-1 block font-display text-[22px] leading-[1.16] font-[650] transition-colors ${
                               isActive
                                 ? 'text-[var(--v2-ink)]'
                                 : 'text-[var(--v2-ink-2)] group-hover:text-[var(--v2-ink)]'
@@ -707,17 +704,17 @@ export default function HardwareExplorer({
                           </span>
                         </button>
                       </h3>
-                      <p className="mt-1.5 text-[14px] leading-[1.56] text-[var(--v2-ink-2)]">
+                      <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[var(--v2-ink-2)]">
                         {s.body}
                       </p>
 
-                      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-0">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {s.related.map((pid) => (
                           <button
                             key={pid}
                             type="button"
                             onClick={() => enterExploreWith(pid, s.mode === 'explode' ? 'explode' : 'cutaway')}
-                            className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-medium text-[var(--v2-ink)] whitespace-nowrap underline-offset-4 transition-colors hover:text-[var(--v2-accent)] hover:underline"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[var(--v2-line)] bg-[var(--v2-surface)] px-3 text-[13px] font-medium text-[var(--v2-ink)] transition-colors hover:border-[var(--v2-ink)] hover:bg-[var(--v2-surface-strong)]"
                           >
                             <span className="font-mono text-[12px] text-[var(--v2-accent)]">
                               {PART_NO[pid]}
@@ -785,7 +782,7 @@ export default function HardwareExplorer({
                       type="button"
                       aria-label="Previous assembly part"
                       onClick={() => stepPart(-1)}
-                      className="grid size-11 place-items-center rounded-[6px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
+                      className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
                     >
                       <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -793,7 +790,7 @@ export default function HardwareExplorer({
                       type="button"
                       aria-label="Next assembly part"
                       onClick={() => stepPart(1)}
-                      className="grid size-11 place-items-center rounded-[6px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
+                      className="grid size-11 place-items-center rounded-[10px] border border-[var(--v2-line-hi)] text-[var(--v2-ink)] hover:border-[var(--v2-ink)]"
                     >
                       <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -847,8 +844,8 @@ export default function HardwareExplorer({
                       aria-pressed={isOn}
                       className={`flex min-h-[44px] items-start gap-2.5 border-b border-[var(--v2-line)] px-2.5 py-2 text-left text-[13.5px] leading-snug transition-colors ${
                         isOn
-                          ? 'rounded-[6px] border-b-transparent bg-[var(--v2-inv-bg)] font-medium text-[var(--v2-inv-ink)]'
-                          : 'text-[var(--v2-ink)] hover:rounded-[6px] hover:bg-[var(--v2-surface)]'
+                          ? 'rounded-[8px] border-b-transparent bg-[var(--v2-inv-bg)] font-medium text-[var(--v2-inv-ink)]'
+                          : 'text-[var(--v2-ink)] hover:rounded-[8px] hover:bg-[var(--v2-surface)]'
                       }`}
                     >
                       <span
@@ -867,14 +864,14 @@ export default function HardwareExplorer({
           )}
         </div>
 
-        {/* Plain-English Subsystem Notes (PARTS_TRUST) unboxed hairline disclosure */}
-        <details className="group mt-5 border-t border-b border-[var(--v2-line)] lg:mt-8">
-          <summary className="flex min-h-[58px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-left hover:text-[var(--v2-accent)]">
-            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
-              <span className="font-display text-[17px] leading-snug font-[650] text-[var(--v2-ink)] group-hover:text-[var(--v2-accent)]">
+        {/* Plain-English Subsystem Notes (PARTS_TRUST) collapsed by default to keep scroll calm */}
+        <details className="group mt-10 rounded-[16px] border border-[var(--v2-line)] bg-[var(--v2-surface)] lg:mt-12">
+          <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-left hover:text-[var(--v2-accent)] sm:px-6">
+            <div>
+              <span className="block font-display text-[17px] leading-snug font-[650] text-[var(--v2-ink)] group-hover:text-[var(--v2-accent)]">
                 Plain-English subsystem notes ({PARTS_TRUST.rows.length})
               </span>
-              <span className="text-[13px] text-[var(--v2-ink-2)]">
+              <span className="mt-0.5 block text-[13px] text-[var(--v2-ink-2)]">
                 {PARTS_TRUST.title}
               </span>
             </div>
@@ -885,7 +882,7 @@ export default function HardwareExplorer({
             />
           </summary>
 
-          <div className="border-t border-[var(--v2-line)] pt-5 pb-3">
+          <div className="border-t border-[var(--v2-line)] bg-[var(--v2-card)] px-4 pt-5 pb-3 sm:px-6">
             <p className="max-w-[60ch] text-[14px] leading-relaxed text-[var(--v2-ink-2)]">
               {PARTS_TRUST.lede}
             </p>

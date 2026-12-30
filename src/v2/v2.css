@@ -247,13 +247,17 @@ html[data-v2-theme='dark'] body {
   display: none;
 }
 
-/* Flat precision studio backdrops for the 3D Hardware Explorer (zero decorative gradients/orbs) */
+/* Airy daylight and marine dark 3D studio backdrops */
 .mg-v2 .v2-studio-daylight {
-  background-color: #d6e1ee;
+  background:
+    radial-gradient(62% 52% at 50% 42%, #dfe7f1 0%, #cdd8e6 62%, #bccad9 100%),
+    linear-gradient(180deg, #cfd9e7 0%, #dbe4ef 54%, #bbc9d9 100%);
 }
 
 .mg-v2 .v2-studio-stage {
-  background-color: #0a1a30;
+  background:
+    radial-gradient(66% 54% at 50% 42%, rgba(147, 197, 253, 0.18) 0%, rgba(29, 78, 216, 0.06) 52%, transparent 82%),
+    linear-gradient(180deg, #0b1c34 0%, #112a4b 54%, #081527 100%);
 }
 
 /* Crisp hardware poster silhouette lift on dark marine without glowing orbs */
@@ -273,11 +277,12 @@ html[data-v2-theme='dark'] body {
 .mg-v2 .v2-surface-stage {
   background: var(--v2-card);
   border: 1px solid var(--v2-line);
+  box-shadow: var(--v2-elev);
 }
 
 .mg-v2[data-theme='dark'] .v2-surface-card,
 .mg-v2[data-theme='dark'] .v2-surface-stage {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--v2-elev-soft);
 }
 
 /* Canvas and R3F wrappers inherit V2DeviceViewer touch-action for 2-finger pinch + 1-finger scroll */

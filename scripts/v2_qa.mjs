@@ -257,9 +257,9 @@ try {
     const openBtn = page.locator('#v2-hardware button', { hasText: /Open interactive 3D cutaway/i })
     if (await openBtn.count()) {
       // Clicking a desktop Guided layers chapter <h3> headline on software-GL must select layer 03 & trigger 3D load
-      await page.locator('#v2-hardware h3', { hasText: 'Turns readings into a decision, then switches power.' }).click()
+      await page.locator('#v2-hardware h3 button', { hasText: 'Turns readings into a decision, then switches power.' }).click()
     } else {
-      await page.locator('#v2-hardware h3', { hasText: 'Turns readings into a decision, then switches power.' }).click()
+      await page.locator('#v2-hardware h3 button', { hasText: 'Turns readings into a decision, then switches power.' }).click()
     }
     await page.waitForFunction(
       () =>
